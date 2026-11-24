@@ -366,3 +366,23 @@ the neighbours' durations still summing to the timeline's length.
 
 **Done when** the WordPress demo's project imports into Resolve 21 with its dissolves in
 place (marketing VM14 checks it).
+
+### §UR75 Narration from a local voice service
+
+Found while trying VoiceStudio 0.5.8 (github.com/debpalash/VoiceStudio), a local
+text-to-speech app, as a free replacement for ElevenLabs narration (2026-11-24). The
+Jogarei site's /tv/ already voices its lines with it through its own script, outside
+urdido.
+
+**What ties urdido to ElevenLabs today.**
+- `urdido prepare` (`prepare.py`) accepts a service only when its `[service]` table prices the script's `model`, and refuses an authorized run without `--max-cost` and a priced unit. A free service has no price to match.
+- The takes land as `{locale}/{key}.mp3`, and the payload carries ElevenLabs' delivery knobs (`stability`, `similarity`, `style`).
+- Word times come from ElevenLabs Scribe (`providers/scribe.py`, `narration_words.py`) with `ELEVENLABS_API_KEY`.
+- The credit line is fixed text: "Narração e trilha geradas com ElevenLabs." (`publish/strings.py`, `shorts.py`). It would be false for a VoiceStudio take.
+
+**What urdido should do.** Once polyweave voices lines through VoiceStudio (polyweave PW729):
+1. Let `prepare` choose a service that costs nothing, planned by time instead of price.
+2. Declare the voice as a VoiceStudio profile plus `engine` and `seed` in `video.toml`, and accept WAV takes.
+3. Take word times from a local transcriber. polyweave's `sound.speech` already times words with faster-whisper (polyweave PW703), and VoiceStudio's `/v1/audio/transcriptions` with `timestamp_granularities[]=word` does too.
+4. Write the credit line from the service and engine each take records.
+5. Refuse a build for a commercial channel when any take came from a non-commercial engine. VoiceStudio's default engine, OmniVoice, has CC-BY-NC weights; VoxCPM2 is Apache-2.0.
