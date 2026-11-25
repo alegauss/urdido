@@ -20,6 +20,7 @@
 - 📋 **UR73** (deps: —) **Nothing reads Studio's content export, so a funnel review computes viewed share and its first broken link by hand** — Marketing's VM32 review of the Japode videos needed a scratch script to find that impressions are the first broken link. → §UR73
 - 📋 **UR74** (deps: —) **The Resolve project export keeps dissolves only in clip metadata, so Resolve imports straight cuts** — The Turing WordPress demo's project holds 40 dissolves as metadata and no OTIO transition, so its Resolve import cannot show them. → §UR74
 - 📋 **UR75** (deps: polyweave: PW729) (from: polyweave) **Narration can only be bought from ElevenLabs, so a free local voice from VoiceStudio cannot narrate a video** — Every take and retake costs credits, and the credit line the video publishes would be false for a local voice. → §UR75
+- 📋 **UR76** (deps: —) (from: jogarei) **urdido shorts cannot cut Shorts from an MP4 another tool rendered, and its [shorts] keys are documented by name only** — An adopter with its own video pipeline rewrites the Shorts reframe and loses the bounds UR2 checks. → §UR76
 
 ## Done when — UR19
 

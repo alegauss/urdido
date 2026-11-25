@@ -386,3 +386,24 @@ urdido.
 3. Take word times from a local transcriber. polyweave's `sound.speech` already times words with faster-whisper (polyweave PW703), and VoiceStudio's `/v1/audio/transcriptions` with `timestamp_granularities[]=word` does too.
 4. Write the credit line from the service and engine each take records.
 5. Refuse a build for a commercial channel when any take came from a non-commercial engine. VoiceStudio's default engine, OmniVoice, has CC-BY-NC weights; VoxCPM2 is Apache-2.0.
+
+### §UR76 Shorts from an outside video
+
+Reported from Jogarei (japode/jogarei, JO141, 2026-11-25). Jogarei TV renders each
+program as a 1920x1080 MP4 with its own tool (site/scripts/tv-video.mjs): cards, trailer
+cuts, voice and music already mixed, and one chapter per game whose times come from the
+TV's timeline. The task was one vertical Short per game, and its design said to try
+`urdido shorts` first.
+
+It could not be used: `urdido shorts` cuts from a video.toml that urdido builds, and
+nothing in docs/specs/declaration.md says how to point it at an MP4 urdido did not make,
+nor what `plan`, `picture`, `mix` or `cut` hold (the [shorts] keys are listed by name
+only). So Jogarei wrote its own reframe, a few lines of ffmpeg in
+site/src/lib/tv-shorts.js and tv-video.mjs --shorts: each game's stretch cut from the
+program MP4, the 16:9 picture at full width over a blurred copy, no title text yet.
+
+What urdido could offer instead: a Shorts source that takes an existing MP4 plus a list
+of segments (start, length, title, description), and applies the same bounds UR2 holds
+the Japode Shorts to (length, loudness, true peak, frozen end, safe areas), with the
+title text drawn in the safe area. And the [shorts] keys documented with their value
+shapes, so an adopter can tell whether a case fits before reading the code.
