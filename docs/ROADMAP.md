@@ -21,6 +21,11 @@
 - 📋 **UR74** (deps: —) **The Resolve project export keeps dissolves only in clip metadata, so Resolve imports straight cuts** — The Turing WordPress demo's project holds 40 dissolves as metadata and no OTIO transition, so its Resolve import cannot show them. → §UR74
 - 📋 **UR75** (deps: polyweave: PW729) (from: polyweave) **Narration can only be bought from ElevenLabs, so a free local voice from VoiceStudio cannot narrate a video** — Every take and retake costs credits, and the credit line the video publishes would be false for a local voice. → §UR75
 - 📋 **UR76** (deps: —) (from: jogarei) **urdido shorts cannot cut Shorts from an MP4 another tool rendered, and its [shorts] keys are documented by name only** — An adopter with its own video pipeline rewrites the Shorts reframe and loses the bounds UR2 checks. → §UR76
+- 📋 **UR77** (deps: —) **A third-party trailer must be downloaded and trimmed by hand, and nothing finds where its real footage starts** — A program of ten store trailers would need ten downloads, ten start seconds and ten credits written by hand. → §UR77
+- 📋 **UR78** (deps: —) **No character can present a video: nothing on screen moves its mouth or changes pose with the narration** — Jogarei TV's capybara and toucan hosts are its identity, and without a presenter layer its videos cannot move to urdido. → §UR78
+- 📋 **UR79** (deps: —) **A built video is uploaded to YouTube by hand or by each adopter's script, with its captions left behind** — Jogarei wrote its own uploader, quota queue and retry, and still sends no caption track: urdido already holds the SRT. → §UR79
+- 📋 **UR80** (deps: UR75) **A video read by two narrators cannot be declared: a script has one voice, so a two-host duel is read outside urdido** — Jogarei TV's two hosts share programs and duels, and urdido's single voice keeps its whole voice pipeline outside the framework. → §UR80
+- 📋 **UR81** (deps: —) **A series of videos of one structure needs a hand-written storyboard each, so a data-driven show is built elsewhere** — Jogarei TV adds one program a day from a JSON file of games; fifty storyboards by hand is why it has its own renderer. → §UR81
 
 ## Done when — UR19
 

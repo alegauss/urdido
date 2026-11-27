@@ -407,3 +407,102 @@ of segments (start, length, title, description), and applies the same bounds UR2
 the Japode Shorts to (length, loudness, true peak, frozen end, safe areas), with the
 title text drawn in the safe area. And the [shorts] keys documented with their value
 shapes, so an adopter can tell whether a case fits before reading the code.
+
+### §UR77 Shots from a trailer URL, with an automatic window and a credit
+
+Jogarei TV airs third-party game trailers: each program shows eight to ten Steam
+trailers, read from the catalogue's store URLs. site/scripts/tv-cuts.mjs measures every
+trailer and chooses the stretch that airs (283 measured on 2026-11-26), and the page
+credits each clip to its game and studio.
+
+urdido's explainer reads footage only from `<footage>/src/<id>.mp4` with a start second
+chosen by hand in the shots file. A video made of other people's trailers would need
+each one downloaded, inspected and trimmed by hand, and nothing chooses where a
+trailer's real footage starts (after logos, a black lead-in, a rating card) or where it
+is loud or quiet.
+
+What urdido needs:
+
+- a shot whose source is a URL (an MP4, HLS or DASH stream), fetched once into the
+  footage cache with its origin and date;
+- an automatic window: skip black frames, still cards and logo intros, keep a stretch of
+  the asked length, reported in `--plan` so a person can override it;
+- a credit per clip (title, owner, store link) that the description and an on-screen
+  label both use, refusing a clip with none, as UR8 does for a thumbnail picture.
+
+### §UR78 A presenter overlay driven by the narration
+
+Jogarei TV is presented by two drawn characters, a capybara and a toucan, on screen
+while they talk. Each is a set of sprites by pose (neutral, pointing, celebrating,
+surprised) and mouth (closed, half, open, emphasis), site/public/tv/capi/*.webp, with
+its motion in data/tv/hosts/<host>.json: breath, sway, a settle and a burst for
+reactions. The page picks the mouth from the voice's level and the pose from the line,
+and tv-video.mjs records it.
+
+urdido draws cards, labels and push-ins, but nothing on screen follows the narration:
+there is no presenter layer, so this project cannot move its videos to urdido without
+losing its hosts.
+
+What urdido needs: a presenter overlay declared per speaker (its sprite set, where it
+sits, its motion parameters), its mouth driven by the take's loudness or word times, its
+pose by a cue in the script (or a rule: pointing when a card enters), and hidden on the
+lines it does not read. A later step may take layered art (blinking, visemes), as
+jogarei's own deferred JO185 describes; the sprite version comes first.
+
+### §UR79 Upload a cut to YouTube with its captions
+
+Jogarei uploads its own videos: site/scripts/tv-upload.mjs sends each program's video,
+title, description, thumbnail and playlist through the YouTube Data API, as private,
+unlisted or public by a settings file. tv-update.mjs keeps a queue, uploads at most
+three a run (each upload spends 1600 of the 10 000 daily units) and drops a video after
+three failures. No caption track is sent; jogarei's JO202 adds an SRT built from the
+voice's word times.
+
+urdido writes everything an upload needs (the MP4, the thumbnail checked against its
+title, the description with chapters, the SRT and VTT) and stops there: `publish` writes
+the transcript where it is published, and the upload is done by hand in Studio or by
+each adopter's own script.
+
+What urdido needs: `urdido upload video.toml`, which sends the cut, title, description,
+thumbnail and the caption tracks of each language (captions.insert, 400 units each) with
+the privacy and playlist declared, records the video id beside the build, refuses a
+second upload of the same cut, and plans the run against the day's quota. The OAuth
+client and token stay outside the repository, in a folder the user names.
+
+### §UR80 Several narrators in one script
+
+Jogarei TV (jogarei, site/scripts/tv-voice.mjs) has two hosts with their own voices:
+Capi and Tuki, each a VoiceStudio clone. A program is read by one of them, and a duel by
+both: Capi reads the round cards and defends game 1, Tuki answers for game 2. The host
+of each line is declared in the roteiro (`"host": "cohost"` on a program, the defence's
+second line always Tuki's), and each clip is cached under the speaker's profile.
+
+urdido's narration has one `voice` and one `model` per script (prepare.py), so a take
+has no speaker and a two-voice video cannot be declared. Jogarei keeps its own reader
+for that reason.
+
+What urdido needs: a speaker per line in the script (default the script's voice), the
+speakers declared once with their voice, model and tempo, a take's provenance carrying
+its speaker so a change of speaker is a retake, and captions that can tell speakers
+apart (an optional name or colour per speaker). Depends on UR75 for the local voice, but
+is its own change: an ElevenLabs video with two voices needs it too.
+
+### §UR81 Storyboards expanded from a data file of items
+
+Jogarei TV makes its programs from data: one JSON file per program
+(data/tv/programas/<id>.json) lists the games, a hook and a host line per game, and the
+program's kind (a themed block, a top 10, a one-round duel, a trip from city to city, a
+showcase of stills, a one-game analysis). Fifty-eight programs exist and one is added
+per production run. Every program of a kind has the same structure: an opening card,
+then per game a card (cover, title, studio, hook), the line and the clip.
+
+In urdido each video is a declaration plus a storyboard of beats written per take
+(illustrated) or a shots file (explainer). A series of fifty programs would need fifty
+hand-written storyboards, or a generator outside urdido, which is what tv-video.mjs is.
+
+What urdido needs: a source kind, or a storyboard template, that expands a data file of
+items into beats. The template declares the segment once (its card layout and the fields
+it reads, the line and the clip), and the data file gives the items. The existing checks
+then run on the expanded storyboard, so a missing field or licence is refused per item.
+Plus one command that builds every item file of a folder that changed since its last
+build.
