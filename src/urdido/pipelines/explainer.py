@@ -110,10 +110,14 @@ def plan(
     lead=LEAD,
     gap=GAP,
     end=END,
+    window=None,
 ) -> dict:
     """The explainer's timeline: when each line is said, the shots under it, the
-    callouts. `take_file(name)`, `seconds(path)`, `source_file(src)` and
-    `words_of(segment)` are the build's, so this is a pure function of them."""
+    callouts. `take_file(name)`, `seconds(path)`, `source_file(src)`,
+    `words_of(segment)` and `window(path, need, length)` (where a shot's `at` is
+    `"auto"`, UR77) are the build's, so this is a pure function of them."""
+    if window is None:
+        from urdido.window import window
     by_take = {s["take"]: s["shots"] for s in shots_doc["segments"]}
     t, segments, shots = lead, [], []
     script_lines = lines(script, language)
@@ -151,12 +155,23 @@ def plan(
             dur = s.get("dur", share)
             path = source_file(s["src"])
             speed = held(s, SHOT, "speed")
-            begin = min(s["at"], max(0.0, seconds(path) - dur * speed - 0.05))
+            measured = s["at"] == "auto"
+            if measured:
+                # UR77: past the trailer's black lead-in, logos and still cards.
+                asked = window(str(path), dur * speed, seconds(path))
+            elif isinstance(s["at"], (int, float)) and not isinstance(s["at"], bool):
+                asked = s["at"]
+            else:
+                raise DeclarationError(
+                    f'{take}: shot {s["src"]} at is a second or "auto", not {s["at"]!r}'
+                )
+            begin = min(asked, max(0.0, seconds(path) - dur * speed - 0.05))
             shots.append(
                 {
                     "src": s["src"],
                     "file": str(path),
                     "at": round(begin, 3),
+                    **({"window": "auto"} if measured else {}),
                     "dur": round(dur, 3),
                     "speed": speed,
                     "still": ":" in s["src"],
@@ -241,14 +256,33 @@ class Explainer(Finishing):
         shown = endscreen.planned(self.decl, self.language, made["length"])
         if shown:
             made["endscreen"] = shown
+        self.refuse_uncredited(made, source)
         file = self.write_plan(self.name, made)
         print(
             f"{file}: {len(made['segments'])} lines, {len(made['shots'])} shots, "
             f"{made['length']:.1f} s"
         )
+        for shot in made["shots"]:
+            if shot.get("window") == "auto":
+                print(f"  {shot['src']}: at {shot['at']:g} s, past black and stills")
         if self.args.plan:
             return 0
         return self.render_explainer(made, source)
+
+    def refuse_uncredited(self, made: dict, source: dict) -> None:
+        """UR77: footage the cut shows without a credit in `[source] sources` is refused
+        at the plan, before anything is encoded, wherever the video credits its
+        footage (`[source] sources` or a `[description]` declared)."""
+        if not (source.get("sources") or self.decl.get("description")):
+            return
+        catalogue = self.load(source["sources"]) if source.get("sources") else {}
+        used = dict.fromkeys(s["src"] for s in made["shots"] if ":" not in s["src"])
+        missing = [key for key in used if key not in catalogue]
+        if missing:
+            raise DeclarationError(
+                f"[source] sources has no credit for {', '.join(missing)}: each clip "
+                "the cut shows is credited with its title, channel and url"
+            )
 
     def render_explainer(self, made: dict, source: dict) -> int:
         """Shots, titles and callouts, the mix, the corner mark, the captions beside."""

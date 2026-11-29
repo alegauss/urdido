@@ -9,7 +9,7 @@
 ## Block D — Inherited from video-maker (marketing Block B)
 
 - 📋 **UR75** (deps: polyweave: PW729) (from: polyweave) **Narration can only be bought from ElevenLabs, so a free local voice from VoiceStudio cannot narrate a video** — Every take and retake costs credits, and the credit line the video publishes would be false for a local voice. → §UR75
-- 📋 **UR77** (deps: —) **A third-party trailer must be downloaded and trimmed by hand, and nothing finds where its real footage starts** — A program of ten store trailers would need ten downloads, ten start seconds and ten credits written by hand. → §UR77
+- ⏳ **UR77** (deps: —) **A third-party trailer must be downloaded and trimmed by hand, and nothing finds where its real footage starts** — Left: shots naming a library asset, and trailer fetch, which polyweave stock.clip refuses without a reuse licence. → §UR77
 - 📋 **UR78** (deps: —) **No character can present a video: nothing on screen moves its mouth or changes pose with the narration** — Jogarei TV's capybara and toucan hosts are its identity, and without a presenter layer its videos cannot move to urdido. → §UR78
 - 📋 **UR79** (deps: —) **A built video is uploaded to YouTube by hand or by each adopter's script, with its captions left behind** — Jogarei wrote its own uploader, quota queue and retry, and still sends no caption track: urdido already holds the SRT. → §UR79
 - 📋 **UR80** (deps: —) **A video read by two narrators cannot be declared: a script has one voice, so a two-host duel is read outside urdido** — Jogarei TV's two hosts share programs and duels, and urdido's single voice keeps its whole voice pipeline outside the framework. → §UR80
@@ -47,5 +47,15 @@
 
 - **No baseline is left in pyproject.toml** pyproject.toml has neither per-file ignores
   nor format exclusions, and ruff check and ruff format --check pass on the whole tree.
+
+## Done when — UR77
+
+- **An auto shot starts past the trailer's lead-in, and credits refuse at --plan**
+  tests/test_window.py: a clip opening on 2 s black and 2 s still starts near 4 s, the
+  plan names the measured second, and a shot with no [source] sources credit stops
+  --plan.
+- **A program of store trailers is fetched and credited from its URLs** Ten store
+  trailer URLs become library assets with origin, date and credit, and explainer shots
+  name them; reusing a trailer without a reuse licence is a person's decision first.
 
 ## Non-goals

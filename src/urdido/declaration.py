@@ -612,7 +612,8 @@ HIGHLIGHTS = table(
 SHOT = table(
     {
         "src": TEXT,
-        "at": NUMBER,
+        # A second, or "auto": past the clip's black lead-in and still cards (UR77).
+        "at": ANY,
         "dur": NUMBER,
         "speed": {**NUMBER, "default": 1.0},
         "box": LIST,

@@ -60,7 +60,10 @@ From Python the same steps are `urdido.check(path)`, `urdido.load(path, language
 
 ## Choosing the source kind
 
-- Narration over Creative Commons footage, with callouts: `explainer`.
+- Narration over Creative Commons footage, with callouts: `explainer`. A shot's
+  `at = "auto"` starts past the clip's black lead-in, logos and still cards (the plan
+  prints the second chosen), and a clip without a `[source] sources` credit stops
+  `--plan`.
 - A product filmed scene by scene (`urdido record` runs the declared steps): `scenes`.
   A shell session shown in an explainer is declared as `[terminal.scenes.<name>]
   commands`, run for real by `urdido terminal` and filmed by `film-terminal.mjs`;
