@@ -111,6 +111,9 @@ class Takes:
     def voice_of(self, name: str) -> dict:
         """The voice, model and delivery a line is read with: the line's own `delivery`
         (UR83), then its speaker's, each key falling back to the script's."""
+        from urdido.sentences import line_of
+
+        name = line_of(name)  # a sentence take is read as its line is (UR83)
         own = (self.script.get("speakers") or {}).get(self.speaker_of(name)) or {}
         line = (self.script.get("delivery") or {}).get(name) or {}
         keys = ("voice", "model", *DELIVERY)
@@ -120,7 +123,9 @@ class Takes:
         """What the voice is given for a line: its text as it sounds, after the line's
         `directions` entry as a bracketed voice direction (UR83), which the opening
         gate and the captions read as no words."""
-        direction = (self.script.get("directions") or {}).get(name)
+        from urdido.sentences import line_of
+
+        direction = (self.script.get("directions") or {}).get(line_of(name))
         spoken = self.spoken(language, text)
         return f"[{direction}] {spoken}" if direction else spoken
 

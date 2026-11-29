@@ -503,6 +503,8 @@ SCRIPT = table(
             )
         ),
         "directions": mapping(TEXT),
+        "by_sentence": LIST,
+        "breath": NUMBER,
     },
     required=("intro", "chapters", "outro"),
 )
