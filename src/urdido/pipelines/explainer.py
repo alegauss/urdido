@@ -355,6 +355,23 @@ class Explainer(Finishing):
                 str(titled),
             ]
         )
+        if self.decl.get("presenter"):
+            from urdido import presenter
+
+            titled = Path(
+                presenter.overlay(
+                    str(titled),
+                    [
+                        {"at": s["voice_at"], "file": s["file"]}
+                        for s in made["segments"]
+                    ],
+                    presenter.declared(self.decl["presenter"], self.path),
+                    self.parts,
+                    "x264",
+                    self.frame().height,
+                    length,
+                )
+            )
         if self.decl.get("mark"):
             from urdido import mark
 

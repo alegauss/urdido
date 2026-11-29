@@ -191,6 +191,18 @@ A brand mark in a corner through the whole video.
 - `background`: a string
 - `text`: a string
 
+## [presenter]
+
+A drawn presenter whose mouth moves with the narration's loudness.
+
+- `sprites` (required): a string
+- `pose`: a string
+- `corner`: a string
+- `height`: a number
+- `margin`: a array
+- `open`: a number
+- `half`: a number
+
 ## [anchors]
 
 Named moments a scene can be timed against.

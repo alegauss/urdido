@@ -177,6 +177,18 @@ SCHEMA = table(
                 "text": ANY,
             }
         ),
+        "presenter": table(
+            {
+                "sprites": TEXT,
+                "pose": TEXT,
+                "corner": TEXT,
+                "height": NUMBER,
+                "margin": LIST,
+                "open": NUMBER,
+                "half": NUMBER,
+            },
+            required=("sprites",),
+        ),
         "anchors": mapping(ANY),
         "qa": table({"flashes": ANY, "flash_threshold": ANY, "flash_refuse": ANY}),
         "publish": table({"declaration": ANY}),
@@ -779,6 +791,7 @@ PURPOSE = {
     "endscreen": "The video the end screen points at, its seconds, up to two cards.",
     "text_checks": "Encoding, glyph and layout checks over the text a video draws.",
     "mark": "A brand mark in a corner through the whole video.",
+    "presenter": "A drawn presenter whose mouth moves with the narration's loudness.",
     "anchors": "Named moments a scene can be timed against.",
     "qa": "How the final verification treats a flash.",
     "publish": "Where the transcript and stills are published.",

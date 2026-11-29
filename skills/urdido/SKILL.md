@@ -72,6 +72,9 @@ From Python the same steps are `urdido.check(path)`, `urdido.load(path, language
   each sentence found and highlighted into `footage/page/<name>.webm` (the
   `page:<name>` shot); a sentence the page no longer prints stops the film.
 - Editorial cards and declared media per beat: `illustrated`.
+- A drawn host on screen (explainer or scenes): `[presenter] sprites` names a folder of
+  `<pose>-closed.png`, `-half.png` and `-open.png`; the mouth follows each take's
+  loudness, closed between lines.
 - One recording cut into chapters: `chaptered`. Narrated in two languages, give each
   its own recording: `folder = { en = "<recordings>/story-en", "pt-BR" =
   "<recordings>/story-pt-BR" }` (and `record_command`, `newer_than` the same way), so

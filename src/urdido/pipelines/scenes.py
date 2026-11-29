@@ -252,6 +252,18 @@ class Scenes(Finishing):
                 frame=self.frame(),
                 burn=(self.decl.get("captions") or {}).get("burn"),
             )
+        if self.decl.get("presenter"):
+            from urdido import presenter
+
+            joined = presenter.overlay(
+                joined,
+                [{"at": p["at"], "file": p["file"]} for p in placed],
+                presenter.declared(self.decl["presenter"], self.path),
+                self.parts,
+                encoder,
+                self.frame().height,
+                total,
+            )
         if self.decl.get("mark"):
             from urdido import mark
 

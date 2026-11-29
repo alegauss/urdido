@@ -9,7 +9,7 @@
 ## Block D — Inherited from video-maker (marketing Block B)
 
 - 📋 **UR75** (deps: polyweave: PW729) (from: polyweave) **Narration can only be bought from ElevenLabs, so a free local voice from VoiceStudio cannot narrate a video** — Every take and retake costs credits, and the credit line the video publishes would be false for a local voice. → §UR75
-- 📋 **UR78** (deps: —) **No character can present a video: nothing on screen moves its mouth or changes pose with the narration** — Jogarei TV's capybara and toucan hosts are its identity, and without a presenter layer its videos cannot move to urdido. → §UR78
+- ⏳ **UR78** (deps: UR80) **No character can present a video: nothing on screen moves its mouth or changes pose with the narration** — Left: poses by a script cue or a rule, and one presenter per speaker hidden on lines it does not read (after UR80). → §UR78
 - 📋 **UR79** (deps: —) **A built video is uploaded to YouTube by hand or by each adopter's script, with its captions left behind** — Jogarei wrote its own uploader, quota queue and retry, and still sends no caption track: urdido already holds the SRT. → §UR79
 - 📋 **UR80** (deps: —) **A video read by two narrators cannot be declared: a script has one voice, so a two-host duel is read outside urdido** — Jogarei TV's two hosts share programs and duels, and urdido's single voice keeps its whole voice pipeline outside the framework. → §UR80
 - 📋 **UR81** (deps: —) **A series of videos of one structure needs a hand-written storyboard each, so a data-driven show is built elsewhere** — Jogarei TV adds one program a day from a JSON file of games; fifty storyboards by hand is why it has its own renderer. → §UR81
@@ -56,5 +56,15 @@
 - **A program of store trailers is fetched and credited from its URLs** Ten store
   trailer URLs become library assets with origin, date and credit, and explainer shots
   name them; reusing a trailer without a reuse licence is a person's decision first.
+
+## Done when — UR78
+
+- **A sprite presenter's mouth follows the narration's loudness**
+  tests/test_presenter.py: the mouth is closed, half or open by each window's level and
+  closed between lines, a missing mouth sprite is refused, and the overlay keeps the
+  picture's size and length.
+- **Poses follow the script, and each speaker has a presenter of their own** A script
+  cue (or a card entering) changes the pose, and in a two-host video each presenter
+  shows only while its speaker reads, which needs UR80's speaker per line.
 
 ## Non-goals
