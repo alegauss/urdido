@@ -679,6 +679,22 @@ def cut_one(d: Declared, cut: Cut, plan: dict, language: str) -> Path:
     return video
 
 
+def refuse_stale(declaration: Path, language: str) -> None:
+    """UR64: Shorts are not cut from a long cut whose inputs changed since its build,
+    so a Short is never older than its scenes."""
+    import tomllib
+
+    from urdido.stale import full_cut_stale
+
+    document = tomllib.loads(declaration.read_text(encoding="utf-8-sig"))
+    if full_cut_stale(document, declaration, language):
+        raise ValueError(
+            f"shorts: the {language} long cut is older than its inputs "
+            f"(urdido check names them); run urdido build {declaration.name} "
+            f"--language {language} first, or --cut all"
+        )
+
+
 def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(prog="urdido shorts")
     p.add_argument("declaration")
@@ -709,6 +725,7 @@ def main(argv: list[str]) -> int:
             return 0
         if plan is None:
             raise ValueError(f"shorts: {plan_file} is not built yet")
+        refuse_stale(Path(args.declaration), args.language)
         for cut in chosen:
             cut_one(d, cut, plan, args.language)
     except (ValueError, FileNotFoundError) as refused:

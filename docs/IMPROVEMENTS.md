@@ -162,33 +162,6 @@ ships with a commit there too.
 `chapters.json` shape, and Turing's stories pass as tests with
 `VIGLET_MARKETING_WORDPRESS` pointing nowhere.
 
-### §UR64 Every cut in one build, and a stale cut named
-
-Met on marketing's VM20 (2026-11-23): the Viglet Shio promo's scenes were filmed again
-on 2026-11-18 and its long cut rebuilt then, but the three Shorts kept their cuts of
-2026-11-10 and 2026-11-14 because each Short is its own `urdido build ... --cut
-short:<c>` call (`build.py` takes one `--cut`, `pipelines/scenes.py` returns after one
-Short) and nothing said they were older than their inputs.
-
-Nothing records a cut's inputs today. `.qa.json` holds the output's hash, its probe and
-loudness (`qa.py`), not its inputs; `<name>.<lang>.inputs.json` (`project.py`) is keyed
-by name and language, so a Short's build overwrites the long cut's, and it hashes the
-declaration files only, never takes, footage or `words.json`.
-
-Add `--cut all`, asked for explicitly (a plain `build` keeps building the full cut): the
-full cut, then each Short from `shorts.json`, planned once. Each cut gets a stamp of its
-own inputs (declaration, takes, word times, footage or scene parts); a cut whose stamp
-matches is skipped and listed as current. `urdido check` names a cut whose stamp differs
-from today's inputs, and `urdido shorts` refuses a plan older than its inputs. `--cut`
-values are validated: today a value a source does not know builds the full cut.
-
-Tests: an illustrated source (refuses non-full cuts), an unknown Short key, a bad
-`--cut`, two cuts not overwriting each other's stamp.
-
-**Done when** one command rebuilds the Viglet Shio promo's pt-BR long cut and its three
-Shorts, a second run rebuilds nothing, and `check` names a Short built before its
-scenes.
-
 ### §UR65 A declared language every per-language table must carry
 
 Met on marketing's VM21 (2026-11-23): the Viglet Shio promo declares `languages = {

@@ -50,8 +50,30 @@ def stale(parts: Path, name: str) -> list[str]:
     return found
 
 
-def of_declaration(document: dict, path: Path) -> list[str]:
-    """The stale cuts of the video a declaration builds, read from its output folder."""
+def stamp_of(parts: Path, name: str, language: str, cut: str) -> Path:
+    return parts / "stamps" / f"{name}.{language}.{cut.replace(':', '-')}.json"
+
+
+def current(parts: Path, name: str, language: str, cut: str) -> bool:
+    """Whether a cut was built from today's inputs and its outputs are still there: what
+    `urdido build --cut all` skips."""
+    from urdido.cache import file_hash
+
+    try:
+        record = json.loads(stamp_of(parts, name, language, cut).read_text("utf-8"))
+    except (OSError, ValueError):
+        return False
+    outputs = record.get("outputs") or []
+    if not outputs or not all(Path(f).is_file() for f in outputs):
+        return False
+    return all(
+        Path(row["file"]).is_file() and file_hash(Path(row["file"])) == row["sha256"]
+        for row in record.get("inputs", [])
+    )
+
+
+def parts_of(document: dict, path: Path) -> tuple[Path, str] | None:
+    """The build's parts folder and the video's name, from a declaration."""
     from urdido.declaration import setting
     from urdido.project import roots_of
 
@@ -59,9 +81,25 @@ def of_declaration(document: dict, path: Path) -> list[str]:
     try:
         roots = roots_of(here, document)
     except Exception:  # a root the environment holds: the build reports it
-        return []
+        return None
     name = (document.get("video") or {}).get("name")
     if not name or "video" not in roots:
-        return []
-    parts = Path(roots["video"]) / setting(document, "output", "parts")
-    return stale(parts, name)
+        return None
+    return Path(roots["video"]) / setting(document, "output", "parts"), name
+
+
+def of_declaration(document: dict, path: Path) -> list[str]:
+    """The stale cuts of the video a declaration builds, read from its output folder."""
+    found = parts_of(document, path)
+    return stale(*found) if found else []
+
+
+def full_cut_stale(document: dict, path: Path, language: str) -> bool:
+    """Whether the long cut was stamped and its inputs changed since: the Shorts cut
+    from its plan would be older than its scenes."""
+    found = parts_of(document, path)
+    if not found:
+        return False
+    parts, name = found
+    stamp = stamp_of(parts, name, language, "full")
+    return stamp.is_file() and not current(parts, name, language, "full")

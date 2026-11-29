@@ -4,6 +4,7 @@
     urdido build demo/video.toml --language pt-BR --cut chapter:2 [--vertical]
     urdido build demo/developer.toml --language en
     urdido build promo/video.toml --language pt-BR [--cut short:c1]
+    urdido build promo/video.toml --language pt-BR --cut all   # every cut not current
     ... --plan     stop once the timeline is decided, nothing encoded past it
     ... --cards    draw the cards alone, as previews, and stop
 
@@ -59,7 +60,8 @@ def main(argv: list[str] | None = None) -> int:
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("declaration", help="the video's .toml")
     p.add_argument("--language", required=True, help="the video's language, as its narration names it")
-    p.add_argument("--cut", default="full", help="full, chapter:<n> or short:<c>")
+    p.add_argument("--cut", default="full",
+                   help="full, chapter:<n>, short:<c>, or all (every cut, the current ones skipped)")
     p.add_argument("--vertical", action="store_true", help="the 9:16 cut of a chapter, from its own recording")
     p.add_argument("--project", action="store_true", help="also the DaVinci Resolve project")
     p.add_argument("--cards", action="store_true", help="draw the cards alone, as previews, and stop")
@@ -115,6 +117,23 @@ def cuts_of(build: Build) -> list[str]:
 
 
 def refuse_cut(build: Build, a: argparse.Namespace) -> None:
+    if a.cut == "all":
+        drafting = [
+            flag
+            for flag, on in (
+                ("--plan", a.plan),
+                ("--cards", a.cards),
+                ("--preview", a.preview),
+                ("--vertical", a.vertical),
+                ("--revision", a.revision),
+            )
+            if on
+        ]
+        if drafting:
+            raise Refused(
+                f"urdido build: --cut all builds every cut whole; drop {drafting[0]}"
+            )
+        return
     known = cuts_of(build)
     cut = a.cut if not a.cut.startswith("short:") else a.cut.lower()
     if cut not in known:
@@ -124,12 +143,42 @@ def refuse_cut(build: Build, a: argparse.Namespace) -> None:
         )
 
 
+def every_cut(build: Build, a: argparse.Namespace) -> int:
+    """UR64: `--cut all`, each cut the source builds (the long one first, then each
+    chapter or Short), a cut whose stamp is current skipped and named as such."""
+    from urdido import stale
+    from urdido.declaration import shorts_cutter
+
+    result = 0
+    rebuilt = set()
+    for cut in cuts_of(build):
+        if stale.current(build.parts, build.name, build.language, cut):
+            print(f"{cut}: current, built from today's inputs")
+            continue
+        one = argparse.Namespace(**{**vars(a), "cut": cut})
+        made = run(Build(Path(a.declaration), one), one)
+        print(f"{cut}: built" if made == 0 else f"{cut}: refused ({made})")
+        result = result or made
+        if made == 0:
+            rebuilt.add(cut)
+    if shorts_cutter(build.decl.get("shorts") or {}) == "urdido shorts" and "full" in rebuilt:
+        # The Shorts an explainer declares are cut from the long cut just rebuilt.
+        from urdido import shorts
+
+        made = shorts.main([str(a.declaration), "--language", build.language])
+        print("shorts: cut" if made == 0 else f"shorts: refused ({made})")
+        result = result or made
+    return result
+
+
 def run(build: Build, a: argparse.Namespace) -> int:
     """The build `main` and `make` share, on a loaded declaration."""
     kind = build.decl["source"]["kind"]
     if a.preview and kind != "illustrated":
         raise Refused("--preview requires an illustrated source")
     refuse_cut(build, a)
+    if a.cut == "all":
+        return every_cut(build, a)
     from urdido import progress, textcheck
     from urdido.cards.render import DECLARED
     from urdido.safety import configured

@@ -24,7 +24,9 @@ kinds of video and `checks.md` for what refuses.
    refuses it: re-buy with `--retake <take> --retake-reason "<what was wrong>"`.
 3. **Plan before you render.** `urdido build video.toml --language <l> --plan` stops
    at the timeline; read the plan (`<name>.<l>.plan.json`) before a long encode.
-4. **Build.** `urdido build video.toml --language <l>`. The final verification measures
+4. **Build.** `urdido build video.toml --language <l>`; `--cut all` builds every cut
+   (the long one, then each chapter or Short, an explainer's `urdido shorts` too) and
+   skips one built from today's inputs. The final verification measures
    loudness, true peak and flashes on the finished file; a refusal names the second and
    the clip.
 5. **Publish.** `urdido thumbnail video.toml --language <l> --check` checks the title

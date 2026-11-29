@@ -373,6 +373,7 @@ class Project:
                         {"file": str(file), "sha256": sha}
                         for file, sha in files.items()
                     ],
+                    "outputs": [str(Path(file).resolve()) for file in self.checked],
                 },
                 indent=2,
             )

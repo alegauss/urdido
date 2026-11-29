@@ -87,6 +87,65 @@ def test_a_cut_the_source_does_not_build_is_refused_by_name(
         building.refuse_cut(build, options(cut=cut))
 
 
+def test_a_cut_is_current_while_its_inputs_and_outputs_are_unchanged(tmp_path):
+    _, build = made(tmp_path)
+    scene = tmp_path / "intro.webm"
+    scene.write_bytes(b"scene")
+    output = build.out / "promo.en.mp4"
+    output.write_bytes(b"cut")
+    build.note_inputs({"source": str(scene)})
+    build.checked.append(str(output))
+    build.write_stamp("full")
+    assert stale.current(build.parts, "promo", "en", "full")
+    assert not stale.current(build.parts, "promo", "en", "short:c1")  # never built
+    output.unlink()
+    assert not stale.current(build.parts, "promo", "en", "full")
+    output.write_bytes(b"cut")
+    scene.write_bytes(b"filmed again")
+    assert not stale.current(build.parts, "promo", "en", "full")
+
+
+def test_every_cut_builds_each_one_and_skips_the_current(tmp_path, monkeypatch):
+    (tmp_path / "shorts.json").write_text(
+        json.dumps({"cuts": {"c1": {}, "c2": {}}}), encoding="utf-8"
+    )
+    toml, build = made(
+        tmp_path,
+        '[source]\nkind="scenes"\nlisting="cenas.json"\n'
+        '[shorts]\ndeclaration="shorts.json"\n',
+    )
+    monkeypatch.setattr(
+        stale, "current", lambda parts, name, language, cut: cut == "short:c1"
+    )
+    built = []
+    monkeypatch.setattr(building, "run", lambda one, a: built.append(a.cut) or 0)
+    assert building.every_cut(build, options(cut="all", declaration=str(toml))) == 0
+    assert built == ["full", "short:c2"]
+
+
+def test_every_cut_takes_no_draft_flag(tmp_path):
+    _, build = made(tmp_path)
+    with pytest.raises(Refused, match="drop --plan"):
+        building.refuse_cut(build, options(cut="all", plan=True))
+
+
+def test_shorts_are_not_cut_from_a_stale_long_cut(tmp_path):
+    from urdido import shorts
+
+    toml, build = made(tmp_path)
+    take = tmp_path / "intro.mp3"
+    take.write_bytes(b"take")
+    output = build.out / "promo.en.mp4"
+    output.write_bytes(b"cut")
+    build.note_inputs({"file": str(take)})
+    build.checked.append(str(output))
+    build.write_stamp("full")
+    shorts.refuse_stale(toml, "en")  # current: nothing refused
+    take.write_bytes(b"bought again")
+    with pytest.raises(ValueError, match="the en long cut is older than its inputs"):
+        shorts.refuse_stale(toml, "en")
+
+
 def test_a_scenes_short_is_known_from_its_selection(tmp_path):
     (tmp_path / "shorts.json").write_text(
         json.dumps({"cuts": {"c1": {"chapters": ["1"]}}}), encoding="utf-8"
