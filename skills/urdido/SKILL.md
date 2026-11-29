@@ -24,7 +24,10 @@ kinds of video and `checks.md` for what refuses.
 2. **Buy the takes, then hear them.** `urdido prepare video.toml --language <l>` plans
    the narration (nothing is paid without `--authorize-take` and `--execute`). The
    opening gate refuses a preamble or a first proof later than 20 s before anything is
-   bought. After purchase, a word the `pronounce` map names that the take did not say
+   bought. Two voices: the script declares `speakers` (`{ "tuki": { "voice": ... } }`)
+   and `read_by` (`{ "chapter-2-result": "tuki" }`); each speaker's lines are bought in
+   its voice, and changing a line's speaker makes it a retake.
+   After purchase, a word the `pronounce` map names that the take did not say
    refuses it: re-buy with `--retake <take> --retake-reason "<what was wrong>"`.
 3. **Plan before you render.** `urdido build video.toml --language <l> --plan` stops
    at the timeline; read the plan (`<name>.<l>.plan.json`) before a long encode.

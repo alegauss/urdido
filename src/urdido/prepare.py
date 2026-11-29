@@ -36,6 +36,44 @@ def voice(root, lines_file, language, service, *, keys=None, spend=False, retake
     return providers.voice_lines(root, str(lines_file), language, service, keys=keys or None, spend=spend, **extra)
 
 
+def grouped(takes, selected, language, out) -> list[dict]:
+    """UR80: the selected lines as one voice.lines payload per speaker, each with its
+    speaker's voice, model and delivery (the script's, for lines no speaker reads)."""
+    from urdido.narration import DELIVERY
+
+    groups: dict[str, dict] = {}
+    for name in selected:
+        said_by = takes.voice_of(name)
+        key = json.dumps(said_by, sort_keys=True)
+        group = groups.setdefault(key, {
+            "voice": said_by["voice"], "model": said_by["model"], "out": out, "lines": [],
+            **{k: said_by[k] for k in DELIVERY if said_by[k] is not None},
+        })
+        group["lines"].append({"key": name, "locale": language,
+                               "text": takes.spoken(language, takes.lines[name][language])})
+    return list(groups.values())
+
+
+def merged(answers: list[dict]) -> dict:
+    """voice.lines' answers for each speaker's lines, read as one."""
+    if len(answers) == 1:
+        return answers[0]
+    out: dict = {"spent": any(a.get("spent") for a in answers)}
+    for key in ("voice", "current", "adoptable", "voiced", "not_voiced"):
+        rows = [row for a in answers for row in a.get(key, [])]
+        if rows or any(key in a for a in answers):
+            out[key] = rows
+    units = [a.get("unit") for a in answers if a.get("unit")]
+    out["unit"] = units[0] if units else None
+    left = [a["left"] for a in answers if a.get("left") is not None]
+    out["left"] = min(left) if left else None
+    out["price"] = sum(a.get("price") or 0 for a in answers)
+    stopped = [a["stopped_by"] for a in answers if a.get("stopped_by")]
+    if stopped:
+        out["stopped_by"] = "; ".join(stopped)
+    return out
+
+
 def suggestions(words, phrase):
     """Actual transcript spans for human review; none is accepted as an anchor."""
     target = keywords.fold(phrase)
@@ -129,18 +167,20 @@ def prepare(args, retake=(), reason=None):
     if not folder.is_relative_to(root):
         raise ValueError("the narration folder must stay inside the Polyweave project root")
     inputs = {script_file: file_hash(script_file), config_file: file_hash(config_file)}
-    payload = {"voice": script["voice"], "model": script["model"],
-               "out": folder.relative_to(root).as_posix() + "/{locale}/{key}.mp3",
-               "lines": [{"key": name, "locale": args.language, "text": takes.spoken(args.language, takes.lines[name][args.language])}
-                         for name in selected],
-               **{key: script[key] for key in ("stability", "similarity", "style", "speed") if key in script}}
-    identity = hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+    payloads = grouped(takes, selected, args.language,
+                       folder.relative_to(root).as_posix() + "/{locale}/{key}.mp3")
+    identity = hashlib.sha256(json.dumps(payloads, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
     work = providers.work_dir(root, "prepare", identity)
     work.mkdir(parents=True, exist_ok=True)
-    lines_file = work / "lines.json"
-    lines_file.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     retake = [name for name in retake if name in selected]
-    quote = voice(root, lines_file, args.language, service, retake=retake, reason=reason)
+    answers = []
+    for n, payload in enumerate(payloads):
+        lines_file = work / ("lines.json" if n == 0 else f"lines-{n}.json")
+        lines_file.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        mine = {line["key"] for line in payload["lines"]}
+        answers.append(voice(root, lines_file, args.language, service,
+                             retake=[name for name in retake if name in mine], reason=reason))
+    quote = merged(answers)
     if quote.get("spent"):
         raise RuntimeError("voice.lines reported spending during a dry plan")
     for row in [*quote.get("voice", []), *quote.get("current", []), *quote.get("adoptable", [])]:
@@ -171,6 +211,7 @@ def prepare(args, retake=(), reason=None):
               "estimated_spent": 0.0, "status": "planned", "aliases": aliases,
               "speech_review": [],
               "reused_existing_takes": sorted(unchanged),
+              "read_by": {name: takes.speaker_of(name) for name in selected if takes.speaker_of(name)},
               "inputs": [{"file": str(path), "sha256": sha} for path, sha in inputs.items()]}
 
     def verify_inputs():
@@ -227,12 +268,19 @@ def prepare(args, retake=(), reason=None):
                 acquired = True
             verify_inputs()
             if keys:
-                purchase_file = work / "authorized-lines.json"
-                purchase_file.write_text(json.dumps({**payload, "lines": [line for line in payload["lines"] if line["key"] in keys]},
-                                                   ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                # UR80: one purchase per speaker, each in its own voice and delivery.
+                bought = []
+                for n, payload in enumerate(payloads):
+                    mine = [line["key"] for line in payload["lines"] if line["key"] in keys]
+                    if not mine:
+                        continue
+                    purchase_file = work / ("authorized-lines.json" if n == 0 else f"authorized-lines-{n}.json")
+                    purchase_file.write_text(json.dumps({**payload, "lines": [line for line in payload["lines"] if line["key"] in mine]},
+                                                       ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                    bought.append(voice(root, purchase_file, args.language, service, keys=mine, spend=True,
+                                        retake=[name for name in mine if name in retake], reason=reason))
+                answer = merged(bought)
                 again = [name for name in keys if name in retake]
-                answer = voice(root, purchase_file, args.language, service, keys=keys, spend=True,
-                               retake=again, reason=reason)
                 report["executed"].append({"stage": "voice", "answer": answer})
                 for name in again:
                     words_aside(root, Path(takes.take_file(args.language, name)))

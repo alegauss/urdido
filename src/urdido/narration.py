@@ -72,7 +72,17 @@ def stretched(source: str, tempo: float) -> str:
     return out
 
 
+#: The delivery settings a speaker (or the script) may set, and the provider's names.
+DELIVERY = {"stability": "stability", "similarity": "similarity_boost", "style": "style",
+            "speed": "speed"}
+
+
 class Takes:
+    """A script's takes. A line is read by the script's `voice` and `model`, or by the
+    speaker `read_by` names for it (UR80): `"speakers": {"tuki": {"voice": ..., "model":
+    ..., "style": ...}}`, `"read_by": {"chapter-2-result": "tuki"}`. A speaker's keys
+    fall back to the script's, and a take is current only in its own line's voice."""
+
     def __init__(self, script: Mapping, folder: str, tempo: float = 1.0):
         self.script = script
         self.folder = folder
@@ -84,6 +94,26 @@ class Takes:
             self.lines[f"chapter-{n}"] = chapter["card"]
             self.lines[f"chapter-{n}-result"] = chapter["result"]
         self.lines["outro"] = script["outro"]
+        speakers = script.get("speakers") or {}
+        for line, who in (script.get("read_by") or {}).items():
+            if line not in self.lines:
+                raise ValueError(f"read_by names {line}, which the script has no line for")
+            if who not in speakers:
+                raise ValueError(
+                    f"read_by gives {line} to {who}, whom speakers does not declare "
+                    f"({', '.join(speakers) or 'none'})"
+                )
+
+    def speaker_of(self, name: str) -> str | None:
+        """Who reads a line: the speaker `read_by` names, or None for the script's voice."""
+        return (self.script.get("read_by") or {}).get(name)
+
+    def voice_of(self, name: str) -> dict:
+        """The voice, model and delivery a line is read with: its speaker's, each key
+        falling back to the script's."""
+        own = (self.script.get("speakers") or {}).get(self.speaker_of(name)) or {}
+        keys = ("voice", "model", *DELIVERY)
+        return {key: own.get(key, self.script.get(key)) for key in keys}
 
     def spoken(self, language: str | None, text: str) -> str:
         """What the voice says: each word of `pronounce` spelled as it sounds."""
@@ -119,14 +149,14 @@ class Takes:
 
             if recorded_hash != file_hash(file):
                 return False
-        settings = {"stability": "stability", "similarity": "similarity_boost", "style": "style", "speed": "speed"}
-        for key, field in settings.items():
-            if self.script.get(key) is not None and (prov.get("details") or {}).get("delivery", {}).get(field) != float(self.script[key]):
+        said_by = self.voice_of(os.path.splitext(os.path.basename(file))[0])
+        for key, field in DELIVERY.items():
+            if said_by[key] is not None and (prov.get("details") or {}).get("delivery", {}).get(field) != float(said_by[key]):
                 return False
         return (
             str(prov.get("prompt", "")).strip() == self.spoken(language, text).strip()
-            and (prov.get("details") or {}).get("voice") == self.script["voice"]
-            and (prov.get("engine") or {}).get("model") == self.script["model"]
+            and (prov.get("details") or {}).get("voice") == said_by["voice"]
+            and (prov.get("engine") or {}).get("model") == said_by["model"]
         )
 
     def takes(self, name: str, languages: list[str], current_language=None) -> list[Take]:

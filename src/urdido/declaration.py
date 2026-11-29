@@ -469,6 +469,22 @@ SCRIPT = table(
         "similarity": ANY,
         "style": ANY,
         "speed": ANY,
+        # UR80: the voices that read the script, and which line each one reads.
+        "speakers": mapping(
+            table(
+                {
+                    "voice": TEXT,
+                    "model": TEXT,
+                    "stability": NUMBER,
+                    "similarity": NUMBER,
+                    "style": NUMBER,
+                    "speed": NUMBER,
+                    "name": TEXT,
+                },
+                required=("voice",),
+            )
+        ),
+        "read_by": mapping(TEXT),
     },
     required=("intro", "chapters", "outro"),
 )
