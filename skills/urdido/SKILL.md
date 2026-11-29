@@ -47,6 +47,9 @@ kinds of video and `checks.md` for what refuses.
    closing words, which stop where it starts; a scenes, illustrated or chaptered full
    cut gains that many seconds on the cards' backdrop, with no words, after its last
    card.
+   `urdido upload video.toml --language <l>` lists what it would send to YouTube (the
+   cut, thumbnail, each caption track, the playlist) and the quota it spends; it sends
+   only with `--execute`, once per cut, the OAuth folder outside the repository.
 6. **Read the curve.** `urdido retention <Studio CSV> --captions <cut.srt> --plan
    <plan.json>` names each drop with the sentence heard. For a variant (`[video] base`,
    with `[video] published` its URL), add `--video video.toml --out <report.json>`, and

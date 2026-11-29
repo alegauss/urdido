@@ -32,6 +32,8 @@ narration = ["requests>=2.32"]
 polyweave = ["polyweave-gamekit"]
 # A Short's background is drawn with Pillow.
 shorts = ["pillow>=10"]
+# `urdido upload` sends a cut to YouTube through its Data API, with an OAuth flow.
+youtube = ["google-api-python-client>=2.100", "google-auth-oauthlib>=1.2"]
 test = ["pytest>=8", "pillow>=10", "ruff>=0.6"]
 
 [project.scripts]

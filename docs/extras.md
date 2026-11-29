@@ -9,6 +9,7 @@ that needs a missing one stops with the `pip install` that fixes it.
 | `narration` | `pip install urdido[narration]` | Buying takes and transcribing their word times | An ElevenLabs key in `ELEVENLABS_API_KEY` |
 | `polyweave` | `pip install urdido[polyweave]` | Voice takes, stock footage, web capture, Shorts safe areas and measured bounds | A `polyweave.toml` in the project, with its services and prices |
 | `shorts` | `pip install urdido[shorts]` | The background of `urdido shorts` | |
+| `youtube` | `pip install urdido[youtube]` | `urdido upload --execute`: the cut, thumbnail, captions and playlist sent to YouTube | An OAuth client (`client_secret.json`) in a folder outside the repository, named by `[upload] credentials` |
 
 Every build also needs **ffmpeg** and **ffprobe** on the PATH. Some steps need a
 program rather than a package, and say so by name when it is missing:

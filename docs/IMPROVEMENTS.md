@@ -228,27 +228,6 @@ pose by a cue in the script (or a rule: pointing when a card enters), and hidden
 lines it does not read. A later step may take layered art (blinking, visemes), as
 jogarei's own deferred JO185 describes; the sprite version comes first.
 
-### §UR79 Upload a cut to YouTube with its captions
-
-Jogarei uploads its own videos: site/scripts/tv-upload.mjs sends each program's video,
-title, description, thumbnail and playlist through the YouTube Data API, as private,
-unlisted or public by a settings file. tv-update.mjs keeps a queue, uploads at most
-three a run (each upload spends 1600 of the 10 000 daily units) and drops a video after
-three failures. No caption track is sent; jogarei's JO202 adds an SRT built from the
-voice's word times.
-
-urdido writes everything an upload needs (the MP4, the thumbnail checked against its
-title, the description with chapters, the SRT and VTT) and stops there: `publish` writes
-the transcript where it is published, and the upload is done by hand in Studio or by
-each adopter's own script.
-
-What urdido needs: `urdido upload video.toml`, which sends the cut, title, description,
-thumbnail and the caption tracks of each language (captions.insert, 400 units each) with
-the privacy and playlist declared, records the video id beside the build, refuses a
-second upload of the same cut, and plans the run against the day's quota. The OAuth
-client and token stay outside the repository, in a folder the user names. The Google
-client is an extra (`urdido[youtube]`), refused by name through `urdido.extras.require`.
-
 ### §UR80 Several narrators in one script
 
 Jogarei TV (jogarei, site/scripts/tv-voice.mjs) has two hosts with their own voices:

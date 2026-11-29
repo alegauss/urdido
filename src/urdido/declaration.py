@@ -177,6 +177,15 @@ SCHEMA = table(
                 "text": ANY,
             }
         ),
+        "upload": table(
+            {
+                "privacy": TEXT,
+                "playlist": TEXT,
+                "title": ANY,
+                "credentials": TEXT,
+                "quota": NUMBER,
+            }
+        ),
         "presenter": table(
             {
                 "sprites": TEXT,
@@ -791,6 +800,7 @@ PURPOSE = {
     "endscreen": "The video the end screen points at, its seconds, up to two cards.",
     "text_checks": "Encoding, glyph and layout checks over the text a video draws.",
     "mark": "A brand mark in a corner through the whole video.",
+    "upload": "How `urdido upload` sends a cut to YouTube: privacy, playlist, OAuth.",
     "presenter": "A drawn presenter whose mouth moves with the narration's loudness.",
     "anchors": "Named moments a scene can be timed against.",
     "qa": "How the final verification treats a flash.",

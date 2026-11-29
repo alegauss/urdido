@@ -33,6 +33,7 @@ COMMANDS = {
     "export": ("urdido.export.resolve", "hand the timeline to DaVinci Resolve"),
     "retention": ("urdido.retention", "read where a published video's viewers leave"),
     "funnel": ("urdido.funnel", "name the first broken link of each video's funnel"),
+    "upload": ("urdido.upload", "send a built cut to YouTube with its captions"),
     "publish": (
         "urdido.publish.__main__",
         "write the transcript where it is published",

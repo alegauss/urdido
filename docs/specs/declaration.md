@@ -191,6 +191,16 @@ A brand mark in a corner through the whole video.
 - `background`: a string
 - `text`: a string
 
+## [upload]
+
+How `urdido upload` sends a cut to YouTube: privacy, playlist, OAuth.
+
+- `privacy`: a string
+- `playlist`: a string
+- `title`
+- `credentials`: a string
+- `quota`: a number
+
 ## [presenter]
 
 A drawn presenter whose mouth moves with the narration's loudness.

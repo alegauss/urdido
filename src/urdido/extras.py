@@ -14,6 +14,13 @@ EXTRAS: dict[str, tuple[str, ...]] = {
     "narration": ("requests",),
     "polyweave": ("polyweave",),
     "shorts": ("PIL",),
+    # UR79: `urdido upload`'s client for the YouTube Data API and its OAuth flow.
+    "youtube": (
+        "googleapiclient.discovery",
+        "googleapiclient.http",
+        "google_auth_oauthlib.flow",
+        "google.oauth2.credentials",
+    ),
 }
 
 
