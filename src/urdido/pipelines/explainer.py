@@ -329,7 +329,7 @@ class Explainer(Finishing):
         )
         from urdido import endscreen
 
-        shown = endscreen.planned(self.decl, self.language, made["length"])
+        shown = endscreen.planned(self.decl, self.language, made["length"], self.path)
         if shown:
             made["endscreen"] = shown
         self.refuse_uncredited(made, source)

@@ -239,24 +239,6 @@ into sentence takes placed with a declared breath between them, and record both 
 take's provenance so a changed direction is a retake. Lines are grouped for
 `voice.lines` the way UR80 groups them by speaker, hence that dep.
 
-### §UR85 Cards placed before a retention drop
-
-Found while shipping UR3 (2026-11-29). `[endscreen] cards` takes each card's `at` in
-seconds typed by hand, and the rule it keeps is that a card goes just before a drop on
-the retention curve, never on a peak. `urdido retention` (UR69) already reads a
-published video's Studio curve against its cut and names each drop with the sentence
-heard there, so the person setting the cards reads one report and copies a second into
-another file.
-
-Let a card name a drop instead of a second: `at = "drop:1"` (the largest drop in the
-retention report beside the cut) or a second as today. The build reads the report
-`urdido retention` wrote for that video and language, places the card a few seconds
-before the drop's start, and refuses a card whose report is missing or older than the
-cut. A new video, with no curve yet, keeps typed seconds.
-
-Tests: a report with two drops and two cards, a missing report refused by name, a report
-of an older cut refused, a drop that falls inside the end screen refused as today.
-
 ### §UR86 Cards without words
 
 Found while shipping UR65 (2026-11-29). `languages.cards` checks each declared language

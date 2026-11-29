@@ -146,6 +146,69 @@ def test_a_card_under_the_end_screen_or_a_cut_shorter_than_it_is_refused():
         endscreen.plan({"next": "x"}, "en", 12.0, 20.0, True)
 
 
+REPORT = {
+    "length": 230.0,
+    "cliffs": [
+        {"at": 40.0, "points": 1.2},
+        {"at": 95.0, "points": 4.5},
+        {"at": 150.0, "points": 2.0},
+    ],
+}
+
+
+def test_a_card_stands_before_the_drop_it_names():
+    shown = {
+        "next": "https://youtu.be/n",
+        "cards": [
+            {"at": "drop:1", "url": "https://youtu.be/a"},
+            {"at": "drop:2", "url": "https://youtu.be/b"},
+        ],
+    }
+    planned = endscreen.plan(shown, "en", 230.0, 20.0, True, REPORT)
+    assert [(c["at"], c["drop"]) for c in planned["cards"]] == [
+        (92.0, "drop:1"),
+        (147.0, "drop:2"),
+    ]
+
+
+def test_a_drop_card_without_its_report_or_of_another_cut_is_refused():
+    shown = {"next": "x", "cards": [{"at": "drop:1", "url": "u"}]}
+    with pytest.raises(ValueError, match="reads \\[endscreen\\] retention"):
+        endscreen.plan(shown, "en", 230.0, 20.0, True)
+    with pytest.raises(ValueError, match="report is of a 230.0 s cut"):
+        endscreen.plan(shown, "en", 200.0, 20.0, True, REPORT)
+    with pytest.raises(ValueError, match="has 3 drops, no drop:4"):
+        endscreen.plan(
+            {**shown, "cards": [{"at": "drop:4", "url": "u"}]},
+            "en",
+            230.0,
+            20.0,
+            True,
+            REPORT,
+        )
+
+
+def test_the_report_is_read_from_the_declaration(tmp_path):
+    report = tmp_path / "promo.en.json"
+    report.write_text(json.dumps(REPORT), encoding="utf-8")
+    decl = {
+        "endscreen": {
+            "next": "x",
+            "retention": {"en": "promo.en.json"},
+            "cards": [{"at": "drop:1", "url": "u"}],
+        }
+    }
+    planned = endscreen.planned(decl, "en", 230.0, lambda p: tmp_path / p)
+    assert planned["cards"][0]["at"] == 92.0
+    with pytest.raises(Exception, match="no retention report at"):
+        endscreen.planned(
+            {"endscreen": {**decl["endscreen"], "retention": "x.json"}},
+            "en",
+            230.0,
+            lambda p: tmp_path / p,
+        )
+
+
 def test_a_title_table_without_the_language_is_refused():
     with pytest.raises(ValueError, match="title has no pt-BR entry"):
         endscreen.plan(

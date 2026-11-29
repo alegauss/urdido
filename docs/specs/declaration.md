@@ -168,6 +168,7 @@ The video the end screen points at, its seconds, up to two cards.
 - `title`
 - `seconds`: a number, 20.0 if absent
 - `subscribe`: a boolean, true if absent
+- `retention`
 - `cards`: `at` (required), `url` (required), `title`
 
 ## [text_checks]

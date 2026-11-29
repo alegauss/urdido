@@ -166,9 +166,12 @@ SCHEMA = table(
                 "title": ANY,
                 "seconds": ANY,
                 "subscribe": ANY,
+                # UR85: the report urdido retention --out kept, one or by language.
+                "retention": ANY,
                 "cards": array(
                     table(
-                        {"at": NUMBER, "url": TEXT, "title": ANY},
+                        # A second, or "drop:<n>": before the report's n-th drop.
+                        {"at": ANY, "url": TEXT, "title": ANY},
                         required=("at", "url"),
                     )
                 ),

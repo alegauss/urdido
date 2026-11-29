@@ -162,7 +162,9 @@ class Scenes(Finishing):
         video.endscreen = endscreen.seconds_of(self.decl)
         timeline = video.compose(render=not self.args.plan)
         self.write_plan(self.name, plan_of(timeline))
-        shown = endscreen.planned(self.decl, self.language, plan_of(timeline)["total"])
+        shown = endscreen.planned(
+            self.decl, self.language, plan_of(timeline)["total"], self.path
+        )
         highlights = []
         if self.decl.get("highlights"):
             from urdido.keywords import aliases as declared_aliases

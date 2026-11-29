@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 
 #: YouTube's bounds: an end screen covers 5 to 20 s, and a video takes up to 5 cards,
@@ -93,13 +94,51 @@ def stamp(seconds: float) -> str:
     return f"{whole // 60}:{whole % 60:02}"
 
 
+#: Seconds a card stands before the drop it is placed against (UR85).
+BEFORE_DROP = 3.0
+_DROP = re.compile(r"^drop:(\d+)$")
+
+
+def card_second(at, report: dict | None, length: float) -> float:
+    """A card's second: a typed one, or `drop:N`, read off the retention report kept
+    for this cut (UR85): `BEFORE_DROP` seconds before its N-th largest drop."""
+    if not isinstance(at, str):
+        return float(at)
+    found = _DROP.match(at)
+    if not found:
+        raise ValueError(f"endscreen: a card's at is a second or drop:<n>, not {at!r}")
+    if report is None:
+        raise ValueError(
+            f"endscreen: a card at {at} reads [endscreen] retention, the report "
+            "urdido retention --out kept for this cut"
+        )
+    if abs(float(report.get("length", 0)) - length) > 0.5:
+        raise ValueError(
+            f"endscreen: the retention report is of a {report.get('length')} s cut, "
+            f"this one is {length:.1f} s; read the curve of this cut again"
+        )
+    n = int(found.group(1))
+    drops = sorted(report.get("cliffs") or [], key=lambda c: -c["points"])
+    if not 1 <= n <= len(drops):
+        raise ValueError(
+            f"endscreen: the retention report has {len(drops)} drops, no {at}"
+        )
+    return max(0.0, float(drops[n - 1]["at"]) - BEFORE_DROP)
+
+
 def plan(
-    shown: dict, language: str, length: float, seconds: float, subscribe: bool
+    shown: dict,
+    language: str,
+    length: float,
+    seconds: float,
+    subscribe: bool,
+    report: dict | None = None,
 ) -> dict:
     """Where the end screen and each card go in a cut of `length` seconds.
 
     A cut shorter than its end screen, and a card the end screen would cover, are
-    refused: Studio shows no card during an end screen."""
+    refused: Studio shows no card during an end screen. A card at `drop:N` is read off
+    the retention `report` (UR85)."""
     starts = length - seconds
     if starts <= 0:
         raise ValueError(
@@ -108,15 +147,17 @@ def plan(
         )
     cards = []
     for card in shown.get("cards") or []:
-        if card["at"] >= starts:
+        at = card_second(card["at"], report, length)
+        if at >= starts:
             raise ValueError(
-                f"endscreen: a card at {card['at']:g} s falls in the end screen, "
+                f"endscreen: a card at {at:g} s falls in the end screen, "
                 f"which starts at {starts:.1f} s ({stamp(starts)}); move it before"
             )
         cards.append(
             {
-                "at": card["at"],
-                "stamp": stamp(card["at"]),
+                "at": at,
+                **({"drop": card["at"]} if isinstance(card["at"], str) else {}),
+                "stamp": stamp(at),
                 "url": card["url"],
                 "title": in_language(card.get("title", ""), language, "card title"),
             }
@@ -143,7 +184,22 @@ def seconds_of(decl: dict) -> float:
     )
 
 
-def planned(decl: dict, language: str, length: float) -> dict | None:
+def report_of(shown: dict, language: str, resolve) -> dict | None:
+    """The retention report `[endscreen] retention` names for this language, or None;
+    one it names that is not there is refused by name (UR85)."""
+    declared = in_language(shown.get("retention"), language, "retention")
+    if not declared:
+        return None
+    file = Path(resolve(declared)) if resolve else Path(declared)
+    if not file.is_file():
+        raise ValueError(
+            f"endscreen: no retention report at {file}; "
+            "urdido retention --out writes it"
+        )
+    return json.loads(file.read_text(encoding="utf-8"))
+
+
+def planned(decl: dict, language: str, length: float, resolve=None) -> dict | None:
     """The declared end screen planned in a cut of `length` s (None where none is
     declared); a card it covers, or a cut too short for it, is refused by name."""
     if not decl.get("endscreen"):
@@ -158,6 +214,7 @@ def planned(decl: dict, language: str, length: float) -> dict | None:
             length,
             seconds_of(decl),
             setting(decl, "endscreen", "subscribe"),
+            report_of(decl["endscreen"], language, resolve),
         )
     except ValueError as refused:
         raise Refused(str(refused)) from None

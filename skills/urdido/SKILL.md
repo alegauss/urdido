@@ -49,7 +49,8 @@ kinds of video and `checks.md` for what refuses.
    A `[shorts]` table declares one cutter: `declaration` alone (the scenes selection,
    `--cut short:<c>`) or the `urdido shorts` keys, never both. A video that declares
    `[endscreen]` (`next`, the video that continues the subject; `seconds`, 5 to 20; up
-   to two `cards` at a second) gets `<name>.<l>.endscreen.json` beside the description,
+   to two `cards` at a second, or at `"drop:1"` before the largest drop of the report
+   `[endscreen] retention` names) gets `<name>.<l>.endscreen.json` beside the description,
    for Studio. An explainer's `[source] end` must hold the end screen, plus 2 s for the
    closing words, which stop where it starts; a scenes, illustrated or chaptered full
    cut gains that many seconds on the cards' backdrop, with no words, after its last

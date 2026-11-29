@@ -169,7 +169,7 @@ class Chaptered(Finishing):
         builder = video.compose()
         plan_file = self.write_plan(self.name, plan_of(builder.timeline))
         shown = endscreen.planned(
-            self.decl, self.language, plan_of(builder.timeline)["total"]
+            self.decl, self.language, plan_of(builder.timeline)["total"], self.path
         )
         if self.args.plan:
             print(f"{plan_file}: the timeline, nothing encoded past it")
