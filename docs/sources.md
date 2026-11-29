@@ -12,6 +12,12 @@ start second, and optionally a fixed `dur`, a `speed` and a crop `box`. Shots wi
 (`footage` defaults to `footage`), or from a film of your own named `<kind>:<scene>`,
 read from `<footage>/<kind>/<scene>.webm`.
 
+A shot's start can be `"auto"`: the first stretch it needs past the clip's black lead-in,
+logos and still cards. `urdido footage <file>` measures a clip's shot cuts, black and
+still stretches in one pass and keeps them beside it as `<file>.index.json`, keyed by
+the file's hash; `"auto"` reads that index, so a clip is measured again only when it
+changes.
+
 A `terminal:<scene>` film is made from the declaration. `[terminal.scenes.<scene>]
 commands` lists what to type. `urdido terminal video.toml` runs each command for real
 in a cleared folder and keeps what it printed (`[terminal] keep` trims a long output

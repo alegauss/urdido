@@ -3,14 +3,14 @@
 A store trailer opens on black, a rating card or a studio's logo before its footage. A
 shot whose `at` is `"auto"` asks for the first stretch of the length it needs that
 crosses no black interval and no frozen picture (a logo or a card held still), read by
-ffmpeg's `blackdetect` and `freezedetect`. The second it chose is written in the plan,
+ffmpeg's `blackdetect` and `freezedetect` and kept in the file's index
+(`urdido.footage`). The second it chose is written in the plan,
 so a person reading `--plan` sees it and can type another.
 """
 
 from __future__ import annotations
 
 import re
-import subprocess
 
 from urdido.errors import Refused
 
@@ -52,35 +52,16 @@ def first_clean(
     return None
 
 
-def measured(file: str) -> str:
-    """ffmpeg's black and freeze report over a whole file."""
-    done = subprocess.run(
-        [
-            "ffmpeg",
-            "-hide_banner",
-            "-nostats",
-            "-i",
-            file,
-            "-vf",
-            f"{BLACK},{FROZEN}",
-            "-an",
-            "-f",
-            "null",
-            "-",
-        ],
-        stdin=subprocess.DEVNULL,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
-    return done.stderr
-
-
 def window(file: str, need: float, length: float, log: str | None = None) -> float:
     """The second a shot of `need` source seconds starts at in `file`, past its black
-    lead-in, logos and still cards; refused by name when no such stretch exists."""
-    bad = intervals(measured(file) if log is None else log)
+    lead-in, logos and still cards; refused by name when no such stretch exists. The
+    spans come from the file's index (UR93), measured once per version of the file."""
+    if log is None:
+        from urdido.footage import bad as spans
+
+        bad = spans(file)
+    else:
+        bad = intervals(log)
     start = first_clean(bad, need, length)
     if start is None:
         raise Refused(

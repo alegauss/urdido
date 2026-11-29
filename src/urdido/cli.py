@@ -28,6 +28,7 @@ COMMANDS = {
     "page": ("urdido.page", "film a page with its quoted sentences highlighted"),
     "claims": ("urdido.claims", "inspect, report and review the narration's claims"),
     "library": ("urdido.library", "import and review footage candidates"),
+    "footage": ("urdido.footage", "index a footage file's shots, black and stills"),
     "storyboard": ("urdido.storyboard", "edit a storyboard's beats"),
     "expand": ("urdido.expand", "expand a series template over a data file of items"),
     "instance": ("urdido.instances", "start and stop a product instance"),
