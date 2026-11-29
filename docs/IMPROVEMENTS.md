@@ -182,35 +182,6 @@ urdido.
 4. Write the credit line from the service and engine each take records.
 5. Refuse a build for a commercial channel when any take came from a non-commercial engine. VoiceStudio's default engine, OmniVoice, has CC-BY-NC weights; VoxCPM2 is Apache-2.0.
 
-### §UR76 Shorts from an outside video
-
-Reported from Jogarei (japode/jogarei, JO141, 2026-11-25). Jogarei TV renders each
-program as a 1920x1080 MP4 with its own tool: cards, trailer cuts, voice and music
-mixed, one chapter per game. The task was one vertical Short per game, and its design
-said to try `urdido shorts` first. It could not, and wrote its own ffmpeg reframe.
-
-The gap is wider than an outside MP4. `urdido shorts` reads a plan, the picture without
-titles and a mix WAV (`shorts.py`), and the plan must have the explainer's shape
-(`segments`, `shots`, `length`). So it only runs after an explainer build; a scenes or
-chaptered video has its own cutter (UR48). `docs/specs/declaration.md` lists `plan`,
-`picture`, `mix` and `cut` by name only, and the schema types them as any value
-(`declaration.py`).
-
-The bounds are already separable: the title, hashtag and length rules (`check`), the
-encoded-file limits (`bounds`, `measures`: under 60 s, loudness within 1 LU, true peak
-under -1 dBTP, a frozen end of at most 0.5 s) and the captions' safe area.
-
-What urdido should offer:
-
-- an input contract a video plus a word-timed transcript satisfies, with segments
-  (start, length, title, description), standing in for plan, picture and mix;
-- the bounds as a command of their own on any MP4;
-- value shapes for every `[shorts]` key in the schema, so the generated reference
-  documents them.
-
-Tests: a source with its own mixed audio, one already vertical, one over 60 s, a missing
-transcript, and the explainer path unchanged.
-
 ### §UR77 Shots from a trailer URL, with an automatic window and a credit
 
 Jogarei TV airs third-party game trailers: each program shows eight to ten Steam

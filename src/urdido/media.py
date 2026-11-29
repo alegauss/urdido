@@ -119,6 +119,22 @@ def seconds(file: str) -> float:
     return float(out.stdout.strip())
 
 
+def size(file: str) -> tuple[int, int]:
+    """A video's first picture stream, width by height."""
+    out = subprocess.run(
+        [
+            "ffprobe", "-v", "error", "-select_streams", "v:0",
+            "-show_entries", "stream=width,height", "-of", "csv=p=0:s=x", file,
+        ],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    width, height = out.stdout.strip().split("x")[:2]
+    return int(width), int(height)
+
+
 _REPORT = re.compile(r"\{[^{}]*\"input_i\"[^{}]*\}")
 
 

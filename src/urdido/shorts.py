@@ -52,6 +52,24 @@ What every Short keeps (`[shorts.rules]` moves a number, never drops a rule):
 - the sound normalised to `loudness` LUFS under a true peak of `true_peak` dBTP;
 - a title of 60 characters at most, 3 to 5 hashtags, 20 to 55 s, opening on a number.
 
+A video urdido did not build is cut the same way (UR76): `video` names the MP4, its
+picture and its mixed sound, `transcript` its word times (`{text, start, end}` in the
+video's seconds), and each `[[shorts.cut]]` gives a `start` and `length` in place of
+`takes`. A vertical source is refused: it is a Short already, for `--measure`.
+
+    [shorts]
+    video = "programa-12.mp4"
+    transcript = "programa-12.words.json"
+    out = "shorts/programa-12-{n}-{language}"
+
+    [[shorts.cut]]
+    n = 1
+    start = 42.0
+    length = 38.0
+    hook = ["Um jogo de corrida", "por R$ 9,90"]
+    title = "R$ 9,90 por um jogo de corrida #shorts"
+    text = "O preço caiu esta semana."
+
 A title, hashtag count or length past those bounds is refused; a hook with no number
 and a length outside 20-55 s but under a minute are advised. Where the provider runs,
 the burned .ass is held to `video.safe_area`'s youtube-shorts bounds before encoding,
@@ -137,6 +155,9 @@ class Cut:
     hook: tuple[str, str]
     title: str
     text: str
+    # UR76: a Short of an outside video is a stretch of it, not a list of takes.
+    start: float | None = None
+    length: float | None = None
 
 
 @dataclass
@@ -201,8 +222,11 @@ def look_of(spec: dict) -> Look:
 def cuts_of(spec: list) -> list[Cut]:
     cuts = []
     for row in spec:
-        needed = ("n", "takes", "hook", "title", "text")
+        needed = ("n", "hook", "title", "text")
         missing = [name for name in needed if name not in row]
+        stretch = "start" in row and "length" in row
+        if "takes" not in row and not stretch:
+            missing.append("takes (or start and length, for an outside video)")
         if missing:
             raise ValueError(f"shorts: a [[shorts.cut]] needs {', '.join(missing)}")
         hook = row["hook"]
@@ -215,8 +239,19 @@ def cuts_of(spec: list) -> list[Cut]:
                 f"shorts: short {row['n']}'s hook is two lines, the lead and the key"
             )
         hooked = (hook[0], hook[1])
+        n = int(row["n"])
+        if stretch and "takes" not in row:
+            start, length = float(row["start"]), float(row["length"])
+            if start < 0 or length <= 0:
+                raise ValueError(f"shorts: short {n}'s start and length are seconds")
+            cuts.append(
+                Cut(
+                    n, (f"short-{n}",), hooked, row["title"], row["text"], start, length
+                )
+            )
+            continue
         takes = tuple(row["takes"])
-        cuts.append(Cut(int(row["n"]), takes, hooked, row["title"], row["text"]))
+        cuts.append(Cut(n, takes, hooked, row["title"], row["text"]))
     numbers = [cut.n for cut in cuts]
     if len(set(numbers)) != len(numbers):
         raise ValueError("shorts: two [[shorts.cut]] share a number")
@@ -604,7 +639,10 @@ def declared(declaration: Path) -> Declared:
             "`urdido build --cut short:<c>` cuts; urdido shorts reads plan, picture, "
             "mix, words, out, tags and [[shorts.cut]]"
         )
-    needed = ("plan", "picture", "mix", "words", "out", "tags", "cut")
+    if "video" in spec:
+        needed = ("video", "transcript", "out", "tags", "cut")
+    else:
+        needed = ("plan", "picture", "mix", "words", "out", "tags", "cut")
     missing = [key for key in needed if key not in spec]
     if missing:
         raise ValueError(f"shorts: [shorts] needs {', '.join(missing)}")
@@ -615,6 +653,75 @@ def declared(declaration: Path) -> Declared:
         look_of(spec.get("look", {})),
         cuts_of(spec["cut"]),
     )
+
+
+def outside(d: Declared) -> bool:
+    """UR76: Shorts cut from a video urdido did not build (`[shorts] video`)."""
+    return "video" in d.spec
+
+
+def transcript_of(d: Declared) -> list[dict]:
+    """The outside video's word times: `{"words": [...]}` or a list of
+    `{text, start, end}`, in the video's seconds."""
+    from urdido.keywords import validate_words
+    from urdido.sources.model import RecordingRefused
+
+    file = d.path("transcript")
+    if not file.is_file():
+        raise ValueError(
+            f"shorts: no transcript at {file}; the captions are timed from the words "
+            "the video says (a {text, start, end} list)"
+        )
+    data = json.loads(file.read_text(encoding="utf-8-sig"))
+    words = data.get("words") if isinstance(data, dict) else data
+    try:
+        return validate_words(words, file.name)
+    except RecordingRefused as refused:
+        raise ValueError(f"shorts: {refused}") from None
+
+
+def outside_plan(d: Declared) -> dict:
+    """The plan an outside video stands in for: one segment per declared stretch,
+    spoken from its start to its end, no shots to punch in or credit."""
+    video = d.path("video")
+    if not video.is_file():
+        raise ValueError(f"shorts: no video at {video}")
+    width, height = media.size(str(video))
+    if height > width:
+        raise ValueError(
+            f"shorts: {video.name} is already vertical; hold it to the bounds with "
+            "urdido shorts --measure instead of cutting it again"
+        )
+    length = media.seconds(str(video))
+    segments = []
+    for cut in d.cuts:
+        if cut.start is None:
+            raise ValueError(f"shorts: short {cut.n} of an outside video needs start")
+        if cut.start + cut.length > length + 1e-6:
+            raise ValueError(
+                f"shorts: short {cut.n} runs to {cut.start + cut.length:.1f} s, "
+                f"past the video's {length:.1f} s"
+            )
+        segments.append(
+            {
+                "take": cut.takes[0],
+                "start": cut.start,
+                "voice_at": cut.start,
+                "voice": cut.length,
+            }
+        )
+    return {"segments": segments, "shots": [], "callouts": [], "length": length}
+
+
+def outside_words(cut: Cut, transcript: list[dict]) -> dict[str, list[dict]]:
+    """The transcript's words inside a stretch, in seconds from its start."""
+    end = cut.start + cut.length
+    inside = [
+        {**w, "start": w["start"] - cut.start, "end": w["end"] - cut.start}
+        for w in transcript
+        if w["start"] >= cut.start and w["end"] <= end
+    ]
+    return {cut.takes[0]: inside}
 
 
 def pointer_of(d: Declared, language: str) -> tuple[str, str]:
@@ -646,7 +753,9 @@ def cut_one(d: Declared, cut: Cut, plan: dict, language: str) -> Path:
     enforce(check(cut, cut_span, d.rules, tags))
     pointer = pointer_of(d, language)
     words = {}
-    for segment in cut_span.segments:
+    if outside(d):
+        words = outside_words(cut, transcript_of(d))
+    for segment in cut_span.segments if not outside(d) else ():
         file = d.path("words", language=language, take=segment["take"])
         take = file.with_name(file.name.removesuffix(".words.json") + ".mp3")
         if take.is_file() and take.with_suffix(".words.json") == file:
@@ -673,9 +782,12 @@ def cut_one(d: Declared, cut: Cut, plan: dict, language: str) -> Path:
     still = background(d.look, work / "short-background.png")
     video = out.with_suffix(".mp4")
     start, clip, length = f"{cut_span.start}", f"{cut_span.clip}", f"{cut_span.length}"
+    # An outside video carries its picture and its mixed sound in one file.
+    picture = d.path("video") if outside(d) else d.path("picture")
+    mix = d.path("video") if outside(d) else d.path("mix")
     media.ffmpeg(
-        ["-ss", start, "-t", clip, "-i", str(d.path("picture"))]
-        + ["-ss", start, "-t", clip, "-i", str(d.path("mix"))]
+        ["-ss", start, "-t", clip, "-i", str(picture)]
+        + ["-ss", start, "-t", clip, "-i", str(mix)]
         + ["-loop", "1", "-framerate", "30", "-t", length, "-i", str(still)]
         + ["-filter_complex", graph(cut_span, spans, d.look, d.rules, ass, fonts)]
         + ["-map", "[v]", "-map", "[a]", "-t", length]
@@ -768,9 +880,11 @@ def main(argv: list[str]) -> int:
         if unknown:
             raise ValueError(f"shorts: no [[shorts.cut]] numbered {', '.join(unknown)}")
         chosen = [known[n] for n in args.numbers] or d.cuts
-        plan_file = d.path("plan")
+        plan_file = d.path("video") if outside(d) else d.path("plan")
         plan = None
-        if plan_file.exists():
+        if outside(d):
+            plan = outside_plan(d)
+        elif plan_file.exists():
             plan = json.loads(plan_file.read_text(encoding="utf-8"))
         if args.check:
             tags = list(d.spec["tags"])

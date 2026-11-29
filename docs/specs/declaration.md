@@ -238,6 +238,8 @@ YouTube Shorts: the scenes selection, or `urdido shorts` cuts.
 - `picture`: a string
 - `mix`: a string
 - `words`: a string
+- `video`: a string
+- `transcript`: a string
 - `out`: a string
 - `link`: a string
 - `tags`: a array
@@ -248,7 +250,7 @@ YouTube Shorts: the scenes selection, or `urdido shorts` cuts.
 - `look`: `night`, `accent`, `ink`, `title_font`, `text_font`, `fonts`
 - `rules`: `speed`, `tail`, `pointer`, `punch_after`, `punch`, `top`, `caption_chars`, `loudness`, `true_peak`, `title_chars`, `hashtags`, `seconds`, `hard_seconds`
 - `pointer`: *any name*
-- `cut`: `n` (required), `takes` (required), `hook` (required), `title` (required), `text` (required)
+- `cut`: `n` (required), `takes`, `start`, `length`, `hook` (required), `title` (required), `text` (required)
 
 ## [record]
 

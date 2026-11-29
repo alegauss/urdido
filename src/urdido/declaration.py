@@ -196,7 +196,8 @@ SCHEMA = table(
         # (`declaration` alone, SELECTION_KEYS) or `urdido shorts` (the rest).
         # UR76: each key with its value's shape, so the reference says what it holds.
         # `plan`, `picture`, `mix`, `words` and `out` are paths from the declaration's
-        # folder; `words` and `out` take `{language}`, `{take}` and `{n}`.
+        # folder; `words` and `out` take `{language}`, `{take}` and `{n}`. An outside
+        # video names `video` and `transcript` instead, and each cut `start`, `length`.
         "shorts": table(
             {
                 "declaration": TEXT,
@@ -204,6 +205,8 @@ SCHEMA = table(
                 "picture": TEXT,
                 "mix": TEXT,
                 "words": TEXT,
+                "video": TEXT,
+                "transcript": TEXT,
                 "out": TEXT,
                 "link": TEXT,
                 "tags": LIST,
@@ -244,11 +247,13 @@ SCHEMA = table(
                         {
                             "n": NUMBER,
                             "takes": LIST,
+                            "start": NUMBER,
+                            "length": NUMBER,
                             "hook": LIST,
                             "title": TEXT,
                             "text": TEXT,
                         },
-                        required=("n", "takes", "hook", "title", "text"),
+                        required=("n", "hook", "title", "text"),
                     )
                 ),
             }
