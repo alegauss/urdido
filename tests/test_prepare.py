@@ -23,25 +23,36 @@ amount=1.0
 unit="USD"
 ''')
     calls = []
-    def voice(root, lines_file, language, service, *, keys=None, spend=False):
+    def voice(root, lines_file, language, service, *, keys=None, spend=False, retake=None, reason=None):
+        # As voice.lines answers (polyweave PW720): a `retake` key is planned though
+        # current, and buying it sets the old take and its record aside beside it.
         payload = json.loads(Path(lines_file).read_text("utf-8"))
         rows = [line for line in payload["lines"] if not keys or line["key"] in keys]
         takes = Takes(cut.script, str(cut.folder / "narration"))
         planned, current, voiced = [], [], []
+        retake = retake or []
+        assert not retake or reason
         if spend:
             assert [line["key"] for line in payload["lines"]] == keys  # purchase file itself is scoped
         for row in rows:
             name = row["key"]
             audio = root / payload["out"].format(locale=language, key=name)
             record = {"key": name, "locale": language, "out": str(audio.relative_to(root))}
-            if takes.current(str(audio), language, takes.lines[name][language]):
+            again = name in retake and audio.is_file()
+            if not again and takes.current(str(audio), language, takes.lines[name][language]):
                 current.append(record)
             else:
                 planned.append({**record, "price": .01})
                 if spend:
                     calls.append(("voice", name))
+                    details = {"voice": payload["voice"]}
+                    if again:
+                        kept = audio.with_name(f"{audio.stem}.retake-20261129T120000{audio.suffix}")
+                        audio.replace(kept)
+                        Path(str(audio) + ".prov.json").replace(Path(str(kept) + ".prov.json"))
+                        details["retake"] = {"reason": reason, "replaced": kept.relative_to(root).as_posix()}
                     audio.write_bytes(b"generated " + name.encode())
-                    Path(str(audio) + ".prov.json").write_text(json.dumps({"prompt": row["text"], "details": {"voice": payload["voice"]},
+                    Path(str(audio) + ".prov.json").write_text(json.dumps({"prompt": row["text"], "details": details,
                         "engine": {"model": payload["model"]}, "artefact": {"sha256": file_hash(audio)}}))
                     voiced.append(record)
         return {"voice": planned, "current": current, "voiced": voiced, "unit": "USD", "price": sum(p["price"] for p in planned), "spent": spend}

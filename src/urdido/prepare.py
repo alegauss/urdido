@@ -29,9 +29,11 @@ def opening(script_file, language):
     gate.check(json.loads(Path(script_file).read_text("utf-8-sig")), language)
 
 
-def voice(root, lines_file, language, service, *, keys=None, spend=False):
-    """The voice seam (UR25): plan or buy the listed takes."""
-    return providers.voice_lines(root, str(lines_file), language, service, keys=keys or None, spend=spend)
+def voice(root, lines_file, language, service, *, keys=None, spend=False, retake=None, reason=None):
+    """The voice seam (UR25): plan or buy the listed takes; `retake` names current takes
+    to buy again, with the `reason` voice.lines keeps in each new record (UR44)."""
+    extra = {"retake": list(retake), "reason": reason} if retake else {}
+    return providers.voice_lines(root, str(lines_file), language, service, keys=keys or None, spend=spend, **extra)
 
 
 def suggestions(words, phrase):
@@ -95,7 +97,9 @@ def transcription_rate(profile, unit):
     return rate / divisors[price["per"]]
 
 
-def prepare(args):
+def prepare(args, retake=(), reason=None):
+    """Plan, or with `--execute` buy and transcribe, the selected takes. `retake` names
+    current takes voice.lines buys again (UR44), each with `reason`."""
     if not re.fullmatch(r"[A-Za-z0-9_-]+", args.language):
         raise ValueError("invalid narration language")
     build = Build(Path(args.declaration), SimpleNamespace(language=args.language, plan=True, cards=False))
@@ -135,7 +139,8 @@ def prepare(args):
     work.mkdir(parents=True, exist_ok=True)
     lines_file = work / "lines.json"
     lines_file.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    quote = voice(root, lines_file, args.language, service)
+    retake = [name for name in retake if name in selected]
+    quote = voice(root, lines_file, args.language, service, retake=retake, reason=reason)
     if quote.get("spent"):
         raise RuntimeError("voice.lines reported spending during a dry plan")
     for row in [*quote.get("voice", []), *quote.get("current", []), *quote.get("adoptable", [])]:
@@ -145,7 +150,8 @@ def prepare(args):
         if "price" in row and (not isinstance(row["price"], (int, float)) or isinstance(row["price"], bool) or not math.isfinite(row["price"]) or row["price"] < 0):
             raise RuntimeError("voice plan returned an invalid estimate")
     adopted = {row["key"] for row in quote.get("adoptable", [])}
-    unchanged = {name for name in selected if takes.current(takes.take_file(args.language, name), args.language, takes.lines[name][args.language])}
+    unchanged = {name for name in selected if name not in retake
+                 and takes.current(takes.take_file(args.language, name), args.language, takes.lines[name][args.language])}
     pending = {row["key"]: row for row in quote.get("voice", []) if row["key"] not in adopted and row["key"] not in unchanged}
     remaining_voice = set(pending)
     if set(pending) - set(selected):
@@ -224,8 +230,12 @@ def prepare(args):
                 purchase_file = work / "authorized-lines.json"
                 purchase_file.write_text(json.dumps({**payload, "lines": [line for line in payload["lines"] if line["key"] in keys]},
                                                    ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-                answer = voice(root, purchase_file, args.language, service, keys=keys, spend=True)
+                again = [name for name in keys if name in retake]
+                answer = voice(root, purchase_file, args.language, service, keys=keys, spend=True,
+                               retake=again, reason=reason)
                 report["executed"].append({"stage": "voice", "answer": answer})
+                for name in again:
+                    words_aside(root, Path(takes.take_file(args.language, name)))
                 report["speech_review"].extend({"kind": "voice_check", "take": row["key"], "status": "needs_review", "failed": row["failed"]}
                                                 for row in answer.get("voiced", []) if row.get("failed"))
                 voiced = {row["key"] for row in answer.get("voiced", [])}
@@ -284,25 +294,46 @@ def prepare(args):
     return report
 
 
-#: Beside a take: its provenance and its word times, set aside and put back with it.
-TAKE_COMPANIONS = (".prov.json",)
+def replaced_by(root: Path, audio: Path) -> Path | None:
+    """The take a retake replaced, as voice.lines records it in the new take's record
+    (`details.retake.replaced`, relative to the project), or None."""
+    record = Path(str(audio) + ".prov.json")
+    try:
+        replaced = json.loads(record.read_text("utf-8"))["details"]["retake"]["replaced"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return Path(root) / replaced
 
 
-def take_files(audio: Path) -> list[Path]:
-    """A take and the files that describe it, those that exist."""
-    files = [audio, *(Path(str(audio) + suffix) for suffix in TAKE_COMPANIONS), audio.with_suffix(".words.json")]
-    return [file for file in files if file.exists()]
+def words_aside(root: Path, audio: Path) -> Path | None:
+    """urdido's word times of a replaced take, moved beside the take voice.lines set
+    aside (`<name>.retake-<time>.words.json`), so the new take is transcribed afresh and
+    the old one keeps its times. voice.lines moves the take and its record itself."""
+    replaced = replaced_by(root, audio)
+    words = audio.with_suffix(".words.json")
+    if replaced is None or not words.exists():
+        return None
+    try:
+        stale = json.loads(words.read_text("utf-8")).get("sha256") != file_hash(audio)
+    except (OSError, ValueError):
+        stale = True
+    if not stale:
+        return None
+    target = replaced.with_suffix(".words.json")
+    os.replace(words, target)
+    return target
 
 
 def retaken(args):
-    """Buy again takes whose text is unchanged (UR7), then run `prepare`.
+    """Buy again takes whose text is unchanged (UR7, UR44), through `prepare`.
 
-    voice.lines counts a take current while its words, voice and model are unchanged and
-    has no way to buy it again (PW720), so each `--retake` take, its provenance
-    and its word times move to `<language>/retakes/` before the quote. With the take gone,
-    the plan prices it and an authorized run buys it. A dry plan, or a run that did not
-    buy the new take, puts the old one back. A bought retake is recorded with its reason
-    in the narration's `retakes.json`, beside the voice and model that drifted.
+    voice.lines counts a take current while its words, voice and model are unchanged, so
+    each `--retake` take is passed as its `retake` list with `--retake-reason`: the plan
+    prices it, and an authorized run buys it, voice.lines keeping the old take beside the
+    new one as `<name>.retake-<time>` with its record, and putting it back when the
+    purchase fails (PW720). urdido moves no take; it moves only its own word
+    times beside the old one. A bought retake is recorded with its reason in the
+    narration's `retakes.json`, beside the voice and model that drifted.
     """
     names = list(dict.fromkeys(getattr(args, "retake", None) or []))
     reason = (getattr(args, "retake_reason", None) or "").strip()
@@ -319,41 +350,28 @@ def retaken(args):
     takes = Takes(script, build.path(build.decl["narration"]["takes"]))
     if set(names) - set(takes.lines):
         raise ValueError("retake known narration takes")
-    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    moved: dict[str, list[tuple[Path, Path]]] = {}
-    for name in names:
-        audio = Path(takes.take_file(args.language, name))
+    root = Path(args.root).resolve() if args.root else build.here
+    audios = {name: Path(takes.take_file(args.language, name)) for name in names}
+    for name, audio in audios.items():
         if not audio.exists():
             raise ValueError(f"{name}: no take to buy again; a missing take is planned without --retake")
-        aside = audio.parent / "retakes"
-        aside.mkdir(exist_ok=True)
-        moved[name] = []
-        for file in take_files(audio):
-            target = aside / file.name.replace(audio.stem, f"{audio.stem}.{stamp}", 1)
-            os.replace(file, target)
-            moved[name].append((file, target))
+    before = {name: replaced_by(root, audio) for name, audio in audios.items()}
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     report = None
     try:
-        report = prepare(args)
+        report = prepare(args, retake=names, reason=reason)
     finally:
-        bought = []
-        for name, pairs in moved.items():
-            audio = Path(takes.take_file(args.language, name))
-            fresh = args.execute and report is not None and audio.exists() \
-                and takes.current(str(audio), args.language, takes.lines[name][args.language])
-            if fresh:
-                bought.append(name)
-                continue
-            for original, target in pairs:
-                if not original.exists():
-                    os.replace(target, original)
+        bought = {name: after for name, audio in audios.items()
+                  if (after := replaced_by(root, audio)) is not None and after != before[name]}
         ledger = Path(takes.folder) / "retakes.json"
         if bought:
             entries = json.loads(ledger.read_text("utf-8")) if ledger.exists() else []
-            for name in bought:
+            for name, old in bought.items():
+                kept = [old, Path(str(old) + ".prov.json"), old.with_suffix(".words.json")]
                 entries.append({"take": name, "language": args.language, "reason": reason, "at": stamp,
                                 "voice": script["voice"], "model": script["model"],
-                                "set_aside": [target.relative_to(ledger.parent).as_posix() for _, target in moved[name]]})
+                                "set_aside": [f.resolve().relative_to(ledger.parent.resolve()).as_posix()
+                                              for f in kept if f.exists()]})
             ledger.write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         if report is not None:
             report["retakes"] = [{"take": name, "reason": reason,

@@ -42,9 +42,19 @@ def operation(name: str, root, **parameters) -> dict:
 
 
 def voice_lines(
-    root, script, locale: str, service: str, *, keys=None, spend=False
+    root,
+    script,
+    locale: str,
+    service: str,
+    *,
+    keys=None,
+    spend=False,
+    retake=None,
+    reason=None,
 ) -> dict:
-    """Plan or buy narration takes (`spend`), as the script file lists them."""
+    """Plan or buy narration takes (`spend`), as the script file lists them; `retake`
+    names current takes to buy again, `reason` says why (UR44, polyweave PW720)."""
+    again = {"retake": list(retake), "reason": reason} if retake else {}
     return _provider.operation(
         "voice.lines",
         root,
@@ -53,6 +63,7 @@ def voice_lines(
         service=service,
         spend=str(bool(spend)).lower(),
         keys=keys,
+        **again,
     )
 
 

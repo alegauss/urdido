@@ -162,27 +162,6 @@ ships with a commit there too.
 `chapters.json` shape, and Turing's stories pass as tests with
 `VIGLET_MARKETING_WORDPRESS` pointing nowhere.
 
-### §UR44 Retakes through voice.lines once it can
-
-`urdido prepare --retake` (UR7, `src/urdido/prepare.py`, `retaken`) re-buys a take whose
-text is unchanged by moving the take, its `.prov.json` and its `.words.json` into
-`<language>/retakes/` before asking polyweave's `voice.lines` for a quote, then putting
-them back when nothing was bought. That works only because voice.lines decides "current"
-from the file on disk, and it has no parameter to buy a current key again.
-
-polyweave PW720 asks voice.lines for a `retake` list of keys that it plans as not
-current, keeps the replaced take, and records the reason in the take's provenance. When
-it ships, pass the retaken keys through instead of moving files, keep `--retake` and
-`--retake-reason` as they are, and keep writing `retakes.json` (or read the reason back
-from the provenance if PW720 records it there).
-
-PW720 has shipped: `voice.lines` takes `retake` and `reason`, and sets the old take
-aside as `<name>.retake-<time>.<ext>` in the same folder, not a subfolder. Any glob over
-`<language>/*.mp3` (takes, heard, shorts) must skip those files, and a test says so.
-
-**Done when** `retaken` moves no file and the UR7 tests pass against a voice fake that
-honours the retake list.
-
 ### §UR53 Page and terminal films declared
 
 The terminal half is in urdido: `[terminal.scenes.<name>] commands`, run for real by
