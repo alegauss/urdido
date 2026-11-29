@@ -78,7 +78,9 @@ From Python the same steps are `urdido.check(path)`, `urdido.load(path, language
   `[page.scenes.<name>] url` and `find` (the sentences), filmed by `urdido page` with
   each sentence found and highlighted into `footage/page/<name>.webm` (the
   `page:<name>` shot); a sentence the page no longer prints stops the film.
-- Editorial cards and declared media per beat: `illustrated`.
+- Editorial cards and declared media per beat: `illustrated`. A claim with a `value`
+  (a price, a figure) is held for review unless the voice says that number at its
+  anchor, and its `card` (`title`, `old`, `change`, `note`) is drawn at that word.
 - A drawn host on screen (explainer or scenes): `[presenter] sprites` names a folder of
   `<pose>-closed.png`, `-half.png` and `-open.png`; the mouth follows each take's
   loudness, closed between lines. `poses = { "chapter-2" = "pointing" }` changes a

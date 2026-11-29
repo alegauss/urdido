@@ -252,6 +252,38 @@ class Scenes(Finishing):
                 frame=self.frame(),
                 burn=(self.decl.get("captions") or {}).get("burn"),
             )
+        report = document.get("_claims_report") if illustrated else None
+        if report:
+            from urdido.claims import card_ass
+
+            frame = self.frame()
+            ass = card_ass(report, placed, frame.width, frame.height)
+            if ass:
+                # UR82: each claim's card at its anchor word; run from the parts folder,
+                # where a bare file name needs no escaping inside the filter.
+                (self.parts / "claim-cards.ass").write_text(ass, encoding="utf-8")
+                carded = self.parts / "carded.mp4"
+                import subprocess
+
+                subprocess.run(
+                    [
+                        "ffmpeg",
+                        "-y",
+                        "-loglevel",
+                        "error",
+                        "-i",
+                        str(joined),
+                        "-vf",
+                        "subtitles=claim-cards.ass",
+                        *media.video_codec(encoder, 20),
+                        "-an",
+                        str(carded),
+                    ],
+                    cwd=self.parts,
+                    stdin=subprocess.DEVNULL,
+                    check=True,
+                )
+                joined = str(carded)
         if self.decl.get("presenter"):
             from urdido import presenter
 

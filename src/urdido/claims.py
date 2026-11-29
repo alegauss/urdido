@@ -72,6 +72,80 @@ def value_heard(words, at: float, value, written: str) -> str | None:
     return f"neither the narration nor its line says the value {value}"
 
 
+#: How long a claim's card stays, unless its `card` says `seconds` (UR82).
+CARD_SECONDS = 3.5
+
+
+def _ass_time(seconds: float) -> str:
+    cs = int(round(max(0.0, seconds) * 100))
+    return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
+
+
+def _ass_text(text) -> str:
+    return str(text).replace("{", "(").replace("}", ")").replace("\n", " ")
+
+
+def card_ass(report: dict, placed: list[dict], width: int, height: int) -> str | None:
+    """UR82: each claim that declares a `card` drawn at its anchor word, as an .ass the
+    build burns in: the card's `title`, the claim's `value` large, its `old` value struck
+    through beside its `change`, and its `note` (the checked date, say), every word the
+    declaration's. It stands in the frame's lower left, inside the safe area, for
+    `seconds`; a claim whose anchor was not heard draws nothing (the review holds it)."""
+    starts = {Path(str(p["file"])).stem: p["at"] for p in placed}
+    events = []
+    unit = height / 1080
+    x, bottom = round(width * 0.06), round(height * 0.80)
+    for claim in report.get("claims", []):
+        card = claim.get("card")
+        at = claim.get("take_seconds")
+        if not card or at is None or claim["take"] not in starts:
+            continue
+        begin = starts[claim["take"]] + at
+        end = begin + float(card.get("seconds", CARD_SECONDS))
+        rows = []
+        if card.get("title"):
+            rows.append(("CardTitle", _ass_text(card["title"])))
+        rows.append(("CardValue", _ass_text(claim.get("value", ""))))
+        was = " ".join(
+            part for part in (
+                f"{{\\s1}}{_ass_text(card['old'])}{{\\s0}}" if card.get("old") else "",
+                _ass_text(card.get("change", "")),
+            ) if part
+        )
+        if was:
+            rows.append(("CardNote", was))
+        if card.get("note"):
+            rows.append(("CardNote", _ass_text(card["note"])))
+        y = bottom
+        for style, text in reversed(rows):
+            events.append(
+                f"Dialogue: 4,{_ass_time(begin)},{_ass_time(end)},{style},,0,0,0,,"
+                f"{{\\an1\\pos({x},{y})\\fad(150,200)}}{text}"
+            )
+            y -= round((96 if style == "CardValue" else 52) * unit)
+    if not events:
+        return None
+    size = lambda px: round(px * unit)  # noqa: E731
+    styles = [
+        f"Style: CardTitle,Arial,{size(44)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,"
+        "1,0,0,0,100,100,0,0,3,10,0,1,0,0,0,1",
+        f"Style: CardValue,Arial,{size(88)},&H0040E0FF,&H00FFFFFF,&H00000000,&H90000000,"
+        "1,0,0,0,100,100,0,0,3,12,0,1,0,0,0,1",
+        f"Style: CardNote,Arial,{size(38)},&H00DDDDDD,&H00FFFFFF,&H00000000,&H90000000,"
+        "0,0,0,0,100,100,0,0,3,8,0,1,0,0,0,1",
+    ]
+    return "\n".join([
+        "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {width}", f"PlayResY: {height}",
+        "ScaledBorderAndShadow: yes", "", "[V4+ Styles]",
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, "
+        "BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, "
+        "BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+        *styles, "", "[Events]",
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+        *events,
+    ]) + "\n"
+
+
 def inspect(data, takes, language, document, folder, *, action="warn", today=None):
     if data.get("version") != 1 or not isinstance(data.get("claims"), list):
         raise ValueError("claims need version=1 and a claims array")

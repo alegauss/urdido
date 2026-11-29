@@ -209,30 +209,6 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
-### §UR82 A card showing a claim's value at its word
-
-Found on Jogarei's Radar de Ofertas pilot (JO312/JO333, 2026-11-28 and 29): a short that
-shows three games on sale, each with its name, studio, genre, sale price, old price
-struck through, discount and the date the price was checked. Codex and then Claude drew
-each card as hand-written ASS events, placed from the Whisper onset of the word after
-"caiu pra" or "saiu por", sized by hand for 16:9 and again for 1080x1920, with the
-checked date typed by hand (it went stale between two builds) and nothing comparing the
-price on screen with the price spoken.
-
-Most of the checking exists as claims. `claims.py` has a `statistic` kind that needs an
-exact word anchor in the take and a `valid_until` date it refuses past, which is the
-stale checked date. Cards timed to a word exist too: the explainer's callouts
-(`show`/`def`) and the keywords layer (`keywords.py`).
-
-What is missing, stated for any figure rather than a price: a card drawn from a claim,
-showing its value (and optional fields such as an old value, a change and the date it
-was checked) from the video's styles in the frame's safe area of each cut, entering at
-the claim's anchor word; and a check that the number spoken at that anchor is the
-claim's value, refusing the build when they disagree. A sale price, a benchmark figure
-or a release date are all such a card.
-
-UR81's data items are where a series would declare these claims.
-
 ### §UR83 Per-sentence takes with a delivery direction
 
 Found on Jogarei's Radar de Ofertas pilot (JO312/JO333, 2026-11-28 and 29). The owner

@@ -695,6 +695,7 @@ CLAIMS = table(
                         "anchor",
                         "kind",
                         "value",
+                        "card",
                         "evidence",
                         "illustrations",
                         "review",

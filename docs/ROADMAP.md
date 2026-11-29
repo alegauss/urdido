@@ -9,7 +9,6 @@
 ## Block D — Inherited from video-maker (marketing Block B)
 
 - 📋 **UR75** (deps: polyweave: PW729) (from: polyweave) **Narration can only be bought from ElevenLabs, so a free local voice from VoiceStudio cannot narrate a video** — Every take and retake costs credits, and the credit line the video publishes would be false for a local voice. → §UR75
-- ⏳ **UR82** (deps: —) (from: jogarei) **A card cannot show a claim's value (a price, a figure) at the word that says it, nor be refused when the two disagree** — Left: the card drawn from a claim, its value and old value, change and checked date, entering at the anchor word in each cut's safe area. → §UR82
 - 📋 **UR83** (deps: UR80 ✅) (from: jogarei) **A script line takes no delivery direction and a sentence cannot be bought as its own take, so a host sounds flat** — Jogarei's Radar de Ofertas host sounded like he was reading, and its game cuts fell out of sync with the sentence naming the game. → §UR83
 - 📋 **UR84** (deps: —) (from: jogarei) **A moment inside a shot's footage cannot be pinned to a narration word, so its start second is computed by hand** — Jogarei's race gag needed the countdown's GO frame on the word 'acelera', and every retake moved the words and redid the sum by hand. → §UR84
 - 📋 **UR85** (deps: —) **An end screen card's second is typed by hand, though urdido retention already names where viewers drop** — A card belongs just before a drop, and copying seconds from the retention report into [endscreen] goes stale when the cut changes. → §UR85
@@ -52,15 +51,5 @@
 - **A program of store trailers is fetched and credited from its URLs** Ten store
   trailer URLs become library assets with origin, date and credit, and explainer shots
   name them; reusing a trailer without a reuse licence is a person's decision first.
-
-## Done when — UR82
-
-- **A claim whose value the voice does not say is held for review**
-  tests/test_claim_value.py: the digits spoken from the anchor must hold the value, a
-  number spelled out is read from the script line, and a mismatch is named with what was
-  said.
-- **A claim's card is drawn at its anchor word in each cut** A Radar de Ofertas price
-  card (value, old value struck through, discount, checked date) enters at its word in
-  the 16:9 and 9:16 cuts, in the video's styles, inside the safe area.
 
 ## Non-goals
