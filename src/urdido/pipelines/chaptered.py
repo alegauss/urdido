@@ -150,7 +150,10 @@ class Chaptered(Finishing):
                 if source:
                     broll.append(source)
         video = FullVideo(
-            **common, intro=intro, broll=broll, footage=footage,
+            **common,
+            intro=intro,
+            broll=broll,
+            footage=footage,
             cold_open=opening.get("cold_open") or [],
         )
         builder = video.compose()
