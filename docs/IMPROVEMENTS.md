@@ -209,25 +209,6 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
-### §UR78 A presenter overlay driven by the narration
-
-Jogarei TV is presented by two drawn characters, a capybara and a toucan, on screen
-while they talk. Each is a set of sprites by pose (neutral, pointing, celebrating,
-surprised) and mouth (closed, half, open, emphasis), site/public/tv/capi/*.webp, with
-its motion in data/tv/hosts/<host>.json: breath, sway, a settle and a burst for
-reactions. The page picks the mouth from the voice's level and the pose from the line,
-and tv-video.mjs records it.
-
-urdido draws cards, labels and push-ins, but nothing on screen follows the narration:
-there is no presenter layer, so this project cannot move its videos to urdido without
-losing its hosts.
-
-What urdido needs: a presenter overlay declared per speaker (its sprite set, where it
-sits, its motion parameters), its mouth driven by the take's loudness or word times, its
-pose by a cue in the script (or a rule: pointing when a card enters), and hidden on the
-lines it does not read. A later step may take layered art (blinking, visemes), as
-jogarei's own deferred JO185 describes; the sprite version comes first.
-
 ### §UR81 Storyboards expanded from a data file of items
 
 Jogarei TV makes its programs from data: one JSON file per program

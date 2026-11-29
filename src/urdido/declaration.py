@@ -48,6 +48,17 @@ def array(item) -> dict:
 
 
 LANGUAGES = mapping(ANY)
+#: A drawn presenter's keys (UR78), the `[presenter]` table's and each speaker's.
+PRESENTER_KEYS = {
+    "sprites": TEXT,
+    "pose": TEXT,
+    "poses": mapping(TEXT),
+    "corner": TEXT,
+    "height": NUMBER,
+    "margin": LIST,
+    "open": NUMBER,
+    "half": NUMBER,
+}
 PICTURE = table(
     {
         "file": ANY,
@@ -188,15 +199,10 @@ SCHEMA = table(
         ),
         "presenter": table(
             {
-                "sprites": TEXT,
-                "pose": TEXT,
-                "corner": TEXT,
-                "height": NUMBER,
-                "margin": LIST,
-                "open": NUMBER,
-                "half": NUMBER,
-            },
-            required=("sprites",),
+                **PRESENTER_KEYS,
+                # UR78: a presenter for each speaker the script's read_by names.
+                "by_speaker": mapping(table(PRESENTER_KEYS, required=("sprites",))),
+            }
         ),
         "anchors": mapping(ANY),
         "qa": table({"flashes": ANY, "flash_threshold": ANY, "flash_refuse": ANY}),

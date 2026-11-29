@@ -263,6 +263,7 @@ class Scenes(Finishing):
                 encoder,
                 self.frame().height,
                 total,
+                script=script,
             )
         if self.decl.get("mark"):
             from urdido import mark

@@ -205,13 +205,15 @@ How `urdido upload` sends a cut to YouTube: privacy, playlist, OAuth.
 
 A drawn presenter whose mouth moves with the narration's loudness.
 
-- `sprites` (required): a string
+- `sprites`: a string
 - `pose`: a string
+- `poses`: *any name*
 - `corner`: a string
 - `height`: a number
 - `margin`: a array
 - `open`: a number
 - `half`: a number
+- `by_speaker`: *any name*
 
 ## [anchors]
 

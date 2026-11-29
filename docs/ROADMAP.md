@@ -9,7 +9,6 @@
 ## Block D — Inherited from video-maker (marketing Block B)
 
 - 📋 **UR75** (deps: polyweave: PW729) (from: polyweave) **Narration can only be bought from ElevenLabs, so a free local voice from VoiceStudio cannot narrate a video** — Every take and retake costs credits, and the credit line the video publishes would be false for a local voice. → §UR75
-- ⏳ **UR78** (deps: UR80 ✅) **No character can present a video: nothing on screen moves its mouth or changes pose with the narration** — Left: poses by a script cue or a rule, and one presenter per speaker hidden on lines it does not read (after UR80). → §UR78
 - 📋 **UR81** (deps: —) **A series of videos of one structure needs a hand-written storyboard each, so a data-driven show is built elsewhere** — Jogarei TV adds one program a day from a JSON file of games; fifty storyboards by hand is why it has its own renderer. → §UR81
 - 📋 **UR82** (deps: —) (from: jogarei) **A card cannot show a claim's value (a price, a figure) at the word that says it, nor be refused when the two disagree** — Jogarei's sale shorts drew every price card as hand-placed ASS events, and nothing caught a stale date or a card that disagreed with the voice. → §UR82
 - 📋 **UR83** (deps: UR80 ✅) (from: jogarei) **A script line takes no delivery direction and a sentence cannot be bought as its own take, so a host sounds flat** — Jogarei's Radar de Ofertas host sounded like he was reading, and its game cuts fell out of sync with the sentence naming the game. → §UR83
@@ -54,15 +53,5 @@
 - **A program of store trailers is fetched and credited from its URLs** Ten store
   trailer URLs become library assets with origin, date and credit, and explainer shots
   name them; reusing a trailer without a reuse licence is a person's decision first.
-
-## Done when — UR78
-
-- **A sprite presenter's mouth follows the narration's loudness**
-  tests/test_presenter.py: the mouth is closed, half or open by each window's level and
-  closed between lines, a missing mouth sprite is refused, and the overlay keeps the
-  picture's size and length.
-- **Poses follow the script, and each speaker has a presenter of their own** A script
-  cue (or a card entering) changes the pose, and in a two-host video each presenter
-  shows only while its speaker reads, which needs UR80's speaker per line.
 
 ## Non-goals

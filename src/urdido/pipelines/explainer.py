@@ -370,6 +370,7 @@ class Explainer(Finishing):
                     "x264",
                     self.frame().height,
                     length,
+                    script=made["script"],
                 )
             )
         if self.decl.get("mark"):
