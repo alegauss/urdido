@@ -10,6 +10,13 @@ made before it says it is done. Each check below names what refuses and what fix
   needs. It follows the declaration into its narration script and storyboard and
   refuses a misspelled key there too, with the file and the nearest name. See
   [the declaration reference](specs/declaration.md).
+- **Every declared language.** A table keyed by language that lacks one `[video]
+  languages` declares is refused by table, file and language: the cards' words, the
+  script's lines and chapter titles, the opening's pace and proof, `[video] folders`, an
+  `[anchors]` word and the thumbnail's words and title. A chaptered video's chapter
+  title and an `introTitle` fall back to the recording's name and the default word.
+- **Stale cuts.** `urdido check` names a built cut (the long one or a Short) whose takes,
+  scenes or declaration changed since it was built; build it again before publishing.
 - **The opening.** Before any take is bought, an intro that opens on a preamble ("today
   we will…") or a first proof later than 20 seconds at the narrator's declared pace is
   refused.

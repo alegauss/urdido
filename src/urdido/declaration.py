@@ -680,7 +680,13 @@ def check_side_files(decl: dict, resolve) -> list[str]:
         except ValueError as broken:
             found.append(f"{path}: is not JSON ({broken})")
             continue
+        before = len(found)
         walk(document, shape, str(path), "", found)
+        kind = {id(SCRIPT): "script", id(CARDS): "cards"}.get(id(shape))
+        if kind and len(found) == before:
+            from urdido import languages
+
+            found += languages.side(decl, kind, document, str(path))
     return found
 
 
@@ -875,9 +881,10 @@ def check(document: dict, file: str = "video.toml") -> list[str]:
                     found.append(f"{file} [source]: a {kind} source needs {key}")
     found += check_shorts(document.get("shorts"), file)
     if not found:
-        from urdido import endscreen
+        from urdido import endscreen, languages
 
         found += endscreen.problems(document, file)
+        found += languages.declaration(document, file)
     return found
 
 

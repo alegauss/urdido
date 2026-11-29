@@ -162,35 +162,6 @@ ships with a commit there too.
 `chapters.json` shape, and Turing's stories pass as tests with
 `VIGLET_MARKETING_WORDPRESS` pointing nowhere.
 
-### §UR65 A declared language every per-language table must carry
-
-Met on marketing's VM21 (2026-11-23): the Viglet Shio promo declares `languages = {
-"pt-BR", en }` in `video.toml`, but its `demo/cards.json` had words for pt-BR only.
-`urdido check` passed, and `build --language en` died with a bare `KeyError: 'en'` on
-`cards["words"][self.language]` (`pipelines/scenes.py`, again in `preview.py`), after
-the English scenes were filmed and the takes bought.
-
-Cards are one table of a class. `check` (`declaration.py`, the schema walk and
-`check_side_files`) never compares a per-language table with `[video] languages`, and
-these are indexed by language: `[video] folders`, the script's blocks and titles,
-`pronounce` (silently empty), the opening's pace and proof (refused only at `prepare`),
-`[anchors]` (only at build), caption translations, thumbnail texts and the Shorts'
-pointer and notes. Chaptered falls back to `en` where scenes dies.
-
-One coverage check in `check_side_files`, which has the declaration and every side file
-loaded and runs on every build through `Project`, refuses each missing language by table
-and file: "cards: no words for en (demo/cards.json)". `opening.check` already answers
-per language and is called from there. The build raises the same refusal, and the
-chaptered fallback becomes the same refusal or a declared one.
-
-Tests: a variant whose base declares the other language, the `_` note key, an anchor
-given as a plain string (not per-language), a script language present with its takes
-missing.
-
-**Done when** `urdido check` refuses a declaration whose cards or script lack a declared
-language, naming the table, the file and the language, and `build` gives that refusal
-instead of a KeyError.
-
 ### §UR66 A bought take is never left without its word times
 
 Met on marketing's VM21 (2026-11-23): after ten English takes of the Viglet Shio promo
@@ -549,3 +520,21 @@ cut. A new video, with no curve yet, keeps typed seconds.
 
 Tests: a report with two drops and two cards, a missing report refused by name, a report
 of an older cut refused, a drop that falls inside the end screen refused as today.
+
+### §UR86 Cards without words
+
+Found while shipping UR65 (2026-11-29). `languages.cards` checks each declared language
+only where the cards declaration has a `words` table, because the illustrated test
+fixtures declare a theme alone and stop before anything renders. But the scenes pipeline
+builds `ScenesVideo(words=cards["words"][self.language])` for scenes and illustrated
+sources alike (`pipelines/scenes.py`, and `preview.py`), so a real cards file without
+`words` passes `urdido check` and the build dies on `KeyError: 'words'`.
+
+Decide per kind what the cards need: a scenes video draws its cards from the words (the
+chapter pill, the brand, the closing links), while an illustrated one may draw none but
+still passes `words` to `ScenesVideo`. Either the illustrated path stops reading `words`
+when it draws no word card, or `check` requires `words` for the kinds that read them,
+and the fixtures declare it.
+
+Tests: a scenes declaration whose cards lack `words` refused by `check` with the file;
+an illustrated one that draws no word card built without it.

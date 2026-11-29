@@ -1,0 +1,119 @@
+"""UR65: every table a declaration keys by language carries each language it declares.
+
+A video declares its languages once (`[video] languages`), and many tables are keyed by
+them: the cards' words, the narration script's lines and titles, the opening's pace and
+proof, `[video] folders`, an `[anchors]` word, the thumbnail's words and title. A table
+that lacks a declared language passed `urdido check` and then died in the build on a
+bare `KeyError` (the Viglet Shio promo's English cards, after its scenes were filmed
+and its takes bought). This names each one by its table, its file and the language, in
+`check` and in every build, which runs the same check before anything is made.
+
+A key starting with `_` is a note, never a language. Where a table is optional (a
+chapter's `result`), it is checked only where it is given, and a table the build fills
+from elsewhere when a language is absent (an `introTitle`, a chaptered video's chapter
+titles) is not checked.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+
+
+def declared(decl: Mapping) -> list[str]:
+    languages = (decl.get("video") or {}).get("languages")
+    return list(languages) if isinstance(languages, Mapping) else []
+
+
+def lacking(table, languages: Iterable[str]) -> list[str]:
+    """The declared languages a table keyed by language does not hold."""
+    if not isinstance(table, Mapping):
+        return []
+    return [language for language in languages if language not in table]
+
+
+def _said(where: str, what: str, missing: list[str]) -> list[str]:
+    return [f"{where}: {what} has no {language}" for language in missing]
+
+
+#: The kinds whose chapter titles fall back to the recording's own name (`captions.
+#: chapter_title`), so a title the script lacks is not missing.
+TITLED_BY_RECORDING = ("chaptered",)
+
+
+def script(
+    document: Mapping, file: str, languages: list[str], kind: str | None = None
+) -> list[str]:
+    """The narration script's lines, titles and opening, in each declared language. An
+    `introTitle` falls back to the table's default word, and a chaptered video's chapter
+    title to the recording's, so neither is required."""
+    found = []
+    for key in ("intro", "outro"):
+        found += _said(file, key, lacking(document.get(key), languages))
+    keys = (
+        ("card", "result")
+        if kind in TITLED_BY_RECORDING
+        else ("title", "card", "result")
+    )
+    for n, chapter in (document.get("chapters") or {}).items():
+        for key in keys:
+            table = (chapter or {}).get(key)
+            found += _said(file, f"chapter {n} {key}", lacking(table, languages))
+    opening = document.get("opening") or {}
+    for key in ("words_per_minute", "proof"):
+        found += _said(file, f"opening {key}", lacking(opening.get(key), languages))
+    return found
+
+
+def cards(document: Mapping, file: str, words_set, languages: list[str]) -> list[str]:
+    """The cards' words in each declared language: `words[<set>][<language>]` where
+    `[cards] words` names a set, else `words[<language>]`."""
+    if "words" not in document:
+        return []  # cards drawn without words (an illustrated video's theme alone)
+    words = document["words"] or {}
+    if isinstance(words_set, str):
+        if words_set not in words:
+            return [f"{file}: cards words have no set {words_set}"]
+        words = words[words_set]
+    return [
+        f"{file}: cards words have no {language}"
+        for language in lacking(words, languages)
+    ]
+
+
+def declaration(decl: Mapping, file: str = "video.toml") -> list[str]:
+    """The declaration's own tables keyed by language."""
+    languages = declared(decl)
+    found = _said(
+        f"{file} [video]",
+        "folders",
+        lacking((decl.get("video") or {}).get("folders"), languages),
+    )
+    thumbnail = decl.get("thumbnail") or {}
+    for key in ("words", "title"):
+        found += _said(
+            f"{file} [thumbnail]", key, lacking(thumbnail.get(key), languages)
+        )
+    for scene, pins in (decl.get("anchors") or {}).items():
+        for pin in pins if isinstance(pins, list) else []:
+            word = (pin or {}).get("word")
+            if isinstance(word, Mapping) and "text" not in word:
+                found += _said(
+                    f"{file} [anchors] {scene}",
+                    f"the word of mark {pin.get('mark')}",
+                    lacking(word, languages),
+                )
+    return found
+
+
+def side(decl: Mapping, shape: str, document: Mapping, file: str) -> list[str]:
+    """A side file's tables keyed by language, by the kind of file it is."""
+    languages = declared(decl)
+    if not languages or not isinstance(document, Mapping):
+        return []
+    if shape == "script":
+        kind = (decl.get("source") or {}).get("kind")
+        return script(document, file, languages, kind)
+    if shape == "cards":
+        words_set = (decl.get("cards") or {}).get("words")
+        return cards(document, file, words_set, languages)
+    return []

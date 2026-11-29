@@ -14,7 +14,9 @@ kinds of video and `checks.md` for what refuses.
 ## The order of work
 
 1. **Check the declaration first.** `urdido check video.toml` refuses an unknown key
-   with the nearest valid name. Fix the key; never work around a refusal. A `stale:`
+   with the nearest valid name, and a table keyed by language (cards words, script
+   lines, `[video] folders`, an `[anchors]` word) that lacks a declared language. Fix
+   the key or the table; never work around a refusal. A `stale:`
    line names a built cut (the long one or a Short) older than its takes, scenes or
    declaration: build that cut again before publishing it.
 2. **Buy the takes, then hear them.** `urdido prepare video.toml --language <l>` plans
