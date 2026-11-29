@@ -80,7 +80,9 @@ def test_all_missing_anchors_and_stale_words_fail_before_render_for_plan_and_bui
         main([str(cut.declaration), "--language", "en", *(["--plan"] if plan else [])])
     findings = failure.value.findings
     assert len([f for f in findings if "not heard" in f["message"]]) == 2
-    assert any("stale word times" in f["message"] and f["take"] == "outro" for f in findings)
+    assert any("word times of an earlier take" in f["message"] and f["take"] == "outro" for f in findings)
+    stale = next(f["message"] for f in findings if "earlier take" in f["message"])
+    assert f"urdido words {cut.declaration} --language en" in stale
     assert any("missing take translation" in f["message"] for f in findings)
     assert any(f["field"] == "theme.fonts" for f in findings)
     assert any("unknown narration take" in f["message"] for f in findings)

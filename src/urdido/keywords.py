@@ -19,14 +19,20 @@ def fold(text: str) -> str:
 
 
 def word_record(file: Path) -> list[dict]:
+    """A take's word times, refused with the command that writes them when they are
+    missing or belong to an earlier take (UR66)."""
+    from urdido.narration_words import command
+
     record = file.with_suffix(".words.json")
     if not record.exists():
-        raise RecordingRefused(f"{file.stem}: missing word times; run urdido.narration_words")
+        raise RecordingRefused(f"{file.stem}: missing word times; run {command(file)}")
     words = json.loads(record.read_text(encoding="utf-8-sig"))
     from urdido.cache import file_hash
 
     if words["sha256"] != file_hash(file):
-        raise RecordingRefused(f"{file.stem}: stale word times; transcribe the current take")
+        raise RecordingRefused(
+            f"{file.stem}: word times of an earlier take; run {command(file)}"
+        )
     return validate_words(words["words"], file.stem)
 
 

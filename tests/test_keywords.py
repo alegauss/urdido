@@ -31,7 +31,10 @@ def test_names_and_dates_follow_the_spoken_word_not_the_shot_boundary(tmp_path):
 def test_replaced_audio_refuses_stale_word_times(tmp_path):
     take, placed = fixture(tmp_path)
     take.write_bytes(b"replacement take")
-    with pytest.raises(RecordingRefused, match="stale word times"):
+    with pytest.raises(
+        RecordingRefused,
+        match=r"word times of an earlier take; run urdido words \S+ --language ",
+    ):
         cues(placed, {"intro": [{"show": "Mike Little"}]})
 
 

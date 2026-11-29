@@ -830,6 +830,12 @@ def check_document(document: dict, path: Path) -> list[str]:
     problems = check(document, str(path))
     if problems:
         return problems
+    return check_side_files(document, resolver(document, path))
+
+
+def resolver(document: dict, path: Path):
+    """How `check` turns a declared path into a file: through the roots the declaration
+    declares, a root read from the environment refused as unresolvable."""
     from urdido.project import roots_of
 
     here = path.resolve().parent
@@ -843,7 +849,7 @@ def check_document(document: dict, path: Path) -> list[str]:
             raise ValueError("starts at a root this check cannot resolve")
         return here / declared
 
-    return check_side_files(document, resolve)
+    return resolve
 
 
 def check_file(path: str | Path) -> list[str]:
@@ -985,6 +991,14 @@ def main(argv: list[str]) -> int:
 
         for cut in of_declaration(document, path):
             print(f"stale: {cut}")
+        from urdido.narration_words import unheard
+
+        try:
+            resolve = resolver(document, path)
+        except Exception:  # a root the environment holds: the build resolves it
+            resolve = None
+        for take in unheard(document, resolve, str(path)) if resolve else []:
+            print(f"words: {take}")
     return 1 if problems else 0
 
 

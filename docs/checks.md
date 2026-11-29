@@ -17,6 +17,9 @@ made before it says it is done. Each check below names what refuses and what fix
   title and an `introTitle` fall back to the recording's name and the default word.
 - **Stale cuts.** `urdido check` names a built cut (the long one or a Short) whose takes,
   scenes or declaration changed since it was built; build it again before publishing.
+- **Word times.** `urdido check` lists each bought take whose word times are missing or
+  belong to an earlier take, and the build refuses one the same way, each with the
+  command that writes them: `urdido words <video.toml> --language <l>`.
 - **The opening.** Before any take is bought, an intro that opens on a preamble ("today
   we will…") or a first proof later than 20 seconds at the narrator's declared pace is
   refused.

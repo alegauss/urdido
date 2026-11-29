@@ -17,9 +17,60 @@ import json
 import os
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import ContextVar
 from pathlib import Path
 
 from urdido.narration import Takes
+
+#: UR66: the declaration a build or a check is reading, so a refusal over a take's word
+#: times spells the command that fixes it for that declaration.
+DECLARATION: ContextVar[str | None] = ContextVar("urdido_declaration", default=None)
+
+
+def command(take: Path, declaration: str | None = None) -> str:
+    """The command that writes a take's word times: `urdido words <video.toml>
+    --language <l>`, the language read off the take's folder (`<takes>/<l>/<name>`)."""
+    declared = declaration or DECLARATION.get() or "<video.toml>"
+    return f"urdido words {declared} --language {Path(take).parent.name}"
+
+
+def unheard(decl: dict, resolve, declaration: str) -> list[str]:
+    """UR66: each bought take of a declared language whose word times are missing or
+    belong to an earlier take, with the command that writes them. A take not bought yet
+    is `urdido prepare`'s to plan, not listed here."""
+    import json as _json
+
+    from urdido.cache import file_hash
+
+    narration = decl.get("narration") or {}
+    if not isinstance(narration.get("script"), str) or not isinstance(narration.get("takes"), str):
+        return []
+    try:
+        script = _json.loads(Path(resolve(narration["script"])).read_text(encoding="utf-8-sig"))
+        takes = Takes(script, str(resolve(narration["takes"])))
+    except (OSError, ValueError, KeyError, TypeError):
+        return []  # the side-file check names a script it cannot read
+    found = []
+    for language in (decl.get("video") or {}).get("languages") or {}:
+        for name, texts in takes.lines.items():
+            if not isinstance((texts or {}).get(language), str):
+                continue
+            take = Path(takes.take_file(language, name))
+            if not take.is_file():
+                continue
+            record = take.with_suffix(".words.json")
+            if not record.is_file():
+                why = "no word times"
+            else:
+                try:
+                    bound = _json.loads(record.read_text(encoding="utf-8-sig")).get("sha256")
+                except (OSError, ValueError):
+                    bound = None
+                if bound == file_hash(take):
+                    continue
+                why = "word times of an earlier take"
+            found.append(f"{language}/{take.name}: {why}; run {command(take, declaration)}")
+    return found
 
 
 def transcribe(file: Path, language: str, *, transcriber=None, base_url="https://api.elevenlabs.io",

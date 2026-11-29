@@ -643,6 +643,17 @@ def cut_one(d: Declared, cut: Cut, plan: dict, language: str) -> Path:
     words = {}
     for segment in cut_span.segments:
         file = d.path("words", language=language, take=segment["take"])
+        take = file.with_name(file.name.removesuffix(".words.json") + ".mp3")
+        if take.is_file() and take.with_suffix(".words.json") == file:
+            # UR66: word times of an earlier take are refused, with the command.
+            from urdido.keywords import word_record
+            from urdido.sources.model import RecordingRefused
+
+            try:
+                words[segment["take"]] = word_record(take)
+            except RecordingRefused as refused:
+                raise ValueError(f"shorts: {refused}") from None
+            continue
         words[segment["take"]] = json.loads(file.read_text(encoding="utf-8"))["words"]
     out = d.path("out", n=cut.n, language=language)
     work = out.parent / "work"
@@ -702,6 +713,9 @@ def main(argv: list[str]) -> int:
     p.add_argument("--language", required=True)
     p.add_argument("--check", action="store_true", help="check only; encode nothing")
     args = p.parse_args(argv)
+    from urdido.narration_words import DECLARATION
+
+    DECLARATION.set(args.declaration)
     try:
         d = declared(Path(args.declaration).resolve())
         known = {cut.n: cut for cut in d.cuts}

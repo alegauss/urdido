@@ -212,12 +212,16 @@ class Explainer(Finishing):
 
         def words_of(segment: dict) -> list[dict]:
             take = Path(segment["file"])
+            from urdido.narration_words import command
+
             record = take.with_suffix(".words.json")
             if not record.exists():
-                raise Refused(f"no word times for {segment['take']}: run urdido words")
+                raise Refused(
+                    f"no word times for {segment['take']}: run {command(take)}"
+                )
             words = json.loads(record.read_text(encoding="utf-8"))
             if words["sha256"] != hashlib.sha256(take.read_bytes()).hexdigest():
-                raise Refused(f"{record.name} is of an older take: run urdido words")
+                raise Refused(f"{record.name} is of an older take: run {command(take)}")
             return words["words"]
 
         made = plan(

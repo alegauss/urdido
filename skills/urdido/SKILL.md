@@ -18,7 +18,9 @@ kinds of video and `checks.md` for what refuses.
    lines, `[video] folders`, an `[anchors]` word) that lacks a declared language. Fix
    the key or the table; never work around a refusal. A `stale:`
    line names a built cut (the long one or a Short) older than its takes, scenes or
-   declaration: build that cut again before publishing it.
+   declaration: build that cut again before publishing it. A `words:` line names a
+   bought take without current word times and the `urdido words` command that writes
+   them.
 2. **Buy the takes, then hear them.** `urdido prepare video.toml --language <l>` plans
    the narration (nothing is paid without `--authorize-take` and `--execute`). The
    opening gate refuses a preamble or a first proof later than 20 s before anything is
