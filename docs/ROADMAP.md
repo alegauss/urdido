@@ -9,7 +9,7 @@
 ## Block D — Inherited from video-maker (marketing Block B)
 
 - 📋 **UR75** (deps: polyweave: PW729) (from: polyweave) **Narration can only be bought from ElevenLabs, so a free local voice from VoiceStudio cannot narrate a video** — Every take and retake costs credits, and the credit line the video publishes would be false for a local voice. → §UR75
-- 📋 **UR81** (deps: —) **A series of videos of one structure needs a hand-written storyboard each, so a data-driven show is built elsewhere** — Jogarei TV adds one program a day from a JSON file of games; fifty storyboards by hand is why it has its own renderer. → §UR81
+- ⏳ **UR81** (deps: —) **A series of videos of one structure needs a hand-written storyboard each, so a data-driven show is built elsewhere** — Left: one command that expands and builds every item file of a folder that changed since its last build. → §UR81
 - 📋 **UR82** (deps: —) (from: jogarei) **A card cannot show a claim's value (a price, a figure) at the word that says it, nor be refused when the two disagree** — Jogarei's sale shorts drew every price card as hand-placed ASS events, and nothing caught a stale date or a card that disagreed with the voice. → §UR82
 - 📋 **UR83** (deps: UR80 ✅) (from: jogarei) **A script line takes no delivery direction and a sentence cannot be bought as its own take, so a host sounds flat** — Jogarei's Radar de Ofertas host sounded like he was reading, and its game cuts fell out of sync with the sentence naming the game. → §UR83
 - 📋 **UR84** (deps: —) (from: jogarei) **A moment inside a shot's footage cannot be pinned to a narration word, so its start second is computed by hand** — Jogarei's race gag needed the countdown's GO frame on the word 'acelera', and every retake moved the words and redid the sum by hand. → §UR84
@@ -53,5 +53,15 @@
 - **A program of store trailers is fetched and credited from its URLs** Ten store
   trailer URLs become library assets with origin, date and credit, and explainer shots
   name them; reusing a trailer without a reuse licence is a person's decision first.
+
+## Done when — UR81
+
+- **A template and a data file make an ordinary script and storyboard**
+  tests/test_expand.py: each item becomes chapter n and its scenes, the files pass the
+  script and storyboard schema, and an item lacking a field is refused by number and
+  field.
+- **A folder of item files builds only the ones that changed** One command over a folder
+  of program files expands and builds each one whose data or template changed since its
+  last build, and names the rest as current.
 
 ## Non-goals

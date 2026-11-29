@@ -29,6 +29,7 @@ COMMANDS = {
     "claims": ("urdido.claims", "inspect, report and review the narration's claims"),
     "library": ("urdido.library", "import and review footage candidates"),
     "storyboard": ("urdido.storyboard", "edit a storyboard's beats"),
+    "expand": ("urdido.expand", "expand a series template over a data file of items"),
     "instance": ("urdido.instances", "start and stop a product instance"),
     "export": ("urdido.export.resolve", "hand the timeline to DaVinci Resolve"),
     "retention": ("urdido.retention", "read where a published video's viewers leave"),

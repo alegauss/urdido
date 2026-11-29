@@ -84,6 +84,9 @@ From Python the same steps are `urdido.check(path)`, `urdido.load(path, language
   loudness, closed between lines. `poses = { "chapter-2" = "pointing" }` changes a
   line's pose, and `[presenter.by_speaker.<name>]` gives a speaker its own host, shown
   only while that speaker's lines run.
+- A series of one structure (a program of games, of products): write its template once
+  and `urdido expand <template.json> <items.json> --out <folder>` fills a script and a
+  storyboard, one chapter per item; an item lacking a field is refused by name.
 - One recording cut into chapters: `chaptered`. Narrated in two languages, give each
   its own recording: `folder = { en = "<recordings>/story-en", "pt-BR" =
   "<recordings>/story-pt-BR" }` (and `record_command`, `newer_than` the same way), so
