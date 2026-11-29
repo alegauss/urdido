@@ -79,6 +79,7 @@ The script, the folder of bought takes, and an optional tempo.
 - `script` (required): a string
 - `takes` (required): a string
 - `tempo`: a number, 1.0 if absent
+- `breath`: a number
 
 ## [cards]
 

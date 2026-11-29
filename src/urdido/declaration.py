@@ -118,7 +118,9 @@ SCHEMA = table(
             required=("kind",),
         ),
         "narration": table(
-            {"script": ANY, "takes": ANY, "tempo": ANY}, required=("script", "takes")
+            # UR87: `breath`, the least pause between two takes, in seconds.
+            {"script": ANY, "takes": ANY, "tempo": ANY, "breath": NUMBER},
+            required=("script", "takes"),
         ),
         "cards": table({"declaration": ANY, "words": ANY, "channel": ANY}),
         "music": table(

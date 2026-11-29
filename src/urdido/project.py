@@ -295,6 +295,10 @@ class Project:
         from urdido.timeline import rounded
 
         self.note_inputs(data)
+        from urdido.overlaps import refuse
+
+        # UR87: no two takes heard at once, and a breath between them where declared.
+        refuse(data, (self.decl.get("narration") or {}).get("breath"))
         file = self.parts / f"{name}.{self.language}.plan.json"
         tidy = rounded(self._portable_all(dict(data)))
         text = json.dumps(tidy, ensure_ascii=False, indent=TAB) + NEWLINE

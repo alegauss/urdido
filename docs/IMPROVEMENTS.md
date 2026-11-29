@@ -239,28 +239,6 @@ into sentence takes placed with a declared breath between them, and record both 
 take's provenance so a changed direction is a retake. Lines are grouped for
 `voice.lines` the way UR80 groups them by speaker, hence that dep.
 
-### §UR87 Takes timed by their sound, overlaps refused in the plan
-
-Found on Jogarei's vertical Radar de Ofertas (JO333, 2026-11-29). The owner heard two
-voices on top of each other at 0:25 of the cut.
-
-The edit placed each sentence after the previous one's last word as Whisper timed it.
-Whisper compresses the words it writes as digits: "R$ 99,00 para R$ 9,90, 90% de
-desconto" got 1.2 s of word times for about 4 s of speech. The next take started while
-the price was still being said. Nothing measured the takes themselves, and nothing
-compared one take's end with the next one's start.
-
-urdido should time a take from its sound, not its transcript: the first and last sample
-above a declared level (silence detection on the mastered file). From those, `build
---plan` should:
-
-- refuse two takes that overlap on the timeline, naming both lines and the seconds;
-- refuse a pause shorter than the declared breath;
-- list every pause it placed.
-
-Word times stay for captions and for pinning moments (UR84), never for where a take
-ends.
-
 ### §UR88 Normalised comparison of heard and written words, with a pronunciation lexicon
 
 Found on Jogarei's Radar de Ofertas (JO312/JO333, 2026-11-28 and 29). Comparing what

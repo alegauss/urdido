@@ -17,6 +17,9 @@ made before it says it is done. Each check below names what refuses and what fix
   title and an `introTitle` fall back to the recording's name and the default word.
 - **Stale cuts.** `urdido check` names a built cut (the long one or a Short) whose takes,
   scenes or declaration changed since it was built; build it again before publishing.
+- **Takes heard at once.** Every plan measures each placed take's speech by its sound
+  (its silent lead-in and tail left out) and refuses two takes of one language heard at
+  once; with `[narration] breath`, a shorter pause between takes is refused too.
 - **Word times.** `urdido check` lists each bought take whose word times are missing or
   belong to an earlier take, and the build refuses one the same way, each with the
   command that writes them: `urdido words <video.toml> --language <l>`.
