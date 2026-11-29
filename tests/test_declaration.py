@@ -130,7 +130,14 @@ def test_one_shorts_table_declares_one_cutter_ur48(tmp_path):
     from urdido.declaration import reference, shorts_cutter
 
     selection = {"declaration": "demo/shorts.json"}
-    feed = {"plan": "p.json", "cut": [{"n": 1}]}
+    whole_cut = {
+        "n": 1,
+        "takes": ["intro"],
+        "hook": ["a", "b"],
+        "title": "t",
+        "text": "x",
+    }
+    feed = {"plan": "p.json", "cut": [whole_cut]}
     assert check({**GOOD, "shorts": selection}) == []
     assert check({**GOOD, "shorts": feed}) == []
     assert check({**GOOD, "shorts": {**selection, **feed}}) == [

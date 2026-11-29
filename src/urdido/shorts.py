@@ -565,6 +565,7 @@ def measures(video: Path, root: Path, rules: Rules) -> dict | None:
         print(f"shorts: {video.name} is unmeasured: {why}", file=sys.stderr)
         return None
     spec = video.parent / "work" / f"{video.stem}.spec.toml"
+    spec.parent.mkdir(parents=True, exist_ok=True)
     spec.write_text(spec_text(video.stem, rules), encoding="utf-8")
     answer = providers.accept(root, relative(spec, root), relative(video, root))
     if not answer.get("passed", False):
@@ -710,13 +711,53 @@ def refuse_stale(declaration: Path, language: str) -> None:
         )
 
 
+def measure(files: list[Path], declaration: Path | None) -> int:
+    """UR76: Shorts made by any tool held to the bounds urdido's own are: under the
+    hard length, loudness within 1 LU of the target, true peak under -1 dBTP, no frozen
+    end. The rules are the declaration's `[shorts.rules]` where one is named."""
+    rules = Rules()
+    root = None
+    if declaration is not None:
+        document = tomllib.loads(declaration.read_text(encoding="utf-8-sig"))
+        rules = rules_of((document.get("shorts") or {}).get("rules", {}))
+        root = declaration.resolve().parent
+    failed = 0
+    for file in files:
+        if not file.is_file():
+            print(f"shorts: {file} is not there", file=sys.stderr)
+            failed += 1
+            continue
+        try:
+            answer = measures(file, root or file.resolve().parent, rules)
+        except ValueError as missed:
+            print(missed, file=sys.stderr)
+            failed += 1
+            continue
+        if answer is None:
+            failed += 1  # the provider is not installed: nothing was measured
+            continue
+        print(f"shorts: {file.name} holds its bounds")
+    return 1 if failed else 0
+
+
 def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(prog="urdido shorts")
-    p.add_argument("declaration")
+    p.add_argument("declaration", nargs="?")
     p.add_argument("numbers", nargs="*", type=int, help="the Shorts; every one if none")
-    p.add_argument("--language", required=True)
+    p.add_argument("--language")
     p.add_argument("--check", action="store_true", help="check only; encode nothing")
+    p.add_argument(
+        "--measure",
+        type=Path,
+        action="append",
+        help="hold an MP4 any tool made to the Shorts bounds; repeatable",
+    )
     args = p.parse_args(argv)
+    if args.measure:
+        named = Path(args.declaration) if args.declaration else None
+        return measure(args.measure, named)
+    if not args.declaration or not args.language:
+        p.error("name a video.toml and --language, or --measure <file.mp4>")
     from urdido.narration_words import DECLARATION
 
     DECLARATION.set(args.declaration)

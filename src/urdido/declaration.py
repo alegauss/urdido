@@ -194,35 +194,61 @@ SCHEMA = table(
         ),
         # Two cutters read [shorts], one per table (UR48): a scenes build's selection
         # (`declaration` alone, SELECTION_KEYS) or `urdido shorts` (the rest).
+        # UR76: each key with its value's shape, so the reference says what it holds.
+        # `plan`, `picture`, `mix`, `words` and `out` are paths from the declaration's
+        # folder; `words` and `out` take `{language}`, `{take}` and `{n}`.
         "shorts": table(
             {
-                "declaration": ANY,
-                "plan": ANY,
-                "picture": ANY,
-                "mix": ANY,
-                "words": ANY,
-                "out": ANY,
-                "link": ANY,
-                "tags": ANY,
-                "sources": ANY,
-                "credit": ANY,
-                "fixes": ANY,
+                "declaration": TEXT,
+                "plan": TEXT,
+                "picture": TEXT,
+                "mix": TEXT,
+                "words": TEXT,
+                "out": TEXT,
+                "link": TEXT,
+                "tags": LIST,
+                "sources": TEXT,
+                "credit": TEXT,
+                "fixes": mapping(TEXT),
                 "notes": LANGUAGES,
                 "look": table(
                     {
-                        "night": ANY,
-                        "accent": ANY,
-                        "ink": ANY,
-                        "title_font": ANY,
-                        "text_font": ANY,
-                        "fonts": ANY,
+                        "night": TEXT,
+                        "accent": TEXT,
+                        "ink": TEXT,
+                        "title_font": TEXT,
+                        "text_font": TEXT,
+                        "fonts": TEXT,
                     }
                 ),
-                "rules": ANY,
-                "pointer": LANGUAGES,
+                "rules": table(
+                    {
+                        "speed": NUMBER,
+                        "tail": NUMBER,
+                        "pointer": NUMBER,
+                        "punch_after": NUMBER,
+                        "punch": NUMBER,
+                        "top": NUMBER,
+                        "caption_chars": NUMBER,
+                        "loudness": NUMBER,
+                        "true_peak": NUMBER,
+                        "title_chars": NUMBER,
+                        "hashtags": LIST,
+                        "seconds": LIST,
+                        "hard_seconds": NUMBER,
+                    }
+                ),
+                "pointer": mapping(table({"lead": TEXT, "key": TEXT})),
                 "cut": array(
                     table(
-                        {"n": ANY, "takes": ANY, "hook": ANY, "title": ANY, "text": ANY}
+                        {
+                            "n": NUMBER,
+                            "takes": LIST,
+                            "hook": LIST,
+                            "title": TEXT,
+                            "text": TEXT,
+                        },
+                        required=("n", "takes", "hook", "title", "text"),
                     )
                 ),
             }

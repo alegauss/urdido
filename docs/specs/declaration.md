@@ -233,22 +233,22 @@ The thumbnail: layout, pictures, words, published title, pair check.
 
 YouTube Shorts: the scenes selection, or `urdido shorts` cuts.
 
-- `declaration`
-- `plan`
-- `picture`
-- `mix`
-- `words`
-- `out`
-- `link`
-- `tags`
-- `sources`
-- `credit`
-- `fixes`
+- `declaration`: a string
+- `plan`: a string
+- `picture`: a string
+- `mix`: a string
+- `words`: a string
+- `out`: a string
+- `link`: a string
+- `tags`: a array
+- `sources`: a string
+- `credit`: a string
+- `fixes`: *any name*
 - `notes`: *any name*
 - `look`: `night`, `accent`, `ink`, `title_font`, `text_font`, `fonts`
-- `rules`
+- `rules`: `speed`, `tail`, `pointer`, `punch_after`, `punch`, `top`, `caption_chars`, `loudness`, `true_peak`, `title_chars`, `hashtags`, `seconds`, `hard_seconds`
 - `pointer`: *any name*
-- `cut`: `n`, `takes`, `hook`, `title`, `text`
+- `cut`: `n` (required), `takes` (required), `hook` (required), `title` (required), `text` (required)
 
 ## [record]
 

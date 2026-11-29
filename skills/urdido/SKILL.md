@@ -34,7 +34,9 @@ kinds of video and `checks.md` for what refuses.
    loudness, true peak and flashes on the finished file; a refusal names the second and
    the clip.
 5. **Publish.** `urdido thumbnail video.toml --language <l> --check` checks the title
-   and thumbnail as a pair; `urdido shorts video.toml --language <l>` cuts the Shorts.
+   and thumbnail as a pair; `urdido shorts video.toml --language <l>` cuts the Shorts,
+   and `urdido shorts --measure <file.mp4>` holds a Short any tool made to the same
+   bounds (length, loudness, true peak, frozen end).
    A `[shorts]` table declares one cutter: `declaration` alone (the scenes selection,
    `--cut short:<c>`) or the `urdido shorts` keys, never both. A video that declares
    `[endscreen]` (`next`, the video that continues the subject; `seconds`, 5 to 20; up
