@@ -35,12 +35,14 @@ def anchor_word(spec: str | Mapping, language: str, scene: str = "") -> str | Ma
     language the table does not name is refused by name, never matched against another's words.
     """
     if isinstance(spec, Mapping) and "text" not in spec:
-        if language not in spec:
+        from urdido.languages import LanguageMissing, in_language
+
+        try:
+            return in_language(spec, language, "[anchors] word", scene)
+        except LanguageMissing as missing:
             from urdido.sources.model import RecordingRefused
 
-            raise RecordingRefused(f"{scene}: [anchors] word has no {language} entry "
-                                   f"({', '.join(spec) or 'none'})")
-        return spec[language]
+            raise RecordingRefused(str(missing)) from None
     return spec
 
 

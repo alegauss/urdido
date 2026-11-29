@@ -153,7 +153,11 @@ def units(text: str) -> int:
 
 
 def language_key(table: dict, language: str):
-    return table.get(language, table.get(language.split("-")[0].lower()))
+    """An optional table's value in `language` (or its base), None where it has
+    neither: the caller falls back to its own default (UR72's one rule)."""
+    from urdido.languages import in_language
+
+    return in_language(table, language, "", required=False)
 
 
 def ass_colour(hex_rgb: str, alpha: int = 0) -> str:

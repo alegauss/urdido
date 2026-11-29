@@ -17,6 +17,36 @@ titles) is not checked.
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
+from pathlib import Path
+
+
+class LanguageMissing(ValueError):
+    """A table keyed by language that holds neither the language nor its base."""
+
+
+def base(language: str) -> str:
+    """A language without its region: `pt-BR` is `pt`."""
+    return language.split("-")[0].lower()
+
+
+def in_language(
+    value, language: str, field: str, table: str = "", *, required: bool = True
+):
+    """UR72: the one rule a value keyed by language is read by. A plain value is every
+    language's. A table answers the language, else its base (`pt` for `pt-BR`), else
+    refuses by name, or gives None where the table is optional and the caller has a
+    default of its own."""
+    if not isinstance(value, Mapping):
+        return value
+    if language in value:
+        return value[language]
+    if base(language) in value:
+        return value[base(language)]
+    if not required:
+        return None
+    where = f"{table}: " if table else ""
+    keys = ", ".join(k for k in value if not str(k).startswith("_")) or "none"
+    raise LanguageMissing(f"{where}{field} has no {language} entry ({keys})")
 
 
 def declared(decl: Mapping) -> list[str]:
@@ -25,10 +55,15 @@ def declared(decl: Mapping) -> list[str]:
 
 
 def lacking(table, languages: Iterable[str]) -> list[str]:
-    """The declared languages a table keyed by language does not hold."""
+    """The declared languages a table keyed by language does not answer, by the rule
+    `in_language` reads it with."""
     if not isinstance(table, Mapping):
         return []
-    return [language for language in languages if language not in table]
+    return [
+        language
+        for language in languages
+        if language not in table and base(language) not in table
+    ]
 
 
 def _said(where: str, what: str, missing: list[str]) -> list[str]:
@@ -80,10 +115,75 @@ def cards(document: Mapping, file: str, words_set, languages: list[str]) -> list
     ]
 
 
+#: UR72: a chaptered source's recording keys, each one value or a table by language, so
+#: each language's recording keeps a folder (and the command that makes it) of its own.
+RECORDING_KEYS = {
+    "folder": str,
+    "vertical_folder": str,
+    "record_command": str,
+    "vertical_record_command": str,
+    "newer_than": list,
+}
+
+
+def recording_keys(decl: Mapping, file: str = "video.toml") -> list[str]:
+    """Each recording key's shape: its type, or a table of that type answering every
+    declared language."""
+    source = decl.get("source") or {}
+    languages = declared(decl)
+    found = []
+    for key, kind in RECORDING_KEYS.items():
+        value = source.get(key)
+        if value is None:
+            continue
+        shape = "a text" if kind is str else "a list"
+        values = value.values() if isinstance(value, Mapping) else [value]
+        if not all(isinstance(v, kind) for v in values):
+            found.append(
+                f"{file} [source]: {key} is {shape}, or a table of them by language"
+            )
+            continue
+        found += _said(f"{file} [source]", key, lacking(value, languages))
+    return found
+
+
+def recordings(decl: Mapping, resolve) -> list[str]:
+    """UR72: a recording folder declared for a language holds that language's
+    recording: its `chapters.json` says so, or the build would refuse it after the
+    wait. A folder shared by every language is not compared, since it holds whichever
+    was recorded last."""
+    import json
+
+    source = decl.get("source") or {}
+    found = []
+    for key in ("folder", "vertical_folder"):
+        table = source.get(key)
+        if not isinstance(table, Mapping):
+            continue
+        for language in declared(decl):
+            folder = in_language(table, language, key, required=False)
+            if not isinstance(folder, str):
+                continue
+            try:
+                chapters = Path(resolve(folder)) / "chapters.json"
+                recorded = json.loads(chapters.read_text(encoding="utf-8")).get(
+                    "language"
+                )
+            except (OSError, ValueError, AttributeError):
+                continue  # not recorded yet, or a root only the build resolves
+            if recorded and recorded != language:
+                found.append(
+                    f"{chapters}: the {language} recording folder holds a {recorded} "
+                    f"recording; record {language} into it again"
+                )
+    return found
+
+
 def declaration(decl: Mapping, file: str = "video.toml") -> list[str]:
     """The declaration's own tables keyed by language."""
     languages = declared(decl)
-    found = _said(
+    found = recording_keys(decl, file)
+    found += _said(
         f"{file} [video]",
         "folders",
         lacking((decl.get("video") or {}).get("folders"), languages),

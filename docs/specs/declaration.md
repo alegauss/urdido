@@ -55,11 +55,11 @@ What the video is made of: its `kind` and what that kind reads.
 - `kind` (required): a string
 - `declaration`: a string
 - `listing`: a string
-- `folder`: a string
+- `folder`
 - `vertical_folder`
 - `recording`: a string
 - `chapters`: a number
-- `newer_than`: a array
+- `newer_than`
 - `record_command`
 - `vertical_record_command`
 - `shots`: a string

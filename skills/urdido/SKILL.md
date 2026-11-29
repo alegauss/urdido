@@ -63,7 +63,10 @@ From Python the same steps are `urdido.check(path)`, `urdido.load(path, language
   each sentence found and highlighted into `footage/page/<name>.webm` (the
   `page:<name>` shot); a sentence the page no longer prints stops the film.
 - Editorial cards and declared media per beat: `illustrated`.
-- One recording cut into chapters: `chaptered`.
+- One recording cut into chapters: `chaptered`. Narrated in two languages, give each
+  its own recording: `folder = { en = "<recordings>/story-en", "pt-BR" =
+  "<recordings>/story-pt-BR" }` (and `record_command`, `newer_than` the same way), so
+  recording one never overwrites the other.
 - A second opening of a published video: keep the kind and add `[video] base =
   "../published"`; the variant carries only what changes.
 

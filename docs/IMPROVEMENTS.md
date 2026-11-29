@@ -162,35 +162,6 @@ ships with a commit there too.
 `chapters.json` shape, and Turing's stories pass as tests with
 `VIGLET_MARKETING_WORDPRESS` pointing nowhere.
 
-### §UR72 A recording folder per language
-
-Met on marketing's VM89 (2026-11-24). The Turing WordPress demo records one chaptered
-story per language (the pt-BR store, then the English one), and `chapters.json` records
-which language it holds, but `[source] folder = "<recordings>/story"` is one folder for
-both (`pipelines/chaptered.py` reads `folder` or `vertical_folder` for every language).
-Recording English overwrites the pt-BR `story.webm`. The session copied
-`recordings/story` to `recordings/story-pt-BR` by hand before recording English.
-
-Let `folder` and `vertical_folder` be a table keyed by language, as `[video] folders`
-already is, with `record_command`, `vertical_record_command` and `newer_than`, which
-describe the same folder. A plain string keeps meaning every language. The recording
-itself runs through the declared `record_command` (the Turing e2e spec), so that command
-needs the language passed to it; the spec's half is the Turing repository's.
-
-The language refusal exists at build (`sources/recording.py` refuses a `chapters.json`
-of another language); `urdido check` should open `chapters.json` and give it first.
-
-The per-language lookup is written three times with three rules: `anchor_word`
-(`assemble/scenes.py`, refuses), `in_language` (`publish/description.py`, refuses) and
-`language_key` (`shorts.py`, falls back from pt-BR to pt). Fold them into one helper
-with one rule and use it here; UR65's coverage check reads through the same helper.
-
-Tests: a plain string for every language, a table without the built language refused by
-name, the vertical folder by language, `check` refusing the mismatch without a build.
-
-**Done when** both languages' recordings live side by side and each language's cut
-builds from its own, with no copy by hand.
-
 ### §UR73 The funnel read from Studio's content export
 
 Met on marketing's VM32 (2026-11-24). The funnel review of the Japode videos read

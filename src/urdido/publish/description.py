@@ -186,13 +186,12 @@ def chapter_lines(script: dict, spoken: list[dict], language: str, lead: float =
 
 
 def in_language(value, language: str, field: str, table: str = "description"):
-    """UR68: a declared text, or a table of them keyed by language, in `language`; a table
-    that lacks the language is refused by name rather than answered in another one."""
-    if isinstance(value, dict):
-        if language not in value:
-            raise ValueError(f"{table}: {field} has no {language} entry ({', '.join(value) or 'none'})")
-        return value[language]
-    return value
+    """UR68: a declared text, or a table of them keyed by language, in `language`, read
+    by the one rule `urdido.languages.in_language` keeps (UR72); a table that answers
+    neither the language nor its base is refused by name."""
+    from urdido.languages import in_language as chosen
+
+    return chosen(value, language, field, table)
 
 
 def scenes(script: dict, plan: dict, language: str, options: dict) -> tuple[str, dict]:

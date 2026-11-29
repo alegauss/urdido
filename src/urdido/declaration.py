@@ -297,7 +297,8 @@ TYPES = {
         "kind": TEXT,
         "declaration": TEXT,
         "listing": TEXT,
-        "folder": TEXT,
+        # `folder`, `vertical_folder`, the record commands and `newer_than` are one
+        # value or a table of them by language (UR72): `languages.recording_keys`.
         "recording": TEXT,
         "chapters": NUMBER,
         "shots": TEXT,
@@ -308,7 +309,6 @@ TYPES = {
         "styles": TEXT,
         "fonts": TEXT,
         "sources": TEXT,
-        "newer_than": LIST,
     },
     "narration": {"script": TEXT, "takes": TEXT, "tempo": NUMBER},
     "cards": {"declaration": TEXT, "channel": TEXT},
@@ -687,6 +687,9 @@ def check_side_files(decl: dict, resolve) -> list[str]:
             from urdido import languages
 
             found += languages.side(decl, kind, document, str(path))
+    from urdido import languages
+
+    found += languages.recordings(decl, resolve)
     return found
 
 

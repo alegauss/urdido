@@ -34,8 +34,19 @@ class Chaptered(Finishing):
             raise Refused(
                 "urdido build: --vertical cuts one chapter: add --cut chapter:<n>"
             )
-        folder = self.path(src["vertical_folder"] if vertical else src["folder"])
-        command = src.get(
+        from urdido.languages import LanguageMissing, in_language
+
+        def own(key: str, default=None):
+            # UR72: a recording key is one value, or a table keyed by language, so each
+            # language's recording keeps its own folder.
+            try:
+                found = in_language(src.get(key), self.language, key, "[source]")
+            except LanguageMissing as missing:
+                raise DeclarationError(f"urdido build: {missing}") from None
+            return default if found is None else found
+
+        folder = self.path(own("vertical_folder" if vertical else "folder"))
+        command = own(
             "vertical_record_command" if vertical else "record_command", "the recording"
         )
         webm = os.path.join(folder, src["recording"])
@@ -46,7 +57,7 @@ class Chaptered(Finishing):
                 language=self.language,
                 chapters=src["chapters"],
                 record_command=command,
-                sources=[self.path(p) for p in src.get("newer_than", [])],
+                sources=[self.path(p) for p in own("newer_than", [])],
             )
         except RecordingRefused as refused:
             raise Refused(f"urdido build: {refused}") from refused

@@ -77,6 +77,58 @@ def test_an_optional_table_is_checked_only_where_given_and_notes_are_not_languag
     assert languages.script(script, "script.json", ["pt-BR", "en"]) == []
 
 
+def test_one_rule_reads_every_table_by_language():
+    table = {"pt": "Olá", "en": "Hello", "_": "a note"}
+    assert languages.in_language("plain", "en", "title") == "plain"
+    assert languages.in_language(table, "en", "title") == "Hello"
+    assert languages.in_language(table, "pt-BR", "title") == "Olá"  # its base
+    with pytest.raises(
+        languages.LanguageMissing, match=r"\[source\]: folder has no es"
+    ):
+        languages.in_language(table, "es", "folder", "[source]")
+    assert languages.in_language(table, "es", "notes", required=False) is None
+    assert languages.lacking({"pt": 1}, ["pt-BR", "en"]) == ["en"]
+
+
+def chaptered(folder=None, **source):
+    return {
+        "video": {"name": "demo", "languages": {"pt-BR": "por", "en": "eng"}},
+        "source": {
+            "kind": "chaptered",
+            "folder": folder if folder is not None else "story",
+            "recording": "story.webm",
+            "chapters": 2,
+            **source,
+        },
+    }
+
+
+def test_a_recording_folder_may_be_one_per_language_ur72():
+    per_language = {"pt-BR": "story-pt-BR", "en": "story-en"}
+    assert check(chaptered()) == []
+    assert check(chaptered(per_language, newer_than={"pt-BR": [], "en": []})) == []
+    assert "video.toml [source]: folder has no en" in check(
+        chaptered({"pt-BR": "story-pt-BR"})
+    )
+    assert any("is a text, or a table" in p for p in check(chaptered({"en": 3})))
+    assert any(
+        "record_command is a text" in p for p in check(chaptered(record_command=["x"]))
+    )
+
+
+def test_check_refuses_a_language_folder_holding_another_language(tmp_path):
+    for name, recorded in (("story-pt-BR", "pt-BR"), ("story-en", "pt-BR")):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "chapters.json").write_text(
+            json.dumps({"language": recorded, "record": True, "chapters": []}),
+            encoding="utf-8",
+        )
+    decl = chaptered({"pt-BR": "story-pt-BR", "en": "story-en"})
+    (problem,) = languages.recordings(decl, lambda declared: tmp_path / declared)
+    assert "the en recording folder holds a pt-BR recording" in problem
+    assert languages.recordings(chaptered("story-en"), lambda d: tmp_path / d) == []
+
+
 def test_the_declaration_own_tables_are_checked():
     decl = {
         "video": {
