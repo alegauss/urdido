@@ -6,6 +6,7 @@ import hashlib
 import html
 import json
 import os
+import re
 import tempfile
 import tomllib
 import warnings
@@ -40,6 +41,35 @@ def read(file):
     if data.get("version") != 1 or not isinstance(data.get("claims"), list):
         raise ValueError("claims need version=1 and a claims array")
     return data
+
+
+#: How many words from a claim's anchor its spoken value is looked for in (UR82).
+VALUE_WINDOW = 8
+
+
+def digits(value) -> str:
+    """A value's digits alone, so `R$ 47,90`, `47.90` and `4790` read the same."""
+    return re.sub(r"\D", "", str(value))
+
+
+def value_heard(words, at: float, value, written: str) -> str | None:
+    """UR82: why the number said at a claim's anchor is not the claim's `value`, or None
+    when it is. The take's words from the anchor are read first; where the transcript
+    spelled the number out in words, the script line it reads is read instead."""
+    want = digits(value)
+    if not want:
+        return f"the claim's value {value!r} holds no number"
+    first = next((i for i, w in enumerate(words) if abs(w["start"] - at) < 1e-6), None)
+    if first is None:
+        return "the anchor's word is not in the take's word times"
+    window = " ".join(w["text"] for w in words[first : first + VALUE_WINDOW])
+    if digits(window):
+        if want in digits(window):
+            return None
+        return f"the narration says {window!r} at the anchor, not the value {value}"
+    if want in digits(written):
+        return None
+    return f"neither the narration nor its line says the value {value}"
 
 
 def inspect(data, takes, language, document, folder, *, action="warn", today=None):
@@ -99,6 +129,12 @@ def inspect(data, takes, language, document, folder, *, action="warn", today=Non
         except (RecordingRefused, OSError, ValueError) as exc:
             anchor = None
             reasons.append(f"unresolved narration anchor: {exc}")
+        if anchor is not None and claim.get("value") is not None:
+            # UR82: the card a claim draws shows its value, so the voice must say it.
+            heard = keywords.word_record(Path(takes.take_file(language, take)))
+            wrong = value_heard(heard, anchor, claim["value"], spoken)
+            if wrong:
+                reasons.append(wrong)
         review = claim.get("review", {})
         status = review.get("status", "unreviewed")
         if status not in {"unreviewed", "approved", "rejected"}:
