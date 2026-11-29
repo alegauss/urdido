@@ -135,6 +135,12 @@ Rules from youtube-agent-pro's yt-endscreen and claude-youtube, read on 2026-11-
 The build writes, beside the description, which video the end screen points at and the
 second each card goes in, so the Alexandre sets them in Studio in one pass.
 
+Checked in the code (2026-11-29): no closing leaves that space. The explainer's closing
+hold `end` defaults to 4.5 s (`declaration.py`), under YouTube's 5 s minimum, and
+neither the explainer's `[source.closing]` card nor the scenes `links_card` keeps the
+last seconds free of text. `urdido retention`'s cliffs are where cards could be
+suggested.
+
 ### §UR4 The explainer video on video-maker (was marketing VM34)
 
 video-maker was grown from the recorded product demo (Viglet Turing for WordPress,
@@ -218,6 +224,10 @@ it ships, pass the retaken keys through instead of moving files, keep `--retake`
 `--retake-reason` as they are, and keep writing `retakes.json` (or read the reason back
 from the provenance if PW720 records it there).
 
+PW720 has shipped: `voice.lines` takes `retake` and `reason`, and sets the old take
+aside as `<name>.retake-<time>.<ext>` in the same folder, not a subfolder. Any glob over
+`<language>/*.mp3` (takes, heard, shorts) must skip those files, and a test says so.
+
 **Done when** `retaken` moves no file and the UR7 tests pass against a voice fake that
 honours the retake list.
 
@@ -246,19 +256,23 @@ Done when the Scion video's page and terminal shots are made from its declaratio
 Met on marketing's VM20 (2026-11-23): the Viglet Shio promo's scenes were filmed again
 on 2026-11-18 and its long cut rebuilt then, but the three Shorts kept their cuts of
 2026-11-10 and 2026-11-14 because each Short is its own `urdido build ... --cut
-short:<c>` call and nothing said they were older than their inputs. Bringing a language
-up to date took four commands, one per cut, typed by hand in a loop.
+short:<c>` call (`build.py` takes one `--cut`, `pipelines/scenes.py` returns after one
+Short) and nothing said they were older than their inputs.
 
-Build every cut a declaration names in one call: `urdido build <video.toml> --language
-pt-BR --cut all` (or the default when `[shorts]` is declared) builds the full cut, then
-each Short from `shorts.json`, sharing the planned timeline and the scene parts instead
-of planning once per cut. The answer lists each output with its duration and whether it
-was rebuilt or already current.
+Nothing records a cut's inputs today. `.qa.json` holds the output's hash, its probe and
+loudness (`qa.py`), not its inputs; `<name>.<lang>.inputs.json` (`project.py`) is keyed
+by name and language, so a Short's build overwrites the long cut's, and it hashes the
+declaration files only, never takes, footage or `words.json`.
 
-Each output's `.qa.json` (or a sibling stamp) already records input hashes; compare them
-with the current inputs and skip a cut whose inputs did not change, so the all-cuts call
-is cheap to repeat. `urdido check` reports a cut whose recorded inputs differ from
-today's as stale, which is what would have caught the old Shorts.
+Add `--cut all`, asked for explicitly (a plain `build` keeps building the full cut): the
+full cut, then each Short from `shorts.json`, planned once. Each cut gets a stamp of its
+own inputs (declaration, takes, word times, footage or scene parts); a cut whose stamp
+matches is skipped and listed as current. `urdido check` names a cut whose stamp differs
+from today's inputs, and `urdido shorts` refuses a plan older than its inputs. `--cut`
+values are validated: today a value a source does not know builds the full cut.
+
+Tests: an illustrated source (refuses non-full cuts), an unknown Short key, a bad
+`--cut`, two cuts not overwriting each other's stamp.
 
 **Done when** one command rebuilds the Viglet Shio promo's pt-BR long cut and its three
 Shorts, a second run rebuilds nothing, and `check` names a Short built before its
@@ -268,22 +282,30 @@ scenes.
 
 Met on marketing's VM21 (2026-11-23): the Viglet Shio promo declares `languages = {
 "pt-BR", en }` in `video.toml`, but its `demo/cards.json` had words for pt-BR only.
-`urdido check video.toml` answered "passes", and `urdido build --language en` then died
-in `pipelines/scenes.py` with a bare `KeyError: 'en'` on
-`cards["words"][self.language]`, after the English scenes had been filmed and the takes
-bought.
+`urdido check` passed, and `build --language en` died with a bare `KeyError: 'en'` on
+`cards["words"][self.language]` (`pipelines/scenes.py`, again in `preview.py`), after
+the English scenes were filmed and the takes bought.
 
-`check` reads the cards declaration already; it should compare its `words` keys against
-the languages `[video] languages` names (and the narration script's languages) and
-refuse each missing one by name: "cards: no words for en (demo/cards.json)". The build
-should raise the same refusal instead of a traceback, so the message names the file to
-fix.
+Cards are one table of a class. `check` (`declaration.py`, the schema walk and
+`check_side_files`) never compares a per-language table with `[video] languages`, and
+these are indexed by language: `[video] folders`, the script's blocks and titles,
+`pronounce` (silently empty), the opening's pace and proof (refused only at `prepare`),
+`[anchors]` (only at build), caption translations, thumbnail texts and the Shorts'
+pointer and notes. Chaptered falls back to `en` where scenes dies.
 
-The same comparison fits any per-language table a declaration points at: the narration
-script's lines, `pronounce`, the opening's pace and proof.
+One coverage check in `check_side_files`, which has the declaration and every side file
+loaded and runs on every build through `Project`, refuses each missing language by table
+and file: "cards: no words for en (demo/cards.json)". `opening.check` already answers
+per language and is called from there. The build raises the same refusal, and the
+chaptered fallback becomes the same refusal or a declared one.
 
-**Done when** `urdido check` refuses a declaration whose cards lack a declared language,
-naming the file and the language, and `build` gives that refusal instead of a KeyError.
+Tests: a variant whose base declares the other language, the `_` note key, an anchor
+given as a plain string (not per-language), a script language present with its takes
+missing.
+
+**Done when** `urdido check` refuses a declaration whose cards or script lack a declared
+language, naming the table, the file and the language, and `build` gives that refusal
+instead of a KeyError.
 
 ### §UR66 A bought take is never left without its word times
 
@@ -299,6 +321,12 @@ hash, with the same command. Where urdido drives the purchase (`prepare`), trans
 the takes it just bought is part of the same step, so a bought take is never left
 without its times.
 
+The class, checked in the code (2026-11-29): the message is `keywords.py`'s, and its
+sibling "stale word times; transcribe the current take" names no command at all, while
+the explainer already says "run urdido words". `prepare --execute` transcribes only the
+takes passed with `--authorize-take`, and `urdido shorts` reads `words.json` without
+checking its hash. Each gets the same command and the same check.
+
 **Done when** a take bought without word times is named by `check` with the command that
 fixes it, and the build's refusal spells that command for the declaration at hand.
 
@@ -307,16 +335,26 @@ fixes it, and the build's refusal spells that command for the declaration at han
 Met on marketing's VM89 (2026-11-24). The Turing WordPress demo records one chaptered
 story per language (the pt-BR store, then the English one), and `chapters.json` records
 which language it holds, but `[source] folder = "<recordings>/story"` is one folder for
-both. Recording English overwrites the pt-BR `story.webm`, so the pt-BR cut can be
-rebuilt only until the next English recording. The session copied `recordings/story` to
-`recordings/story-pt-BR` by hand before recording English.
+both (`pipelines/chaptered.py` reads `folder` or `vertical_folder` for every language).
+Recording English overwrites the pt-BR `story.webm`. The session copied
+`recordings/story` to `recordings/story-pt-BR` by hand before recording English.
 
-Let `[source] folder` (and `vertical_folder`) be a table keyed by language, as UR67 and
-UR68 did for anchors and descriptions: `folder = { en = "<recordings>/story-en", "pt-BR"
-= "<recordings>/story-pt-BR" }`. The build reads the folder of the language it builds,
-and the check refuses a recording whose `chapters.json` language is not the one its
-folder is declared for. The recording side (the plugin's `tests/e2e/marketing.mjs`)
-needs the same per-language folder, which is the Turing repository's half.
+Let `folder` and `vertical_folder` be a table keyed by language, as `[video] folders`
+already is, with `record_command`, `vertical_record_command` and `newer_than`, which
+describe the same folder. A plain string keeps meaning every language. The recording
+itself runs through the declared `record_command` (the Turing e2e spec), so that command
+needs the language passed to it; the spec's half is the Turing repository's.
+
+The language refusal exists at build (`sources/recording.py` refuses a `chapters.json`
+of another language); `urdido check` should open `chapters.json` and give it first.
+
+The per-language lookup is written three times with three rules: `anchor_word`
+(`assemble/scenes.py`, refuses), `in_language` (`publish/description.py`, refuses) and
+`language_key` (`shorts.py`, falls back from pt-BR to pt). Fold them into one helper
+with one rule and use it here; UR65's coverage check reads through the same helper.
+
+Tests: a plain string for every language, a table without the built language refused by
+name, the vertical folder by language, `check` refusing the mismatch without a build.
 
 **Done when** both languages' recordings live side by side and each language's cut
 builds from its own, with no copy by hand.
@@ -348,21 +386,27 @@ prints is what the review in visibility's drafts quotes.
 
 Met on marketing's VM14 (2026-11-24). The Turing WordPress demo's Resolve project
 (`urdido build video.toml --language pt-BR --project`) holds 60 clips and 8 chapter
-markers, and 40 of the clips carry a `dissolve` (in/out seconds) in their `videomaker`
-metadata, which the MP4 render reads. The `.otio` has no `otio.schema.Transition` at
-all, so DaVinci Resolve, which reads only the timeline's own schema, imports straight
-cuts where the video dissolves.
+markers, and 40 of the clips carry a `dissolve` in their `videomaker` metadata, which
+the MP4 render reads. The `.otio` has no `otio.schema.Transition`, so DaVinci Resolve
+imports straight cuts where the video dissolves.
 
-When the project is exported (`urdido/export/resolve.py`), turn each clip's declared
-dissolve into an OTIO `Transition` (`SMPTE_Dissolve`) between it and its neighbour on
-the same track, with in/out offsets from the metadata, trimming the neighbouring clips'
-ranges by the overlap as OTIO expects. The source of truth stays the MP4's timeline; the
-transition is how the copy says it. A dissolve against a gap (the opening card fading
-in) becomes a transition from the gap, or is reported as a limit of the copy in the
-README if Resolve refuses it.
+It is not a drop-in. The plan puts recording on V1, cards on V2 and shots on V3 with
+gaps between (`timeline.py`), and a dissolve happens where a piece hands over to one on
+another track, rendered as a still faded over it. The metadata names stills, not a
+length: the 0.5 s is hard-coded (`assemble/video.py`, `cuts/render.py`), and `from_plan`
+drops dissolves for chapter plans.
 
-A test reads the exported `.otio` and counts one transition per declared dissolve, with
-the neighbours' durations still summing to the timeline's length.
+So the export (`urdido/export/resolve.py`) needs the dissolve's length in the plan, and
+each dissolve's two pieces on one track, overlapped and trimmed as an OTIO `Transition`
+(`SMPTE_Dissolve`) expects. The MP4's timeline stays the source of truth.
+
+Push-ins and time maps share the gap: the plan records no effects, so the export carries
+none, though `resolve.py` says Resolve "does not read" them. Export them as metadata at
+least, and correct that sentence.
+
+Tests: recording to card and back, a shot with no footage past its end, a piece under 1
+s, the first and last piece, the plan round trip, and one transition per declared
+dissolve with the timeline's length unchanged.
 
 **Done when** the WordPress demo's project imports into Resolve 21 with its dissolves in
 place (marketing VM14 checks it).
@@ -377,8 +421,8 @@ urdido.
 **What ties urdido to ElevenLabs today.**
 - `urdido prepare` (`prepare.py`) accepts a service only when its `[service]` table prices the script's `model`, and refuses an authorized run without `--max-cost` and a priced unit. A free service has no price to match.
 - The takes land as `{locale}/{key}.mp3`, and the payload carries ElevenLabs' delivery knobs (`stability`, `similarity`, `style`).
-- Word times come from ElevenLabs Scribe (`providers/scribe.py`, `narration_words.py`) with `ELEVENLABS_API_KEY`.
-- The credit line is fixed text: "Narração e trilha geradas com ElevenLabs." (`publish/strings.py`, `shorts.py`). It would be false for a VoiceStudio take.
+- `prepare` builds the transcriber from the voice's own service profile and prices it at that profile's `scribe_v1` (`narration_words.py` takes any transcriber), and `Takes.current` compares ElevenLabs' delivery settings.
+- The credit line's per-language default names ElevenLabs (`publish/strings.py`); a declaration can override it, but the default is false for a VoiceStudio take.
 
 **What urdido should do.** Once polyweave voices lines through VoiceStudio (polyweave PW729):
 1. Let `prepare` choose a service that costs nothing, planned by time instead of price.
@@ -390,23 +434,31 @@ urdido.
 ### §UR76 Shorts from an outside video
 
 Reported from Jogarei (japode/jogarei, JO141, 2026-11-25). Jogarei TV renders each
-program as a 1920x1080 MP4 with its own tool (site/scripts/tv-video.mjs): cards, trailer
-cuts, voice and music already mixed, and one chapter per game whose times come from the
-TV's timeline. The task was one vertical Short per game, and its design said to try
-`urdido shorts` first.
+program as a 1920x1080 MP4 with its own tool: cards, trailer cuts, voice and music
+mixed, one chapter per game. The task was one vertical Short per game, and its design
+said to try `urdido shorts` first. It could not, and wrote its own ffmpeg reframe.
 
-It could not be used: `urdido shorts` cuts from a video.toml that urdido builds, and
-nothing in docs/specs/declaration.md says how to point it at an MP4 urdido did not make,
-nor what `plan`, `picture`, `mix` or `cut` hold (the [shorts] keys are listed by name
-only). So Jogarei wrote its own reframe, a few lines of ffmpeg in
-site/src/lib/tv-shorts.js and tv-video.mjs --shorts: each game's stretch cut from the
-program MP4, the 16:9 picture at full width over a blurred copy, no title text yet.
+The gap is wider than an outside MP4. `urdido shorts` reads a plan, the picture without
+titles and a mix WAV (`shorts.py`), and the plan must have the explainer's shape
+(`segments`, `shots`, `length`). So it only runs after an explainer build; a scenes or
+chaptered video has its own cutter (UR48). `docs/specs/declaration.md` lists `plan`,
+`picture`, `mix` and `cut` by name only, and the schema types them as any value
+(`declaration.py`).
 
-What urdido could offer instead: a Shorts source that takes an existing MP4 plus a list
-of segments (start, length, title, description), and applies the same bounds UR2 holds
-the Japode Shorts to (length, loudness, true peak, frozen end, safe areas), with the
-title text drawn in the safe area. And the [shorts] keys documented with their value
-shapes, so an adopter can tell whether a case fits before reading the code.
+The bounds are already separable: the title, hashtag and length rules (`check`), the
+encoded-file limits (`bounds`, `measures`: under 60 s, loudness within 1 LU, true peak
+under -1 dBTP, a frozen end of at most 0.5 s) and the captions' safe area.
+
+What urdido should offer:
+
+- an input contract a video plus a word-timed transcript satisfies, with segments
+  (start, length, title, description), standing in for plan, picture and mix;
+- the bounds as a command of their own on any MP4;
+- value shapes for every `[shorts]` key in the schema, so the generated reference
+  documents them.
+
+Tests: a source with its own mixed audio, one already vertical, one over 60 s, a missing
+transcript, and the explainer path unchanged.
 
 ### §UR77 Shots from a trailer URL, with an automatic window and a credit
 
@@ -416,19 +468,24 @@ trailer and chooses the stretch that airs (283 measured on 2026-11-26), and the 
 credits each clip to its game and studio.
 
 urdido's explainer reads footage only from `<footage>/src/<id>.mp4` with a start second
-chosen by hand in the shots file. A video made of other people's trailers would need
-each one downloaded, inspected and trimmed by hand, and nothing chooses where a
-trailer's real footage starts (after logos, a black lead-in, a rating card) or where it
-is loud or quiet.
+`at` typed in the shots file (`pipelines/explainer.py`). A clip without a credit is
+refused only when the description is written, and only where `[description]` is
+declared, so `--plan` never checks it.
+
+Half of this exists elsewhere. `urdido library` (`library.py`, the illustrated source's)
+records url, title, author, licence and retrieval date per asset, refuses to approve one
+without them, ties reviewed ranges to the file's hash, and fetches through polyweave
+`stock.fetch`, from pixabay and pexels only.
 
 What urdido needs:
 
-- a shot whose source is a URL (an MP4, HLS or DASH stream), fetched once into the
-  footage cache with its origin and date;
-- an automatic window: skip black frames, still cards and logo intros, keep a stretch of
-  the asked length, reported in `--plan` so a person can override it;
-- a credit per clip (title, owner, store link) that the description and an on-screen
-  label both use, refusing a clip with none, as UR8 does for a thumbnail picture.
+- explainer shots that name a library asset, so the credit, licence and range checks
+  apply to them, and a credit refused at `--plan`, not only at description time;
+- `library fetch` from a plain URL (MP4, HLS or DASH), recorded with origin and date;
+  where polyweave's fetch cannot take a URL, that is a polyweave line;
+- an automatic window: skip black frames, still cards and logo intros, keep a stretch
+  of the asked length, reported in `--plan` so a person can override it. It sets the
+  same `at` UR84 solves from a word, so the two must agree on which wins.
 
 ### §UR78 A presenter overlay driven by the narration
 
@@ -467,25 +524,31 @@ What urdido needs: `urdido upload video.toml`, which sends the cut, title, descr
 thumbnail and the caption tracks of each language (captions.insert, 400 units each) with
 the privacy and playlist declared, records the video id beside the build, refuses a
 second upload of the same cut, and plans the run against the day's quota. The OAuth
-client and token stay outside the repository, in a folder the user names.
+client and token stay outside the repository, in a folder the user names. The Google
+client is an extra (`urdido[youtube]`), refused by name through `urdido.extras.require`.
 
 ### §UR80 Several narrators in one script
 
 Jogarei TV (jogarei, site/scripts/tv-voice.mjs) has two hosts with their own voices:
 Capi and Tuki, each a VoiceStudio clone. A program is read by one of them, and a duel by
 both: Capi reads the round cards and defends game 1, Tuki answers for game 2. The host
-of each line is declared in the roteiro (`"host": "cohost"` on a program, the defence's
-second line always Tuki's), and each clip is cached under the speaker's profile.
+of each line is declared in the roteiro, and each clip is cached under the speaker's
+profile.
 
-urdido's narration has one `voice` and one `model` per script (prepare.py), so a take
-has no speaker and a two-voice video cannot be declared. Jogarei keeps its own reader
-for that reason.
+urdido's narration has one `voice` and one `model` per script (`prepare.py`), and
+`Takes.current` (`narration.py`) compares every take with that script-wide voice. A
+take's provenance already records the voice that read it; what is missing is a speaker
+per line. polyweave's `voice.lines` also reads one voice and one delivery per lines
+file.
 
 What urdido needs: a speaker per line in the script (default the script's voice), the
-speakers declared once with their voice, model and tempo, a take's provenance carrying
-its speaker so a change of speaker is a retake, and captions that can tell speakers
-apart (an optional name or colour per speaker). Depends on UR75 for the local voice, but
-is its own change: an ElevenLabs video with two voices needs it too.
+speakers declared once with their voice, model and tempo, `current()` comparing each
+take with its line's speaker so a change of speaker is a retake, and captions that can
+tell speakers apart (an optional name or colour per speaker). `prepare` groups the lines
+by speaker and calls `voice.lines` once per group, which needs no polyweave change.
+
+Independent of UR75: an ElevenLabs video with two voices needs it too. UR83's direction
+per line goes through the same grouping, so it builds on this.
 
 ### §UR81 Storyboards expanded from a data file of items
 
@@ -507,28 +570,29 @@ then run on the expanded storyboard, so a missing field or licence is refused pe
 Plus one command that builds every item file of a folder that changed since its last
 build.
 
-### §UR82 Item cards bound to a spoken price
+### §UR82 A card showing a claim's value at its word
 
 Found on Jogarei's Radar de Ofertas pilot (JO312/JO333, 2026-11-28 and 29): a short that
 shows three games on sale, each with its name, studio, genre, sale price, old price
-struck through, discount and the date the price was checked.
+struck through, discount and the date the price was checked. Codex and then Claude drew
+each card as hand-written ASS events, placed from the Whisper onset of the word after
+"caiu pra" or "saiu por", sized by hand for 16:9 and again for 1080x1920, with the
+checked date typed by hand (it went stale between two builds) and nothing comparing the
+price on screen with the price spoken.
 
-None of that is a urdido concept. Codex and then Claude drew it as hand-written ASS
-events (`montar-persona.py`, then `vertical/montar.py`), placing each card from the
-Whisper onset of the word after "caiu pra" or "saiu por", and burned it with ffmpeg
-after the cut, the "PW733 workaround" the ASS header names.
+Most of the checking exists as claims. `claims.py` has a `statistic` kind that needs an
+exact word anchor in the take and a `valid_until` date it refuses past, which is the
+stale checked date. Cards timed to a word exist too: the explainer's callouts
+(`show`/`def`) and the keywords layer (`keywords.py`).
 
-What went wrong or took hand work:
+What is missing, stated for any figure rather than a price: a card drawn from a claim,
+showing its value (and optional fields such as an old value, a change and the date it
+was checked) from the video's styles in the frame's safe area of each cut, entering at
+the claim's anchor word; and a check that the number spoken at that anchor is the
+claim's value, refusing the build when they disagree. A sale price, a benchmark figure
+or a release date are all such a card.
 
-- each card's position and size picked by hand for 16:9 and again for 1080×1920;
-- the price's appearance timed by regex over the take's words;
-- the checked date typed by hand, which went stale between two builds;
-- nothing compared the price on screen with the price spoken.
-
-urdido should declare an item card (title, subtitle, a price block with old price,
-discount and checked date) bound to a narration word, drawn from the video's styles in
-the frame's safe area, refusing a build when the spoken number and the card disagree or
-the checked date is older than a declared limit.
+UR81's data items are where a series would declare these claims.
 
 ### §UR83 Per-sentence takes with a delivery direction
 
@@ -536,18 +600,29 @@ Found on Jogarei's Radar de Ofertas pilot (JO312/JO333, 2026-11-28 and 29). The 
 heard the first cuts and said the host "parece que está lendo um texto sem empolgação",
 and that the line about the next game was out of sync with the picture.
 
-Two causes, both outside urdido's reach today:
+What urdido lacks:
 
-- Each block was read as one take of four or five sentences. The voice ran them together, so a cut or a price card could only follow the whole take, not the sentence that names the game or says the price.
-- The delivery came only from the clone's reference. VoiceStudio's `--instruct` (VoxCPM2 controllable cloning) takes a direction per line ("hold the breath, then shout acelera carrinho like a race caster"), which is what made the reads sound alive. ElevenLabs has its own per-take knobs (`style`), fixed per voice in urdido.
+- A take is one script block (`intro`, `chapter-N`, `chapter-N-result`, `outro`,
+  `narration.py`), so four or five sentences are read and bought together, and a
+  sentence cannot be retaken or paced alone.
+- Delivery is global: `stability`, `similarity` and `style` are one setting for the
+  whole script (`prepare.py`), and polyweave's `voice.lines` takes one per lines file.
+  VoiceStudio's `--instruct` (VoxCPM2) takes a direction per line, which is what made
+  the JO333 reads sound alive.
+
+Cutting on a sentence inside a take already works: illustrated beats take `from_word`
+and `[anchors]` pin a mark to a take's word. The out-of-sync cut was a hand edit, not a
+missing anchor.
 
 The JO333 workaround lives in `.cache/tv/video/piloto-ofertas/vertical/` of the Jogarei
 repo: `falas.json` holds one sentence per line with its direction, and `gerar-voz.py`
-reads each sentence alone, hears it back and re-reads a cut ending with the next seed.
+reads each sentence alone.
 
-urdido should let a script line carry a `direction` passed to the service that takes
-one, read and time each sentence as its own take, and place takes with a declared breath
-between them, so the edit can cut on any sentence.
+urdido should let a script line carry a `direction`, passed to a service that takes one
+(and per-line delivery settings for one that takes those instead), let a block be split
+into sentence takes placed with a declared breath between them, and record both in the
+take's provenance so a changed direction is a retake. Lines are grouped for
+`voice.lines` the way UR80 groups them by speaker, hence that dep.
 
 ### §UR84 Footage moments meeting narration words
 
@@ -567,3 +642,8 @@ urdido should let a shot declare a moment in its source (`at = 6.0`) and the nar
 word it must meet, solve the shot's start from the take, refuse in `--plan` when the
 footage before or after that moment is shorter than the shot, and report the drift after
 a retake.
+
+Today the explainer clamps instead of refusing: `begin = min(at, length - dur * speed -
+0.05)` (`pipelines/explainer.py`) moves a shot earlier when its footage is short, which
+the solved start must replace with a refusal. The explainer's `callouts()` already finds
+a word in each take; the solve reuses it. UR77's automatic window sets the same `at`.
