@@ -506,3 +506,64 @@ it reads, the line and the clip), and the data file gives the items. The existin
 then run on the expanded storyboard, so a missing field or licence is refused per item.
 Plus one command that builds every item file of a folder that changed since its last
 build.
+
+### §UR82 Item cards bound to a spoken price
+
+Found on Jogarei's Radar de Ofertas pilot (JO312/JO333, 2026-11-28 and 29): a short that
+shows three games on sale, each with its name, studio, genre, sale price, old price
+struck through, discount and the date the price was checked.
+
+None of that is a urdido concept. Codex and then Claude drew it as hand-written ASS
+events (`montar-persona.py`, then `vertical/montar.py`), placing each card from the
+Whisper onset of the word after "caiu pra" or "saiu por", and burned it with ffmpeg
+after the cut, the "PW733 workaround" the ASS header names.
+
+What went wrong or took hand work:
+
+- each card's position and size picked by hand for 16:9 and again for 1080×1920;
+- the price's appearance timed by regex over the take's words;
+- the checked date typed by hand, which went stale between two builds;
+- nothing compared the price on screen with the price spoken.
+
+urdido should declare an item card (title, subtitle, a price block with old price,
+discount and checked date) bound to a narration word, drawn from the video's styles in
+the frame's safe area, refusing a build when the spoken number and the card disagree or
+the checked date is older than a declared limit.
+
+### §UR83 Per-sentence takes with a delivery direction
+
+Found on Jogarei's Radar de Ofertas pilot (JO312/JO333, 2026-11-28 and 29). The owner
+heard the first cuts and said the host "parece que está lendo um texto sem empolgação",
+and that the line about the next game was out of sync with the picture.
+
+Two causes, both outside urdido's reach today:
+
+- Each block was read as one take of four or five sentences. The voice ran them together, so a cut or a price card could only follow the whole take, not the sentence that names the game or says the price.
+- The delivery came only from the clone's reference. VoiceStudio's `--instruct` (VoxCPM2 controllable cloning) takes a direction per line ("hold the breath, then shout acelera carrinho like a race caster"), which is what made the reads sound alive. ElevenLabs has its own per-take knobs (`style`), fixed per voice in urdido.
+
+The JO333 workaround lives in `.cache/tv/video/piloto-ofertas/vertical/` of the Jogarei
+repo: `falas.json` holds one sentence per line with its direction, and `gerar-voz.py`
+reads each sentence alone, hears it back and re-reads a cut ending with the next seed.
+
+urdido should let a script line carry a `direction` passed to the service that takes
+one, read and time each sentence as its own take, and place takes with a declared breath
+between them, so the edit can cut on any sentence.
+
+### §UR84 Footage moments meeting narration words
+
+Found on Jogarei's Radar de Ofertas pilot (JO312/JO333, 2026-11-28 and 29). The gag in
+the Barro F25 segment is the host shouting "acelera, carrinho!" as the race's countdown
+shows GO!. The owner had said the speech and the picture were out of sync.
+
+urdido's `[anchors]` pin a scene to a narration word, but a shot's footage still starts
+at a second typed in the shots file. To land a moment inside the footage (GO! at 6.0 s
+of the trailer) on a word, the start second was computed by hand from the take's Whisper
+words: start = 6.0 − (onset of "acelera" − onset of the shot). The same sum placed the
+monster shot under "olha o tamanho desse bicho". It is in
+`.cache/tv/video/piloto-ofertas/vertical/montar.py` in the Jogarei repo, and every
+retake moves the words and redoes the sum.
+
+urdido should let a shot declare a moment in its source (`at = 6.0`) and the narration
+word it must meet, solve the shot's start from the take, refuse in `--plan` when the
+footage before or after that moment is shorter than the shot, and report the drift after
+a retake.

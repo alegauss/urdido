@@ -26,6 +26,9 @@
 - 📋 **UR79** (deps: —) **A built video is uploaded to YouTube by hand or by each adopter's script, with its captions left behind** — Jogarei wrote its own uploader, quota queue and retry, and still sends no caption track: urdido already holds the SRT. → §UR79
 - 📋 **UR80** (deps: UR75) **A video read by two narrators cannot be declared: a script has one voice, so a two-host duel is read outside urdido** — Jogarei TV's two hosts share programs and duels, and urdido's single voice keeps its whole voice pipeline outside the framework. → §UR80
 - 📋 **UR81** (deps: —) **A series of videos of one structure needs a hand-written storyboard each, so a data-driven show is built elsewhere** — Jogarei TV adds one program a day from a JSON file of games; fifty storyboards by hand is why it has its own renderer. → §UR81
+- 📋 **UR82** (deps: —) (from: jogarei) **A product card with its price, old price, discount and checked date cannot be declared or timed to the word that says it** — Jogarei's sale shorts drew every price card as hand-placed ASS events, and nothing caught a stale date or a card that disagreed with the voice. → §UR82
+- 📋 **UR83** (deps: UR75) (from: jogarei) **A script line takes no delivery direction and is read as one take, so a host sounds flat and cuts miss the sentence** — Jogarei's Radar de Ofertas host sounded like he was reading, and its game cuts fell out of sync with the sentence naming the game. → §UR83
+- 📋 **UR84** (deps: —) (from: jogarei) **A moment inside a shot's footage cannot be pinned to a narration word, so its start second is computed by hand** — Jogarei's race gag needed the countdown's GO frame on the word 'acelera', and every retake moved the words and redid the sum by hand. → §UR84
 
 ## Done when — UR19
 
