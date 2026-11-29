@@ -73,7 +73,8 @@ From Python the same steps are `urdido.check(path)`, `urdido.load(path, language
 - Narration over Creative Commons footage, with callouts: `explainer`. A shot's
   `at = "auto"` starts past the clip's black lead-in, logos and still cards (the plan
   prints the second chosen), and a clip without a `[source] sources` credit stops
-  `--plan`.
+  `--plan`. A shot's `moment` (a second of the source) and `word` land that frame on
+  the word, solved from the take each plan, so a retake moves the shot with it.
 - A product filmed scene by scene (`urdido record` runs the declared steps): `scenes`.
   A shell session shown in an explainer is declared as `[terminal.scenes.<name>]
   commands`, run for real by `urdido terminal` and filmed by `film-terminal.mjs`;

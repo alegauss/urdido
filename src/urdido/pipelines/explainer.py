@@ -98,6 +98,60 @@ def callouts(segments: list[dict], declared: dict, words_of) -> list[list]:
     return out
 
 
+def met(
+    shot: dict,
+    segment: dict,
+    words_of,
+    start: float,
+    dur: float,
+    speed: float,
+    length: float,
+) -> float:
+    """UR84: the second a shot's footage starts at so its `moment` (seconds into the
+    source) shows when its line says `word` (a word, or `{text, occurrence}`), solved
+    from the take each plan, so a retake moves the shot with the word. A word outside
+    the shot, or footage too short before or after the moment, is refused."""
+    from urdido.keywords import matches
+
+    spec = (
+        shot["word"]
+        if isinstance(shot.get("word"), dict)
+        else {"text": shot.get("word")}
+    )
+    if not spec.get("text"):
+        raise DeclarationError(
+            f"{segment['take']}: shot {shot['src']} has a moment and no word"
+        )
+    words = words_of(segment)
+    found = matches(words, spec["text"])
+    nth = spec.get("occurrence", 1)
+    if len(found) < nth or (len(found) > 1 and "occurrence" not in spec):
+        raise DeclarationError(
+            f"{segment['take']}: {spec['text']!r} is heard {len(found)} times; "
+            "give the shot's word an occurrence"
+        )
+    said = segment["voice_at"] + words[found[nth - 1][0]]["start"]
+    if not start <= said < start + dur:
+        raise DeclarationError(
+            f"{segment['take']}: {spec['text']!r} is said at {said:.2f} s, outside "
+            "shot "
+            f"{shot['src']} ({start:.2f} to {start + dur:.2f} s)"
+        )
+    begin = float(shot["moment"]) - (said - start) * speed
+    if begin < 0:
+        raise DeclarationError(
+            f"{segment['take']}: shot {shot['src']} needs {-begin:.2f} s more footage "
+            f"before its moment at {shot['moment']} s"
+        )
+    if begin + dur * speed > length + 1e-6:
+        raise DeclarationError(
+            f"{segment['take']}: shot {shot['src']} runs "
+            f"{begin + dur * speed - length:.2f}"
+            f" s past the end of its footage after the moment"
+        )
+    return begin
+
+
 def plan(
     script: dict,
     shots_doc: dict,
@@ -155,15 +209,37 @@ def plan(
             dur = s.get("dur", share)
             path = source_file(s["src"])
             speed = held(s, SHOT, "speed")
-            measured = s["at"] == "auto"
+            measured = s.get("at") == "auto"
+            if "moment" in s:
+                # UR84: a moment of the footage lands on a word of this line's take.
+                begin = met(s, segments[-1], words_of, at, dur, speed, seconds(path))
+                shots.append(
+                    {
+                        "src": s["src"],
+                        "file": str(path),
+                        "at": round(begin, 3),
+                        "dur": round(dur, 3),
+                        "speed": speed,
+                        "still": ":" in s["src"],
+                        "start": round(at, 3),
+                        "moment": s["moment"],
+                        "word": s["word"],
+                        **({"box": s["box"]} if "box" in s else {}),
+                    }
+                )
+                at += dur
+                continue
             if measured:
                 # UR77: past the trailer's black lead-in, logos and still cards.
                 asked = window(str(path), dur * speed, seconds(path))
-            elif isinstance(s["at"], (int, float)) and not isinstance(s["at"], bool):
+            elif isinstance(s.get("at"), (int, float)) and not isinstance(
+                s["at"], bool
+            ):
                 asked = s["at"]
             else:
                 raise DeclarationError(
-                    f'{take}: shot {s["src"]} at is a second or "auto", not {s["at"]!r}'
+                    f'{take}: shot {s["src"]} at is a second or "auto", '
+                    f"not {s.get('at')!r}"
                 )
             begin = min(asked, max(0.0, seconds(path) - dur * speed - 0.05))
             shots.append(

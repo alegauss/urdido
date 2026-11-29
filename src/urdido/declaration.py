@@ -671,11 +671,14 @@ SHOT = table(
         "src": TEXT,
         # A second, or "auto": past the clip's black lead-in and still cards (UR77).
         "at": ANY,
+        # UR84: a second of the source (`moment`) that lands on a narration `word`.
+        "moment": NUMBER,
+        "word": ANY,
         "dur": NUMBER,
         "speed": {**NUMBER, "default": 1.0},
         "box": LIST,
     },
-    required=("src", "at"),
+    required=("src",),
 )
 SHOTS = table(
     {

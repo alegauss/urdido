@@ -239,30 +239,6 @@ into sentence takes placed with a declared breath between them, and record both 
 take's provenance so a changed direction is a retake. Lines are grouped for
 `voice.lines` the way UR80 groups them by speaker, hence that dep.
 
-### §UR84 Footage moments meeting narration words
-
-Found on Jogarei's Radar de Ofertas pilot (JO312/JO333, 2026-11-28 and 29). The gag in
-the Barro F25 segment is the host shouting "acelera, carrinho!" as the race's countdown
-shows GO!. The owner had said the speech and the picture were out of sync.
-
-urdido's `[anchors]` pin a scene to a narration word, but a shot's footage still starts
-at a second typed in the shots file. To land a moment inside the footage (GO! at 6.0 s
-of the trailer) on a word, the start second was computed by hand from the take's Whisper
-words: start = 6.0 − (onset of "acelera" − onset of the shot). The same sum placed the
-monster shot under "olha o tamanho desse bicho". It is in
-`.cache/tv/video/piloto-ofertas/vertical/montar.py` in the Jogarei repo, and every
-retake moves the words and redoes the sum.
-
-urdido should let a shot declare a moment in its source (`at = 6.0`) and the narration
-word it must meet, solve the shot's start from the take, refuse in `--plan` when the
-footage before or after that moment is shorter than the shot, and report the drift after
-a retake.
-
-Today the explainer clamps instead of refusing: `begin = min(at, length - dur * speed -
-0.05)` (`pipelines/explainer.py`) moves a shot earlier when its footage is short, which
-the solved start must replace with a refusal. The explainer's `callouts()` already finds
-a word in each take; the solve reuses it. UR77's automatic window sets the same `at`.
-
 ### §UR85 Cards placed before a retention drop
 
 Found while shipping UR3 (2026-11-29). `[endscreen] cards` takes each card's `at` in

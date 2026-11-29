@@ -64,6 +64,51 @@ def test_an_auto_shot_is_planned_from_the_measured_window():
     assert "window" not in made["shots"][1]
 
 
+def moment_plan(word, moment=6.0, footage=60.0):
+    script = {"intro": {"en": "Hi."}, "chapters": {}, "outro": {"en": "Bye."}}
+    doc = {
+        "title": "T",
+        "segments": [
+            {
+                "take": "intro",
+                "shots": [{"src": "race", "moment": moment, "word": word}],
+            },
+            {"take": "outro", "shots": [{"src": "b", "at": 0}]},
+        ],
+    }
+    words = [
+        {"text": "acelera", "start": 1.5, "end": 2.0},
+        {"text": "carrinho", "start": 2.1, "end": 2.6},
+    ]
+    return explainer.plan(
+        script,
+        doc,
+        "en",
+        take_file=lambda name: __file__,
+        seconds=lambda path: 3.0 if str(path) == __file__ else footage,
+        source_file=lambda src: f"{src}.mp4",
+        words_of=lambda segment: words,
+        lead=0.4,
+    )
+
+
+def test_a_moment_lands_on_its_word_and_moves_with_the_take():
+    made = moment_plan("acelera")
+    shot = made["shots"][0]
+    said = made["segments"][0]["voice_at"] + 1.5
+    assert shot["at"] == pytest.approx(6.0 - (said - shot["start"]))
+    assert shot["word"] == "acelera"
+
+
+def test_a_moment_with_too_little_footage_or_a_missing_word_is_refused():
+    with pytest.raises(DeclarationError, match="more footage before its moment"):
+        moment_plan("acelera", moment=0.5)
+    with pytest.raises(DeclarationError, match="past the end of its footage"):
+        moment_plan("acelera", moment=7.5, footage=8.0)
+    with pytest.raises(DeclarationError, match="heard 0 times"):
+        moment_plan({"text": "freia", "occurrence": 1})
+
+
 def test_a_shot_at_neither_a_second_nor_auto_is_refused():
     with pytest.raises(DeclarationError, match='at is a second or "auto"'):
         plan_with([{"src": "trailer", "at": "start"}], lambda *a: 0)
