@@ -32,6 +32,7 @@ The video's name, its languages and, for a variant, its base.
 - `title_languages`
 - `revision`: a string
 - `base`: a string
+- `published`: a string
 - `frame`: a array, [1920, 1080] if absent
 
 ## [roots]

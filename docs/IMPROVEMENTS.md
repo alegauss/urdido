@@ -140,31 +140,6 @@ videomaker build`, their copied bin/ scripts are removed, and the published cuts
 reproduced (the golden-check rule of Block B). This is also the condition for giving
 video-maker a repository of its own: two owners, Viglet and Japode, using it.
 
-### §UR5 A video cannot be built as a variant of another (was marketing VM68)
-
-Where it happened: the published WordPress episode (`japode/wordpress`) lost most of its
-audience between 8 s and 19 s (YouTube Studio, 2026-11-16: 94% to 58% at 8 s, under 30%
-at 19 s). The owner asked for a second cut with a new opening to re-upload and compare
-retention.
-
-What was done by hand: `robocopy japode\wordpress japode\wordpress2` copied 722 MB of
-footage, takes, ledgers, instance records and the whole declaration, only to change
-three takes (intro, chapter-1, chapter-1-result), two scene lists in `storyboard.json`,
-two highlight lists, three caption translations and one claim. A throwaway script in the
-scratchpad rewrote those JSON files. From now on the two folders drift apart: any
-credit, claim or source fix in one must be repeated in the other, and nothing says which
-is the published cut.
-
-What video-maker should do: let a declaration build a variant of another video, for
-example `[video] base = "../wordpress"` plus overrides for the takes, scenes and
-highlights that differ. It should reuse the base's media, takes and ledgers without
-copying them, write its output to its own folder, and record in the review which variant
-was uploaded and against which retention report it is being compared (with VM32).
-
-Sequenced after UR33: the overlay must resolve every relative path through the base, and
-about 25 call sites read `build.here` directly; UR33's declaration loader is the one
-place it belongs.
-
 ### §UR15 One recording driver (was marketing VM16)
 
 `tests/e2e/story/shopper.story.mjs` and `developer/install.developer.mjs` in the Turing

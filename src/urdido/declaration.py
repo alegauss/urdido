@@ -75,6 +75,7 @@ SCHEMA = table(
                 "title_languages": ANY,
                 "revision": ANY,
                 "base": ANY,
+                "published": ANY,
                 "frame": ANY,
             },
             required=("name", "languages"),
@@ -272,6 +273,7 @@ TYPES = {
         "revision": TEXT,
         "frame": LIST,
         "base": TEXT,
+        "published": TEXT,
     },
     "output": {"folder": TEXT, "parts": TEXT},
     "source": {

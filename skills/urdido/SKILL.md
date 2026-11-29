@@ -35,6 +35,10 @@ kinds of video and `checks.md` for what refuses.
    closing words, which stop where it starts; a scenes, illustrated or chaptered full
    cut gains that many seconds on the cards' backdrop, with no words, after its last
    card.
+6. **Read the curve.** `urdido retention <Studio CSV> --captions <cut.srt> --plan
+   <plan.json>` names each drop with the sentence heard. For a variant (`[video] base`,
+   with `[video] published` its URL), add `--video video.toml --out <report.json>`, and
+   `--against <the earlier report>` to compare it with the cut it replaced.
 
 From Python the same steps are `urdido.check(path)`, `urdido.load(path, language)` and
 `urdido.make(path, language, plan=True, ...)`, the options by keyword; never fill an

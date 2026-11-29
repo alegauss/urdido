@@ -1,6 +1,7 @@
 """Where a published video's viewers leave, read off YouTube Studio's curve (UR69).
 
     urdido retention <curve.csv> --captions <cut.srt> --plan <plan.json> [--json]
+        [--video <video.toml>] [--against <earlier.json>] [--out <report.json>]
 
 The input is Studio's audience-retention export (Analytics > Engagement > Audience
 retention > See more > Export > CSV): one row per percent of the video, its position
@@ -8,6 +9,11 @@ and the absolute retention. A file split by audience (subscribed or not, organic
 paid) has a third column naming the audience, and `--audience` picks one. The curve
 is read against the cut's own captions, so every drop names the sentence heard there,
 and against the plan's shots, so it names what was on screen.
+
+A variant built to test a new opening (UR5, `[video] base`) is compared, not guessed at:
+`--video` names the cut the curve belongs to (its name, its base and the URL `[video]
+published` declares), `--out` keeps the report with the curve's hash, and `--against`
+reads an earlier report and states each measure's change beside its name.
 
 The rules are heuristics from youtube-agent-skill and youtube-agent-pro (MIT), read on
 2026-11-12, and kept as heuristics rather than targets (marketing VM28):
@@ -206,10 +212,62 @@ def read(
     }
 
 
+def variant(declaration: Path) -> dict:
+    """UR5: which cut the curve belongs to, from its declaration: the video's name, the
+    base it is a variant of, and where it is published."""
+    import tomllib
+
+    try:
+        video = tomllib.loads(declaration.read_text(encoding="utf-8-sig"))["video"]
+    except (OSError, KeyError, tomllib.TOMLDecodeError) as unreadable:
+        raise RetentionRefused(
+            f"{declaration}: no [video] to name ({unreadable})"
+        ) from None
+    return {
+        "declaration": declaration.as_posix(),
+        "name": video.get("name"),
+        "base": video.get("base"),
+        "published": video.get("published"),
+    }
+
+
+#: The measures two reports are compared on: a loss, so a smaller number is better,
+#: except what is still watching at the end.
+COMPARED = (
+    ("hook", lambda r: r["hook"]["points"]),
+    ("first_5s", lambda r: r["first_5s"]),
+    ("slide_per_tenth", lambda r: r["slide_per_tenth"]),
+    ("end", lambda r: r["end"]),
+)
+
+
+def against(report: dict, earlier: dict, file: Path) -> dict:
+    """UR5: this report beside an earlier one (another variant, or the cut it replaced):
+    which report it is compared against, and each measure's change."""
+    if report["short"] != earlier.get("short"):
+        raise RetentionRefused(f"{file.name}: a Short and a long cut are not compared")
+    return {
+        "file": file.as_posix(),
+        "variant": earlier.get("variant"),
+        "changes": {
+            key: round(measure(report) - measure(earlier), 2)
+            for key, measure in COMPARED
+        },
+    }
+
+
 def text(report: dict) -> str:
     """The report as a person reads it."""
     hook = report["hook"]
-    lines = [
+    lines = []
+    if report.get("variant"):
+        v = report["variant"]
+        lines.append(
+            f"variant {v['name']}"
+            + (f" of {v['base']}" if v.get("base") else "")
+            + (f", published at {v['published']}" if v.get("published") else "")
+        )
+    lines += [
         f"length {report['length']} s{' (a Short)' if report['short'] else ''}",
         f"hook: {hook['points']} points lost in the first {hook['window']:g} s, "
         f"{hook['grade']}",
@@ -228,6 +286,11 @@ def text(report: dict) -> str:
         if cliff["said"]:
             lines.append(f'      "{cliff["said"]}"')
     lines.append(f"verdict: {report['verdict']}")
+    if report.get("against"):
+        other = report["against"]
+        named = (other.get("variant") or {}).get("name") or Path(other["file"]).name
+        changes = ", ".join(f"{k} {v:+g}" for k, v in other["changes"].items())
+        lines.append(f"against {named}: {changes}")
     return "\n".join(lines)
 
 
@@ -250,6 +313,15 @@ def main(argv=None) -> int:
     parser.add_argument(
         "--audience", help="the audience to read, in a file split by audience"
     )
+    parser.add_argument(
+        "--video", type=Path, help="the variant's video.toml, named in the report"
+    )
+    parser.add_argument(
+        "--against", type=Path, help="an earlier report (--out) to compare with"
+    )
+    parser.add_argument(
+        "--out", type=Path, help="keep the report as JSON, with the curve's hash"
+    )
     parser.add_argument("--json", action="store_true", help="print the report as JSON")
     args = parser.parse_args(argv)
     plan = json.loads(args.plan.read_text(encoding="utf-8")) if args.plan else {}
@@ -264,6 +336,25 @@ def main(argv=None) -> int:
         captions(args.captions),
         plan.get("shots"),
     )
+    import hashlib
+
+    report["curve"] = {
+        "file": args.curve.name,
+        "sha256": hashlib.sha256(args.curve.read_bytes()).hexdigest(),
+    }
+    if args.video:
+        report["variant"] = variant(args.video)
+    if args.against:
+        try:
+            earlier = json.loads(args.against.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as unreadable:
+            raise RetentionRefused(f"{args.against}: {unreadable}") from None
+        report["against"] = against(report, earlier, args.against)
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(
+            json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
     print(
         json.dumps(report, ensure_ascii=False, indent=2) if args.json else text(report)
     )

@@ -1,5 +1,7 @@
 """UR69: where a published video's viewers leave, read off Studio's curve."""
 
+import json
+
 import pytest
 
 from urdido import retention
@@ -72,6 +74,58 @@ def test_the_report_names_the_hook_the_cliffs_and_what_was_said(tmp_path):
     assert len(report["cliffs"]) == 5
     assert "opening loses them" in report["verdict"]
     assert "hook: 90.0 points lost in the first 30 s, severe" in retention.text(report)
+
+
+def curve_csv(tmp_path, name, loss):
+    rows = "".join(f"{p},{100 - p * loss}\n" for p in range(101))
+    return write(
+        tmp_path, name, "Position (%),Absolute audience retention (%)\n" + rows
+    )
+
+
+def test_a_variant_is_named_kept_and_compared_with_the_cut_it_replaced_ur5(tmp_path):
+    srt = write(tmp_path, "cut.srt", SRT)
+    base = write(
+        tmp_path,
+        "base.toml",
+        '[video]\nname = "wordpress"\nlanguages = { en = "eng" }\n'
+        'published = "https://youtu.be/one"\n',
+    )
+    second = write(
+        tmp_path,
+        "second.toml",
+        '[video]\nname = "wordpress2"\nlanguages = { en = "eng" }\n'
+        'base = "../wordpress"\npublished = "https://youtu.be/two"\n',
+    )
+    first = tmp_path / "reports" / "wordpress.json"
+    common = ["--captions", str(srt), "--seconds", "100"]
+    curve = str(curve_csv(tmp_path, "a.csv", 0.6))
+    assert (
+        retention.main([curve, *common, "--video", str(base), "--out", str(first)]) == 0
+    )
+    kept = json.loads(first.read_text("utf-8"))
+    assert kept["variant"]["published"] == "https://youtu.be/one"
+    assert kept["curve"]["file"] == "a.csv"
+    assert len(kept["curve"]["sha256"]) == 64
+    again = tmp_path / "reports" / "wordpress2.json"
+    curve = str(curve_csv(tmp_path, "b.csv", 0.3))
+    compared = ["--against", str(first), "--out", str(again)]
+    assert retention.main([curve, *common, "--video", str(second), *compared]) == 0
+    report = json.loads(again.read_text("utf-8"))
+    assert report["variant"]["base"] == "../wordpress"
+    assert report["against"]["variant"]["name"] == "wordpress"
+    assert report["against"]["changes"]["end"] == pytest.approx(30.0)
+    assert report["against"]["changes"]["hook"] < 0
+    shown = retention.text(report)
+    assert shown.startswith("variant wordpress2 of ../wordpress, published at")
+    assert "against wordpress: hook -9" in shown
+
+
+def test_a_short_is_never_compared_with_a_long_cut(tmp_path):
+    long = retention.read([(p, 100 - p * 0.5) for p in range(101)], 100.0, [])
+    short = retention.read([(p, 100 - p * 0.5) for p in range(101)], 40.0, [])
+    with pytest.raises(RetentionRefused, match="not compared"):
+        retention.against(short, long, tmp_path / "long.json")
 
 
 def test_a_short_reads_its_first_three_seconds_and_a_flat_curve_blames_the_title():
