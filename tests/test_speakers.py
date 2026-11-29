@@ -63,6 +63,24 @@ def test_a_take_is_current_only_in_its_own_speaker_voice(tmp_path):
     assert not takes.current(str(take), "en", "Bye.")
 
 
+def test_captions_name_a_speaker_when_the_voice_changes():
+    from urdido import captions
+
+    script = {
+        **SCRIPT,
+        "speakers": {"tuki": {"voice": "t", "name": "Tuki"}},
+        "read_by": {"chapter-1-result": "tuki", "outro": "tuki"},
+    }
+    placed = [
+        {"at": 0.0, "length": 2.0, "text": "Hi.", "file": "en/intro.mp3"},
+        {"at": 3.0, "length": 2.0, "text": "Fact.", "file": "en/chapter-1-result.mp3"},
+        {"at": 6.0, "length": 2.0, "text": "Bye.", "file": "en/outro.mp3"},
+    ]
+    texts = [c.text for c in captions.narration_cues(placed, script=script)]
+    assert texts == ["Hi.", "Tuki: Fact.", "Bye."]  # once per change of voice
+    assert [c.text for c in captions.narration_cues(placed)] == ["Hi.", "Fact.", "Bye."]
+
+
 def test_prepare_asks_voice_lines_once_per_speaker(prepared, monkeypatch):  # noqa: F811
     # In place: the voice fake judges currency from the fixture's own script.
     prepared.cut.script.update(

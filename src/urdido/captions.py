@@ -13,6 +13,7 @@ Everything here returns text; writing it is the caller's.
 from __future__ import annotations
 
 import math
+import os
 import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -242,9 +243,29 @@ def burned_cues(placed: Mapping, words: Sequence[Mapping], size: int = 3) -> lis
     return cues
 
 
-def narration_cues(placed: Iterable[Mapping], width: int = CAPTION_WIDTH) -> list[Cue]:
-    """One language's takes as cues, in the order they are heard."""
-    return [cue for take in sorted(placed, key=lambda p: p["at"]) for cue in caption_cues(take, width)]
+def speaker_name(script: Mapping | None, placed: Mapping) -> str | None:
+    """UR80: the declared `name` of the speaker who reads a placed take, by its line (the
+    take's file name), or None for the script's own voice or an unnamed speaker."""
+    if not script or not placed.get("file"):
+        return None
+    line = os.path.splitext(os.path.basename(str(placed["file"])))[0]
+    who = (script.get("read_by") or {}).get(line)
+    return ((script.get("speakers") or {}).get(who) or {}).get("name")
+
+
+def narration_cues(placed: Iterable[Mapping], width: int = CAPTION_WIDTH,
+                   script: Mapping | None = None) -> list[Cue]:
+    """One language's takes as cues, in the order they are heard. With the `script`, a
+    named speaker's first cue after another voice reads `Name: ...` (UR80)."""
+    out, last = [], None
+    for take in sorted(placed, key=lambda p: p["at"]):
+        cues = caption_cues(take, width)
+        name = speaker_name(script, take)
+        if name and name != last and cues:
+            cues[0] = Cue(cues[0].start, cues[0].end, f"{name}: {cues[0].text}")
+        last = name
+        out += cues
+    return out
 
 
 def srt(cues: Sequence[Cue]) -> str:
@@ -324,7 +345,7 @@ def caption_files(
             )
     if narrated:
         for language, placed in narrated.items():
-            cues = narration_cues(placed, width)
+            cues = narration_cues(placed, width, script)
             files[f"{name}.{language}.srt"] = srt(cues)
             files[f"{name}.{language}.vtt"] = vtt(cues)
     else:

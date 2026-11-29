@@ -630,9 +630,15 @@ def captions_srt(made: dict) -> str:
 
     cues = captions.narration_cues(
         [
-            {"at": s["voice_at"], "length": s["voice"], "text": s["text"]}
+            {
+                "at": s["voice_at"],
+                "length": s["voice"],
+                "text": s["text"],
+                "file": f"{s['take']}.mp3",
+            }
             for s in made["segments"]
-        ]
+        ],
+        script=made.get("script"),
     )
     return captions.srt(cues)
 

@@ -9,11 +9,10 @@
 ## Block D — Inherited from video-maker (marketing Block B)
 
 - 📋 **UR75** (deps: polyweave: PW729) (from: polyweave) **Narration can only be bought from ElevenLabs, so a free local voice from VoiceStudio cannot narrate a video** — Every take and retake costs credits, and the credit line the video publishes would be false for a local voice. → §UR75
-- ⏳ **UR78** (deps: UR80 ⏳) **No character can present a video: nothing on screen moves its mouth or changes pose with the narration** — Left: poses by a script cue or a rule, and one presenter per speaker hidden on lines it does not read (after UR80). → §UR78
-- ⏳ **UR80** (deps: —) **A video read by two narrators cannot be declared: a script has one voice, so a two-host duel is read outside urdido** — Left: captions that tell the speakers apart, by a name or a colour each speaker declares. → §UR80
+- ⏳ **UR78** (deps: UR80 ✅) **No character can present a video: nothing on screen moves its mouth or changes pose with the narration** — Left: poses by a script cue or a rule, and one presenter per speaker hidden on lines it does not read (after UR80). → §UR78
 - 📋 **UR81** (deps: —) **A series of videos of one structure needs a hand-written storyboard each, so a data-driven show is built elsewhere** — Jogarei TV adds one program a day from a JSON file of games; fifty storyboards by hand is why it has its own renderer. → §UR81
 - 📋 **UR82** (deps: —) (from: jogarei) **A card cannot show a claim's value (a price, a figure) at the word that says it, nor be refused when the two disagree** — Jogarei's sale shorts drew every price card as hand-placed ASS events, and nothing caught a stale date or a card that disagreed with the voice. → §UR82
-- 📋 **UR83** (deps: UR80 ⏳) (from: jogarei) **A script line takes no delivery direction and a sentence cannot be bought as its own take, so a host sounds flat** — Jogarei's Radar de Ofertas host sounded like he was reading, and its game cuts fell out of sync with the sentence naming the game. → §UR83
+- 📋 **UR83** (deps: UR80 ✅) (from: jogarei) **A script line takes no delivery direction and a sentence cannot be bought as its own take, so a host sounds flat** — Jogarei's Radar de Ofertas host sounded like he was reading, and its game cuts fell out of sync with the sentence naming the game. → §UR83
 - 📋 **UR84** (deps: —) (from: jogarei) **A moment inside a shot's footage cannot be pinned to a narration word, so its start second is computed by hand** — Jogarei's race gag needed the countdown's GO frame on the word 'acelera', and every retake moved the words and redid the sum by hand. → §UR84
 - 📋 **UR85** (deps: —) **An end screen card's second is typed by hand, though urdido retention already names where viewers drop** — A card belongs just before a drop, and copying seconds from the retention report into [endscreen] goes stale when the cut changes. → §UR85
 - 📋 **UR86** (deps: —) **A cards declaration with no words table passes check, and a scenes or illustrated build dies on KeyError 'words'** — UR65 checks languages only where words exist, so a theme-only cards file still reaches the build's bare lookup. → §UR86
@@ -65,15 +64,5 @@
 - **Poses follow the script, and each speaker has a presenter of their own** A script
   cue (or a card entering) changes the pose, and in a two-host video each presenter
   shows only while its speaker reads, which needs UR80's speaker per line.
-
-## Done when — UR80
-
-- **Each speaker's lines are bought and held current in its own voice**
-  tests/test_speakers.py: read_by naming an unknown line or speaker is refused, a take
-  is current only in its speaker's voice, and prepare asks voice.lines once per speaker,
-  plan and purchase.
-- **Captions tell the speakers apart** A speaker's declared name (or colour) marks its
-  lines in the SRT, VTT and burned captions of a two-host video, and a one-voice
-  script's captions stay as they are.
 
 ## Non-goals

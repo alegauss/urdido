@@ -228,29 +228,6 @@ pose by a cue in the script (or a rule: pointing when a card enters), and hidden
 lines it does not read. A later step may take layered art (blinking, visemes), as
 jogarei's own deferred JO185 describes; the sprite version comes first.
 
-### §UR80 Several narrators in one script
-
-Jogarei TV (jogarei, site/scripts/tv-voice.mjs) has two hosts with their own voices:
-Capi and Tuki, each a VoiceStudio clone. A program is read by one of them, and a duel by
-both: Capi reads the round cards and defends game 1, Tuki answers for game 2. The host
-of each line is declared in the roteiro, and each clip is cached under the speaker's
-profile.
-
-urdido's narration has one `voice` and one `model` per script (`prepare.py`), and
-`Takes.current` (`narration.py`) compares every take with that script-wide voice. A
-take's provenance already records the voice that read it; what is missing is a speaker
-per line. polyweave's `voice.lines` also reads one voice and one delivery per lines
-file.
-
-What urdido needs: a speaker per line in the script (default the script's voice), the
-speakers declared once with their voice, model and tempo, `current()` comparing each
-take with its line's speaker so a change of speaker is a retake, and captions that can
-tell speakers apart (an optional name or colour per speaker). `prepare` groups the lines
-by speaker and calls `voice.lines` once per group, which needs no polyweave change.
-
-Independent of UR75: an ElevenLabs video with two voices needs it too. UR83's direction
-per line goes through the same grouping, so it builds on this.
-
 ### §UR81 Storyboards expanded from a data file of items
 
 Jogarei TV makes its programs from data: one JSON file per program

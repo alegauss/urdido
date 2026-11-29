@@ -274,7 +274,7 @@ class Scenes(Finishing):
                 encoder,
                 self.frame().height,
             )
-        cues = cap.narration_cues(placed)
+        cues = cap.narration_cues(placed, script=script)
         for ext, text in (("srt", cap.srt(cues)), ("vtt", cap.vtt(cues))):
             (self.out / f"{self.name}.{self.language}.{ext}").write_text(
                 text, encoding="utf-8", newline=""
