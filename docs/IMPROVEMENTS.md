@@ -412,3 +412,43 @@ sentence it shows:
 The page also holds the frames at the moments the voice pins (a price card landing, a
 cut on a name). An agent reads that one file instead of re-deriving it, and a person can
 review the voice in a browser.
+
+### §UR92 Pointing words require a pinned footage moment
+
+Found on Jogarei's vertical Radar de Ofertas (JO333, 2026-11-29). Tuki said "Cara, olha
+o tamanho desse bicho" at 0:17, and the monster came on screen at 0:20. The owner caught
+it, and asked that every line with "olha", "veja" or "repare" be in perfect sync with
+what is seen.
+
+A line that points at the picture promises what is on screen at that second, and nothing
+checked the promise. Jogarei now refuses such a line unless the footage is pinned to the
+word. `POINTING` and `checkRadar` in `site/src/lib/tv.js` match "olha", "veja",
+"repara", "se liga", "ó", "saca só" and "confere". The pinned start is solved from the
+read clip's cue (`pinnedStart`).
+
+urdido should do the same for every narration language:
+
+- keep a list of pointing words per language (pt: olha, veja, repara, se liga, ó; en: look, see, check out, notice);
+- in `check`, refuse a script sentence holding one when no shot pins a footage moment to that word (UR84);
+- in the review (UR91), show the frame at each pinned word so a person confirms the thing named is in view.
+
+### §UR93 A cached shot index of each footage file, searchable by description
+
+Found on Jogarei's vertical Radar de Ofertas (JO333, 2026-11-29). Pinning "olha o
+tamanho desse bicho" to the monster in Dolmen's trailer needed the second where the
+monster first appears. Nothing in urdido or polyweave answers that. The agent pulled a
+contact sheet (ffmpeg fps=2, tile), looked at it and read 41.5 s off a frame. That
+second goes stale the day the store replaces the trailer.
+
+urdido should index a footage file once and cache the index beside it, keyed by the
+file's hash:
+
+- the shot boundaries (scene detection);
+- per shot, a key frame and a short description from a vision model ("a large red creature stands over the player, low angle");
+- black or still stretches, and stretches with on-screen text or HUD.
+
+A pin could then name what it wants instead of a second (`at = { find = "the big
+monster" }`). `--plan` shows the shot it chose, with its frame, and the explicit second
+still wins. The same index lets a shot avoid HUD text the vertical square crop would cut
+in half (Blood Knot's menu, 2026-11-29). It also lets UR77's automatic window skip still
+tails.
