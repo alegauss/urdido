@@ -136,9 +136,13 @@ class Builder:
         effect.metadata[KEY] = dict(parameters)
         clip.effects.append(effect)
 
-    def dissolve(self, clip: otio.schema.Clip, into: str | None = None, out_of: str | None = None) -> None:
-        """What a piece dissolves from (`out_of`, the still it fades out of) and into."""
+    def dissolve(self, clip: otio.schema.Clip, into: str | None = None, out_of: str | None = None,
+                 seconds: float | None = None) -> None:
+        """What a piece dissolves from (`out_of`, the still it fades out of) and into, and
+        over how long, where the render says (UR74: the Resolve copy reads it)."""
         clip.metadata[KEY]["dissolve"] = {"out": out_of, "in": into}
+        if seconds is not None:
+            clip.metadata[KEY]["dissolve"]["seconds"] = seconds
 
     # -- sound ---------------------------------------------------------------------------------
 

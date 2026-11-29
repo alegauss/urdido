@@ -9,8 +9,20 @@ it all (the template beside this module, its names and paths filled in).
 
 The recording is transcoded once to H.264, since a Playwright VP8 WebM is not something every
 editor reads, and the music bed is one looped, trimmed, faded clip the video's length on A2.
-What Resolve does not read of the timeline (the `urdido.push-in` and `time-map` effects,
-the bed's ducking) is a limit of the copy, not of the video.
+
+A dissolve (UR74) is where the render fades a still over one end of a piece: the last
+frame of what came before over a piece's first half second, or the card that comes next
+over its last. Resolve reads a dissolve only as an OTIO `Transition` between two
+neighbours on one track, so the copy puts that still, one frame long, in the gap beside
+the piece on its own track and joins them with an `SMPTE_Dissolve` reaching the
+dissolve's length into the piece. Only the still needs media past its edge, and a still
+has it. The frame it shows is covered by the other track's piece, the same picture at
+that instant. A piece with no gap beside it on its track (a shot after a shot) keeps a
+straight cut, counted in the timeline's metadata as a limit of the copy.
+
+The `urdido.push-in` and `time-map` effects travel as OTIO effects with their parameters,
+which Resolve keeps but does not apply; the bed's ducking is metadata. Both are limits of
+the copy, not of the video.
 """
 
 from __future__ import annotations
@@ -28,6 +40,70 @@ from urdido.jsnum import fixed, number
 from urdido.timeline import KEY, time_range
 
 FINISH = Path(__file__).with_name("finish.lua")
+#: The render's dissolve, where a piece's metadata does not say its own (UR74).
+DISSOLVE = 0.5
+FRAME = otio.opentime.RationalTime(1, 30)
+
+
+def _still(path: str, at: float) -> otio.schema.Clip:
+    clip = otio.schema.Clip(
+        name=os.path.basename(path),
+        media_reference=otio.schema.ExternalReference(target_url=path),
+        source_range=otio.opentime.TimeRange(otio.opentime.RationalTime(0, 30), FRAME),
+    )
+    clip.metadata[KEY] = {"file": path, "still": True, "dissolve_still": True, "at": at}
+    return clip
+
+
+def transitions(timeline: otio.schema.Timeline) -> dict:
+    """Each declared dissolve as an OTIO transition beside its piece; returns how many
+    were made and which pieces kept a straight cut (UR74)."""
+    made, kept = 0, []
+    for track in timeline.video_tracks():
+        for clip in list(track):
+            if not isinstance(clip, otio.schema.Clip):
+                continue
+            meta = clip.metadata.get(KEY) or {}
+            dissolve = meta.get("dissolve") or {}
+            seconds = otio.opentime.RationalTime(
+                round(dissolve.get("seconds", DISSOLVE) * 30), 30
+            )
+            if dissolve.get("out"):
+                at = track.index(clip)
+                before = track[at - 1] if at > 0 else None
+                if isinstance(before, otio.schema.Gap) and before.duration() > FRAME:
+                    start = before.source_range.start_time
+                    before.source_range = otio.opentime.TimeRange(
+                        start, before.duration() - FRAME
+                    )
+                    track.insert(at, _still(dissolve["out"], meta.get("at") or 0))
+                    track.insert(at + 1, otio.schema.Transition(
+                        name="dissolve", transition_type="SMPTE_Dissolve",
+                        in_offset=otio.opentime.RationalTime(0, 30), out_offset=seconds,
+                    ))
+                    made += 1
+                else:
+                    kept.append({"piece": clip.name, "end": "start"})
+            if dissolve.get("in"):
+                at = track.index(clip)
+                after = track[at + 1] if at + 1 < len(track) else None
+                if isinstance(after, otio.schema.Gap) and after.duration() > FRAME:
+                    after.source_range = otio.opentime.TimeRange(
+                        after.source_range.start_time, after.duration() - FRAME
+                    )
+                    track.insert(at + 1, otio.schema.Transition(
+                        name="dissolve", transition_type="SMPTE_Dissolve",
+                        in_offset=seconds, out_offset=otio.opentime.RationalTime(0, 30),
+                    ))
+                    track.insert(at + 2, _still(dissolve["in"], meta.get("at") or 0))
+                    made += 1
+                else:
+                    kept.append({"piece": clip.name, "end": "end"})
+    timeline.metadata[KEY] = {
+        **timeline.metadata.get(KEY, {}),
+        "dissolves": {"transitions": made, "straight_cuts": kept},
+    }
+    return {"transitions": made, "straight_cuts": kept}
 
 
 def _uri(path: str) -> str:
@@ -60,6 +136,7 @@ def export_project(
     timeline = otio.adapters.read_from_string(otio.adapters.write_to_string(timeline))  # a copy
     timeline.name = name
     timeline.metadata[KEY] = {**timeline.metadata.get(KEY, {}), "event": resolve.get("event")}
+    transitions(timeline)
     copied: dict[str, str] = {}
 
     def copy(source: str) -> str:

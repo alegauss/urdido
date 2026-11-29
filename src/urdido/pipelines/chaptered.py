@@ -3,7 +3,6 @@ screens, its stills and its Resolve project (UR33)."""
 
 from __future__ import annotations
 
-import json
 import os
 from collections.abc import Mapping
 from pathlib import Path
@@ -18,7 +17,6 @@ from urdido.jsnum import fixed
 from urdido.narration import Takes
 from urdido.pipelines.finishing import Finishing
 from urdido.sources import RecordingRefused, chaptered_recording
-from urdido.timeline import from_plan
 from urdido.timeline import plan as plan_of
 
 
@@ -190,7 +188,7 @@ class Chaptered(Finishing):
             self.checked_output(file)
         self.stills(video)
         if self.args.project:
-            made.append(self.project(plan_file, webm))
+            made.append(self.project(builder.timeline, webm))
         if shown:
             made.append(
                 endscreen.write(self.out, f"{self.name}.{self.language}", shown)
@@ -304,9 +302,10 @@ class Chaptered(Finishing):
             declared = self.load(self.decl["publish"]["declaration"]).get("stills")
             publish_stills(declared, written, self.name, self.language, self.roots)
 
-    def project(self, plan_file: Path, webm: str) -> str:
-        """The Resolve project: the timeline handed over, read from the build's own
-        plan (VM14)."""
+    def project(self, timeline, webm: str) -> str:
+        """The Resolve project: the build's own timeline handed over (VM14), with its
+        dissolves' lengths and its push-in and time-map effects, which the plan file
+        does not record (UR74)."""
         from urdido.export.resolve import export_project
 
         resolve = (
@@ -316,7 +315,7 @@ class Chaptered(Finishing):
         )
         name = f"{self.name}.{self.language}"
         return export_project(
-            from_plan(json.loads(plan_file.read_text(encoding="utf-8"))),
+            timeline,
             str(self.out / f"{name}.project"),
             name,
             recording=self.portable(webm),

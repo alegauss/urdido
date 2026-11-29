@@ -162,35 +162,6 @@ ships with a commit there too.
 `chapters.json` shape, and Turing's stories pass as tests with
 `VIGLET_MARKETING_WORDPRESS` pointing nowhere.
 
-### §UR74 Dissolves as OTIO transitions in the Resolve project
-
-Met on marketing's VM14 (2026-11-24). The Turing WordPress demo's Resolve project
-(`urdido build video.toml --language pt-BR --project`) holds 60 clips and 8 chapter
-markers, and 40 of the clips carry a `dissolve` in their `videomaker` metadata, which
-the MP4 render reads. The `.otio` has no `otio.schema.Transition`, so DaVinci Resolve
-imports straight cuts where the video dissolves.
-
-It is not a drop-in. The plan puts recording on V1, cards on V2 and shots on V3 with
-gaps between (`timeline.py`), and a dissolve happens where a piece hands over to one on
-another track, rendered as a still faded over it. The metadata names stills, not a
-length: the 0.5 s is hard-coded (`assemble/video.py`, `cuts/render.py`), and `from_plan`
-drops dissolves for chapter plans.
-
-So the export (`urdido/export/resolve.py`) needs the dissolve's length in the plan, and
-each dissolve's two pieces on one track, overlapped and trimmed as an OTIO `Transition`
-(`SMPTE_Dissolve`) expects. The MP4's timeline stays the source of truth.
-
-Push-ins and time maps share the gap: the plan records no effects, so the export carries
-none, though `resolve.py` says Resolve "does not read" them. Export them as metadata at
-least, and correct that sentence.
-
-Tests: recording to card and back, a shot with no footage past its end, a piece under 1
-s, the first and last piece, the plan round trip, and one transition per declared
-dissolve with the timeline's length unchanged.
-
-**Done when** the WordPress demo's project imports into Resolve 21 with its dissolves in
-place (marketing VM14 checks it).
-
 ### §UR75 Narration from a local voice service
 
 Found while trying VoiceStudio 0.5.8 (github.com/debpalash/VoiceStudio), a local

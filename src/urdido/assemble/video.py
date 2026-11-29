@@ -288,4 +288,4 @@ class FullVideo(ClipVideo):
             else:
                 marks[n + 1]["out"] = source_a if still_a else self.last_frame(file_a, n)
         for (clip, *_), mark in zip(self._clips, marks, strict=False):
-            b.dissolve(clip, into=mark["in"], out_of=mark["out"])
+            b.dissolve(clip, into=mark["in"], out_of=mark["out"], seconds=self.dissolve_seconds)
