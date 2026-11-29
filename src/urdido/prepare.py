@@ -14,7 +14,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from types import SimpleNamespace
 
-from urdido import heard, keywords, media, providers
+from urdido import heard, keywords, media, prosody, providers
 from urdido.build import Build
 from urdido.cache import file_hash
 from urdido.narration import Takes
@@ -231,12 +231,12 @@ def prepare(args, retake=(), reason=None):
             said = heard.compare(takes.lines[name][args.language], words, report["pronounce"],
                                  script.get("lexicon")) if words else None
             sounded = []
-            if words and script.get("prosody"):
-                # UR89: a flat, rushed or falling-question sentence never reaches the owner.
-                from urdido import prosody
-
-                sounded = prosody.check(takes.lines[name][args.language], words, str(audio),
-                                        script["prosody"])
+            # UR89: a flat, rushed or falling-question sentence never reaches the owner,
+            # held to its voice's profile where the owner approved enough of its takes.
+            bounds = prosody.rules(script.get("prosody"),
+                                   prosody.profile(takes.folder, takes.voice_of(name)["voice"]))
+            if words and bounds:
+                sounded = prosody.check(takes.lines[name][args.language], words, str(audio), bounds)
             rows.append({"take": name, "voice_current": current, "voice_needed": name in remaining_voice,
                          "transcript_current": words is not None, "heard": said,
                          "prosody": sounded,
@@ -444,6 +444,44 @@ def retaken(args):
     return report
 
 
+def approved(args):
+    """Record the takes the owner heard and approved (UR89): each sentence's range and
+    rate go into the narration's `approved.json` under the voice that read it, and from
+    `prosody.ENOUGH` sentences on, that voice's takes are held to the ranges approved
+    rather than to the script's typed `prosody` bounds. A take is approved as it is now:
+    current, with its word times, and nothing the hearing refused."""
+    build = Build(Path(args.declaration), SimpleNamespace(language=args.language, plan=True, cards=False))
+    script = build.load(build.decl["narration"]["script"])
+    takes = Takes(script, build.path(build.decl["narration"]["takes"]))
+    entries = []
+    for name in dict.fromkeys(args.approve):
+        if name not in takes.lines:
+            raise ValueError(f"approve names {name}, which the script has no line for")
+        line = takes.lines[name][args.language]
+        audio = Path(takes.source_file(args.language, name))
+        if not takes.current(str(audio), args.language, line):
+            raise ValueError(f"{name}: the take is missing or no longer reads its line; buy it before approving it")
+        try:
+            words = keywords.word_record(audio)
+        except (RecordingRefused, ValueError, KeyError, OSError) as exc:
+            raise ValueError(f"{name}: no word times for the take; run urdido words first") from exc
+        said = heard.compare(line, words, script.get("pronounce", {}).get(args.language, {}), script.get("lexicon"))
+        if said.get("refused"):
+            raise ValueError(f"{name}: the take mishears {said['refused'][0].get('word')}; retake it rather than approve it")
+        entries.append({"take": name, "language": args.language, "voice": takes.voice_of(name)["voice"],
+                        "sha256": file_hash(audio), "at": datetime.now(UTC).isoformat(),
+                        "sentences": [{key: row[key] for key in ("sentence", "range", "rate", "end")}
+                                      for row in prosody.each(line, words, str(audio))]})
+    for entry in entries:
+        prosody.approve(takes.folder, entry)
+    for voice in dict.fromkeys(entry["voice"] for entry in entries):
+        learned = prosody.profile(takes.folder, voice)
+        print(f"approved for {voice}: " + (f"range from {learned['min_range']:g} semitones, rate up to "
+                                           f"{learned['max_rate']:g} syllables a second, from {learned['sentences']} sentences"
+                                           if learned else f"fewer than {prosody.ENOUGH} sentences; the script's bounds still hold"))
+    return entries
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("declaration", type=Path)
@@ -457,5 +495,11 @@ def main(argv=None):
     parser.add_argument("--retake", action="append",
                         help="buy this take again although its text is unchanged (a wrong accent, say)")
     parser.add_argument("--retake-reason", help="what was wrong with the retaken takes, kept in retakes.json")
-    retaken(parser.parse_args(argv))
+    parser.add_argument("--approve", action="append",
+                        help="record this take as one the owner heard and approved; its voice's prosody profile learns from it")
+    args = parser.parse_args(argv)
+    if args.approve:
+        approved(args)
+        return 0
+    retaken(args)
     return 0

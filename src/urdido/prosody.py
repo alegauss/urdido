@@ -12,16 +12,20 @@ falling. Each sentence of a take is measured from its own samples and word times
 
 With `prosody` declared, a sentence whose range is under `min_range` (a monotone read),
 whose rate is over `max_rate` (rushed), or that ends in `?` with its pitch falling, is
-listed for review with the measure and the bound it missed. It does not replace the
+listed for review with the measure and the bound it missed. The owner's approved takes
+(`urdido prepare --approve`, kept in the narration's `approved.json`) give each voice
+its own bounds once `ENOUGH` sentences are approved. It does not replace the
 owner's ear; a take that would plainly fail it never reaches them.
 """
 
 from __future__ import annotations
 
 import array
+import json
 import math
 import re
 import subprocess
+from pathlib import Path
 
 RATE = 8000
 FRAME = 0.04
@@ -130,8 +134,8 @@ def findings(sentence: str, measured: dict, rules: dict) -> list[str]:
     return found
 
 
-def check(line: str, words: list[dict], file: str, rules: dict, pcm=None) -> list[dict]:
-    """Each sentence of a take that misses the declared prosody, with why."""
+def each(line: str, words: list[dict], file: str, pcm=None) -> list[dict]:
+    """Every sentence of a take with its second and its measures."""
     from urdido.captions import sentence_ends, sentences
 
     spoken = sentences(line)
@@ -143,11 +147,70 @@ def check(line: str, words: list[dict], file: str, rules: dict, pcm=None) -> lis
     for sentence, last in zip(spoken, ends, strict=False):
         own = words[first : last + 1]
         first = last + 1
-        if not own:
-            continue
-        measured = measure(pcm, own)
-        for why in findings(sentence, measured, rules):
+        if own:
             out.append(
-                {"sentence": sentence, "at": own[0]["start"], "why": why, **measured}
+                {"sentence": sentence, "at": own[0]["start"], **measure(pcm, own)}
             )
+    return out
+
+
+def check(line: str, words: list[dict], file: str, rules: dict, pcm=None) -> list[dict]:
+    """Each sentence of a take that misses the prosody's bounds, with why."""
+    return [
+        {**row, "why": why}
+        for row in each(line, words, file, pcm)
+        for why in findings(row["sentence"], row, rules)
+    ]
+
+
+# A voice's profile (the rest of UR89): the takes the owner approved, measured.
+LEDGER = "approved.json"
+ENOUGH = 5
+
+
+def ledger(folder) -> list[dict]:
+    file = Path(folder) / LEDGER
+    return json.loads(file.read_text("utf-8")) if file.exists() else []
+
+
+def approve(folder, entry: dict) -> None:
+    """Record an approved take's sentences in the narration's `approved.json`; a take
+    approved again replaces its earlier entry."""
+    keep = [
+        old
+        for old in ledger(folder)
+        if (old["take"], old["language"]) != (entry["take"], entry["language"])
+    ]
+    keep.append(entry)
+    (Path(folder) / LEDGER).write_text(
+        json.dumps(keep, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+def profile(folder, voice: str) -> dict | None:
+    """The ranges a voice's approved sentences fall in: its narrowest range is the
+    floor and its fastest rate the ceiling. None until `ENOUGH` sentences are
+    approved."""
+    heard = [
+        row
+        for entry in ledger(folder)
+        if entry.get("voice") == voice
+        for row in entry["sentences"]
+    ]
+    if len(heard) < ENOUGH:
+        return None
+    return {
+        "min_range": min(row["range"] for row in heard),
+        "max_rate": max(row["rate"] for row in heard),
+        "sentences": len(heard),
+    }
+
+
+def rules(declared: dict | None, learned: dict | None) -> dict:
+    """The bounds a take is held to: the voice's profile where it has one, each bound
+    falling back to the script's `prosody`."""
+    out = dict(declared or {})
+    for key in ("min_range", "max_rate"):
+        if learned and key in learned:
+            out[key] = learned[key]
     return out

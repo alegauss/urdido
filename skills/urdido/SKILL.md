@@ -35,7 +35,11 @@ kinds of video and `checks.md` for what refuses.
    refuses it: re-buy with `--retake <take> --retake-reason "<what was wrong>"`. The
    script's `lexicon` (`{ "Dolmen": { "heard": ["Dólmen"], "refused": ["Domem"] } }`)
    refuses a name heard wrong; numbers, Roman numerals and spelled letters are read
-   alike on both sides, so they raise no false alarm.
+   alike on both sides, so they raise no false alarm. The script's `prosody`
+   (`{ "min_range": 3.0, "max_rate": 7.0 }`) holds a flat, rushed or falling-question
+   sentence for review; once the owner has heard a take and liked it,
+   `urdido prepare video.toml --language <l> --approve <take>` records it, and from five
+   approved sentences on that voice is held to the ranges approved instead.
 3. **Plan before you render.** `urdido build video.toml --language <l> --plan` stops
    at the timeline; read the plan (`<name>.<l>.plan.json`) before a long encode.
 4. **Build.** `urdido build video.toml --language <l>`; `--cut all` builds every cut

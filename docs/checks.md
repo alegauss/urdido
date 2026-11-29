@@ -35,7 +35,10 @@ made before it says it is done. Each check below names what refuses and what fix
 - **How a take sounds.** With the script's `prosody` (`min_range` in semitones,
   `max_rate` in syllables a second), each sentence of a bought take is measured, and a
   flat, rushed or falling-question sentence is listed for review with the bound it
-  missed.
+  missed. `urdido prepare <video.toml> --language <l> --approve <take>` records a take
+  the owner heard and approved in the narration's `approved.json`; once a voice has five
+  approved sentences, its takes are held to its narrowest approved range and fastest
+  approved rate instead of the typed bounds.
 - **Text.** `[text_checks]` refuses corrupted encoding, a glyph the declared font lacks,
   and text that overflows its box or splits a protected token.
 - **Claims.** `[claims]` binds each spoken claim to its evidence and review.

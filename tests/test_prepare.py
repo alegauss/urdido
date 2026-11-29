@@ -107,6 +107,23 @@ def test_execute_generates_only_authorized_take_transcribes_it_once_and_reuses_c
     assert report["estimated_spent"] == 0
 
 
+def test_an_approved_take_is_measured_into_its_voice_ledger(prepared, monkeypatch):
+    # UR89: the owner's approval is what a voice's prosody profile learns from.
+    from urdido import prosody
+
+    changed(prepared)
+    prepare.prepare(prepared.options(execute=True, authorize_take=["outro"], max_cost=.1))
+    monkeypatch.setattr(prosody, "samples", lambda file: [0] * prosody.RATE)
+    entries = prepare.approved(prepared.options(approve=["outro"]))
+    assert [(e["take"], e["voice"], len(e["sentences"])) for e in entries] == [("outro", "test", 1)]
+    ledger = json.loads((prepared.cut.folder / "narration" / prosody.LEDGER).read_text("utf-8"))
+    assert ledger[0]["sha256"] == file_hash(prepared.cut.folder / "narration/en/outro.mp3")
+    prepared.cut.script["intro"]["en"] = "A line the take never read."
+    prepared.cut.write("script.json", prepared.cut.script)
+    with pytest.raises(ValueError, match="no longer reads its line"):
+        prepare.approved(prepared.options(approve=["intro"]))
+
+
 def test_missing_authorization_rate_or_budget_refuses_before_generation(prepared):
     changed(prepared)
     for values, message in [({"execute": True}, "no changed takes authorized"),

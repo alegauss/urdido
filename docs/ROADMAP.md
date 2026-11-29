@@ -10,8 +10,7 @@
 
 - 📋 **UR75** (deps: polyweave: PW729) (from: polyweave) **Narration can only be bought from ElevenLabs, so a free local voice from VoiceStudio cannot narrate a video** — Every take and retake costs credits, and the credit line the video publishes would be false for a local voice. → §UR75
 - 🛠 **UR83** (deps: UR80 ✅) (from: jogarei) **A script line takes no delivery direction and a sentence cannot be bought as its own take, so a host sounds flat** — Left: prepare buying a by_sentence line's sentence takes, retaking one alone, and joining them into the line's take. → §UR83
-- ⏳ **UR89** (deps: —) (from: jogarei) **A take that reads flat, rushed or with a falling question passes every check, and only a person listening finds it** — Left: a profile per voice learned from takes the owner approved, its ranges replacing the bounds typed in the script. → §UR89
-- 📋 **UR90** (deps: UR75, UR83 🛠, UR88 ✅, UR89 ⏳) (from: jogarei) **Each sentence keeps its first passing take, and a better one is found only by changing the seed by hand** — Jogarei's Radar re-read a price sentence twice before a take said it right; scored takes and a ledger would choose and remember. → §UR90
+- 📋 **UR90** (deps: UR75, UR83 🛠, UR88 ✅, UR89 ✅) (from: jogarei) **Each sentence keeps its first passing take, and a better one is found only by changing the seed by hand** — Jogarei's Radar re-read a price sentence twice before a take said it right; scored takes and a ledger would choose and remember. → §UR90
 - 📋 **UR91** (deps: UR87 ✅, UR88 ✅, UR90) (from: jogarei) **The voice of a cut can be reviewed only by opening each take's transcript, the logs and frames pulled one by one** — Jogarei's Radar review rebuilt the same state from scattered files every round, and the owner had no single page to judge the voice. → §UR91
 - 📋 **UR92** (deps: UR84 ✅) (from: jogarei) **A sentence that points at the picture, like olha or look, passes check with no footage pinned to its word** — Jogarei's Radar said olha o tamanho desse bicho three seconds before the monster appeared, and only the owner watching caught it. → §UR92
 - 📋 **UR93** (deps: UR84 ✅) (from: jogarei) **Nothing finds where a named thing appears in a footage file, so a pin's second is read off a contact sheet by eye** — Jogarei's Radar found the Dolmen monster at 41.5 s by looking at frames, a second that goes stale when the store replaces the trailer. → §UR93
@@ -58,14 +57,5 @@
 - **A block is bought one sentence at a time, placed with a breath** A Radar de Ofertas
   block of four sentences is four takes, each retaken alone, placed with the declared
   breath between them, and a game cut lands on the sentence naming it.
-
-## Done when — UR89
-
-- **A flat, rushed or falling-question sentence is held before the owner hears it**
-  tests/test_prosody.py: a monotone tone reads flat and a sweep does not, a falling
-  question and a fast read are named, and each sentence of a take is measured alone.
-- **Each voice's bounds are learned from the takes its owner approved** Approving takes
-  records their measures in a profile per voice, and a sentence is held against that
-  profile's ranges instead of bounds typed in the script.
 
 ## Non-goals

@@ -239,31 +239,6 @@ into sentence takes placed with a declared breath between them, and record both 
 take's provenance so a changed direction is a retake. Lines are grouped for
 `voice.lines` the way UR80 groups them by speaker, hence that dep.
 
-### §UR89 Prosody measured per sentence against the voice's profile
-
-Found on Jogarei's Radar de Ofertas (JO312/JO333, 2026-11-28). The owner judged the
-host's reads by ear: "parece que ele está lendo um texto sem empolgação". Each judgment
-cost a listening pass and a new round of takes.
-
-That judgment can be measured per sentence:
-
-- the pitch range (F0, e.g. with pyin);
-- the speech rate (syllables per second);
-- the loudness contour;
-- the pauses inside the sentence;
-- the movement at its end: a "!" lifts energy, a "?" rises.
-
-urdido should:
-
-- keep a profile per voice, the ranges its accepted takes fall in, recorded from takes the owner approved;
-- refuse a sentence whose pitch range is narrower than the profile's floor (a monotone read), or whose rate is above its ceiling (rushed);
-- refuse a "?" line that ends falling.
-
-Each refusal names the sentence, the measure and the range it missed.
-
-The point is not to replace the owner's ear. A take that would obviously fail it should
-never reach them.
-
 ### §UR90 Best of N takes per sentence, scored, with a ledger
 
 Found on Jogarei's Radar de Ofertas (JO333, 2026-11-29). Today a take is kept as soon as
