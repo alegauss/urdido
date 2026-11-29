@@ -86,7 +86,9 @@ From Python the same steps are `urdido.check(path)`, `urdido.load(path, language
   only while that speaker's lines run.
 - A series of one structure (a program of games, of products): write its template once
   and `urdido expand <template.json> <items.json> --out <folder>` fills a script and a
-  storyboard, one chapter per item; an item lacking a field is refused by name.
+  storyboard, one chapter per item; an item lacking a field is refused by name. Given a
+  folder of item files and `--language`, it expands and builds only the programs whose
+  data or template changed, each from the template's `video` text.
 - One recording cut into chapters: `chaptered`. Narrated in two languages, give each
   its own recording: `folder = { en = "<recordings>/story-en", "pt-BR" =
   "<recordings>/story-pt-BR" }` (and `record_command`, `newer_than` the same way), so

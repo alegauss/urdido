@@ -81,6 +81,32 @@ def test_a_field_alone_keeps_its_value_whole():
     assert expand.filled("#{n} {title}", {"title": "X"}, 3) == "#3 X"
 
 
+def test_a_folder_of_programs_builds_only_the_ones_that_changed(tmp_path):
+    template = tmp_path / "template.json"
+    video = '[video]\nname = "{name}"\nlanguages = { "pt-BR" = "por" }\n'
+    template.write_text(json.dumps({**TEMPLATE, "video": video}), encoding="utf-8")
+    folder = tmp_path / "programas"
+    folder.mkdir()
+    for name in ("p1", "p2"):
+        (folder / f"{name}.json").write_text(json.dumps(ITEMS), encoding="utf-8")
+    built = []
+
+    def build(declaration, language):
+        built.append((declaration.parent.name, language))
+
+    out = tmp_path / "out"
+    first = expand.series(template, folder, out, "pt-BR", build)
+    assert first == {"p1": "built", "p2": "built"}
+    assert 'name = "p2"' in (out / "p2" / "video.toml").read_text("utf-8")
+    assert expand.series(template, folder, out, "pt-BR", build) == {
+        "p1": "current",
+        "p2": "current",
+    }
+    (folder / "p2.json").write_text(json.dumps(ITEMS[:1]), encoding="utf-8")
+    assert expand.series(template, folder, out, "pt-BR", build)["p2"] == "built"
+    assert built == [("p1", "pt-BR"), ("p2", "pt-BR"), ("p2", "pt-BR")]
+
+
 def test_the_command_writes_the_script_and_the_storyboard(tmp_path):
     template = tmp_path / "template.json"
     template.write_text(json.dumps(TEMPLATE), encoding="utf-8")

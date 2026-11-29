@@ -1,6 +1,7 @@
 """A series of videos of one structure, expanded from a template and a data file (UR81).
 
     urdido expand <template.json> <items.json> --out <folder>
+    urdido expand <template.json> <items-folder> --out <root> [--language pt-BR]
 
 A data-driven show (a program of games, a list of products) has one structure for every
 video: an opening, then per item a card, a line and a clip, then a closing. Writing a
@@ -24,6 +25,11 @@ bare list. Item `n` (from 1) becomes chapter `n`: its `chapter` filled in the sc
 an item lacking one is refused by its number and its field, before anything is written.
 The files written are an ordinary script and storyboard, so `urdido check` and the
 build hold them to every rule a hand-written one is held to.
+
+Given a folder of item files, each becomes `<root>/<name>/`, its declaration written
+from the template's `video` text (`{name}` is the item file's name) where the template
+has one, and is expanded (and built, with `--language`) only when its data or the
+template changed since it was last expanded; the others are named current.
 """
 
 from __future__ import annotations
@@ -104,6 +110,65 @@ def write(out: Path, script: dict, storyboard: dict) -> list[Path]:
     return written
 
 
+STAMP = "expanded.json"
+
+
+def digest(template: Path, items: Path) -> str:
+    import hashlib
+
+    return hashlib.sha256(
+        template.read_bytes() + b"\0" + items.read_bytes()
+    ).hexdigest()
+
+
+def one_video(template_file: Path, items_file: Path, out: Path) -> Path | None:
+    """Expand one item file into `out` and stamp it; returns its declaration, written
+    from the template's `video` text, or None where the template has none."""
+    template = json.loads(template_file.read_text(encoding="utf-8-sig"))
+    items = items_of(json.loads(items_file.read_text(encoding="utf-8-sig")))
+    script, storyboard = expand(template, items)
+    write(out, script, storyboard)
+    declaration = None
+    if isinstance(template.get("video"), str):
+        declaration = out / "video.toml"
+        declaration.write_text(
+            template["video"].replace("{name}", items_file.stem), encoding="utf-8"
+        )
+    stamp = {"digest": digest(template_file, items_file), "items": len(items)}
+    (out / STAMP).write_text(json.dumps(stamp) + "\n", encoding="utf-8")
+    return declaration
+
+
+def current(template_file: Path, items_file: Path, out: Path) -> bool:
+    try:
+        stamp = json.loads((out / STAMP).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return stamp.get("digest") == digest(template_file, items_file)
+
+
+def series(
+    template: Path, folder: Path, out: Path, language: str | None = None, build=None
+) -> dict[str, str]:
+    """UR81: every item file of a folder, each expanded into `out/<name>/` (and built,
+    with `language`) when its data or the template changed since its last expansion."""
+    if build is None:
+        from urdido.build import make as build
+    done = {}
+    for items_file in sorted(folder.glob("*.json")):
+        target = out / items_file.stem
+        if current(template, items_file, target):
+            done[items_file.stem] = "current"
+            continue
+        declaration = one_video(template, items_file, target)
+        if language and declaration is not None:
+            build(declaration, language)
+            done[items_file.stem] = "built"
+        else:
+            done[items_file.stem] = "expanded"
+    return done
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(
         prog="urdido expand",
@@ -111,11 +176,16 @@ def main(argv: list[str] | None = None) -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     p.add_argument("template", type=Path, help="the series' template.json")
-    p.add_argument("items", type=Path, help="one video's data file")
+    p.add_argument("items", type=Path, help="one video's data file, or a folder")
     p.add_argument(
         "--out", type=Path, required=True, help="where the files are written"
     )
+    p.add_argument("--language", help="with a folder: build each changed video too")
     a = p.parse_args(argv)
+    if a.items.is_dir():
+        for name, state in series(a.template, a.items, a.out, a.language).items():
+            print(f"expand: {name} {state}")
+        return 0
     template = json.loads(a.template.read_text(encoding="utf-8-sig"))
     items = items_of(json.loads(a.items.read_text(encoding="utf-8-sig")))
     script, storyboard = expand(template, items)

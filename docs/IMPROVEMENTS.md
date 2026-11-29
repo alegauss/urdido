@@ -209,26 +209,6 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
-### §UR81 Storyboards expanded from a data file of items
-
-Jogarei TV makes its programs from data: one JSON file per program
-(data/tv/programas/<id>.json) lists the games, a hook and a host line per game, and the
-program's kind (a themed block, a top 10, a one-round duel, a trip from city to city, a
-showcase of stills, a one-game analysis). Fifty-eight programs exist and one is added
-per production run. Every program of a kind has the same structure: an opening card,
-then per game a card (cover, title, studio, hook), the line and the clip.
-
-In urdido each video is a declaration plus a storyboard of beats written per take
-(illustrated) or a shots file (explainer). A series of fifty programs would need fifty
-hand-written storyboards, or a generator outside urdido, which is what tv-video.mjs is.
-
-What urdido needs: a source kind, or a storyboard template, that expands a data file of
-items into beats. The template declares the segment once (its card layout and the fields
-it reads, the line and the clip), and the data file gives the items. The existing checks
-then run on the expanded storyboard, so a missing field or licence is refused per item.
-Plus one command that builds every item file of a folder that changed since its last
-build.
-
 ### §UR82 A card showing a claim's value at its word
 
 Found on Jogarei's Radar de Ofertas pilot (JO312/JO333, 2026-11-28 and 29): a short that
