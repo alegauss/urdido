@@ -12,7 +12,7 @@
 - 🛠 **UR83** (deps: UR80 ✅) (from: jogarei) **A script line takes no delivery direction and a sentence cannot be bought as its own take, so a host sounds flat** — Left: prepare buying a by_sentence line's sentence takes, retaking one alone, and joining them into the line's take. → §UR83
 - 📋 **UR90** (deps: UR75, UR83 🛠, UR88 ✅, UR89 ✅) (from: jogarei) **Each sentence keeps its first passing take, and a better one is found only by changing the seed by hand** — Jogarei's Radar re-read a price sentence twice before a take said it right; scored takes and a ledger would choose and remember. → §UR90
 - 📋 **UR91** (deps: UR87 ✅, UR88 ✅, UR90) (from: jogarei) **The voice of a cut can be reviewed only by opening each take's transcript, the logs and frames pulled one by one** — Jogarei's Radar review rebuilt the same state from scattered files every round, and the owner had no single page to judge the voice. → §UR91
-- ⏳ **UR93** (deps: UR84 ✅) (from: jogarei) **Nothing finds where a named thing appears in a footage file, so a pin's second is read off a contact sheet by eye** — Left: a key frame and a description per shot from a vision model, and a pin that names what it wants instead of a second. → §UR93
+- 🛠 **UR93** (deps: UR84 ✅, polyweave: PW734) (from: jogarei) **Nothing finds where a named thing appears in a footage file, so a pin's second is read off a contact sheet by eye** — Left: a key frame and a description per shot from a vision model, and a pin that names what it wants instead of a second. → §UR93
 
 ## Done when — UR19
 
