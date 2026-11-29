@@ -109,11 +109,20 @@ class Takes:
         return (self.script.get("read_by") or {}).get(name)
 
     def voice_of(self, name: str) -> dict:
-        """The voice, model and delivery a line is read with: its speaker's, each key
-        falling back to the script's."""
+        """The voice, model and delivery a line is read with: the line's own `delivery`
+        (UR83), then its speaker's, each key falling back to the script's."""
         own = (self.script.get("speakers") or {}).get(self.speaker_of(name)) or {}
+        line = (self.script.get("delivery") or {}).get(name) or {}
         keys = ("voice", "model", *DELIVERY)
-        return {key: own.get(key, self.script.get(key)) for key in keys}
+        return {key: line.get(key, own.get(key, self.script.get(key))) for key in keys}
+
+    def said(self, name: str, language: str | None, text: str) -> str:
+        """What the voice is given for a line: its text as it sounds, after the line's
+        `directions` entry as a bracketed voice direction (UR83), which the opening
+        gate and the captions read as no words."""
+        direction = (self.script.get("directions") or {}).get(name)
+        spoken = self.spoken(language, text)
+        return f"[{direction}] {spoken}" if direction else spoken
 
     def spoken(self, language: str | None, text: str) -> str:
         """What the voice says: each word of `pronounce` spelled as it sounds."""
@@ -149,12 +158,13 @@ class Takes:
 
             if recorded_hash != file_hash(file):
                 return False
-        said_by = self.voice_of(os.path.splitext(os.path.basename(file))[0])
+        name = os.path.splitext(os.path.basename(file))[0]
+        said_by = self.voice_of(name)
         for key, field in DELIVERY.items():
             if said_by[key] is not None and (prov.get("details") or {}).get("delivery", {}).get(field) != float(said_by[key]):
                 return False
         return (
-            str(prov.get("prompt", "")).strip() == self.spoken(language, text).strip()
+            str(prov.get("prompt", "")).strip() == self.said(name, language, text).strip()
             and (prov.get("details") or {}).get("voice") == said_by["voice"]
             and (prov.get("engine") or {}).get("model") == said_by["model"]
         )

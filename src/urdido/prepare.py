@@ -50,7 +50,7 @@ def grouped(takes, selected, language, out) -> list[dict]:
             **{k: said_by[k] for k in DELIVERY if said_by[k] is not None},
         })
         group["lines"].append({"key": name, "locale": language,
-                               "text": takes.spoken(language, takes.lines[name][language])})
+                               "text": takes.said(name, language, takes.lines[name][language])})
     return list(groups.values())
 
 

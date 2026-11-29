@@ -491,6 +491,18 @@ SCRIPT = table(
             )
         ),
         "read_by": mapping(TEXT),
+        # UR83: a line's own delivery, and the direction its voice is given.
+        "delivery": mapping(
+            table(
+                {
+                    "stability": NUMBER,
+                    "similarity": NUMBER,
+                    "style": NUMBER,
+                    "speed": NUMBER,
+                }
+            )
+        ),
+        "directions": mapping(TEXT),
     },
     required=("intro", "chapters", "outro"),
 )

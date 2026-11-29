@@ -27,7 +27,10 @@ kinds of video and `checks.md` for what refuses.
    bought. Two voices: the script declares `speakers` (`{ "tuki": { "voice": ... } }`)
    and `read_by` (`{ "chapter-2-result": "tuki" }`); each speaker's lines are bought in
    its voice, and changing a line's speaker makes it a retake. A speaker's `name` opens
-   its first caption after another voice (`Tuki: ...`) in the SRT and VTT.
+   its first caption after another voice (`Tuki: ...`) in the SRT and VTT. A line's own
+   `delivery` (`{ "chapter-2": { "style": 0.9 } }`) and `directions` (a bracketed
+   direction the voice reads before the text) make it its own purchase; changing
+   either is a retake.
    After purchase, a word the `pronounce` map names that the take did not say
    refuses it: re-buy with `--retake <take> --retake-reason "<what was wrong>"`.
 3. **Plan before you render.** `urdido build video.toml --language <l> --plan` stops
