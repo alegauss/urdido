@@ -267,6 +267,13 @@ A terminal scene's commands, run for real by `urdido terminal`.
 - `keep`: *any name*
 - `scenes`: *any name*
 
+## [page]
+
+A page filmed by `urdido page`, each quoted sentence highlighted.
+
+- `viewport`: a array
+- `scenes`: *any name*
+
 ## [instances]
 
 Product instances a recording runs against, by name.

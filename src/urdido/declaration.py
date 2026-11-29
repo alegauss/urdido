@@ -247,6 +247,23 @@ SCHEMA = table(
                 "scenes": mapping(table({"commands": LIST}, required=("commands",))),
             }
         ),
+        "page": table(
+            {
+                "viewport": LIST,
+                "scenes": mapping(
+                    table(
+                        {
+                            "url": TEXT,
+                            "find": LIST,
+                            "hold": NUMBER,
+                            "within": TEXT,
+                            "color": TEXT,
+                        },
+                        required=("url", "find"),
+                    )
+                ),
+            }
+        ),
         "instances": mapping(
             table(
                 {
@@ -730,6 +747,7 @@ PURPOSE = {
     "record": "The steps `urdido record` runs to record a scene video.",
     "instances": "Product instances a recording runs against, by name.",
     "terminal": "A terminal scene's commands, run for real by `urdido terminal`.",
+    "page": "A page filmed by `urdido page`, each quoted sentence highlighted.",
 }
 
 

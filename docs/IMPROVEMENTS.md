@@ -129,7 +129,7 @@ one has the brand and the new Shorts rules, the Docker one does not).
 What an explainer needs from the framework, all of it already working in japode/scion:
 
 - shots from Creative Commons footage, each a source, a start second, a duration, a speed and a box that keeps an author's own text out, panned slowly;
-- a web page filmed with a highlighter drawn over the quoted sentence, and a terminal session captured for real and filmed;
+- the page and terminal films, declared since UR53 as `[page.scenes]` and `[terminal.scenes]`, so `film-page.py` and the terminal scripts go;
 - callouts timed to the words said, with a one-line definition for a new term;
 - a channel theme (japode/brand: fonts, colours, logo, thumbnail layout) as the cards theme is for the product videos;
 - the description with chapters and the CC BY credits of the clips actually used;
@@ -161,26 +161,6 @@ ships with a commit there too.
 **Done when** the three recordings use the one driver, a re-recording produces the same
 `chapters.json` shape, and Turing's stories pass as tests with
 `VIGLET_MARKETING_WORDPRESS` pointing nowhere.
-
-### §UR53 Page and terminal films declared
-
-The terminal half is in urdido: `[terminal.scenes.<name>] commands`, run for real by
-`urdido terminal` (`urdido.terminal`) into `terminal/session.json`, and filmed by
-`js/film-terminal.mjs` with the terminal replay's window into
-`footage/terminal/<scene>.webm`, the `terminal:<scene>` shots the explainer reads.
-
-Left: the page film. Marketing's `japode/scion/bin/film-page.py` opens the post, scrolls
-eased to each quoted sentence and draws a highlighter over it, refusing a sentence the
-page no longer prints. It belongs in a declared visit, and polyweave's `capture.web`
-cannot find a text or draw over it yet (polyweave PW721, beside PW704's eased scroll).
-Once it can, a video declares each quote as a visit (the URL, the sentence, the hold)
-and a `[[record.step]]` runs `capture.web` for it into `footage/page/<scene>.webm`.
-
-Then marketing drops Scion's and Docker's `bin/film-page.py`, `capture-terminal.py` and
-`film-terminal.py` for declared `[terminal]` scenes and visits (a marketing task once
-this ships).
-
-Done when the Scion video's page and terminal shots are made from its declaration.
 
 ### §UR64 Every cut in one build, and a stale cut named
 

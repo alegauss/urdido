@@ -50,7 +50,10 @@ From Python the same steps are `urdido.check(path)`, `urdido.load(path, language
 - A product filmed scene by scene (`urdido record` runs the declared steps): `scenes`.
   A shell session shown in an explainer is declared as `[terminal.scenes.<name>]
   commands`, run for real by `urdido terminal` and filmed by `film-terminal.mjs`;
-  never write a terminal's output by hand.
+  never write a terminal's output by hand. A quoted page is declared as
+  `[page.scenes.<name>] url` and `find` (the sentences), filmed by `urdido page` with
+  each sentence found and highlighted into `footage/page/<name>.webm` (the
+  `page:<name>` shot); a sentence the page no longer prints stops the film.
 - Editorial cards and declared media per beat: `illustrated`.
 - One recording cut into chapters: `chaptered`.
 - A second opening of a published video: keep the kind and add `[video] base =

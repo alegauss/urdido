@@ -8,8 +8,7 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 🛠 **UR4** (deps: UR2 ✅, UR33 ✅, UR36 ✅, UR53 ⏳) **The Japode explainer videos are built by scripts copied into each video, outside video-maker** — The Japode videos declare their styles, closing, mark and credits, build with urdido, drop their bin scripts and reproduce their published cuts. → §UR4
-- ⏳ **UR53** (deps: UR51 ✅, polyweave: PW721) **An explainer's page film and terminal session are recorded by scripts copied into each video** — The page film (find and highlight a quoted sentence) waits on polyweave capture.web; then Scion's bin scripts go. → §UR53
+- 🛠 **UR4** (deps: UR2 ✅, UR33 ✅, UR36 ✅, UR53 ✅) **The Japode explainer videos are built by scripts copied into each video, outside video-maker** — The Japode videos declare their styles, closing, mark and credits, build with urdido, drop their bin scripts and reproduce their published cuts. → §UR4
 - 📋 **UR64** (deps: —) **A video's long cut and its Shorts take one build call each, and nothing says a Short is older than its scenes** — The Viglet Shio promo's Shorts stayed cut from scenes replaced on 2026-11-18 while its long cut was current. → §UR64
 - 📋 **UR65** (deps: —) **urdido check passes a per-language table (cards, script, anchors) missing a declared language; build dies on a KeyError** — The Viglet Shio promo's English build crashed on cards.json after its scenes were filmed, though check had said it passes. → §UR65
 - 📋 **UR66** (deps: —) **A take bought without word times passes check, and the build's refusal names a module instead of the command** — The Viglet Shio promo's English build stopped on 'run urdido.narration_words' after check passed and ten takes were bought. → §UR66
@@ -50,10 +49,5 @@
 
 - **No baseline is left in pyproject.toml** pyproject.toml has neither per-file ignores
   nor format exclusions, and ruff check and ruff format --check pass on the whole tree.
-
-## Done when — UR53
-
-- **Scion's page shots are filmed by a declared visit through capture.web.** urdido
-  record on the Scion declaration makes footage/page/*.webm with no bin script.
 
 ## Non-goals
