@@ -32,7 +32,10 @@ kinds of video and `checks.md` for what refuses.
    direction the voice reads before the text) make it its own purchase; changing
    either is a retake.
    After purchase, a word the `pronounce` map names that the take did not say
-   refuses it: re-buy with `--retake <take> --retake-reason "<what was wrong>"`.
+   refuses it: re-buy with `--retake <take> --retake-reason "<what was wrong>"`. The
+   script's `lexicon` (`{ "Dolmen": { "heard": ["Dólmen"], "refused": ["Domem"] } }`)
+   refuses a name heard wrong; numbers, Roman numerals and spelled letters are read
+   alike on both sides, so they raise no false alarm.
 3. **Plan before you render.** `urdido build video.toml --language <l> --plan` stops
    at the timeline; read the plan (`<name>.<l>.plan.json`) before a long encode.
 4. **Build.** `urdido build video.toml --language <l>`; `--cut all` builds every cut

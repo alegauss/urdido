@@ -510,6 +510,8 @@ SCRIPT = table(
         "directions": mapping(TEXT),
         "by_sentence": LIST,
         "breath": NUMBER,
+        # UR88: per name, the heard forms that pass and those that refuse a take.
+        "lexicon": mapping(table({"heard": LIST, "refused": LIST})),
     },
     required=("intro", "chapters", "outro"),
 )

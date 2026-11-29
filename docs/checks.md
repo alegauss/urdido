@@ -29,6 +29,9 @@ made before it says it is done. Each check below names what refuses and what fix
 - **The takes heard back.** Each bought take's transcript is aligned with its line. A
   word the script's `pronounce` map names that is missing or misheard refuses the take,
   with the second it should have been said; other differences are listed for review.
+  Both sides are read alike first (numbers in digits or words, `%`, currency, Roman
+  numerals, spelled letters), so `efe vinte e cinco` is `F25`; the script's `lexicon`
+  names the heard forms of a name that pass and those that refuse the take.
 - **Text.** `[text_checks]` refuses corrupted encoding, a glyph the declared font lacks,
   and text that overflows its box or splits a protected token.
 - **Claims.** `[claims]` binds each spoken claim to its evidence and review.

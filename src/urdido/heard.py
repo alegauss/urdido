@@ -34,19 +34,250 @@ def tokens(text: str) -> list[str]:
     return [w for w in TAG.sub(" ", text).split() if plain(w)]
 
 
-def compare(line: str, words: list[dict], pronounce: dict | None = None) -> dict:
-    """Align a take's transcript with its line.
+# UR88: both sides read the same way before they are compared, so a number written in
+# digits and spoken in words, a Roman numeral or a spelled letter is one token.
+UNITS = {
+    "zero": 0,
+    "um": 1,
+    "uma": 1,
+    "dois": 2,
+    "duas": 2,
+    "tres": 3,
+    "quatro": 4,
+    "cinco": 5,
+    "seis": 6,
+    "sete": 7,
+    "oito": 8,
+    "nove": 9,
+    "dez": 10,
+    "onze": 11,
+    "doze": 12,
+    "treze": 13,
+    "catorze": 14,
+    "quatorze": 14,
+    "quinze": 15,
+    "dezesseis": 16,
+    "dezessete": 17,
+    "dezoito": 18,
+    "dezenove": 19,
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+    "thirteen": 13,
+    "fourteen": 14,
+    "fifteen": 15,
+    "sixteen": 16,
+    "seventeen": 17,
+    "eighteen": 18,
+    "nineteen": 19,
+}
+TENS = {
+    "vinte": 20,
+    "trinta": 30,
+    "quarenta": 40,
+    "cinquenta": 50,
+    "sessenta": 60,
+    "setenta": 70,
+    "oitenta": 80,
+    "noventa": 90,
+    "twenty": 20,
+    "thirty": 30,
+    "forty": 40,
+    "fifty": 50,
+    "sixty": 60,
+    "seventy": 70,
+    "eighty": 80,
+    "ninety": 90,
+}
+HUNDREDS = {
+    "cem": 100,
+    "cento": 100,
+    "duzentos": 200,
+    "trezentos": 300,
+    "quatrocentos": 400,
+    "quinhentos": 500,
+    "seiscentos": 600,
+    "setecentos": 700,
+    "oitocentos": 800,
+    "novecentos": 900,
+    "hundred": 100,
+}
+JOINS = {"e", "and"}
+CURRENCY = {"r", "real", "reais", "centavo", "centavos", "dollar", "dollars", "us"}
+LETTERS = {
+    "be": "b",
+    "ce": "c",
+    "de": "d",
+    "efe": "f",
+    "ge": "g",
+    "aga": "h",
+    "jota": "j",
+    "ca": "k",
+    "ele": "l",
+    "eme": "m",
+    "ene": "n",
+    "pe": "p",
+    "que": "q",
+    "erre": "r",
+    "esse": "s",
+    "te": "t",
+    "ve": "v",
+    "dablio": "w",
+    "xis": "x",
+    "ipsilon": "y",
+    "ze": "z",
+}
+ROMAN = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
+
+
+def roman(word: str) -> int | None:
+    """An uppercase Roman numeral of two letters or more (`XIX`), else None."""
+    if len(word) < 2 or not all(c in ROMAN for c in word):
+        return None
+    total = 0
+    for a, b in zip(word, word[1:] + " ", strict=False):
+        value = ROMAN[a]
+        total += -value if b in ROMAN and ROMAN[b] > value else value
+    return total
+
+
+def open_place(number: int, value: int) -> bool:
+    """Whether a number word can still join a number: its place is free (`cento e
+    vinte`, `vinte e cinco`, `dois mil e vinte`), not taken (`vinte e cinco um`)."""
+    if value < 10:
+        return number % 10 == 0 and number % 100 != 10
+    if value < 100:
+        return number % 100 == 0
+    return number % 1000 == 0
+
+
+def canon(texts: list[str]) -> list[tuple[str, int]]:
+    """Words as they compare, each with the index of the word it came from: numbers
+    (written or spoken) as digits, currency words and a zero cents part left out,
+    `por cento`/`percent` as `%`, Roman numerals as digits, spelled letters as the
+    letter, and a letters-and-digits token (`F25`) as its letters and its number."""
+    out: list[tuple[str, int]] = []
+    number, start = None, 0
+    i = 0
+
+    def close() -> None:
+        nonlocal number
+        if number is not None:
+            out.append((str(number), start))
+            number = None
+
+    while i < len(texts):
+        raw = texts[i]
+        word = plain(raw)
+        value = UNITS.get(word, TENS.get(word, HUNDREDS.get(word)))
+        if value is not None:
+            if (
+                number is not None
+                and word != "hundred"
+                and not open_place(number, value)
+            ):
+                close()  # "vinte e cinco um jogo": the "um" starts a number of its own
+            if number is None:
+                number, start = 0, i
+            number = number * 100 if word == "hundred" else number + value
+            i += 1
+            continue
+        if word in JOINS and i + 1 < len(texts):
+            nxt = plain(texts[i + 1])
+            # "vinte e cinco", and "um real e setenta": an "e" between two numbers.
+            after_number = number is not None or (out and out[-1][0].isdigit())
+            if after_number and (nxt in UNITS or nxt in TENS):
+                i += 1
+                continue
+        if word in ("mil", "thousand") and number is not None:
+            number *= 1000
+            i += 1
+            continue
+        close()
+        if (
+            word in ("por", "per")
+            and i + 1 < len(texts)
+            and plain(texts[i + 1])
+            in (
+                "cento",
+                "cent",
+            )
+        ):
+            out.append(("%", i))
+            i += 2
+            continue
+        if word == "percent" or raw.strip().endswith("%"):
+            digits = re.sub(r"\D", "", raw)
+            if digits:
+                out.append((digits, i))
+            out.append(("%", i))
+            i += 1
+            continue
+        if word in CURRENCY or raw.strip().upper() in ("R$", "US$", "$"):
+            i += 1
+            continue
+        numeral = roman(re.sub(r"[^\w]", "", raw))
+        if numeral is not None:
+            out.append((str(numeral), i))
+            i += 1
+            continue
+        if re.fullmatch(r"[\d.,]+", word):
+            whole, _, cents = re.sub(r"[.,](?=\d{3}\b)", "", word).partition(",")
+            out.append((whole.replace(".", ""), i))
+            if cents.strip("0"):
+                out.append((cents, i))
+            i += 1
+            continue
+        split = re.fullmatch(r"([a-z]+)(\d+)", word)
+        if split:
+            out += [(split.group(1), i), (split.group(2), i)]
+            i += 1
+            continue
+        out.append((LETTERS.get(word, word), i))
+        i += 1
+    close()
+    return out
+
+
+def compare(
+    line: str,
+    words: list[dict],
+    pronounce: dict | None = None,
+    lexicon: dict | None = None,
+) -> dict:
+    """Align a take's transcript with its line, both read by `canon` (UR88).
 
     Returns `{"refused": [...], "missing": [...], "added": [...]}`: refusals are
-    mapped words not heard; missing and added are the other differences, each with
-    its second."""
-    pronounce = pronounce or {}
-    said = tokens(line)
-    expected = [plain(w) for w in said]
-    heard = [plain(w["text"]) for w in words]
+    mapped words not heard, and a `lexicon` name heard in a form it refuses
+    (`{"Dolmen": {"heard": ["Dólmen"], "refused": ["Domem"]}}`); missing and added are
+    the other differences, each with its second."""
+    pronounce = dict(pronounce or {})
+    lexicon = lexicon or {}
+    for name, forms in lexicon.items():
+        pronounce.setdefault(name, " ".join(forms.get("heard") or []) or name)
+    said_words = tokens(line)
+    written = canon(said_words)
+    said = [said_words[i] for _, i in written]
+    expected = [t for t, _ in written]
+    spoken = canon([w["text"] for w in words])
+    heard = [t for t, _ in spoken]
     accepted = {
         plain(word): {plain(word), *map(plain, sound.split())}
         for word, sound in pronounce.items()
+    }
+    refusing = {
+        plain(form): name
+        for name, forms in lexicon.items()
+        for form in forms.get("refused") or []
     }
     # A mapped word heard as its own parts ("b2/cafelog" as "B2 CafeLog") is one word:
     # consecutive heard words that join into it are merged, keeping the first's index.
@@ -56,11 +287,11 @@ def compare(line: str, words: list[dict], pronounce: dict | None = None) -> dict
         for n in (3, 2):
             joined = "".join(heard[i : i + n])
             if i + n <= len(heard) and joined in accepted:
-                merged.append((joined, i))
+                merged.append((joined, spoken[i][1]))
                 i += n
                 break
         else:
-            merged.append((heard[i], i))
+            merged.append((heard[i], spoken[i][1]))
             i += 1
     # A mapped word heard as its sound counts as the word itself for the alignment.
     sound_of = {s: word for word, sounds in accepted.items() for s in sounds}
@@ -76,6 +307,15 @@ def compare(line: str, words: list[dict], pronounce: dict | None = None) -> dict
             return 0.0
         return round(words[min(at(index), len(words) - 1)]["start"], 2)
 
+    for n, (token, index) in enumerate(merged):
+        if token in refusing:
+            found["refused"].append(
+                {
+                    "word": refusing[token],
+                    "at": second(n),
+                    "heard": words[index]["text"],
+                }
+            )
     matcher = SequenceMatcher(a=expected, b=aligned, autojunk=False)
     for op, a0, a1, b0, b1 in matcher.get_opcodes():
         if op == "equal":
@@ -90,6 +330,12 @@ def compare(line: str, words: list[dict], pronounce: dict | None = None) -> dict
         for j in range(b0, b1):
             text = " ".join(w["text"] for w in words[at(j) : at(j + 1)])
             found["added"].append({"word": text, "at": second(j)})
+    seen, refused = set(), []
+    for row in found["refused"]:
+        if (row["word"], row["at"]) not in seen:
+            seen.add((row["word"], row["at"]))
+            refused.append(row)
+    found["refused"] = refused
     return found
 
 

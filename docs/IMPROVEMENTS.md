@@ -239,36 +239,6 @@ into sentence takes placed with a declared breath between them, and record both 
 take's provenance so a changed direction is a retake. Lines are grouped for
 `voice.lines` the way UR80 groups them by speaker, hence that dep.
 
-### §UR88 Normalised comparison of heard and written words, with a pronunciation lexicon
-
-Found on Jogarei's Radar de Ofertas (JO312/JO333, 2026-11-28 and 29). Comparing what
-Whisper heard with the script went wrong in both directions.
-
-False alarms, which spent two extra takes each:
-
-- "Barro efe vinte e cinco" heard as "barro F25";
-- "século dezenove" heard as "século XIX".
-
-Real faults that passed, or were caught only by reading the log:
-
-- "Dólmen" heard as "Domem";
-- "E o preço, mano" heard as "E aí, é preço, mano";
-- "nem dá dois reais" heard as "e ainda R$ 2,00";
-- "dez reais" heard as "mentiras".
-
-urdido should normalise both sides deterministically before comparing:
-
-- numbers written and spoken ("um real e setenta e quatro" = "R$ 1,74", "noventa por cento" = "90%");
-- roman numerals;
-- letters spelled out ("efe" = "F");
-- accents and case.
-
-It should also read a pronunciation lexicon per project: for each name, the heard forms
-that pass ("Dolmen", "Dólmen") and those that refuse ("Domem").
-
-The answer names only the words that differ, with their times, and refuses a take with
-any, so a person never reads the whole transcript to find them.
-
 ### §UR89 Prosody measured per sentence against the voice's profile
 
 Found on Jogarei's Radar de Ofertas (JO312/JO333, 2026-11-28). The owner judged the

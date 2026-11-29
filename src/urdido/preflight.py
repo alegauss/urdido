@@ -123,7 +123,8 @@ def illustrated(build):
                 from urdido import heard
 
                 said = heard.compare(takes.lines[name][build.language], transcript,
-                                     script.get("pronounce", {}).get(build.language, {}))
+                                     script.get("pronounce", {}).get(build.language, {}),
+                                     script.get("lexicon"))
                 if said["refused"]:
                     issue(file.with_suffix(".words.json"), "words.pronounce", heard.message(name, said), name)
             for language, spec, table in translations:
