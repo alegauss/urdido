@@ -118,30 +118,6 @@ urdido, and `roadkeep lint` passes in both repositories.
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-### §UR3 End screens and cards (was marketing VM33)
-
-Neither the Docker nor the Scion video has an end screen or a card, so a viewer who
-reaches the end of one is offered nothing from the channel, and YouTube's own suggestion
-takes them elsewhere.
-
-Rules from youtube-agent-pro's yt-endscreen and claude-youtube, read on 2026-11-12:
-
-- the end screen covers the last 5 to 20 s, so the video's closing card leaves that space free of text;
-- it points at the video that continues the subject (Docker to Scion, a Viglet demo to the next step), never just the newest upload;
-- at most one video element and one subscribe element;
-- 0 to 2 cards, placed just before a known drop on the retention curve, never on a peak;
-- the narration's last line sets it up ("the next one is about...") instead of a bare like-and-subscribe.
-
-The build writes, beside the description, which video the end screen points at and the
-second each card goes in, so the Alexandre sets them in Studio in one pass.
-
-Landed for the explainer (`urdido/endscreen.py`): `[endscreen]` is checked against
-`[source] end`, the closing words stop where it starts, and the build writes
-`<name>.<l>.endscreen.json`. Left: the scenes `links_card` and the chaptered closing are
-drawn to the last frame (`assemble/clip.py` `closing_seconds`), so `check` refuses
-`[endscreen]` for them until their closing ends the given seconds early. `urdido
-retention`'s cliffs are where cards could be suggested.
-
 ### §UR4 The explainer video on video-maker (was marketing VM34)
 
 video-maker was grown from the recorded product demo (Viglet Turing for WordPress,
@@ -648,3 +624,21 @@ Today the explainer clamps instead of refusing: `begin = min(at, length - dur * 
 0.05)` (`pipelines/explainer.py`) moves a shot earlier when its footage is short, which
 the solved start must replace with a refusal. The explainer's `callouts()` already finds
 a word in each take; the solve reuses it. UR77's automatic window sets the same `at`.
+
+### §UR85 Cards placed before a retention drop
+
+Found while shipping UR3 (2026-11-29). `[endscreen] cards` takes each card's `at` in
+seconds typed by hand, and the rule it keeps is that a card goes just before a drop on
+the retention curve, never on a peak. `urdido retention` (UR69) already reads a
+published video's Studio curve against its cut and names each drop with the sentence
+heard there, so the person setting the cards reads one report and copies a second into
+another file.
+
+Let a card name a drop instead of a second: `at = "drop:1"` (the largest drop in the
+retention report beside the cut) or a second as today. The build reads the report
+`urdido retention` wrote for that video and language, places the card a few seconds
+before the drop's start, and refuses a card whose report is missing or older than the
+cut. A new video, with no curve yet, keeps typed seconds.
+
+Tests: a report with two drops and two cards, a missing report refused by name, a report
+of an older cut refused, a drop that falls inside the end screen refused as today.

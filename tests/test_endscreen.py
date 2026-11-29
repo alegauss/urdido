@@ -58,11 +58,58 @@ def test_more_than_two_cards_are_refused():
     assert any("3 cards; at most 2" in p for p in check(declaration(cards=cards)))
 
 
-def test_a_kind_that_draws_to_its_last_frame_is_refused_by_name():
+def test_a_scenes_or_chaptered_video_takes_an_end_screen_without_a_closing_hold():
     document = declaration()
     document["source"] = {"kind": "scenes", "listing": "listing.json"}
-    (problem,) = check(document)
-    assert "a scenes video ends on a card" in problem and "only explainer" in problem
+    assert check(document) == []
+    document["source"] = {
+        "kind": "chaptered",
+        "folder": "story",
+        "recording": "story.webm",
+        "chapters": 3,
+    }
+    assert check(document) == []
+
+
+class _Takes:
+    def takes(self, name, languages, current_language=None):
+        return []
+
+
+def test_a_scenes_video_gains_a_wordless_tail_after_its_last_scene(monkeypatch):
+    from urdido.assemble import scenes as assemble
+    from urdido.cards.html import Frame
+    from urdido.sources.scenes import Scene
+    from urdido.timeline import plan
+
+    monkeypatch.setattr(assemble.cardhtml, "style", lambda theme, frame: "")
+    video = assemble.ScenesVideo(
+        name="promo",
+        language="en",
+        frame=Frame(1920, 1080),
+        scenes=[Scene("intro", "intro.webm", 3.0)],
+        takes=_Takes(),
+        script={"chapters": {}},
+        theme=None,
+        words={},
+        parts="parts",
+        endscreen=20.0,
+    )
+    pieces = plan(video.compose())["pieces"]
+    assert pieces[-1]["source"].endswith("endscreen.png")
+    assert pieces[-1]["length"] == pytest.approx(20.0)
+    assert pieces[-1]["at"] == pytest.approx(0) and pieces[-1]["still"]
+
+
+def test_the_contact_sheet_looks_at_the_closing_card_before_the_end_screen():
+    from urdido.review import scene_moments
+
+    placed = [{"file": "t/outro.mp3", "at": 1.0, "length": 2.0, "text": "Bye."}]
+    moments = scene_moments(placed, {"chapters": {}}, "en", 30.0, free=20.0)
+    assert [(m["label"], m["at"]) for m in moments][-2:] == [
+        ("closing card", 9.5),
+        ("end screen", 29.5),
+    ]
 
 
 def test_an_end_screen_needs_the_video_it_points_at():

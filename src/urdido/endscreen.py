@@ -5,12 +5,16 @@ the person setting it), how many of the last seconds the end screen covers (`sec
 5 to 20), whether it holds a subscribe element, and up to two cards, each at a second
 of the cut. The build checks them against the cut it planned and writes
 `<name>.<language>.endscreen.json` beside the description, so the end screen and the
-cards are set in Studio in one pass.
+cards are set in Studio in one pass. The rules it keeps (youtube-agent-pro's
+yt-endscreen, read 2026-11-12): `next` continues the subject, never just the newest
+upload; a card goes just before a drop on the retention curve, never on a peak; and the
+narration's last line sets the next video up rather than asking for a like.
 
 The end screen needs its seconds free of text: an explainer's closing words stop where
 it starts, and its closing hold (`[source] end`) must cover it, with room for the
-closing words before it when they are declared. Only the explainer is planned so far;
-the other kinds end on a card drawn to the last frame, and are refused by name.
+closing words before it when they are declared. A scenes, illustrated or chaptered
+video ends on a card drawn to its last frame, so its full cut gains a tail of that many
+seconds on the cards' backdrop, with no words, after the last card.
 """
 
 from __future__ import annotations
@@ -24,8 +28,9 @@ from pathlib import Path
 SHORTEST, LONGEST, CARDS = 5.0, 20.0, 2
 #: The closing words' least time on screen before the end screen covers the frame.
 CLOSING_WORDS = 2.0
-#: The kinds whose last seconds the build can leave free of text.
-PLANNED = ("explainer",)
+#: The kinds whose last seconds the build can leave free of text: the explainer within
+#: its closing hold, the others by a tail on the cards' backdrop after the last card.
+PLANNED = ("explainer", "scenes", "illustrated", "chaptered")
 
 
 def problems(document: dict, file: str = "video.toml") -> list[str]:
@@ -40,9 +45,8 @@ def problems(document: dict, file: str = "video.toml") -> list[str]:
     kind = (document.get("source") or {}).get("kind")
     if kind not in PLANNED:
         found.append(
-            f"{where}: a {kind} video ends on a card drawn to its last frame, so "
-            "it leaves no free seconds for an end screen; only "
-            f"{', '.join(PLANNED)} is planned"
+            f"{where}: a {kind} video has no end screen planned; it is one of "
+            f"{', '.join(PLANNED)}"
         )
     seconds = setting(document, "endscreen", "seconds")
     if not SHORTEST <= seconds <= LONGEST:
@@ -128,6 +132,35 @@ def plan(
         "from_stamp": stamp(starts),
         "cards": sorted(cards, key=lambda c: c["at"]),
     }
+
+
+def seconds_of(decl: dict) -> float:
+    """The seconds the declared end screen covers, 0 where none is declared."""
+    from urdido.declaration import setting
+
+    return (
+        float(setting(decl, "endscreen", "seconds")) if decl.get("endscreen") else 0.0
+    )
+
+
+def planned(decl: dict, language: str, length: float) -> dict | None:
+    """The declared end screen planned in a cut of `length` s (None where none is
+    declared); a card it covers, or a cut too short for it, is refused by name."""
+    if not decl.get("endscreen"):
+        return None
+    from urdido.declaration import setting
+    from urdido.errors import Refused
+
+    try:
+        return plan(
+            decl["endscreen"],
+            language,
+            length,
+            seconds_of(decl),
+            setting(decl, "endscreen", "subscribe"),
+        )
+    except ValueError as refused:
+        raise Refused(str(refused)) from None
 
 
 def write(out: Path, name: str, planned: dict) -> Path:

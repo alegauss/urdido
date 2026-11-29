@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from urdido import captions as cap
-from urdido import media
+from urdido import endscreen, media
 from urdido.audio import mix
 from urdido.cards import html
 from urdido.declaration import setting
@@ -155,9 +155,13 @@ class Chaptered(Finishing):
             broll=broll,
             footage=footage,
             cold_open=opening.get("cold_open") or [],
+            endscreen=endscreen.seconds_of(self.decl),
         )
         builder = video.compose()
         plan_file = self.write_plan(self.name, plan_of(builder.timeline))
+        shown = endscreen.planned(
+            self.decl, self.language, plan_of(builder.timeline)["total"]
+        )
         if self.args.plan:
             print(f"{plan_file}: the timeline, nothing encoded past it")
             return 0
@@ -176,6 +180,10 @@ class Chaptered(Finishing):
         self.stills(video)
         if self.args.project:
             made.append(self.project(plan_file, webm))
+        if shown:
+            made.append(
+                endscreen.write(self.out, f"{self.name}.{self.language}", shown)
+            )
         for file in made:
             print(file)
         return 0

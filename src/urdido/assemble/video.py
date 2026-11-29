@@ -57,6 +57,9 @@ class FullVideo(ClipVideo):
     shot_seconds: float = 4
     final_seconds: float = 6
     dissolve_seconds: float = 0.5
+    # UR3: the seconds an end screen covers after the closing card, held on the cards'
+    # backdrop with no words, so Studio's elements sit on a frame free of text.
+    endscreen: float = 0.0
 
     # -- shots -----------------------------------------------------------------------------------
 
@@ -250,6 +253,12 @@ class FullVideo(ClipVideo):
         title_card(last, "outro", closing_shots)
         card(last, self.final_seconds)
         self._clock += self.final_seconds
+        if self.endscreen > 0:
+            backdrop = self.part("card-backdrop.png")
+            file = self.part(f"endscreen-{fixed(self.endscreen, 2)}.mp4")
+            mediamod.ffmpeg(["-loop", "1", "-t", fixed(self.endscreen, 3), "-i", backdrop,
+                             *self.media.encode, file])
+            self._clock += place(file, lambda n: b.card(backdrop, file, n))
 
         self._dissolve(b)
         bed = self.bed

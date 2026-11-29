@@ -8,7 +8,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- ⏳ **UR3** (deps: marketing: VM28) **Published videos have no end screen or cards pointing to the next video on the subject** — Scenes and chaptered videos end on a card drawn to the last frame, so [endscreen] is refused for them until their closing leaves its seconds free. → §UR3
 - 🛠 **UR4** (deps: UR2 ✅, UR33 ✅, UR36 ✅, UR53 ⏳) **The Japode explainer videos are built by scripts copied into each video, outside video-maker** — The Japode videos declare their styles, closing, mark and credits, build with urdido, drop their bin scripts and reproduce their published cuts. → §UR4
 - ⏳ **UR5** (deps: UR21 ✅, marketing: VM32) **A second cut of a video, to test a new opening, means copying the whole video folder and its declaration** — The review records which variant was uploaded and which retention report it is compared against, once marketing's VM32 review exists. → §UR5
 - 📋 **UR44** (deps: polyweave: PW720) **A retake moves the old take's files aside by hand because voice.lines cannot buy a current take again** — Moving files behind polyweave's back is a workaround that a crash mid-run can leave half done. → §UR44
@@ -29,6 +28,7 @@
 - 📋 **UR82** (deps: —) (from: jogarei) **A card cannot show a claim's value (a price, a figure) at the word that says it, nor be refused when the two disagree** — Jogarei's sale shorts drew every price card as hand-placed ASS events, and nothing caught a stale date or a card that disagreed with the voice. → §UR82
 - 📋 **UR83** (deps: UR80) (from: jogarei) **A script line takes no delivery direction and a sentence cannot be bought as its own take, so a host sounds flat** — Jogarei's Radar de Ofertas host sounded like he was reading, and its game cuts fell out of sync with the sentence naming the game. → §UR83
 - 📋 **UR84** (deps: —) (from: jogarei) **A moment inside a shot's footage cannot be pinned to a narration word, so its start second is computed by hand** — Jogarei's race gag needed the countdown's GO frame on the word 'acelera', and every retake moved the words and redid the sum by hand. → §UR84
+- 📋 **UR85** (deps: —) **An end screen card's second is typed by hand, though urdido retention already names where viewers drop** — A card belongs just before a drop, and copying seconds from the retention report into [endscreen] goes stale when the cut changes. → §UR85
 
 ## Done when — UR19
 
@@ -63,15 +63,5 @@
 
 - **Scion's page shots are filmed by a declared visit through capture.web.** urdido
   record on the Scion declaration makes footage/page/*.webm with no bin script.
-
-## Done when — UR3
-
-- **An explainer's end screen is declared, checked and planned**
-  tests/test_endscreen.py: check refuses a closing hold shorter than the end screen, the
-  closing words stop where it starts, and the build writes endscreen.json with each card
-  before it.
-- **A scenes or chaptered video leaves its end screen's seconds free** Its closing card
-  ends [endscreen] seconds before the last frame, check stops refusing [endscreen] for
-  that kind, and the build writes endscreen.json as the explainer does.
 
 ## Non-goals

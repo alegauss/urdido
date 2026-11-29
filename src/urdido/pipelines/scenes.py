@@ -156,8 +156,12 @@ class Scenes(Finishing):
                 )
             )
             return 0
+        from urdido import endscreen
+
+        video.endscreen = endscreen.seconds_of(self.decl)
         timeline = video.compose(render=not self.args.plan)
         self.write_plan(self.name, plan_of(timeline))
+        shown = endscreen.planned(self.decl, self.language, plan_of(timeline)["total"])
         highlights = []
         if self.decl.get("highlights"):
             from urdido.keywords import aliases as declared_aliases
@@ -319,6 +323,8 @@ class Scenes(Finishing):
                 )
                 at += row["length"]
         print(self.checked_output(file, illustrated=illustrated, clips=clips))
+        if shown:
+            print(endscreen.write(self.out, f"{self.name}.{self.language}", shown))
         if not illustrated:
             from urdido.review import scene_sheet
 
@@ -333,6 +339,7 @@ class Scenes(Finishing):
                     self.language,
                     self.out,
                     self.here / thumbnail.format(language=self.language),
+                    free=video.endscreen,
                 )
             )
         return 0

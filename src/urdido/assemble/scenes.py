@@ -68,6 +68,9 @@ class ScenesVideo:
     anchors: Mapping = field(default_factory=dict)
     warps: dict = field(default_factory=dict)
     opening: float = 0.0  # how long the opening runs, where the bed starts
+    # UR3: the seconds an end screen covers after the last scene, held on the theme's
+    # backdrop with no words, so Studio's elements sit on a frame free of text.
+    endscreen: float = 0.0
 
     def __post_init__(self):
         self.media = mediamod.media(self.frame.width, self.frame.height, self.parts, encoder=self.encoder)
@@ -120,6 +123,10 @@ class ScenesVideo:
             if still:
                 pages[os.path.basename(still)[:-4]] = self.card_page(scene)
             planned.append((scene, takes, need, file, fit, still))
+        tail = None
+        if self.endscreen > 0:
+            tail = (self.part("endscreen.png"), self.part("endscreen.mp4"))
+            pages["endscreen"] = cardhtml.backdrop(cardhtml.style(self.theme, self.frame))
         if render:
             # Every card drawn in one browser session, then every piece encoded side by side: they
             # depend on nothing but their own scene or card.
@@ -134,7 +141,7 @@ class ScenesVideo:
                 (lambda s=scene, f=fit, o=file: progress.run("source clips", s.name, lambda: self.encode_fit(s, f, o))) if fit else
                 (lambda p=still, k=need, o=file: progress.run("source clips", os.path.basename(o), lambda: self.encode_still(p, k, o)))
                 for scene, takes, need, file, fit, still in planned
-            ])
+            ] + ([lambda: self.encode_still(tail[0], self.endscreen, tail[1])] if tail else []))
         clock = 0.0
         if self.intro is not None:
             opening = self.part("opening.mp4")
@@ -164,6 +171,9 @@ class ScenesVideo:
                 at += take.length + self.line_gap
             self.placed.append((scene, kind, clock, length, takes))
             clock += length
+        if tail:
+            still, file = tail
+            b.card(still, file, mediamod.seconds(file) if render else self.endscreen)
         return b.finish()
 
     def anchored(self, scene: Scene, takes: Sequence[Take], need: float) -> list[tuple[float, float]]:

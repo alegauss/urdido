@@ -53,13 +53,14 @@ FEED_SIZES = ((320, 180), (168, 94))
 
 
 def scene_moments(placed: list[dict], script: dict, language: str, total: float,
-                  edge: float = 0.5) -> list[dict]:
+                  edge: float = 0.5, free: float = 0.0) -> list[dict]:
     """UR12: where to look in a finished scene video, from its own takes.
 
     The cold open (before the first chapter's take), each chapter's start, middle and end
     (from its `chapter-<n>` take to the next chapter's, or to the closing), and the closing
-    card in the last second. Each moment carries the chapter's title and the line spoken
-    over it, so no second is picked by hand."""
+    card in the last second before the `free` seconds an end screen covers (UR3), then
+    that end screen. Each moment carries the chapter's title and the line spoken over it,
+    so no second is picked by hand."""
     heard = {}
     for take in placed:
         heard.setdefault(Path(take["file"]).stem, take["at"])
@@ -83,15 +84,18 @@ def scene_moments(placed: list[dict], script: dict, language: str, total: float,
         found += [moment(f"chapter {key} start", start + edge, title),
                   moment(f"chapter {key} middle", (start + end) / 2, title),
                   moment(f"chapter {key} end", end - edge, title)]
-    found.append(moment("closing card", total - edge))
+    found.append(moment("closing card", total - free - edge))
+    if free:
+        found.append(moment("end screen", total - edge))
     return found
 
 
 def scene_sheet(video: Path, placed: list[dict], script: dict, language: str, out: Path,
-                thumbnail: Path | None = None) -> Path:
-    """UR12: a contact sheet of a finished scene video, beside it under `review/`."""
+                thumbnail: Path | None = None, free: float = 0.0) -> Path:
+    """UR12: a contact sheet of a finished scene video, beside it under `review/`; `free`
+    is the end screen's tail (UR3)."""
     total = media.seconds(str(video))
-    data = scene_moments(placed, script, language, total)
+    data = scene_moments(placed, script, language, total, free=free)
     review = out / "review"
     review.mkdir(parents=True, exist_ok=True)
     for n, row in enumerate(data):

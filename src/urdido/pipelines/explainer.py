@@ -232,19 +232,11 @@ class Explainer(Finishing):
             gap=setting(self.decl, "source", "gap"),
             end=setting(self.decl, "source", "end"),
         )
-        if self.decl.get("endscreen"):
-            from urdido import endscreen
+        from urdido import endscreen
 
-            try:
-                made["endscreen"] = endscreen.plan(
-                    self.decl["endscreen"],
-                    self.language,
-                    made["length"],
-                    setting(self.decl, "endscreen", "seconds"),
-                    setting(self.decl, "endscreen", "subscribe"),
-                )
-            except ValueError as refused:
-                raise Refused(str(refused)) from None
+        shown = endscreen.planned(self.decl, self.language, made["length"])
+        if shown:
+            made["endscreen"] = shown
         file = self.write_plan(self.name, made)
         print(
             f"{file}: {len(made['segments'])} lines, {len(made['shots'])} shots, "
