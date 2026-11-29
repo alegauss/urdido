@@ -8,7 +8,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 📋 **UR73** (deps: —) **Nothing reads Studio's content export, so a funnel review computes viewed share and its first broken link by hand** — Marketing's VM32 review of the Japode videos needed a scratch script to find that impressions are the first broken link. → §UR73
 - 📋 **UR74** (deps: —) **The Resolve project export keeps dissolves only in clip metadata, so Resolve imports straight cuts** — The Turing WordPress demo's project holds 40 dissolves as metadata and no OTIO transition, so its Resolve import cannot show them. → §UR74
 - 📋 **UR75** (deps: polyweave: PW729) (from: polyweave) **Narration can only be bought from ElevenLabs, so a free local voice from VoiceStudio cannot narrate a video** — Every take and retake costs credits, and the credit line the video publishes would be false for a local voice. → §UR75
 - 📋 **UR76** (deps: —) (from: jogarei) **urdido shorts cannot cut Shorts from an MP4 another tool rendered, and its [shorts] keys are documented by name only** — An adopter with its own video pipeline rewrites the Shorts reframe and loses the bounds UR2 checks. → §UR76
@@ -22,6 +21,11 @@
 - 📋 **UR84** (deps: —) (from: jogarei) **A moment inside a shot's footage cannot be pinned to a narration word, so its start second is computed by hand** — Jogarei's race gag needed the countdown's GO frame on the word 'acelera', and every retake moved the words and redid the sum by hand. → §UR84
 - 📋 **UR85** (deps: —) **An end screen card's second is typed by hand, though urdido retention already names where viewers drop** — A card belongs just before a drop, and copying seconds from the retention report into [endscreen] goes stale when the cut changes. → §UR85
 - 📋 **UR86** (deps: —) **A cards declaration with no words table passes check, and a scenes or illustrated build dies on KeyError 'words'** — UR65 checks languages only where words exist, so a theme-only cards file still reaches the build's bare lookup. → §UR86
+- 📋 **UR87** (deps: —) (from: jogarei) **Takes are placed by transcript word times, so two can overlap on the timeline and nothing refuses it** — Jogarei's vertical Radar played two of Tuki's sentences on top of each other, because Whisper compressed the times of a spoken price. → §UR87
+- 📋 **UR88** (deps: —) (from: jogarei) **A heard take is compared with the script word for word, so spoken numbers raise false alarms and misread names pass** — Jogarei's Radar spent takes on F25 and XIX heard as digits while Domem for Dolmen and a wrong price phrase went unflagged. → §UR88
+- 📋 **UR89** (deps: —) (from: jogarei) **A take that reads flat, rushed or with a falling question passes every check, and only a person listening finds it** — Jogarei's owner judged Tuki's reads by ear as lifeless, and each verdict cost a listening pass and a new round of takes. → §UR89
+- 📋 **UR90** (deps: UR75, UR83, UR88, UR89) (from: jogarei) **Each sentence keeps its first passing take, and a better one is found only by changing the seed by hand** — Jogarei's Radar re-read a price sentence twice by hand before a take said it right; scored takes and a ledger would choose and remember. → §UR90
+- 📋 **UR91** (deps: UR87, UR88, UR90) (from: jogarei) **The voice of a cut can be reviewed only by opening each take's transcript, the logs and frames pulled one by one** — Jogarei's Radar review rebuilt the same state from scattered files every round, and the owner had no single page to judge the voice. → §UR91
 
 ## Done when — UR19
 

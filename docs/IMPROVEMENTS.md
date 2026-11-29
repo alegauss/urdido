@@ -162,29 +162,6 @@ ships with a commit there too.
 `chapters.json` shape, and Turing's stories pass as tests with
 `VIGLET_MARKETING_WORDPRESS` pointing nowhere.
 
-### §UR73 The funnel read from Studio's content export
-
-Met on marketing's VM32 (2026-11-24). The funnel review of the Japode videos read
-Studio's content export (`Dados da tabela.csv`: duration, views, watch hours,
-subscribers, thumbnail impressions and click-through per video) with a script written in
-the session's scratchpad, because urdido reads the retention curve (UR69) but not the
-rest of the funnel.
-
-Add `urdido funnel <content.csv>`, beside `urdido retention`: for each video, the
-average percentage viewed (watch hours / views / duration), the views that came from
-thumbnails (impressions × click-through), subscribers per view, and the first broken
-link read in order, with the thresholds youtube-agent-pro and claude-youtube give
-(impressions under about 1,000 in the first week, click-through under 3 to 4%, average
-viewed under 40%, subscribers per view under 0.1%). A Short (60 s or less) is read
-without click-through. With the traffic-sources export it also names a source above 60
-to 80% of the views.
-
-The thresholds are heuristics: the report says which one it applied, and the text it
-prints is what the review in visibility's drafts quotes.
-
-**Done when** `urdido funnel` reproduces the VM32 review's table and verdict
-(impressions first, for the Scion, Docker and WordPress videos) from the same export.
-
 ### §UR74 Dissolves as OTIO transitions in the Resolve project
 
 Met on marketing's VM14 (2026-11-24). The Turing WordPress demo's Resolve project
@@ -486,3 +463,117 @@ and the fixtures declare it.
 
 Tests: a scenes declaration whose cards lack `words` refused by `check` with the file;
 an illustrated one that draws no word card built without it.
+
+### §UR87 Takes timed by their sound, overlaps refused in the plan
+
+Found on Jogarei's vertical Radar de Ofertas (JO333, 2026-11-29). The owner heard two
+voices on top of each other at 0:25 of the cut.
+
+The edit placed each sentence after the previous one's last word as Whisper timed it.
+Whisper compresses the words it writes as digits: "R$ 99,00 para R$ 9,90, 90% de
+desconto" got 1.2 s of word times for about 4 s of speech. The next take started while
+the price was still being said. Nothing measured the takes themselves, and nothing
+compared one take's end with the next one's start.
+
+urdido should time a take from its sound, not its transcript: the first and last sample
+above a declared level (silence detection on the mastered file). From those, `build
+--plan` should:
+
+- refuse two takes that overlap on the timeline, naming both lines and the seconds;
+- refuse a pause shorter than the declared breath;
+- list every pause it placed.
+
+Word times stay for captions and for pinning moments (UR84), never for where a take
+ends.
+
+### §UR88 Normalised comparison of heard and written words, with a pronunciation lexicon
+
+Found on Jogarei's Radar de Ofertas (JO312/JO333, 2026-11-28 and 29). Comparing what
+Whisper heard with the script went wrong in both directions.
+
+False alarms, which spent two extra takes each:
+
+- "Barro efe vinte e cinco" heard as "barro F25";
+- "século dezenove" heard as "século XIX".
+
+Real faults that passed, or were caught only by reading the log:
+
+- "Dólmen" heard as "Domem";
+- "E o preço, mano" heard as "E aí, é preço, mano";
+- "nem dá dois reais" heard as "e ainda R$ 2,00";
+- "dez reais" heard as "mentiras".
+
+urdido should normalise both sides deterministically before comparing:
+
+- numbers written and spoken ("um real e setenta e quatro" = "R$ 1,74", "noventa por cento" = "90%");
+- roman numerals;
+- letters spelled out ("efe" = "F");
+- accents and case.
+
+It should also read a pronunciation lexicon per project: for each name, the heard forms
+that pass ("Dolmen", "Dólmen") and those that refuse ("Domem").
+
+The answer names only the words that differ, with their times, and refuses a take with
+any, so a person never reads the whole transcript to find them.
+
+### §UR89 Prosody measured per sentence against the voice's profile
+
+Found on Jogarei's Radar de Ofertas (JO312/JO333, 2026-11-28). The owner judged the
+host's reads by ear: "parece que ele está lendo um texto sem empolgação". Each judgment
+cost a listening pass and a new round of takes.
+
+That judgment can be measured per sentence:
+
+- the pitch range (F0, e.g. with pyin);
+- the speech rate (syllables per second);
+- the loudness contour;
+- the pauses inside the sentence;
+- the movement at its end: a "!" lifts energy, a "?" rises.
+
+urdido should:
+
+- keep a profile per voice, the ranges its accepted takes fall in, recorded from takes the owner approved;
+- refuse a sentence whose pitch range is narrower than the profile's floor (a monotone read), or whose rate is above its ceiling (rushed);
+- refuse a "?" line that ends falling.
+
+Each refusal names the sentence, the measure and the range it missed.
+
+The point is not to replace the owner's ear. A take that would obviously fail it should
+never reach them.
+
+### §UR90 Best of N takes per sentence, scored, with a ledger
+
+Found on Jogarei's Radar de Ofertas (JO333, 2026-11-29). Today a take is kept as soon as
+one passes the last-word check. When it is wrong in another way, someone changes the
+seed by hand and reads it again. The barro-4 sentence went through seeds 46 and 47 that
+way, and the first one said "e ainda R$ 2,00" for "nem dá dois reais".
+
+A local voice (UR75) costs GPU time, not money, so it can afford several takes. urdido
+should:
+
+- read N takes per sentence (declared, e.g. 3);
+- score each with the checks that exist: the words heard (the normalised comparison), the last word whole (Jogarei's hiss test: an s, z or x ending must show energy above 4.5 kHz), the prosody profile, and the measured length;
+- keep the best take.
+
+It should also write a ledger per sentence: text, direction, seed, every take's scores
+and why the kept one won. A changed sentence is read again alone. An unchanged one keeps
+its take, and the ledger says so.
+
+### §UR91 One voice review page per build
+
+Found on Jogarei's Radar de Ofertas (JO312/JO333, 2026-11-28 and 29). To answer "is the
+voice right", the agent rebuilt the state from scattered files each round: the Whisper
+JSON of every take, the voice log, the sync record and frames pulled with ffmpeg. The
+owner had no single place to review the voice either.
+
+urdido should write one review page per build and language, beside the cut. For every
+sentence it shows:
+
+- the text and what was heard, the differing words marked;
+- the waveform and the pitch curve;
+- the take kept, its scores and the takes it beat;
+- its place on the timeline, with the pause before it.
+
+The page also holds the frames at the moments the voice pins (a price card landing, a
+cut on a name). An agent reads that one file instead of re-deriving it, and a person can
+review the voice in a browser.

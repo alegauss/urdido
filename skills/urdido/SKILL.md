@@ -46,7 +46,9 @@ kinds of video and `checks.md` for what refuses.
 6. **Read the curve.** `urdido retention <Studio CSV> --captions <cut.srt> --plan
    <plan.json>` names each drop with the sentence heard. For a variant (`[video] base`,
    with `[video] published` its URL), add `--video video.toml --out <report.json>`, and
-   `--against <the earlier report>` to compare it with the cut it replaced.
+   `--against <the earlier report>` to compare it with the cut it replaced. `urdido
+   funnel <Studio content CSV> [--traffic <sources CSV>]` names each video's first
+   broken link (impressions, click-through, average viewed, subscribers per view).
 
 From Python the same steps are `urdido.check(path)`, `urdido.load(path, language)` and
 `urdido.make(path, language, plan=True, ...)`, the options by keyword; never fill an

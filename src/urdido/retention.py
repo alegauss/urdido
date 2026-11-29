@@ -56,7 +56,7 @@ class Cue:
     text: str
 
 
-def _number(text: str) -> float | None:
+def number(text: str) -> float | None:
     try:
         return float(text.replace(",", "."))
     except ValueError:
@@ -80,7 +80,7 @@ def curve(file: Path, audience: str | None = None) -> list[tuple[float, float]]:
             f"{file.name}: no absolute audience retention column ({', '.join(rows[0])})"
         )
     labels = [
-        i for i in range(1, len(header)) if i != value and _number(rows[1][i]) is None
+        i for i in range(1, len(header)) if i != value and number(rows[1][i]) is None
     ]
     found = []
     seen = set()
@@ -90,7 +90,7 @@ def curve(file: Path, audience: str | None = None) -> list[tuple[float, float]]:
             seen.add(name)
             if name != audience:
                 continue
-        position, retention = _number(row[0]), _number(row[value])
+        position, retention = number(row[0]), number(row[value])
         if position is None or retention is None:
             continue
         found.append((position, retention))
