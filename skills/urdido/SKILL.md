@@ -28,7 +28,11 @@ kinds of video and `checks.md` for what refuses.
 5. **Publish.** `urdido thumbnail video.toml --language <l> --check` checks the title
    and thumbnail as a pair; `urdido shorts video.toml --language <l>` cuts the Shorts.
    A `[shorts]` table declares one cutter: `declaration` alone (the scenes selection,
-   `--cut short:<c>`) or the `urdido shorts` keys, never both.
+   `--cut short:<c>`) or the `urdido shorts` keys, never both. An explainer that
+   declares `[endscreen]` (`next`, the video that continues the subject; `seconds`, 5
+   to 20; up to two `cards` at a second) gets `<name>.<l>.endscreen.json` beside the
+   description, for Studio. Its `[source] end` must hold the end screen, plus 2 s for
+   the closing words; the closing words stop where the end screen starts.
 
 From Python the same steps are `urdido.check(path)`, `urdido.load(path, language)` and
 `urdido.make(path, language, plan=True, ...)`, the options by keyword; never fill an

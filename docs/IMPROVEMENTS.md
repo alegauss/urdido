@@ -135,11 +135,12 @@ Rules from youtube-agent-pro's yt-endscreen and claude-youtube, read on 2026-11-
 The build writes, beside the description, which video the end screen points at and the
 second each card goes in, so the Alexandre sets them in Studio in one pass.
 
-Checked in the code (2026-11-29): no closing leaves that space. The explainer's closing
-hold `end` defaults to 4.5 s (`declaration.py`), under YouTube's 5 s minimum, and
-neither the explainer's `[source.closing]` card nor the scenes `links_card` keeps the
-last seconds free of text. `urdido retention`'s cliffs are where cards could be
-suggested.
+Landed for the explainer (`urdido/endscreen.py`): `[endscreen]` is checked against
+`[source] end`, the closing words stop where it starts, and the build writes
+`<name>.<l>.endscreen.json`. Left: the scenes `links_card` and the chaptered closing are
+drawn to the last frame (`assemble/clip.py` `closing_seconds`), so `check` refuses
+`[endscreen]` for them until their closing ends the given seconds early. `urdido
+retention`'s cliffs are where cards could be suggested.
 
 ### §UR4 The explainer video on video-maker (was marketing VM34)
 

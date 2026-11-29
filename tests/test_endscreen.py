@@ -1,0 +1,146 @@
+"""UR3: the end screen and the cards are declared, checked against the cut, planned."""
+
+import json
+import shutil
+
+import pytest
+
+from urdido import endscreen
+from urdido.declaration import check
+from urdido.pipelines import explainer
+
+
+def declaration(**endscreen_keys):
+    return {
+        "video": {"name": "demo", "languages": {"en": "eng"}},
+        "source": {
+            "kind": "explainer",
+            "shots": "shots.json",
+            "end": 24.0,
+            "closing": {"en": {"title": "See you"}},
+        },
+        "endscreen": {"next": "https://youtu.be/next", **endscreen_keys},
+    }
+
+
+def test_a_declared_end_screen_with_room_for_it_passes():
+    assert (
+        check(
+            declaration(
+                title={"en": "Scion"}, cards=[{"at": 30, "url": "https://youtu.be/a"}]
+            )
+        )
+        == []
+    )
+
+
+def test_the_closing_hold_must_cover_the_end_screen_and_the_closing_words():
+    document = declaration()
+    document["source"]["end"] = 4.5
+    (problem,) = check(document)
+    assert "covers the last 20 s" in problem and "holds 4.5 s" in problem
+    assert "closing words need 2 s" in problem and "raise [source] end to 22" in problem
+
+
+def test_without_closing_words_the_hold_needs_only_the_end_screen():
+    document = declaration(seconds=10)
+    document["source"].update(end=10.0, closing={})
+    assert check(document) == []
+
+
+def test_an_end_screen_outside_youtube_bounds_is_refused():
+    assert any("covers 5 to 20 s" in p for p in check(declaration(seconds=3)))
+    assert any("covers 5 to 20 s" in p for p in check(declaration(seconds=25)))
+
+
+def test_more_than_two_cards_are_refused():
+    cards = [{"at": n, "url": "https://youtu.be/a"} for n in (10, 20, 30)]
+    assert any("3 cards; at most 2" in p for p in check(declaration(cards=cards)))
+
+
+def test_a_kind_that_draws_to_its_last_frame_is_refused_by_name():
+    document = declaration()
+    document["source"] = {"kind": "scenes", "listing": "listing.json"}
+    (problem,) = check(document)
+    assert "a scenes video ends on a card" in problem and "only explainer" in problem
+
+
+def test_an_end_screen_needs_the_video_it_points_at():
+    document = declaration()
+    del document["endscreen"]["next"]
+    assert any("next" in p for p in check(document))
+
+
+def test_the_plan_places_the_end_screen_and_the_cards_in_the_cut():
+    shown = {
+        "next": "https://youtu.be/n",
+        "title": {"en": "Scion"},
+        "cards": [
+            {"at": 95, "url": "https://youtu.be/b", "title": "B"},
+            {"at": 40, "url": "https://youtu.be/a"},
+        ],
+    }
+    planned = endscreen.plan(shown, "en", 230.4, 20.0, True)
+    assert planned["from"] == pytest.approx(210.4) and planned["from_stamp"] == "3:30"
+    assert planned["next"] == {"url": "https://youtu.be/n", "title": "Scion"}
+    assert [c["stamp"] for c in planned["cards"]] == ["0:40", "1:35"]
+
+
+def test_a_card_under_the_end_screen_or_a_cut_shorter_than_it_is_refused():
+    shown = {
+        "next": "https://youtu.be/n",
+        "cards": [{"at": 215, "url": "https://youtu.be/a"}],
+    }
+    with pytest.raises(
+        ValueError, match="falls in the end screen, which starts at 210.0 s"
+    ):
+        endscreen.plan(shown, "en", 230.0, 20.0, True)
+    with pytest.raises(ValueError, match="shorter than its 20 s end screen"):
+        endscreen.plan({"next": "x"}, "en", 12.0, 20.0, True)
+
+
+def test_a_title_table_without_the_language_is_refused():
+    with pytest.raises(ValueError, match="title has no pt-BR entry"):
+        endscreen.plan(
+            {"next": "x", "title": {"en": "Scion"}}, "pt-BR", 100.0, 20.0, True
+        )
+
+
+def test_the_closing_words_stop_where_the_end_screen_starts():
+    made = {"title": "One", "length": 30.0, "callouts": []}
+    ass = explainer.titles(
+        made, explainer.DEFAULT_STYLES, {"title": "Bye"}, end=24.0, free=20.0
+    )
+    assert "0:00:06.20,0:00:10.00,Title" in ass
+
+
+def test_the_plan_is_written_beside_the_description(tmp_path):
+    planned = endscreen.plan({"next": "https://youtu.be/n"}, "en", 60.0, 20.0, False)
+    file = endscreen.write(tmp_path, "demo.en", planned)
+    assert file.name == "demo.en.endscreen.json"
+    assert json.loads(file.read_text("utf-8"))["subscribe"] is False
+
+
+@pytest.mark.skipif(
+    not (shutil.which("ffmpeg") and shutil.which("ffprobe")),
+    reason="ffmpeg is not here",
+)
+def test_an_explainer_plan_carries_its_end_screen(tmp_path):
+    from test_explainer_render import project
+    from urdido.build import main
+
+    toml = project(tmp_path)
+    text = toml.read_text("utf-8").replace("end = 1.5", "end = 7.5")
+    toml.write_text(
+        text + '[endscreen]\nnext = "https://youtu.be/n"\nseconds = 5\n',
+        encoding="utf-8",
+    )
+    assert main([str(toml), "--language", "pt-BR", "--plan"]) == 0
+    plans = list((tmp_path / "video").rglob("*.json"))
+    made = next(
+        json.loads(p.read_text("utf-8"))
+        for p in plans
+        if "endscreen" in p.read_text("utf-8")
+    )
+    assert made["endscreen"]["seconds"] == 5
+    assert made["endscreen"]["from"] == pytest.approx(made["length"] - 5)

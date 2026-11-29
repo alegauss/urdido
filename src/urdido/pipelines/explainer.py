@@ -232,6 +232,19 @@ class Explainer(Finishing):
             gap=setting(self.decl, "source", "gap"),
             end=setting(self.decl, "source", "end"),
         )
+        if self.decl.get("endscreen"):
+            from urdido import endscreen
+
+            try:
+                made["endscreen"] = endscreen.plan(
+                    self.decl["endscreen"],
+                    self.language,
+                    made["length"],
+                    setting(self.decl, "endscreen", "seconds"),
+                    setting(self.decl, "endscreen", "subscribe"),
+                )
+            except ValueError as refused:
+                raise Refused(str(refused)) from None
         file = self.write_plan(self.name, made)
         print(
             f"{file}: {len(made['segments'])} lines, {len(made['shots'])} shots, "
@@ -274,7 +287,13 @@ class Explainer(Finishing):
         closing = (source.get("closing") or {}).get(self.language, {})
         ass = work / "titles.ass"
         ass.write_text(
-            titles(made, styles, closing, setting(self.decl, "source", "end")),
+            titles(
+                made,
+                styles,
+                closing,
+                setting(self.decl, "source", "end"),
+                free=(made.get("endscreen") or {}).get("seconds", 0),
+            ),
             encoding="utf-8",
         )
         srt = self.out / f"{self.name}.{self.language}.srt"
@@ -348,6 +367,14 @@ class Explainer(Finishing):
         print(self.checked_output(str(final)))
         if self.decl.get("description"):
             self.describe_explainer(made, source)
+        if made.get("endscreen"):
+            from urdido import endscreen
+
+            print(
+                endscreen.write(
+                    self.out, f"{self.name}.{self.language}", made["endscreen"]
+                )
+            )
         return 0
 
     def describe_explainer(self, made: dict, source: dict) -> Path:
@@ -500,9 +527,12 @@ def stamp_ass(t: float) -> str:
     return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
 
 
-def titles(made: dict, styles: str, closing: dict, end: float = END) -> str:
+def titles(
+    made: dict, styles: str, closing: dict, end: float = END, free: float = 0
+) -> str:
     """The title over the opening, each callout when it is said (with its definition),
-    and the closing card's words, as the declaration gives them."""
+    and the closing card's words, as the declaration gives them. The closing words stop
+    `free` seconds before the end, where an end screen covers the frame (UR3)."""
     head = (
         "[Script Info]\nScriptType: v4.00+\n"
         f"PlayResX: {W}\nPlayResY: {H}\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n"
@@ -541,7 +571,7 @@ def titles(made: dict, styles: str, closing: dict, end: float = END) -> str:
             place = f"\\pos(960,{y})" if y else ""
             events.append(
                 f"Dialogue: 1,{stamp_ass(length - end + delay)},"
-                f"{stamp_ass(length)},{style},,0,0,0,,"
+                f"{stamp_ass(length - free)},{style},,0,0,0,,"
                 f"{{\\fad(500,0){place}}}{closing[key]}"
             )
     return head + "\n".join(events) + "\n"

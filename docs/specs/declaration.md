@@ -159,6 +159,16 @@ The YouTube description: summary, notes, sources, licence, words.
 - `license_url`
 - `changes`
 
+## [endscreen]
+
+The video the end screen points at, its seconds, up to two cards.
+
+- `next` (required): a string
+- `title`
+- `seconds`: a number, 20.0 if absent
+- `subscribe`: a boolean, true if absent
+- `cards`: `at` (required), `url` (required), `title`
+
 ## [text_checks]
 
 Encoding, glyph and layout checks over the text a video draws.

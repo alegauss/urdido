@@ -148,6 +148,21 @@ SCHEMA = table(
                 "changes": ANY,
             }
         ),
+        "endscreen": table(
+            {
+                "next": TEXT,
+                "title": ANY,
+                "seconds": ANY,
+                "subscribe": ANY,
+                "cards": array(
+                    table(
+                        {"at": NUMBER, "url": TEXT, "title": ANY},
+                        required=("at", "url"),
+                    )
+                ),
+            },
+            required=("next",),
+        ),
         "text_checks": table({"action": ANY, "protected_tokens": ANY, "glyphs": ANY}),
         "mark": table(
             {
@@ -289,6 +304,7 @@ TYPES = {
     "cuts": {"teaser": FLAG},
     "highlights": {"declaration": TEXT, "fonts": TEXT},
     "claims": {"declaration": TEXT, "action": TEXT},
+    "endscreen": {"seconds": NUMBER, "subscribe": FLAG},
     "text_checks": {"action": TEXT, "glyphs": FLAG},
     "mark": {
         "logo": TEXT,
@@ -319,6 +335,7 @@ DEFAULTS = {
     "audio": {"target": -14.0, "peak": -1.0, "tolerance": 0.3, "margin": 1.5},
     "cuts": {"teaser": False},
     "claims": {"action": "warn"},
+    "endscreen": {"seconds": 20.0, "subscribe": True},
     "mark": {"corner": "top-left", "margin": [70, 50], "size": 44, "opacity": 0.9},
     "qa": {"flashes": "error", "flash_threshold": 6.0, "flash_refuse": 40.0},
 }
@@ -699,6 +716,7 @@ PURPOSE = {
     "highlights": "Word-timed callouts over the picture, and their fonts.",
     "claims": "The narration's claims, their evidence and how strictly they are held.",
     "description": "The YouTube description: summary, notes, sources, licence, words.",
+    "endscreen": "The video the end screen points at, its seconds, up to two cards.",
     "text_checks": "Encoding, glyph and layout checks over the text a video draws.",
     "mark": "A brand mark in a corner through the whole video.",
     "anchors": "Named moments a scene can be timed against.",
@@ -836,6 +854,10 @@ def check(document: dict, file: str = "video.toml") -> list[str]:
                 if key not in source:
                     found.append(f"{file} [source]: a {kind} source needs {key}")
     found += check_shorts(document.get("shorts"), file)
+    if not found:
+        from urdido import endscreen
+
+        found += endscreen.problems(document, file)
     return found
 
 

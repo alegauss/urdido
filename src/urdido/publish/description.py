@@ -185,12 +185,12 @@ def chapter_lines(script: dict, spoken: list[dict], language: str, lead: float =
     return lines
 
 
-def in_language(value, language: str, field: str):
+def in_language(value, language: str, field: str, table: str = "description"):
     """UR68: a declared text, or a table of them keyed by language, in `language`; a table
     that lacks the language is refused by name rather than answered in another one."""
     if isinstance(value, dict):
         if language not in value:
-            raise ValueError(f"description: {field} has no {language} entry ({', '.join(value) or 'none'})")
+            raise ValueError(f"{table}: {field} has no {language} entry ({', '.join(value) or 'none'})")
         return value[language]
     return value
 
