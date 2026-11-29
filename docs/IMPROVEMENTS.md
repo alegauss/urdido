@@ -180,7 +180,7 @@ urdido.
 2. Declare the voice as a VoiceStudio profile plus `engine` and `seed` in `video.toml`, and accept WAV takes.
 3. Take word times from a local transcriber. polyweave's `sound.speech` already times words with faster-whisper (polyweave PW703), and VoiceStudio's `/v1/audio/transcriptions` with `timestamp_granularities[]=word` does too.
 4. Write the credit line from the service and engine each take records.
-5. Refuse a build for a commercial channel when any take came from a non-commercial engine. VoiceStudio's default engine, OmniVoice, has CC-BY-NC weights; VoxCPM2 is Apache-2.0.
+5. Refuse a build for a commercial channel when a take's recorded licence (polyweave PW729) is non-commercial, as OmniVoice's CC-BY-NC is.
 
 ### §UR77 Shots from a trailer URL, with an automatic window and a credit
 
