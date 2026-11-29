@@ -32,6 +32,10 @@ made before it says it is done. Each check below names what refuses and what fix
   Both sides are read alike first (numbers in digits or words, `%`, currency, Roman
   numerals, spelled letters), so `efe vinte e cinco` is `F25`; the script's `lexicon`
   names the heard forms of a name that pass and those that refuse the take.
+- **How a take sounds.** With the script's `prosody` (`min_range` in semitones,
+  `max_rate` in syllables a second), each sentence of a bought take is measured, and a
+  flat, rushed or falling-question sentence is listed for review with the bound it
+  missed.
 - **Text.** `[text_checks]` refuses corrupted encoding, a glyph the declared font lacks,
   and text that overflows its box or splits a protected token.
 - **Claims.** `[claims]` binds each spoken claim to its evidence and review.

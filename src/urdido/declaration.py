@@ -512,6 +512,8 @@ SCRIPT = table(
         "breath": NUMBER,
         # UR88: per name, the heard forms that pass and those that refuse a take.
         "lexicon": mapping(table({"heard": LIST, "refused": LIST})),
+        # UR89: the least pitch range (semitones) and the most syllables a second.
+        "prosody": table({"min_range": NUMBER, "max_rate": NUMBER}),
     },
     required=("intro", "chapters", "outro"),
 )

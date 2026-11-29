@@ -230,8 +230,16 @@ def prepare(args, retake=(), reason=None):
             beats = document.get("scenes", {}).get(name, [])
             said = heard.compare(takes.lines[name][args.language], words, report["pronounce"],
                                  script.get("lexicon")) if words else None
+            sounded = []
+            if words and script.get("prosody"):
+                # UR89: a flat, rushed or falling-question sentence never reaches the owner.
+                from urdido import prosody
+
+                sounded = prosody.check(takes.lines[name][args.language], words, str(audio),
+                                        script["prosody"])
             rows.append({"take": name, "voice_current": current, "voice_needed": name in remaining_voice,
                          "transcript_current": words is not None, "heard": said,
+                         "prosody": sounded,
                          "transcription_estimate": media.seconds(str(audio)) * rate if current and words is None and rate is not None else (0 if words is not None else None),
                          "impacts": {"beats": [b.get("id", f"{name}-{i}") for i, b in enumerate(beats)],
                                      "word_anchored_beats": [b.get("id", f"{name}-{i}") for i, b in enumerate(beats) if "from_word" in b],
@@ -330,7 +338,9 @@ def prepare(args, retake=(), reason=None):
                                   # differs is named with its second, for a person to judge.
                                   *[{"take": row["take"], "status": status, **differs} for row in report["takes"]
                                     for status in ("missing", "added")
-                                    for differs in (row.get("heard") or {}).get(status, [])]]
+                                    for differs in (row.get("heard") or {}).get(status, [])],
+                                  *[{"take": row["take"], "status": "prosody", **sounded}
+                                    for row in report["takes"] for sounded in row.get("prosody") or []]]
         report["selected_takes_ready"] = all(row["voice_current"] and row["transcript_current"] for row in report["takes"]) and not report["needs_review"]
         if report["status"] == "prepared" and not report["selected_takes_ready"]:
             report["status"] = "needs_review" if report["needs_review"] else "partial"
