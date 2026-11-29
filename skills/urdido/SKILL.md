@@ -82,7 +82,9 @@ From Python the same steps are `urdido.check(path)`, `urdido.load(path, language
   `at = "auto"` starts past the clip's black lead-in, logos and still cards (the plan
   prints the second chosen), and a clip without a `[source] sources` credit stops
   `--plan`. A shot's `moment` (a second of the source) and `word` land that frame on
-  the word, solved from the take each plan, so a retake moves the shot with it.
+  the word, solved from the take each plan, so a retake moves the shot with it. A
+  sentence that points at the picture ("olha", "look") is refused until a shot pins a
+  `moment` to one of its words; the script's `pointing` changes a language's words.
 - A product filmed scene by scene (`urdido record` runs the declared steps): `scenes`.
   A shell session shown in an explainer is declared as `[terminal.scenes.<name>]
   commands`, run for real by `urdido terminal` and filmed by `film-terminal.mjs`;

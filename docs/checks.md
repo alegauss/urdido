@@ -39,6 +39,11 @@ made before it says it is done. Each check below names what refuses and what fix
   the owner heard and approved in the narration's `approved.json`; once a voice has five
   approved sentences, its takes are held to its narrowest approved range and fastest
   approved rate instead of the typed bounds.
+- **A sentence that points at the picture.** In an explainer, a script sentence that
+  opens a clause with a pointing word ("olha", "veja", "ó", "look", "check out", by
+  language) is refused unless a shot under its line pins a footage `moment` to a word of
+  that sentence. The script's `pointing` (`{"pt": ["olha"]}`) replaces a language's
+  list, and an empty list turns the check off for it.
 - **Text.** `[text_checks]` refuses corrupted encoding, a glyph the declared font lacks,
   and text that overflows its box or splits a protected token.
 - **Claims.** `[claims]` binds each spoken claim to its evidence and review.

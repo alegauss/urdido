@@ -12,7 +12,6 @@
 - 🛠 **UR83** (deps: UR80 ✅) (from: jogarei) **A script line takes no delivery direction and a sentence cannot be bought as its own take, so a host sounds flat** — Left: prepare buying a by_sentence line's sentence takes, retaking one alone, and joining them into the line's take. → §UR83
 - 📋 **UR90** (deps: UR75, UR83 🛠, UR88 ✅, UR89 ✅) (from: jogarei) **Each sentence keeps its first passing take, and a better one is found only by changing the seed by hand** — Jogarei's Radar re-read a price sentence twice before a take said it right; scored takes and a ledger would choose and remember. → §UR90
 - 📋 **UR91** (deps: UR87 ✅, UR88 ✅, UR90) (from: jogarei) **The voice of a cut can be reviewed only by opening each take's transcript, the logs and frames pulled one by one** — Jogarei's Radar review rebuilt the same state from scattered files every round, and the owner had no single page to judge the voice. → §UR91
-- 📋 **UR92** (deps: UR84 ✅) (from: jogarei) **A sentence that points at the picture, like olha or look, passes check with no footage pinned to its word** — Jogarei's Radar said olha o tamanho desse bicho three seconds before the monster appeared, and only the owner watching caught it. → §UR92
 - 📋 **UR93** (deps: UR84 ✅) (from: jogarei) **Nothing finds where a named thing appears in a footage file, so a pin's second is read off a contact sheet by eye** — Jogarei's Radar found the Dolmen monster at 41.5 s by looking at frames, a second that goes stale when the store replaces the trailer. → §UR93
 
 ## Done when — UR19

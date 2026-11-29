@@ -514,6 +514,8 @@ SCRIPT = table(
         "lexicon": mapping(table({"heard": LIST, "refused": LIST})),
         # UR89: the least pitch range (semitones) and the most syllables a second.
         "prosody": table({"min_range": NUMBER, "max_rate": NUMBER}),
+        # UR92: per language, the words that point at the picture.
+        "pointing": mapping(LIST),
     },
     required=("intro", "chapters", "outro"),
 )
@@ -790,9 +792,10 @@ def check_side_files(decl: dict, resolve) -> list[str]:
             from urdido import languages
 
             found += languages.side(decl, kind, document, str(path))
-    from urdido import languages
+    from urdido import languages, pointing
 
     found += languages.recordings(decl, resolve)
+    found += pointing.problems(decl, resolve)
     return found
 
 
