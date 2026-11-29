@@ -239,24 +239,6 @@ into sentence takes placed with a declared breath between them, and record both 
 take's provenance so a changed direction is a retake. Lines are grouped for
 `voice.lines` the way UR80 groups them by speaker, hence that dep.
 
-### §UR86 Cards without words
-
-Found while shipping UR65 (2026-11-29). `languages.cards` checks each declared language
-only where the cards declaration has a `words` table, because the illustrated test
-fixtures declare a theme alone and stop before anything renders. But the scenes pipeline
-builds `ScenesVideo(words=cards["words"][self.language])` for scenes and illustrated
-sources alike (`pipelines/scenes.py`, and `preview.py`), so a real cards file without
-`words` passes `urdido check` and the build dies on `KeyError: 'words'`.
-
-Decide per kind what the cards need: a scenes video draws its cards from the words (the
-chapter pill, the brand, the closing links), while an illustrated one may draw none but
-still passes `words` to `ScenesVideo`. Either the illustrated path stops reading `words`
-when it draws no word card, or `check` requires `words` for the kinds that read them,
-and the fixtures declare it.
-
-Tests: a scenes declaration whose cards lack `words` refused by `check` with the file;
-an illustrated one that draws no word card built without it.
-
 ### §UR87 Takes timed by their sound, overlaps refused in the plan
 
 Found on Jogarei's vertical Radar de Ofertas (JO333, 2026-11-29). The owner heard two

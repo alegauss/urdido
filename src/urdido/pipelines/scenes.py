@@ -114,7 +114,7 @@ class Scenes(Finishing):
             takes=takes,
             script=script,
             theme=theme,
-            words=cards["words"][self.language],
+            words=(cards.get("words") or {}).get(self.language, {}),
             parts=str(self.parts),
             encoder=encoder,
             intro=self.intro(),

@@ -99,11 +99,28 @@ def script(
     return found
 
 
-def cards(document: Mapping, file: str, words_set, languages: list[str]) -> list[str]:
+#: The kinds that draw their cards from the cards' words (UR86).
+WORDED = ("scenes", "chaptered")
+
+
+def cards(
+    document: Mapping,
+    file: str,
+    words_set,
+    languages: list[str],
+    kind: str | None = None,
+) -> list[str]:
     """The cards' words in each declared language: `words[<set>][<language>]` where
     `[cards] words` names a set, else `words[<language>]`."""
     if "words" not in document:
-        return []  # cards drawn without words (an illustrated video's theme alone)
+        # UR86: a scenes or chaptered video draws its cards from the words; an
+        # illustrated one may declare a theme alone.
+        if kind in WORDED:
+            return [
+                f"{file}: cards have no words table; a {kind} video draws its "
+                "cards from them"
+            ]
+        return []
     words = document["words"] or {}
     if isinstance(words_set, str):
         if words_set not in words:
@@ -215,5 +232,6 @@ def side(decl: Mapping, shape: str, document: Mapping, file: str) -> list[str]:
         return script(document, file, languages, kind)
     if shape == "cards":
         words_set = (decl.get("cards") or {}).get("words")
-        return cards(document, file, words_set, languages)
+        kind = (decl.get("source") or {}).get("kind")
+        return cards(document, file, words_set, languages, kind)
     return []

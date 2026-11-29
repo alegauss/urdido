@@ -58,7 +58,7 @@ def clip_cues(cues, start, end):
 def render(build, document, script, cards, theme, takes, encoder):
     source = scenes(document, takes, theme, build.language, str(build.here), str(build.parts), render=False, encoder=encoder)
     video = ScenesVideo(name=build.name, language=build.language, frame=Frame(1920, 1080), scenes=source,
-                        takes=takes, script=script, theme=theme, words=cards["words"][build.language],
+                        takes=takes, script=script, theme=theme, words=(cards.get("words") or {}).get(build.language, {}),
                         parts=str(build.parts), encoder=encoder, intro=build.intro())
     timeline = video.compose(render=False)
     data = plan(timeline)

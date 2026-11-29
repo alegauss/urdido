@@ -55,6 +55,15 @@ def test_the_build_gives_the_same_refusal_instead_of_a_key_error(tmp_path):
         Build(toml, SimpleNamespace(language="en"))
 
 
+def test_cards_without_words_are_refused_where_the_kind_draws_from_them(tmp_path):
+    toml = folder(tmp_path, cards={"theme": {}})
+    assert any(
+        "cards have no words table; a scenes video" in p for p in check_file(toml)
+    )
+    assert languages.cards({"theme": {}}, "c.json", None, ["en"], "illustrated") == []
+    assert languages.cards({"theme": {}}, "c.json", None, ["en"], "chaptered")
+
+
 def test_a_words_set_is_read_where_cards_name_one(tmp_path):
     cards = {"theme": {}, "words": {"story": {"pt-BR": {}, "en": {}}}}
     toml = folder(tmp_path, cards=cards, extra='words = "story"\n')
