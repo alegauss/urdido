@@ -974,6 +974,10 @@ def main(argv: list[str]) -> int:
         print(problem, file=sys.stderr)
     if not problems:
         print(f"{path}: passes")
+        from urdido.stale import of_declaration
+
+        for cut in of_declaration(document, path):
+            print(f"stale: {cut}")
     return 1 if problems else 0
 
 

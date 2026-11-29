@@ -147,6 +147,7 @@ class Scenes(Finishing):
                 track_language=video_decl["languages"][self.language],
             )
             self.checked_output(short.file)
+            self.note_inputs(plan_of(short.timeline))
             print(
                 f"{short.file}: {short.length:.1f} s"
                 + (

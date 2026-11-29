@@ -290,6 +290,7 @@ class Project:
     def write_plan(self, name: str, data: Mapping) -> Path:
         from urdido.timeline import rounded
 
+        self.note_inputs(data)
         file = self.parts / f"{name}.{self.language}.plan.json"
         tidy = rounded(self._portable_all(dict(data)))
         text = json.dumps(tidy, ensure_ascii=False, indent=TAB) + NEWLINE
@@ -325,6 +326,60 @@ class Project:
         for file, sha in self.input_hashes.items():
             print(f"input sha256 {sha} {file}")
         return manifest
+
+    def note_inputs(self, data: Any) -> None:
+        """UR64: every source file a cut's plan names (a take, a recording, footage, a
+        bed), outside the build's own folders, kept for the cut's stamp."""
+        found = getattr(self, "media_inputs", None)
+        if found is None:
+            found = self.media_inputs = set()
+        built = [self.out.resolve(), self.parts.resolve()]
+        stack = [data]
+        while stack:
+            value = stack.pop()
+            if isinstance(value, dict):
+                stack.extend(value.values())
+            elif isinstance(value, (list, tuple)):
+                stack.extend(value)
+            elif isinstance(value, (str, Path)) and os.path.isabs(str(value)):
+                file = Path(value)
+                if file.is_file() and not any(
+                    file.resolve().is_relative_to(b) for b in built
+                ):
+                    found.add(file.resolve())
+
+    def write_stamp(self, cut: str) -> Path:
+        """UR64: the cut's own stamp, `<parts>/stamps/<name>.<language>.<cut>.json`:
+        every declaration and source file it was built from, with its hash, so `urdido
+        check` can name a cut older than its inputs. One per cut, so a Short's build
+        never overwrites the long cut's."""
+        from datetime import UTC, datetime
+
+        from urdido.cache import file_hash
+
+        files = {**self.input_hashes}
+        for file in sorted(getattr(self, "media_inputs", ())):
+            files[file] = file_hash(file)
+        folder = self.parts / "stamps"
+        folder.mkdir(parents=True, exist_ok=True)
+        stamp = folder / f"{self.name}.{self.language}.{cut.replace(':', '-')}.json"
+        stamp.write_text(
+            json.dumps(
+                {
+                    "cut": cut,
+                    "language": self.language,
+                    "built": datetime.now(UTC).isoformat(timespec="seconds"),
+                    "inputs": [
+                        {"file": str(file), "sha256": sha}
+                        for file, sha in files.items()
+                    ],
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        return stamp
 
     def frame(self):
         """The declared `[video] frame = [width, height]`, 1920x1080 unless said."""

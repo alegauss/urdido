@@ -99,11 +99,37 @@ def make(declaration: str | Path, language: str, **options) -> int:
     return run(Build(Path(declaration), args), args)
 
 
+def cuts_of(build: Build) -> list[str]:
+    """UR64: the cuts a source kind builds, so a `--cut` it does not know is refused by
+    name rather than built as the full cut."""
+    kind = build.decl["source"]["kind"]
+    if kind == "chaptered":
+        count = build.decl["source"].get("chapters")
+        return ["full", *(f"chapter:{n}" for n in range(1, int(count or 0) + 1))]
+    if kind == "scenes":
+        declared = (build.decl.get("shorts") or {}).get("declaration")
+        if declared and set(build.decl.get("shorts") or {}) == {"declaration"}:
+            keys = (build.load(declared).get("cuts") or {}).keys()
+            return ["full", *(f"short:{key.lower()}" for key in keys)]
+    return ["full"]
+
+
+def refuse_cut(build: Build, a: argparse.Namespace) -> None:
+    known = cuts_of(build)
+    cut = a.cut if not a.cut.startswith("short:") else a.cut.lower()
+    if cut not in known:
+        raise Refused(
+            f"urdido build: a {build.decl['source']['kind']} video has no cut {a.cut}; "
+            f"it builds {', '.join(known)}"
+        )
+
+
 def run(build: Build, a: argparse.Namespace) -> int:
     """The build `main` and `make` share, on a loaded declaration."""
     kind = build.decl["source"]["kind"]
     if a.preview and kind != "illustrated":
         raise Refused("--preview requires an illustrated source")
+    refuse_cut(build, a)
     from urdido import progress, textcheck
     from urdido.cards.render import DECLARED
     from urdido.safety import configured
@@ -121,6 +147,10 @@ def run(build: Build, a: argparse.Namespace) -> int:
         if result == 0:
             with progress.unit("declarations", "input hashes"):
                 build.write_inputs()
+            if not (a.plan or a.cards or a.preview):
+                cut = a.cut + ("-vertical" if a.vertical else "")
+                with progress.unit("declarations", f"stamp {cut}"):
+                    build.write_stamp(cut)
         if result == 0 and build.revision:
             with progress.unit("package", "revision"):
                 print(build.revision.complete(build.checked))

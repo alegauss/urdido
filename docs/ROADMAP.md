@@ -8,7 +8,7 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 📋 **UR64** (deps: —) **A video's long cut and its Shorts take one build call each, and nothing says a Short is older than its scenes** — The Viglet Shio promo's Shorts stayed cut from scenes replaced on 2026-11-18 while its long cut was current. → §UR64
+- ⏳ **UR64** (deps: —) **A video's long cut and its Shorts take one build call each, and nothing says a Short is older than its scenes** — Left: --cut all builds the long cut and every Short in one call, skips a cut whose stamp is current, and urdido shorts refuses a stale plan. → §UR64
 - 📋 **UR65** (deps: —) **urdido check passes a per-language table (cards, script, anchors) missing a declared language; build dies on a KeyError** — The Viglet Shio promo's English build crashed on cards.json after its scenes were filmed, though check had said it passes. → §UR65
 - 📋 **UR66** (deps: —) **A take bought without word times passes check, and the build's refusal names a module instead of the command** — The Viglet Shio promo's English build stopped on 'run urdido.narration_words' after check passed and ten takes were bought. → §UR66
 - 📋 **UR72** (deps: —) **A chaptered video has one recording folder for every language, so recording one language overwrites the other** — The Turing WordPress demo's English recording replaces the pt-BR story.webm, and the pt-BR cut was kept only by a copy made by hand. → §UR72
@@ -48,5 +48,14 @@
 
 - **No baseline is left in pyproject.toml** pyproject.toml has neither per-file ignores
   nor format exclusions, and ruff check and ruff format --check pass on the whole tree.
+
+## Done when — UR64
+
+- **A cut older than its inputs is named by urdido check** tests/test_stale.py: a Short
+  stamped before its scene was filmed again prints a stale line, a gone input is named,
+  and a --cut the source does not build is refused with the cuts it does.
+- **One command rebuilds every cut, and a second run rebuilds nothing** urdido build
+  --cut all on the Viglet Shio promo builds the pt-BR long cut and its three Shorts; run
+  again, it lists each as current and encodes nothing.
 
 ## Non-goals
