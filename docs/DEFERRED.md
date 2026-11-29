@@ -18,3 +18,4 @@
 ## Block D — Inherited from video-maker (marketing Block B)
 
 - ⏸ **UR15** (deps: marketing VM3) **The recording driver and the pointer exist in three copies, and the copies already differ** — set aside (Needs the demo stacks up and a commit in Turing.): The story, the walkthrough and Viglet Shio's scenes each carry their own pointer. → §UR15
+- ⏸ **UR4** (deps: UR2 ✅, UR33 ✅, UR36 ✅, UR53 ✅) **The Japode explainer videos are built by scripts copied into each video, outside video-maker** — set aside (That work is committed in the marketing repository, not here.): Left: marketing's Docker and Scion as declarations, matching their published cuts. → §UR4
