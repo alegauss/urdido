@@ -343,13 +343,21 @@ class Explainer(Finishing):
             return words["words"]
 
         from urdido.footage import find as described
+        from urdido.footage import usable
+
+        def seconds(path) -> float:
+            """A take's length; a store clip's, up to its closing card (UR96)."""
+            path = Path(path)
+            if path.suffix == ".mp4" and path.parent == footage / "src":
+                return usable(path)
+            return media.seconds(str(path))
 
         made = plan(
             script,
             shots_doc,
             self.language,
             take_file=lambda name: Path(takes.take_file(self.language, name)),
-            seconds=lambda path: media.seconds(str(path)),
+            seconds=seconds,
             source_file=source_file,
             words_of=words_of,
             lead=setting(self.decl, "source", "lead"),

@@ -8,8 +8,7 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 📋 **UR96** (deps: UR93 ✅) (from: jogarei) **A footage clip's closing card is not indexed, so a loop or a cut that runs to its end plays the card** — urdido's own footage loop replays a short clip's end card, and Jogarei TV confirms every trailer's card by eye. → §UR96
-- 📋 **UR97** (deps: UR95 ✅, UR96) (from: jogarei) **urdido's finished-cut checks run only on cuts it built, so a video rendered elsewhere is reviewed by watching it whole** — Jogarei TV's owner found a repeated end card and two cut sentences only by watching; urdido had checks for both. → §UR97
+- 📋 **UR97** (deps: UR95 ✅, UR96 ✅) (from: jogarei) **urdido's finished-cut checks run only on cuts it built, so a video rendered elsewhere is reviewed by watching it whole** — Jogarei TV's owner found a repeated end card and two cut sentences only by watching; urdido had checks for both. → §UR97
 - 📋 **UR98** (deps: —) (from: jogarei) **A picture rendered outside urdido cannot be finished by it, so its mix, mastering and captions are copied by hand** — Jogarei TV's 711-line page renderer redoes urdido's finishing; output from Remotion or Blender meets the same wall. → §UR98
 - 💭 **UR108** (deps: —) **A vertical crop can cut a shot's on-screen text in half and nothing says so before the cut is watched** — Blood Knot's menu was cropped through its text in Jogarei's vertical Radar, and only the owner's eye caught it. → §UR108
 

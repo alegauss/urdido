@@ -35,7 +35,7 @@ something plans first and acts only when told to (`--execute`, `--authorize-take
 | `urdido terminal <video.toml>` | Runs a terminal scene's commands for real | [Record scenes](/urdido/docs/guides/record-scenes/#film-a-terminal-session) |
 | `urdido page <video.toml>` | Films a page with its quoted sentences highlighted | [Record scenes](/urdido/docs/guides/record-scenes/#film-a-quoted-page) |
 | `urdido instance <action> <video.toml> <name>` | Starts, resets and stops a product instance | [Record scenes](/urdido/docs/guides/record-scenes/#start-a-clean-product-instance) |
-| `urdido footage <file> [--describe]` | Indexes a clip's shot cuts, black and still stretches, and with `--describe` what each shot shows | [Record scenes](/urdido/docs/guides/record-scenes/#index-a-footage-clip) |
+| `urdido footage <file> [--describe] [--end <s\|none>]` | Indexes a clip's shot cuts, black and still stretches and closing card; `--describe` adds what each shot shows, `--end` confirms the card | [Record scenes](/urdido/docs/guides/record-scenes/#index-a-footage-clip) |
 | `urdido library` | Imports and reviews footage candidates, with their rights | [Source kinds](/urdido/docs/concepts/source-kinds/) |
 
 ## Publish and measure

@@ -14,6 +14,7 @@ import re
 import subprocess
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from urdido import media as mediamod
 from urdido.assemble.clip import ClipVideo
@@ -80,11 +81,24 @@ class FullVideo(ClipVideo):
         return file
 
     def footage_shot(self, video: str, length: float, name: str, skip: float = 2) -> str:
-        """Footage from a few seconds in, where a clip has settled, looped if it is too short."""
+        """Footage from a few seconds in, where a clip has settled, looped if it is too short,
+        and never into its closing card (UR96): the loop plays only what comes before it."""
         file = self.part(name)
         w, h = self.frame.width, self.frame.height
+        from urdido.footage import end_of
+
+        card = end_of(video)
+        if card is not None and card - skip > 0.5:
+            # each pass of the loop is the clip from `skip` up to the card
+            listing = Path(file).with_suffix(".loop.txt")
+            passes = int(length // (card - skip)) + 1
+            entry = f"file '{Path(video).resolve().as_posix()}'\ninpoint {fixed(skip, 3)}\noutpoint {fixed(card, 3)}\n"
+            listing.write_text(entry * passes, encoding="utf-8")
+            source = ["-f", "concat", "-safe", "0", "-i", str(listing)]
+        else:
+            source = ["-stream_loop", "-1", "-ss", fixed(skip, 3), "-i", video]
         mediamod.ffmpeg([
-            "-stream_loop", "-1", "-ss", fixed(skip, 3), "-i", video, "-t", fixed(length, 3), "-vf",
+            *source, "-t", fixed(length, 3), "-vf",
             f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps=30,format=yuv420p",
             *self.media.video_codec(20), "-an", file,
         ])

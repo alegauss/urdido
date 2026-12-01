@@ -81,3 +81,27 @@ a paid service) what the middle frame of each shot shows and which words are on 
 keeps the answers in the index. A shot that names what it wants (`"at": { "find": ... }`)
 asks the same on its first plan, so the flag only shows you the descriptions ahead of
 time.
+
+### The closing card
+
+A store trailer ends on a card: the logo, the price, the store badges. The index records
+where that card starts (`end`) and how it was found. urdido cuts before it only when it
+can trust the answer:
+
+| Found by | How | Used |
+|---|---|---|
+| `eye` | You confirmed it, below | Yes |
+| `described` | The vision model describes the last shots as a logo, title or store card | Yes |
+| `still` | A still picture holds from inside the last 25 seconds to the end | Yes |
+| `scene` | The last cut or black frame 25 to 4 seconds from the end | No: shown as a hint |
+
+A trusted card is never played: an `"auto"` start, an explainer shot's footage and a clip
+looped under a card all stop before it. `urdido footage <clip>` prints what it found.
+Confirm it, or say the clip has none:
+
+```sh
+urdido footage footage/src/clip.mp4 --end 68.9
+urdido footage footage/src/clip.mp4 --end none
+```
+
+A confirmed answer is kept until the file changes.

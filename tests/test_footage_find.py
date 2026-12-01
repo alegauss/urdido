@@ -52,7 +52,10 @@ def test_each_shot_gets_a_key_frame_and_a_description_asked_once(clip, tmp_path)
 def test_the_shot_that_shows_the_phrase_is_found(clip, tmp_path):
     shot = footage.find(clip, "the big monsters", tmp_path, asking([]))
     assert (shot["start"], shot["end"]) == (3.0, 8.0)
-    assert footage.find(clip, "the price", tmp_path, asking([]))["start"] == 8.0
+    assert footage.find(clip, "a rating card", tmp_path, asking([]))["start"] == 1.5
+    # the store page with the price is the clip's closing card (UR96): never found
+    with pytest.raises(Refused, match="no shot shows 'the price'"):
+        footage.find(clip, "the price", tmp_path, asking([]))
     # "the" is in two descriptions and says nothing; a dragon is in none.
     with pytest.raises(Refused, match="no shot shows 'the dragon'"):
         footage.find(clip, "the dragon", tmp_path, asking([]))

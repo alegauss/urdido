@@ -104,6 +104,7 @@
 - ✅ **UR95** (from: jogarei) **A take whose last word is cut short or whose closing statement does not fall passes hearing and prosody** — prepare measures every take's last word to where its voice stops and lists a cut one, and holds a falling voice's statements to its own close.
 - ✅ **UR90** (from: jogarei) **Each sentence keeps its first passing take, and a better one is found only by changing the seed by hand** — With best_of, prepare scores each take it buys, buys a faulty one again within the ceiling, keeps the best and writes its ledger.
 - ✅ **UR91** (from: jogarei) **The voice of a cut can be reviewed only by opening each take's transcript, the logs and frames pulled one by one** — urdido voice writes one page per cut and language: each sentence heard and marked, its curves and measures, kept take, place and pinned frames.
+- ✅ **UR96** (from: jogarei) **A footage clip's closing card is not indexed, so a loop or a cut that runs to its end plays the card** — The footage index names where a clip's closing card starts and how it was found, and a trusted card is never played by an auto start, a shot or a loop.
 
 ## Block E — The site (urdido's front door for a product manager)
 

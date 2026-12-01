@@ -189,27 +189,6 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
-### §UR96 Where a clip's closing card starts
-
-A store trailer ends on a card (logo, price, "wishlist now"). urdido plays it in two
-ways today: `footage_shot` (`assemble/video.py`) loops a clip shorter than its shot with
-`-stream_loop -1`, so the card shows before every repeat, and a shot whose span runs to
-the clip's end shows it once. `at = "auto"` (`window.py`) avoids black and still spans,
-and an end card is often animated, so it is no freeze.
-
-Jogarei TV hit the same: a chapter loop repeated a card in a 2026-12-01 render. It
-measures cards itself (`site/scripts/tv-cuts.mjs`, ffmpeg scene changes) and confirms
-each by eye (JO372); 13 are confirmed in `data/tv/programas/*.json` under
-`cortes[game].card`.
-
-What urdido should do: an `end` field in the footage index (`footage.py`) naming where
-the closing card starts and how sure it is, read from the last shots and from UR93's
-per-shot description where it is there. `footage_shot` loops and `auto` chooses only
-before it. The index gains a version, so an index cached before the field exists is
-measured again rather than read without it (it is keyed by sha alone today). Local files
-only: a trailer served as HLS waits on fetching, set aside in UR77. Jogarei's 13
-confirmed cards are the set the detector is measured against.
-
 ### §UR97 Finished-cut checks on an outside MP4
 
 Jogarei TV renders its programs with its own Playwright + ffmpeg pipeline

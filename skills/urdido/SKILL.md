@@ -109,7 +109,9 @@ From Python the same steps are `urdido.check(path)`, `urdido.load(path, language
   the word, solved from the take each plan, so a retake moves the shot with it. Never
   read a second off a contact sheet: `at` or `moment` can be `{ "find": "the big
   monster" }`, the shot a local vision model says shows it (`urdido footage <file>
-  --describe` prints what each shot shows; the plan prints the one chosen). A
+  --describe` prints what each shot shows; the plan prints the one chosen). A trailer's
+  closing card is never played once known: `urdido footage <file>` prints where it
+  starts, and `--end <s|none>` confirms a guess (`scene`) by eye. A
   sentence that points at the picture ("olha", "look") is refused until a shot pins a
   `moment` to one of its words; the script's `pointing` changes a language's words.
 - A product filmed scene by scene (`urdido record` runs the declared steps): `scenes`.

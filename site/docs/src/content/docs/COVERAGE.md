@@ -53,7 +53,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | Product instances (`urdido instance`) | ✅ | [Record scenes](./guides/record-scenes.md#start-a-clean-product-instance) |
 | Terminal sessions | ✅ | [Record scenes](./guides/record-scenes.md#film-a-terminal-session) |
 | Quoted pages (`urdido page`) | ✅ | [Record scenes](./guides/record-scenes.md#film-a-quoted-page) |
-| Footage index and shot descriptions (`urdido footage`, `--describe`) | ✅ | [Record scenes](./guides/record-scenes.md#index-a-footage-clip) |
+| Footage index, shot descriptions and closing card (`urdido footage`, `--describe`, `--end`) | ✅ | [Record scenes](./guides/record-scenes.md#index-a-footage-clip) |
 | Footage candidates and rights (`urdido library`) | 🧩 | [Commands](./reference/cli.md#footage-and-scenes) |
 
 ## Publish and measure
