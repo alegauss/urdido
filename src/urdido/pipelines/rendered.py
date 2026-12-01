@@ -1,0 +1,291 @@
+"""A picture rendered elsewhere, finished by urdido (UR98).
+
+    [source]
+    kind = "rendered"
+    picture = "render/show.mov"            # a video, alpha allowed (ProRes 4444, qtrle)
+    # picture = "render/frames/%05d.png"   # or a frame sequence...
+    # fps = 30                             # ...with its rate, declared, never guessed
+    timeline = "render/timeline.json"
+
+A page stepped by a clock, Remotion or Blender draws the picture; urdido does the rest:
+the narration mixed over the music and mastered, the captions, the chapters in the
+description, the checks and the stale-cut detection, then Shorts and upload as for any
+cut. The timeline places what the picture does not carry:
+
+    {"takes": [{"take": "intro", "at": 0.4}, {"take": "chapter-1", "at": 9.2}],
+     "footage": [{"src": "footage/src/dolmen.mp4", "at": 3.0, "from": 12.0,
+                  "length": 6.0}],
+     "chapters": [{"at": 0, "title": {"pt-BR": "Abertura"}}],
+     "length": 64.0}
+
+`takes` names the script's lines (their takes are urdido's, bought by `urdido
+prepare`); `footage` lays a span of a clip under the picture, which shows through where
+the picture is transparent, and never past the clip's closing card (UR96); `length`,
+where given, must agree with the picture's own within a frame. Stepping a page by a
+clock stays with whoever draws it.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from urdido import media
+from urdido.declaration import setting
+from urdido.errors import DeclarationError, Refused
+from urdido.pipelines.explainer import FPS, H, W, captions_srt, mixed
+from urdido.pipelines.finishing import Finishing
+
+
+def picture_length(picture: str, fps, seconds=None, frames=None) -> float:
+    """The picture's seconds: a video's own, or its frame count over its rate."""
+    if "%" in picture:
+        if not isinstance(fps, (int, float)) or isinstance(fps, bool) or fps <= 0:
+            raise DeclarationError(
+                f"[source] picture {picture} is a frame sequence; declare "
+                "[source] fps, "
+                "its rate is never guessed"
+            )
+        count = frames(picture) if frames else count_frames(picture)
+        if not count:
+            raise Refused(f"[source] picture {picture} names no frame")
+        return count / float(fps)
+    if not Path(picture).is_file():
+        raise Refused(f"[source] picture {picture} is not there; render it first")
+    return (seconds or media.seconds)(picture)
+
+
+def count_frames(pattern: str) -> int:
+    """How many frames of a `%05d` pattern exist, counted from its first."""
+    folder = Path(pattern).parent
+    prefix, _, rest = Path(pattern).name.partition("%")
+    suffix = rest.split("d", 1)[1] if "d" in rest else ""
+    return sum(
+        1
+        for f in folder.glob(f"{prefix}*{suffix}")
+        if f.name[len(prefix) : len(f.name) - len(suffix)].isdigit()
+    )
+
+
+def plan(
+    timeline: dict, length: float, fps: float, takes, language: str, seconds
+) -> dict:
+    """The timeline as a plan: the explainer's segments, footage spans, length."""
+    declared = timeline.get("length")
+    if declared is not None and abs(float(declared) - length) > 1.0 / fps + 1e-6:
+        raise Refused(
+            f"the timeline says {float(declared):g} s and the picture lasts "
+            f"{length:g} s; "
+            "render the picture again or correct the timeline's length"
+        )
+    segments = []
+    for placed in timeline.get("takes") or []:
+        name = placed["take"]
+        if name not in takes.lines:
+            raise DeclarationError(
+                f"the timeline places {name}, which the script has no line for"
+            )
+        file = takes.take_file(language, name)
+        if not Path(file).exists():
+            raise Refused(f"missing take {file}: buy the narration first")
+        voice = seconds(file)
+        at = float(placed["at"])
+        if at + voice > length + 1e-6:
+            raise Refused(
+                f"{name} runs {at + voice - length:.2f} s past the picture's end"
+            )
+        segments.append(
+            {
+                "take": name,
+                "file": str(file),
+                "voice_at": round(at, 3),
+                "voice": round(voice, 3),
+                "start": round(at, 3),
+                "length": round(voice, 3),
+                "text": takes.lines[name][language],
+                "chapter": None,
+            }
+        )
+    segments.sort(key=lambda s: s["voice_at"])
+    shots = []
+    for span in timeline.get("footage") or []:
+        shots.append(
+            {
+                "src": span["src"],
+                "at": float(span.get("from", 0)),
+                "start": float(span["at"]),
+                "dur": float(span["length"]),
+            }
+        )
+    return {
+        "length": round(length, 3),
+        "fps": fps,
+        "segments": segments,
+        "shots": shots,
+        "chapters": timeline.get("chapters") or [],
+    }
+
+
+def composite(
+    picture: str, fps, shots: list[dict], length: float, out: str, paths
+) -> list:
+    """ffmpeg's arguments for the picture over its footage, at the frame's size."""
+    from urdido.footage import usable
+
+    inputs = ["-f", "lavfi", "-i", f"color=black:s={W}x{H}:r={FPS}:d={length:.3f}"]
+    graph, last = [], "[0:v]"
+    for n, shot in enumerate(shots, 1):
+        file = paths(shot["src"])
+        room = usable(file) - shot["at"]
+        if shot["dur"] > room + 1e-3:
+            raise Refused(
+                f"{shot['src']} from {shot['at']:g} s runs {shot['dur'] - room:.2f} s "
+                "into its closing card or past its end; start it earlier or shorten it"
+            )
+        inputs += ["-ss", f"{shot['at']:.3f}", "-t", f"{shot['dur']:.3f}", "-i", file]
+        graph.append(
+            f"[{n}:v]scale={W}:{H}:force_original_aspect_ratio=increase,"
+            f"crop={W}:{H},fps={FPS},setpts=PTS-STARTPTS+{shot['start']:.3f}/TB[f{n}]"
+        )
+        graph.append(
+            f"{last}[f{n}]overlay=eof_action=pass:enable="
+            f"'between(t,{shot['start']:.3f},{shot['start'] + shot['dur']:.3f})'[b{n}]"
+        )
+        last = f"[b{n}]"
+    rate = ["-framerate", f"{fps:g}"] if "%" in picture else []
+    inputs += [*rate, "-i", picture]
+    p = len(shots) + 1
+    graph.append(f"[{p}:v]scale={W}:{H},fps={FPS},format=rgba[pic]")
+    graph.append(f"{last}[pic]overlay=format=auto:eof_action=pass,format=yuv420p[out]")
+    return [
+        *inputs,
+        "-filter_complex",
+        ";".join(graph),
+        "-map",
+        "[out]",
+        "-an",
+        "-t",
+        f"{length:.3f}",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "medium",
+        "-crf",
+        "18",
+        out,
+    ]
+
+
+def chapter_lines(chapters: list[dict], language: str) -> list[str]:
+    from urdido.languages import in_language
+
+    lines = []
+    for chapter in chapters:
+        at = int(chapter["at"])
+        title = in_language(
+            chapter["title"], language, "title", "the timeline's chapters"
+        )
+        lines.append(f"{at // 60}:{at % 60:02} {title}")
+    return lines
+
+
+class Rendered(Finishing):
+    """UR98: the `rendered` source kind."""
+
+    def rendered(self) -> int:
+        from urdido.narration import Takes
+
+        source = self.decl["source"]
+        picture = self.path(source["picture"])
+        fps = source.get("fps") or FPS
+        length = picture_length(picture, source.get("fps") if "%" in picture else fps)
+        script = self.load(self.decl["narration"]["script"])
+        takes = Takes(
+            script,
+            self.path(self.decl["narration"]["takes"]),
+            setting(self.decl, "narration", "tempo"),
+        )
+        timeline = self.load(source["timeline"])
+        made = plan(
+            timeline,
+            length,
+            float(fps),
+            takes,
+            self.language,
+            lambda f: media.seconds(str(f)),
+        )
+        made["script"] = script
+        file = self.write_plan(self.name, made)
+        print(
+            f"{file}: {len(made['segments'])} takes over a rendered picture, "
+            f"{len(made['shots'])} footage spans, {length:.1f} s"
+        )
+        if self.args.plan:
+            return 0
+        work = self.parts / "rendered"
+        work.mkdir(parents=True, exist_ok=True)
+        base = work / "picture.mp4"
+        media.ffmpeg(
+            composite(picture, float(fps), made["shots"], length, str(base), self.path)
+        )
+        srt = self.out / f"{self.name}.{self.language}.srt"
+        srt.write_text(captions_srt(made), encoding="utf-8", newline="")
+        music = self.decl.get("music") or {}
+        bed = self.path(music["bed"]) if music.get("bed") else None
+        sound = work / "mix.wav"
+        mixed(made, bed, sound, setting(self.decl, "music", "under"))
+        final = self.out / f"{self.name}.{self.language}.mp4"
+        track = self.decl["video"]["languages"][self.language]
+        media.ffmpeg(
+            [
+                "-i",
+                str(base),
+                "-i",
+                str(sound),
+                "-map",
+                "0:v",
+                "-map",
+                "1:a",
+                "-t",
+                f"{length}",
+                "-c:v",
+                "copy",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "192k",
+                "-metadata:s:a:0",
+                f"language={track}",
+                "-movflags",
+                "+faststart",
+                str(final),
+            ]
+        )
+        print(self.checked_output(str(final)))
+        if self.decl.get("description"):
+            self.describe_rendered(made)
+        return 0
+
+    def describe_rendered(self, made: dict) -> Path:
+        """The description: the summary and the timeline's chapters."""
+        from urdido.publish.description import format_description, in_language, write
+        from urdido.publish.strings import strings
+
+        options = self.decl["description"]
+        words = strings(self.language, options.get("strings"))
+        text = format_description(
+            in_language(options.get("summary", ""), self.language, "summary"),
+            chapter_lines(made["chapters"], self.language),
+            [],
+            sources=options.get("sources", []),
+            notes=in_language(options.get("notes", ""), self.language, "notes"),
+            generated=in_language(
+                options.get("generated", ""), self.language, "generated"
+            ),
+            words=words,
+        )
+        return write(
+            self.out,
+            f"{self.name}.{self.language}",
+            text,
+            {"chapters": made["chapters"]},
+        )

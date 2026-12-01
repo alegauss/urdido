@@ -14,6 +14,7 @@ check first.
 - `scenes` needs `listing`
 - `illustrated` needs `declaration`
 - `explainer` needs `shots`
+- `rendered` needs `picture`, `timeline`
 
 ## Shorts cutters
 
@@ -71,6 +72,9 @@ What the video is made of: its `kind` and what that kind reads.
 - `closing`: *any name*
 - `fonts`: a string
 - `sources`: a string
+- `picture`
+- `fps`: a number
+- `timeline`
 
 ## [narration]
 

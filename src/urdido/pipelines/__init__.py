@@ -20,6 +20,8 @@ BUILT_IN = {
     "scenes": "scenes",
     "illustrated": "scenes",
     "explainer": "explainer",
+    # UR98: a picture rendered elsewhere, finished here.
+    "rendered": "rendered",
 }
 
 

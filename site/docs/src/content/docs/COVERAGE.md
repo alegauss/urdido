@@ -28,6 +28,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | scenes | ✅ | [Source kinds](./concepts/source-kinds.md#scenes) |
 | illustrated | ✅ | [Source kinds](./concepts/source-kinds.md#illustrated) |
 | chaptered, one recording per language | ✅ | [Source kinds](./concepts/source-kinds.md#chaptered) |
+| rendered, a picture drawn elsewhere over a timeline | ✅ | [Source kinds](./concepts/source-kinds.md#rendered) |
 | A drawn presenter | ✅ | [Source kinds](./concepts/source-kinds.md#a-drawn-host-on-screen) |
 | A kind of your own (entry point) | ✅ | [Source kinds](./concepts/source-kinds.md#a-kind-of-your-own) |
 

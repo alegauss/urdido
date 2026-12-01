@@ -33,11 +33,12 @@ from urdido import cache
 from urdido.errors import Refused
 from urdido.pipelines.chaptered import Chaptered
 from urdido.pipelines.explainer import Explainer
+from urdido.pipelines.rendered import Rendered
 from urdido.pipelines.scenes import Scenes
 from urdido.project import NEWLINE, TAB, Project, roots_of  # noqa: F401
 
 
-class Build(Scenes, Chaptered, Explainer):
+class Build(Scenes, Chaptered, Explainer, Rendered):
     """The pipelines, on the loaded declaration (`urdido.project`)."""
 
 

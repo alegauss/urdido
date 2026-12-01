@@ -114,6 +114,10 @@ SCHEMA = table(
                 "closing": LANGUAGES,
                 "fonts": ANY,
                 "sources": ANY,
+                # UR98: a rendered source's picture, its frame rate and its timeline.
+                "picture": ANY,
+                "fps": NUMBER,
+                "timeline": ANY,
             },
             required=("kind",),
         ),
@@ -825,6 +829,7 @@ KIND_NEEDS = {
     "scenes": ("listing",),
     "illustrated": ("declaration",),
     "explainer": ("shots",),
+    "rendered": ("picture", "timeline"),
 }
 
 #: The `[shorts]` keys a scenes build's `--cut short:<c>` reads; every other key there

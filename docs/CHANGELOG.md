@@ -106,6 +106,7 @@
 - ✅ **UR91** (from: jogarei) **The voice of a cut can be reviewed only by opening each take's transcript, the logs and frames pulled one by one** — urdido voice writes one page per cut and language: each sentence heard and marked, its curves and measures, kept take, place and pinned frames.
 - ✅ **UR96** (from: jogarei) **A footage clip's closing card is not indexed, so a loop or a cut that runs to its end plays the card** — The footage index names where a clip's closing card starts and how it was found, and a trusted card is never played by an auto start, a shot or a loop.
 - ✅ **UR97** (from: jogarei) **urdido's finished-cut checks run only on cuts it built, so a video rendered elsewhere is reviewed by watching it whole** — urdido review runs flashes, loudness, peak, held stills, reused footage, closing cards and cut endings on any MP4, naming what it could not check.
+- ✅ **UR98** (from: jogarei) **A picture rendered outside urdido cannot be finished by it, so its mix, mastering and captions are copied by hand** — A rendered source kind takes a picture drawn elsewhere and a timeline, and urdido lays footage under it, mixes, masters, captions, describes and checks the cut.
 
 ## Block E — The site (urdido's front door for a product manager)
 

@@ -1,6 +1,6 @@
 ---
 title: Source kinds
-description: What each kind of urdido video is made of (explainer, scenes, illustrated, chaptered), which pipeline builds it, and how to choose.
+description: What each kind of urdido video is made of (explainer, scenes, illustrated, chaptered, rendered), which pipeline builds it, and how to choose.
 sidebar:
   order: 1
 ---
@@ -17,6 +17,7 @@ Each kind needs the keys listed in
 | The product filmed scene by scene | `scenes` |
 | Editorial cards and declared media, beat by beat | `illustrated` |
 | One recording cut into chapters | `chaptered` |
+| A picture another tool renders (a page, Remotion, Blender) | `rendered` |
 
 ## explainer
 
@@ -74,6 +75,41 @@ overwrites the other:
 ```toml
 folder = { en = "recordings/story-en", "pt-BR" = "recordings/story-pt-BR" }
 ```
+
+## rendered
+
+The picture is drawn by another tool and handed over finished: a video (alpha allowed,
+such as ProRes 4444 or qtrle) or a frame sequence. urdido does everything else: the
+narration placed and mixed over the music at -14 LUFS, the captions, the chapters in the
+description, the checks, and the Shorts and upload that follow from any cut.
+
+```toml
+[source]
+kind = "rendered"
+picture = "render/show.mov"         # or "render/frames/%05d.png" with fps = 30
+timeline = "render/timeline.json"
+```
+
+A frame sequence needs `fps`: its rate is never guessed. The timeline places what the
+picture does not carry:
+
+```json
+{
+  "takes": [{ "take": "intro", "at": 0.4 }, { "take": "chapter-1", "at": 9.2 }],
+  "footage": [{ "src": "footage/src/dolmen.mp4", "at": 3.0, "from": 12.0, "length": 6.0 }],
+  "chapters": [{ "at": 0, "title": { "pt-BR": "Abertura" } }],
+  "length": 64.0
+}
+```
+
+- `takes` names the script's lines; their takes are bought with `urdido prepare` as for
+  any kind. A take that would run past the picture's end stops the plan.
+- `footage` lays a span of a clip under the picture, seen where the picture is
+  transparent. A span that runs into the clip's
+  [closing card](/urdido/docs/guides/record-scenes/#the-closing-card) stops the build.
+- `length`, where given, must agree with the picture's own length within a frame.
+
+Stepping a page by a clock into frames stays with whatever draws it.
 
 ## A drawn host on screen
 

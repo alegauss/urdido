@@ -117,6 +117,10 @@ From Python the same steps are `urdido.check(path)`, `urdido.load(path, language
   starts, and `--end <s|none>` confirms a guess (`scene`) by eye. A
   sentence that points at the picture ("olha", "look") is refused until a shot pins a
   `moment` to one of its words; the script's `pointing` changes a language's words.
+- A picture another tool draws (a page stepped by a clock, Remotion, Blender):
+  `rendered`, with `[source] picture` (a video, or frames with `fps`) and a `timeline`
+  JSON of takes, footage spans under the picture and chapters; urdido mixes, masters,
+  captions and checks it. Never copy urdido's mix into a renderer of your own.
 - A product filmed scene by scene (`urdido record` runs the declared steps): `scenes`.
   A shell session shown in an explainer is declared as `[terminal.scenes.<name>]
   commands`, run for real by `urdido terminal` and filmed by `film-terminal.mjs`;

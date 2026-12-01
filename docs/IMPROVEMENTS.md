@@ -189,29 +189,6 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
-### §UR98 A picture rendered elsewhere, finished by urdido
-
-Jogarei TV's picture is a web page: `site/src/pages/tv/index.astro` in `?gravar` mode
-draws the hosts, cards and tickers, and `site/scripts/tv-video.mjs` (711 lines,
-d:\Git\japode\jogarei) steps it under a fake clock with Playwright into PNG frames, then
-does with ffmpeg what urdido does: trailer cuts under the frames, voice, stinger and
-music mixed with ducking, mastering to -14 LUFS / -1 dBTP (copied from `audio/mix.py`),
-the .srt and the chapters.
-
-The gap is general: any picture rendered outside urdido (a page, Remotion, Blender) gets
-none of urdido's mix, mastering, captions, chapters, description, stale-cut detection or
-checks. urdido does not drive a browser itself (`page.py` hands filming to polyweave's
-web capture), and there is no `urdido.sources` entry point: `build` picks a pipeline by
-`kind`.
-
-What urdido should do: a built-in source kind whose picture is given: a video or a frame
-sequence, alpha allowed, laid over footage spans the timeline declares. The timeline
-(segments, takes, footage spans, music) comes from `video.toml` or a JSON the consumer
-writes. The rest of the build (mix, master, captions, chapters, Shorts, upload) is
-urdido's. Stepping a page by a clock stays with the consumer, or with polyweave's
-capture. Tests: a frame count that disagrees with the timeline's length is refused; a
-frame rate is declared, never guessed.
-
 ### §UR108 Text a vertical crop would cut
 
 Found on Jogarei's vertical Radar de Ofertas (2026-11-29): the square crop of Blood
