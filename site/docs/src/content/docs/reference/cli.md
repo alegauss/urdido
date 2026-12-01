@@ -45,6 +45,7 @@ something plans first and acts only when told to (`--execute`, `--authorize-take
 | `urdido thumbnail <video.toml> --language <l>` | Draws the thumbnail and checks it with its title | [Publish](/urdido/docs/guides/publish/#the-thumbnail-and-its-title) |
 | `urdido shorts <video.toml> --language <l>` | Cuts Shorts from a built video | [Publish](/urdido/docs/guides/publish/#the-shorts) |
 | `urdido upload <video.toml> --language <l>` | Sends a built cut to YouTube with its captions, scheduled with `--publish-at`; `--sync`, `--retitle` and `--retire` work on one already up | [Publish](/urdido/docs/guides/publish/#upload) |
+| `urdido review <file.mp4> [--with <inputs.json>]` | Runs the finished-cut checks on an MP4 another tool rendered | [What urdido checks](/urdido/docs/concepts/checks/#a-cut-rendered-elsewhere) |
 | `urdido publish transcript --declaration <publish.json>` | Writes the transcript where it is published | [Publish](/urdido/docs/guides/publish/) |
 | `urdido retention <studio.csv>` | Names where a published video's viewers leave | [Publish](/urdido/docs/guides/publish/#read-the-curve) |
 | `urdido funnel <content.csv>` | Names the first broken link of each video's funnel | [Publish](/urdido/docs/guides/publish/#read-the-curve) |

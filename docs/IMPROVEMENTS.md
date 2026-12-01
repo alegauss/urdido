@@ -189,28 +189,6 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
-### §UR97 Finished-cut checks on an outside MP4
-
-Jogarei TV renders its programs with its own Playwright + ffmpeg pipeline
-(`site/scripts/tv-video.mjs` in d:\Git\japode\jogarei). On 2026-12-01 the owner watched
-the re-rendered Raider Kid Análise whole and found a trailer end card repeated on every
-chapter loop and two sentences ending cut. Jogarei filed JO376 for a review sheet.
-
-Of urdido's checks, only `qa.report` (flashes, loudness, true peak) and `shorts
---measure` read an MP4 alone. `repetition.py` and `pauses.py` read the declaration's
-beats and source spans before encoding, and a cut ending is measured on a take (UR95),
-not on a mix under music. So a review of an outside cut needs inputs beside the file,
-each check named by what it reads:
-
-- the MP4: flashes, loudness, true peak, frozen stretches;
-- segments with their source file and span: repetition, and a span running into a clip's end card (UR96);
-- the takes with their word times: cut endings and the closing fall (UR95).
-
-What urdido should do: `urdido review <file.mp4>` taking those inputs as one JSON, every
-input optional and each check it cannot run named as skipped, writing a sheet beside the
-file the way `review.py`'s `scene_sheet` does (a frame at each segment start and
-finding, linked to its second). Jogarei's JO376 would then call it.
-
 ### §UR98 A picture rendered elsewhere, finished by urdido
 
 Jogarei TV's picture is a web page: `site/src/pages/tv/index.astro` in `?gravar` mode

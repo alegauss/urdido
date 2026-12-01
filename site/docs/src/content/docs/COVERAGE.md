@@ -74,6 +74,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | Cluster | Verdict | Where |
 |---|---|---|
 | What is refused and measured | ✅ | [What urdido checks](./concepts/checks.md) |
+| Finished-cut checks on an outside MP4 (`urdido review`) | ✅ | [What urdido checks](./concepts/checks.md#a-cut-rendered-elsewhere) |
 | Install, extras and programs | ✅ | [Install urdido](./getting-started/install.md), [Extras and tools](./reference/extras.md) |
 | The Python API | ✅ | [From Python](./reference/python.md) |
 | The Claude Code skill | ✅ | [Install urdido](./getting-started/install.md#use-it-from-a-coding-agent) |

@@ -69,6 +69,27 @@ made before it says it is done. Each check below names what it refuses and what 
 - **Shorts.** A Short over a minute, a title over 60 characters, or the wrong number of
   hashtags is refused; one outside 20 to 55 seconds is advised.
 
+## A cut rendered elsewhere
+
+`urdido review <file.mp4>` runs the finished-cut checks on a video another tool made, so
+it does not have to be watched whole to catch them:
+
+```sh
+urdido review render/show.mp4 --with show.review-inputs.json
+```
+
+Each check reads only what it needs, so `--with` is optional:
+
+| Reads | Catches |
+|---|---|
+| The MP4 alone | Flashes, loudness off -14 LUFS by more than 1 LU, true peak over -1 dBTP, a still or black picture held longer than 3 s |
+| `segments`: `{"at", "length", "source", "from"}` per piece | The same stretch of footage shown twice, a piece that plays its clip's [closing card](/urdido/docs/guides/record-scenes/#the-closing-card) |
+| `takes`: `{"file", "text", "at", "words"}` per take | A last word cut short |
+
+A check it cannot run for lack of an input is listed as not checked. It writes
+`show.mp4.review.html` and `.json` beside the file, with a frame at each piece's start
+and at each finding, and exits 1 when it found anything.
+
 ## What goes out with the video
 
 - **The thumbnail and its title.** Checked as a pair: a title over 60 characters, with no

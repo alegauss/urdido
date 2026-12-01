@@ -37,6 +37,7 @@ COMMANDS = {
     "retention": ("urdido.retention", "read where a published video's viewers leave"),
     "funnel": ("urdido.funnel", "name the first broken link of each video's funnel"),
     "upload": ("urdido.upload", "send a built cut to YouTube with its captions"),
+    "review": ("urdido.reviewcut", "run the finished-cut checks on any MP4"),
     "publish": (
         "urdido.publish.__main__",
         "write the transcript where it is published",
