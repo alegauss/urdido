@@ -21,6 +21,7 @@ export const words = {
     links: [
       { href: `${BASE}#problem`, label: "Why" },
       { href: `${BASE}#how`, label: "How it works" },
+      { href: `${BASE}#trust`, label: "Trust" },
       { href: quickstartUrl, label: "Docs" },
       { href: repoUrl, label: "Source" },
     ],
@@ -116,6 +117,44 @@ export const words = {
         body: "One recording cut into chapters, with an opening, title cards and push-ins on what matters, plus a teaser and vertical clips.",
       },
     ],
+  },
+  // UR103: why the video can be trusted. Each item is a check docs/checks.md describes,
+  // phrased as the mistake it keeps from going out; no claim the code does not keep.
+  trust: {
+    eyebrow: "Why you can trust it",
+    title: "The mistakes are caught before anyone watches",
+    lead: "Whoever publishes a product video answers for it. urdido refuses what it can catch before it spends time or money, and measures what it made before it calls the video done.",
+    items: [
+      {
+        title: "A line that points at nothing",
+        body: "When the narrator says “look”, a shot must be pinned to that word, or the explainer is refused.",
+      },
+      {
+        title: "A product name said wrong",
+        body: "Each voice-over take is heard back against its line. A name the script must get right refuses the take, with the second it was said.",
+      },
+      {
+        title: "A video older than the product",
+        body: "A cut whose takes, scenes or declaration changed since it was built is named before it goes out, so you build it again.",
+      },
+      {
+        title: "A language left half done",
+        body: "Every card, line and chapter title must exist in every declared language, so no cut ships with another language's words.",
+      },
+      {
+        title: "Text that does not fit",
+        body: "Broken characters, a glyph the font lacks and text that overflows its box are refused before rendering.",
+      },
+      {
+        title: "Too loud, or a flash",
+        body: "Loudness, peaks and one-frame flashes are measured on the finished file; a refusal names the second and the clip.",
+      },
+    ],
+    staged: {
+      title: "Nothing on screen is staged.",
+      body: "A scene is the product working on a clean instance. A terminal is a real session, run and replayed, never typed by hand. A clip carries its licence and its credit. What the video shows is what the product does.",
+    },
+    more: "Everything urdido checks",
   },
   footer: {
     links: [

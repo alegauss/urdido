@@ -24,6 +24,37 @@ export function Journey() {
   );
 }
 
+// UR103: the checks, as the mistakes they keep from going out, and the nothing-staged rule.
+export function Trust() {
+  const w = words.trust;
+  return (
+    <section id="trust">
+      <div className="wrap">
+        <div className="sec-head">
+          <p className="eyebrow">{w.eyebrow}</p>
+          <h2>{w.title}</h2>
+          <p className="sec-lead">{w.lead}</p>
+        </div>
+        <ul className="card-grid">
+          {w.items.map((item) => (
+            <li key={item.title} className="card">
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="staged">
+          <h3>{w.staged.title}</h3>
+          <p>{w.staged.body}</p>
+          <a className="card-more" href={docsUrl("checks.md")} rel="noopener">
+            {w.more}
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // UR102: the source kinds as use cases, each linking to how it is built.
 export function Kinds() {
   const w = words.kinds;

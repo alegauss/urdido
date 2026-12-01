@@ -1,6 +1,6 @@
 import { Footer, Nav } from "./components/Chrome";
 import { Intro } from "./components/Intro";
-import { Journey, Kinds, Pain } from "./components/Sections";
+import { Journey, Kinds, Pain, Trust } from "./components/Sections";
 
 // The page between the design system's nav and footer is urdido's own. It is written for the
 // person who decides whether a team adopts urdido, usually a product manager: the promise
@@ -15,6 +15,7 @@ export function App(_props: Readonly<{ path?: string }>) {
         <Pain />
         <Journey />
         <Kinds />
+        <Trust />
       </main>
       <Footer />
     </>

@@ -417,20 +417,6 @@ teaser built by urdido (8.6 MB); it needs the owner to agree and publish it (or 
 English cut) where the page can fetch it. The "What you can make" cards (UR102) show no
 poster yet for the same reason; a published cut's poster goes on its kind's card too.
 
-### §UR103 Why the video can be trusted
-
-A product manager who publishes a video answers for it. The trust section shows what
-urdido catches so the owner does not have to: a sentence that points at something no
-shot shows, two labels that collide, a take that drifts from the script, a cut built
-from stale inputs, a misspelled key named with the nearest valid one. Each item is drawn
-from `docs/checks.md`, phrased as the mistake it prevents.
-
-Beside it, the rule that sets urdido apart: nothing on screen is staged. A scene is the
-product working on a clean instance, a terminal is a real session replayed, and a clip
-carries its licence, so what the video shows is what the product does. The section links
-to the checks reference for whoever wants the full list, and makes no claim the code
-does not keep.
-
 ### §UR104 The page ends on a first video
 
 The page ends where modelado's ends on its download: a "Get started" section with two
