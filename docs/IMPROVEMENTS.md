@@ -200,10 +200,10 @@ key frame (`text`), but not where they are. A vertical cut crops each shot to a 
 to the centre, and nothing compares that crop with where the text sits.
 
 What urdido should do: find where each shot's text is. That takes a box per text block,
-from the vision model (a second question to the provider, filed in polyweave if
-`picture.shows` cannot answer it) or from OCR. Then, at `--plan`, list a vertical shot
-whose crop runs through a text block, with the shot and the box, and say which `box`
-would keep it whole. A shot with no text is never measured.
+from the provider: `picture.shows` returns the words but no box, so this waits on
+polyweave PW736 (filed 2026-12-01). Then, at `--plan`, list a vertical shot whose crop
+runs through a text block, with the shot and the box, and say which `box` would keep it
+whole. A shot with no text is never measured.
 
 Tests: a crop that holds the text whole passes; one through its middle is listed; a shot
 whose index has no text is skipped without a question to the model.
