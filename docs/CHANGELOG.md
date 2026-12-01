@@ -100,6 +100,7 @@
 - ✅ **UR92** (from: jogarei) **A sentence that points at the picture, like olha or look, passes check with no footage pinned to its word** — An explainer sentence that points at the picture is refused until a shot pins a footage moment to one of its words (design recorded in `docs/checks.md`).
 - ✅ **UR93** (from: jogarei) **Nothing finds where a named thing appears in a footage file, so a pin's second is read off a contact sheet by eye** — Each footage shot gets a key frame and what a local vision model says it shows, and a shot's at or moment can find a shot by a phrase.
 - ✅ **UR75** (from: polyweave) **Narration can only be bought from ElevenLabs, so a free local voice from VoiceStudio cannot narrate a video** — The credit line names the service and engine each take recorded, and [narration] commercial refuses a take on a non-commercial engine.
+- ✅ **UR94 (record operations)** (from: jogarei) **urdido upload sends only a cut it built, once, and cannot schedule, read back, retitle or retire a video** — urdido upload schedules with --publish-at, syncs, retitles and retires an uploaded cut, and books quota beside the credentials.
 
 ## Block E — The site (urdido's front door for a product manager)
 

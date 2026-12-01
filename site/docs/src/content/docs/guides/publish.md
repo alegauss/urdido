@@ -51,7 +51,30 @@ urdido upload video.toml --language en
 
 It lists what it would send to YouTube (the cut, the thumbnail, each caption track, the
 playlist) and the quota it spends. It sends only with `--execute`, once per cut. It needs
-the `youtube` extra and an OAuth client kept in a folder outside the repository.
+the `youtube` extra and an OAuth client kept in a folder outside the repository. The
+day's quota is booked in that folder (`upload-quota.json`), since YouTube counts units per
+Google Cloud project and not per video.
+
+To schedule it, add `--publish-at` with a time and its zone. The video goes up private
+and YouTube makes it public then, so `[upload] privacy` must be `"private"`:
+
+```sh
+urdido upload video.toml --language en --publish-at 2026-12-08T12:00:00-03:00 --execute
+```
+
+### Once it is up
+
+Each upload writes `<name>.<language>.upload.json` beside the cut. These read and change
+the video it names; each is planned first and sent with `--execute`:
+
+| Command | What it does | Units |
+|---|---|---|
+| `--sync` | Reads the privacy, length and processing status back into the record | 1 |
+| `--retitle` | Sends the declared title and the current description again | 51 |
+| `--retire unlist` | Unlists it; `--replaced-by <id>` records the video that replaces it | 50 |
+| `--retire delete --confirm-delete` | Deletes it. Without `--confirm-delete` it is refused | 50 |
+
+A retired cut can be uploaded again: the new record keeps the old one under `history`.
 
 ## Read the curve
 

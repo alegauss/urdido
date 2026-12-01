@@ -74,7 +74,10 @@ refuses.
    card.
    `urdido upload video.toml --language <l>` lists what it would send to YouTube (the
    cut, thumbnail, each caption track, the playlist) and the quota it spends; it sends
-   only with `--execute`, once per cut, the OAuth folder outside the repository.
+   only with `--execute`, once per cut, the OAuth folder outside the repository (the
+   day's quota is booked there). `--publish-at <time with zone>` schedules a private
+   upload; once up, `--sync`, `--retitle` and `--retire unlist|delete` (delete needs
+   `--confirm-delete`) work on its `<name>.<l>.upload.json` record.
 6. **Read the curve.** `urdido retention <Studio CSV> --captions <cut.srt> --plan
    <plan.json>` names each drop with the sentence heard. For a variant (`[video] base`,
    with `[video] published` its URL), add `--video video.toml --out <report.json>`, and
