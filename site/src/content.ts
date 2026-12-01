@@ -20,6 +20,7 @@ export const words = {
     // With the base, so they lead home from any other route too.
     links: [
       { href: `${BASE}#problem`, label: "Why" },
+      { href: `${BASE}#how`, label: "How it works" },
       { href: quickstartUrl, label: "Docs" },
       { href: repoUrl, label: "Source" },
     ],
@@ -58,6 +59,61 @@ export const words = {
       {
         pain: "Only the person who made it can change it.",
         answer: "There is no editor's project to hand over. Anyone on the team can read the declaration, check it and build it.",
+      },
+    ],
+  },
+  // UR102: how a video gets made, for someone who will not open a terminal.
+  journey: {
+    eyebrow: "How it works",
+    title: "Five steps from a text file to a published video",
+    steps: [
+      {
+        title: "Declare",
+        body: "Write what is said, what plays under each line and in which languages, in a video.toml your team keeps beside the product.",
+      },
+      {
+        title: "Check",
+        body: "Every mistake is named before anything renders or is paid for: a misspelled key with the right one, a missing language, a cut older than its inputs.",
+      },
+      {
+        title: "Narrate",
+        body: "Buy the voice-over takes, then hear them back. A product name said wrong refuses the take, with the second it happened.",
+      },
+      {
+        title: "Build",
+        body: "One command makes the video, its captions, the vertical Shorts and the thumbnail, then measures loudness and flashes on the finished file.",
+      },
+      {
+        title: "Publish",
+        body: "The description and its chapters are written from the declaration, and the upload lists what it will send before it sends anything.",
+      },
+    ],
+  },
+  // UR102: the four source kinds, told as the videos a product team asks for.
+  kinds: {
+    eyebrow: "What you can make",
+    title: "The videos a product team keeps asking for",
+    more: "How to build it",
+    items: [
+      {
+        kind: "explainer",
+        title: "A feature, explained",
+        body: "Narration over footage of the product or of licensed clips, with each keyword called out on screen when the voice says it.",
+      },
+      {
+        kind: "scenes",
+        title: "The release tour",
+        body: "Your product filmed scene by scene on a clean instance, each line of narration over its own scene, recorded again when the product changes.",
+      },
+      {
+        kind: "illustrated",
+        title: "An editorial piece",
+        body: "Drawn cards and declared media, every clip with its licence, held to the most checks before anything renders.",
+      },
+      {
+        kind: "chaptered",
+        title: "A course from one recording",
+        body: "One recording cut into chapters, with an opening, title cards and push-ins on what matters, plus a teaser and vertical clips.",
       },
     ],
   },

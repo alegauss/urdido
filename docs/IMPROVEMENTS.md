@@ -414,22 +414,8 @@ three measured facts the build reports (length, takes, languages) replace adject
 no real cut is ready, the task waits rather than show a mock-up. A candidate exists on
 the owner's disk: marketing's `turing/wordpress/video/story-30s.pt-BR.mp4`, a 30-second
 teaser built by urdido (8.6 MB); it needs the owner to agree and publish it (or an
-English cut) where the page can fetch it.
-
-### §UR102 How it works, and what you can make
-
-Two sections, written for someone who will not open a terminal. The journey, in
-modelado's numbered steps: write the declaration (what is said, what plays under it, in
-which languages); check it, which names every mistake before anything renders; narrate,
-buying the takes and hearing them back; build the video, its captions, Shorts and
-thumbnail; publish, with the description and chapters written from the declaration.
-
-Then the source kinds turned into the products a team asks for: explainer becomes
-"narration over footage, a feature explained"; scenes becomes "your product filmed
-screen by screen, the release tour"; illustrated becomes "an editorial piece with drawn
-cards"; chaptered becomes "one recording cut into a course, with a teaser and vertical
-clips". Each card links to the matching part of `docs/sources.md` for whoever will build
-it, and each kind that has a real cut shows its poster frame.
+English cut) where the page can fetch it. The "What you can make" cards (UR102) show no
+poster yet for the same reason; a published cut's poster goes on its kind's card too.
 
 ### §UR103 Why the video can be trusted
 

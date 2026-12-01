@@ -21,7 +21,6 @@
 
 ## Block E — The site (urdido's front door for a product manager)
 
-- 📋 **UR102** (deps: UR99 ✅) **A visitor cannot see how a video gets made, nor which kinds of video urdido makes** — A numbered journey (declare, check, narrate, build, publish) and the four source kinds told as use cases let a non-developer picture their own video. → §UR102
 - 📋 **UR103** (deps: UR99 ✅) **The page never says why an urdido video can be trusted: what its checks refuse before anyone watches** — A section on the checks and the nothing-staged rule answers a manager's real fear, a wrong or fake-looking video going out under the product's name. → §UR103
 - 📋 **UR104** (deps: UR99 ✅) **A convinced visitor has no next step: no install, no first video, no way to hand urdido to the team** — A closing call to action (pip install, the quickstart, the Claude skill, the source) turns interest into a first build the same afternoon. → §UR104
 - 📋 **UR105** (deps: UR99 ✅) **A shared link to the site has no social card, no llms.txt and no consent or privacy page** — The og card, llms.txt, JSON-LD and the opt-in analytics with its privacy page, all as modelado has them, make the link travel well and keep the family's consent. → §UR105
