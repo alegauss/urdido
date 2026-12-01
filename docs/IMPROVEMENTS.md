@@ -250,7 +250,7 @@ A local voice (UR75) costs GPU time, not money, so it can afford several takes. 
 should:
 
 - read N takes per sentence (declared, e.g. 3);
-- score each with the checks that exist: the words heard (the normalised comparison), the last word whole (Jogarei's hiss test: an s, z or x ending must show energy above 4.5 kHz), the prosody profile, and the measured length;
+- score each with the checks that exist: the words heard (the normalised comparison), the last word whole and the closing fall (UR95's measures), the prosody profile, and the measured length;
 - keep the best take.
 
 It should also write a ledger per sentence: text, direction, seed, every take's scores
@@ -300,102 +300,113 @@ tails.
 ### §UR94 An upload record a running channel can work from
 
 Jogarei TV uploads with its own `site/scripts/tv-upload.mjs` (579 lines,
-d:\Git\japode\jogarei) although `urdido upload` already sends a cut, its thumbnail,
-captions and playlist entry with a quota plan. It cannot switch because `urdido upload`
-only takes a `video.toml` and the cut urdido built, and lacks what a running channel
-does after the first upload:
+d:\Git\japode\jogarei). `urdido upload` sends a cut, its thumbnail, captions and
+playlist entry under a quota plan, but only for a cut built from a `video.toml`
+(`upload.py` `plan`), and refuses a cut already uploaded. A running channel also needs:
 
-- send an outside MP4 with its title, description, chapters, thumbnail and .srt given as files;
-- schedule (`publishAt`), as Jogarei spreads a program's Shorts one a day across a week;
-- read a video back (privacy, length, processing) into the record, as `tv-upload sync` does after the owner makes a video public in Studio;
-- change the title and description of a published video (`--retitle`);
-- retire a video (unlist or delete) and point its record at the replacement, as Jogarei does after a copyright claim makes it re-render the cut with the trailer silent (`tv-claims.mjs`, `revalidate-video.cmd`).
+- an outside MP4 with its title, description, chapters, thumbnail and .srt as files;
+- scheduling (`publishAt`), e.g. a program's Shorts one a day across a week;
+- a read-back (privacy, length, processing) into the record, after Studio changes it;
+- a new title and description for a published video;
+- retiring a video (unlist or delete) and pointing its record at the replacement.
 
-What urdido should do: an upload record per video that these operations read and write,
-usable from a `video.toml` or from an outside cut, with the same quota ledger. Jogarei
-would then keep only the per-program glue.
+The quota ledger is wrong today: `upload-quota.json` is kept per build folder, while
+YouTube counts units per Google Cloud project, so two videos never share the count.
+
+What urdido should do: these operations read and write the existing
+`<name>.<l>.upload.json` record, extended rather than replaced, from a `video.toml` or
+an outside cut. The ledger moves beside the credentials folder, which is per project.
+Tests: `publishAt` refused unless `private` and in the future; delete refused without a
+flag of its own beyond `--execute`; the units of `videos.update`, `videos.list` and
+`videos.delete` booked. Jogarei would keep only the per-program glue.
 
 ### §UR95 A take that ends cut is refused
 
 Jogarei TV voices its hosts with VoiceStudio/VoxCPM2 (`site/scripts/tv-voice.mjs`,
-d:\Git\japode\jogarei). Whisper hears every clip back and still passed Tuki ending "anos
+d:\Git\japode\jogarei). Whisper heard every clip back and still passed Tuki ending "anos
 noventa" as "anos no" and "muito gostosa" with no close: Whisper writes a cut word back
-from context, and a number it writes in digits cannot be compared at all. Fourteen such
-sentences are already on air (JO375).
+from context. Fourteen such sentences are on air (JO375).
 
 Jogarei shipped JO374 (`site/src/lib/tv-endings.js`, tests in `site/tests/tv-endings.test.js`), two measures over the take's samples and word times:
 - the last word's length per syllable: a whole word lasts 0.10 s a syllable or more, a cut one 0.02-0.05;
-- the closing fall: the pitch of the last 300 ms against the sentence's median, in semitones, held to the host's own norm (Tuki closes a median 6.1 down, Capi closes level, so only a host whose norm is a fall is measured).
+- the closing fall: the pitch of the last 300 ms against the sentence's median, in semitones, held to the voice's own norm (Tuki closes a median 6.1 down, Capi closes level).
 
-urdido's `heard.py` compares words and `prosody.py` flags flat, rushed or
-falling-question sentences, but neither refuses a take whose last word is cut short or
-whose statement fails to fall the way that voice falls. UR90 would score several takes;
-this line is the gate on one take, for every engine.
+`prosody.py` measures range, rate and the last 0.4 s, but `findings` only flags a
+question that falls, and it lists for review, never refuses.
 
-What urdido should do: refuse at `prepare` (and report at `check`) such a take, with
-both measures in the report and the bounds learned per voice from approved takes, as
-prosody's are. tv-endings.js is a starting implementation.
+What urdido should do: add both measures to `prosody.measure`, with bounds learned per
+voice from `approved.json` as the others are. A cut last word is refused at `prepare`
+and reported at `check`; a statement that fails its voice's fall is listed. Tests: a
+last word written in digits (`syllables("90")` counts 1: count the spoken form); a
+one-syllable last word; word times from either transcriber; a voice with fewer than
+`ENOUGH` approved takes measures the cut word and skips the fall. tv-endings.js and its
+fixtures are the starting point.
 
 ### §UR96 Where a clip's closing card starts
 
-Jogarei TV cuts store trailers (Steam HLS) to fit each spot and must stop before the
-trailer's end card (logo, price, "wishlist now"), which repeated on every loop of a
-chapter in a 2026-12-01 render. Jogarei measures this itself in
-`site/scripts/tv-cuts.mjs` (ffmpeg scene changes, a proposed `card` second per trailer)
-and the script writer confirms each by eye on a contact sheet (JO372); 13 cards are
-confirmed so far in `data/tv/programas/*.json` under `cortes[game].card`.
+A store trailer ends on a card (logo, price, "wishlist now"). urdido plays it in two
+ways today: `footage_shot` (`assemble/video.py`) loops a clip shorter than its shot with
+`-stream_loop -1`, so the card shows before every repeat, and a shot whose span runs to
+the clip's end shows it once. `at = "auto"` (`window.py`) avoids black and still spans,
+and an end card is often animated, so it is no freeze.
 
-urdido's footage index (`footage.py`) already finds black and still spans with
-`blackdetect` and `freezedetect`, and `at = "auto"` skips them at a clip's start. It
-does not say where a trailer's end card begins: an end card is often animated (a logo
-that moves, a store badge sliding in), so it is no freeze, and the index answers only
-for a local file, not a trailer served as HLS (fetching is set aside in UR77).
+Jogarei TV hit the same: a chapter loop repeated a card in a 2026-12-01 render. It
+measures cards itself (`site/scripts/tv-cuts.mjs`, ffmpeg scene changes) and confirms
+each by eye (JO372); 13 are confirmed in `data/tv/programas/*.json` under
+`cortes[game].card`.
 
-What urdido should do: an `end` field in the footage index naming where the clip's
-closing card starts (and how sure it is), so a cut can stop before it and a loop never
-plays it. Jogarei's 13 eye-confirmed cards and 70+ scene-cut trailers are a ready set to
-measure the detector against.
+What urdido should do: an `end` field in the footage index (`footage.py`) naming where
+the closing card starts and how sure it is, read from the last shots and from UR93's
+per-shot description where it is there. `footage_shot` loops and `auto` chooses only
+before it. The index gains a version, so an index cached before the field exists is
+measured again rather than read without it (it is keyed by sha alone today). Local files
+only: a trailer served as HLS waits on fetching, set aside in UR77. Jogarei's 13
+confirmed cards are the set the detector is measured against.
 
 ### §UR97 Finished-cut checks on an outside MP4
 
 Jogarei TV renders its programs with its own Playwright + ffmpeg pipeline
 (`site/scripts/tv-video.mjs` in d:\Git\japode\jogarei). On 2026-12-01 the owner watched
-the re-rendered Raider Kid Análise whole and found, by eye and ear, a trailer end card
-repeated on every chapter loop and two sentences ending cut. Jogarei filed JO376 to
-write a review sheet beside each render.
+the re-rendered Raider Kid Análise whole and found a trailer end card repeated on every
+chapter loop and two sentences ending cut. Jogarei filed JO376 for a review sheet.
 
-urdido already holds most of those checks (`qa.py` flashes, `pauses.py` held stills,
-`repetition.py` reused footage, loudness and true peak, `shorts --measure` for Shorts),
-but each one runs only on a cut urdido built from a `video.toml`. An MP4 another tool
-made, with its word times and a list of segments, cannot be held to them, so every
-consumer that renders elsewhere writes its own review.
+Of urdido's checks, only `qa.report` (flashes, loudness, true peak) and `shorts
+--measure` read an MP4 alone. `repetition.py` and `pauses.py` read the declaration's
+beats and source spans before encoding, and a cut ending is measured on a take (UR95),
+not on a mix under music. So a review of an outside cut needs inputs beside the file,
+each check named by what it reads:
 
-What urdido should do: a `urdido review <file.mp4>` (or `check --measure` beyond Shorts)
-that takes an outside MP4, its transcript (`{text,start,end}`) and optional segment
-marks, runs the finished-cut checks it already has, and writes the same review page UR91
-draws for a build (contact frames at each segment start and finding, each linked to its
-second). Jogarei's JO376 would then call it instead of growing its own sheet.
+- the MP4: flashes, loudness, true peak, frozen stretches;
+- segments with their source file and span: repetition, and a span running into a clip's end card (UR96);
+- the takes with their word times: cut endings and the closing fall (UR95).
 
-### §UR98 A page driven by a timeline as the picture
+What urdido should do: `urdido review <file.mp4>` taking those inputs as one JSON, every
+input optional and each check it cannot run named as skipped, writing a sheet beside the
+file the way `review.py`'s `scene_sheet` does (a frame at each segment start and
+finding, linked to its second). Jogarei's JO376 would then call it.
+
+### §UR98 A picture rendered elsewhere, finished by urdido
 
 Jogarei TV's picture is a web page: `site/src/pages/tv/index.astro` in `?gravar` mode
-draws the hosts, cards, tickers and beats, and `site/scripts/tv-video.mjs` (711 lines,
-d:\Git\japode\jogarei) steps it under a fake clock with Playwright, captures PNG frames,
-then does with ffmpeg what urdido already does: cuts trailers under the frames, mixes
-voice, stinger and music with ducking, masters to -14 LUFS / -1 dBTP (copied from
-`audio/mix.py`, comment at L640), writes the .srt and the chapter list.
+draws the hosts, cards and tickers, and `site/scripts/tv-video.mjs` (711 lines,
+d:\Git\japode\jogarei) steps it under a fake clock with Playwright into PNG frames, then
+does with ffmpeg what urdido does: trailer cuts under the frames, voice, stinger and
+music mixed with ducking, mastering to -14 LUFS / -1 dBTP (copied from `audio/mix.py`),
+the .srt and the chapters.
 
-urdido's `page` films a live page with quotes highlighted, but no source kind takes a
-page as the whole picture driven by a timeline. So a page-drawn video gets none of
-urdido's mix, mastering, captions, chapters, description, stale-cut detection or checks,
-and copies them by hand.
+The gap is general: any picture rendered outside urdido (a page, Remotion, Blender) gets
+none of urdido's mix, mastering, captions, chapters, description, stale-cut detection or
+checks. urdido does not drive a browser itself (`page.py` hands filming to polyweave's
+web capture), and there is no `urdido.sources` entry point: `build` picks a pipeline by
+`kind`.
 
-What urdido should do: a source kind (built in, or registered by the consumer through
-the `urdido.sources` entry point) whose picture is a URL stepped frame by frame by a
-clock, with the timeline's segments, takes and footage spans declared in `video.toml` or
-a JSON the consumer writes. The rest of the build (mix, master, captions, chapters,
-Shorts, upload) would then be urdido's, and Jogarei would keep only the page and the
-roteiro.
+What urdido should do: a built-in source kind whose picture is given: a video or a frame
+sequence, alpha allowed, laid over footage spans the timeline declares. The timeline
+(segments, takes, footage spans, music) comes from `video.toml` or a JSON the consumer
+writes. The rest of the build (mix, master, captions, chapters, Shorts, upload) is
+urdido's. Stepping a page by a clock stays with the consumer, or with polyweave's
+capture. Tests: a frame count that disagrees with the timeline's length is refused; a
+frame rate is declared, never guessed.
 
 ## Block E — The site (urdido's front door for a product manager)
 
