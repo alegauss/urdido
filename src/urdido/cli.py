@@ -21,6 +21,7 @@ COMMANDS = {
     "check": ("urdido.declaration", "check a video.toml without building"),
     "prepare": ("urdido.prepare", "plan and buy the narration's takes"),
     "words": ("urdido.narration_words", "transcribe the takes' word times"),
+    "voice": ("urdido.voicepage", "write a page to review a cut's voice"),
     "thumbnail": ("urdido.thumbnail", "draw the thumbnail and check it with its title"),
     "shorts": ("urdido.shorts", "cut YouTube Shorts from a built video"),
     "record": ("urdido.record", "record a scene video from its declared steps"),

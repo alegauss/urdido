@@ -24,6 +24,7 @@ something plans first and acts only when told to (`--execute`, `--authorize-take
 |---|---|---|
 | `urdido prepare <video.toml> --language <l>` | Plans, buys, retakes and approves the narration's takes | [Narrate a video](/urdido/docs/guides/narration/) |
 | `urdido words <video.toml> --language <l>` | Transcribes the takes' word times | [Narrate a video](/urdido/docs/guides/narration/#3-hear-them-back) |
+| `urdido voice <video.toml> --language <l>` | Writes a page to review the cut's voice, sentence by sentence | [Narrate a video](/urdido/docs/guides/narration/#5-review-the-voice-on-one-page) |
 | `urdido claims {inspect,report,review} <video.toml> --language <l>` | Inspects, reports and reviews the narration's claims against their evidence | [What urdido checks](/urdido/docs/concepts/checks/) |
 
 ## Footage and scenes

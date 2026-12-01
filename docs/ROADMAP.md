@@ -8,7 +8,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 📋 **UR91** (deps: UR87 ✅, UR88 ✅, UR90 ✅) (from: jogarei) **The voice of a cut can be reviewed only by opening each take's transcript, the logs and frames pulled one by one** — Jogarei's Radar review rebuilt the same state from scattered files every round, and the owner had no single page to judge the voice. → §UR91
 - 📋 **UR96** (deps: UR93 ✅) (from: jogarei) **A footage clip's closing card is not indexed, so a loop or a cut that runs to its end plays the card** — urdido's own footage loop replays a short clip's end card, and Jogarei TV confirms every trailer's card by eye. → §UR96
 - 📋 **UR97** (deps: UR95 ✅, UR96) (from: jogarei) **urdido's finished-cut checks run only on cuts it built, so a video rendered elsewhere is reviewed by watching it whole** — Jogarei TV's owner found a repeated end card and two cut sentences only by watching; urdido had checks for both. → §UR97
 - 📋 **UR98** (deps: —) (from: jogarei) **A picture rendered outside urdido cannot be finished by it, so its mix, mastering and captions are copied by hand** — Jogarei TV's 711-line page renderer redoes urdido's finishing; output from Remotion or Blender meets the same wall. → §UR98

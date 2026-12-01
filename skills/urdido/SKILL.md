@@ -55,6 +55,9 @@ refuses.
    hearing alone misses it); a voice whose approved statements close falling has a
    level close listed too. `"best_of": 3` in the script buys a faulty take again (up to
    three, within `--max-cost`) and keeps the best scored; `<line>.takes.json` says why.
+   To judge the voice, `urdido voice video.toml --language <l>` (after a `--plan`)
+   writes `review/voice.<l>.html` and `.json`: each sentence heard, marked, its curves,
+   kept take and place on the cut. Read that file instead of re-deriving it.
 3. **Plan before you render.** `urdido build video.toml --language <l> --plan` stops
    at the timeline; read the plan (`<name>.<l>.plan.json`) before a long encode.
 4. **Build.** `urdido build video.toml --language <l>`; `--cut all` builds every cut

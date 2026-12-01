@@ -89,6 +89,26 @@ Two endings are caught on every take, whether or not `prosody` is declared:
   closes less than 40% as far is listed for review. A voice that closes level is never
   held to a fall, and a question may rise.
 
+## 5. Review the voice on one page
+
+```sh
+urdido build video.toml --language en --plan
+urdido voice video.toml --language en
+```
+
+`urdido voice` reads the cut's last plan and writes `review/voice.en.html` beside the
+cut, with `review/voice.en.json` holding the same data for an agent. For every sentence
+of every placed take, the page shows:
+
+- the text and what was heard, with each refused, missing or added word marked;
+- its waveform and pitch curve, and its range, rate, closing fall and last word's pace;
+- the take kept, why, and how many takes it beat, where a [best-of](#the-best-of-several-takes)
+  ledger is beside it;
+- its second on the cut and the pause before it.
+
+If the cut is built, the page also shows the frame on screen at each word a shot pins
+a footage moment to.
+
 ## The best of several takes
 
 A voice reads the same line differently each time. With `"best_of": 3` in the script,

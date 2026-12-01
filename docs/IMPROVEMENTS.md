@@ -189,25 +189,6 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
-### §UR91 One voice review page per build
-
-Found on Jogarei's Radar de Ofertas (JO312/JO333, 2026-11-28 and 29). To answer "is the
-voice right", the agent rebuilt the state from scattered files each round: the Whisper
-JSON of every take, the voice log, the sync record and frames pulled with ffmpeg. The
-owner had no single place to review the voice either.
-
-urdido should write one review page per build and language, beside the cut. For every
-sentence it shows:
-
-- the text and what was heard, the differing words marked;
-- the waveform and the pitch curve;
-- the take kept, its scores and the takes it beat;
-- its place on the timeline, with the pause before it.
-
-The page also holds the frames at the moments the voice pins (a price card landing, a
-cut on a name). An agent reads that one file instead of re-deriving it, and a person can
-review the voice in a browser.
-
 ### §UR96 Where a clip's closing card starts
 
 A store trailer ends on a card (logo, price, "wishlist now"). urdido plays it in two
