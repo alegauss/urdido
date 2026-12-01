@@ -78,6 +78,35 @@ def shows(root, video: str, seconds: list[float]) -> dict:
     return _provider.operation("picture.shows", root, video=video, seconds=seconds)
 
 
+def heard(root, take: str, text: str) -> list[dict]:
+    """A take's words with their times, heard on this machine by the provider's local
+    transcriber (UR75), for a voice that costs nothing: `[{text, start, end}]`. `take`
+    is relative to `root`; the take's record gives the language it was read in."""
+    from urdido.errors import Refused
+
+    answer = _provider.operation("sound.speech", root, take=take, text=text)
+    words = answer.get("words") or []
+    if not words:
+        raise Refused(
+            f"{take}: the provider's local transcriber timed no words; install "
+            "faster-whisper where the provider runs, or use a priced transcriber"
+        )
+    return [{"text": w["word"], "start": w["start"], "end": w["end"]} for w in words]
+
+
+class Heard:
+    """A transcriber (`(name, audio, language) -> words`) for one take, heard by the
+    provider on this machine (UR75)."""
+
+    service = "local speech"
+
+    def __init__(self, root, take: str, text: str):
+        self.root, self.take, self.text = root, take, text
+
+    def __call__(self, name: str, audio: bytes, language: str) -> list[dict]:
+        return heard(self.root, self.take, self.text)
+
+
 def config(root) -> dict:
     """The provider's project configuration (its services and prices)."""
     return _provider.config(root)

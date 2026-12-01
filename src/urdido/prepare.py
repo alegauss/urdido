@@ -193,6 +193,9 @@ def prepare(args, retake=(), reason=None):
     if service not in profiles:
         raise ValueError("select the Polyweave service profile pricing this narration model")
     profile = profiles[service]
+    # UR75: a service with no prices (a voice on this machine) costs time, not money:
+    # no --max-cost, and its takes are heard by the provider's local transcriber.
+    free = not profile.get("prices")
     folder = Path(takes.folder).resolve()
     if not folder.is_relative_to(root):
         raise ValueError("the narration folder must stay inside the Polyweave project root")
@@ -235,7 +238,8 @@ def prepare(args, retake=(), reason=None):
         """Whether a line still waits on a take of its own or of one of its sentences."""
         return any(line_of(unit) == name for unit in remaining_voice)
     unit = quote.get("unit")
-    rate = transcription_rate(profile, unit)
+    rate = 0.0 if free else transcription_rate(profile, unit)
+    timed = [row.get("seconds") for row in pending.values()]
     aliases = keywords.aliases(script, args.language)
     keywords.normalizer(aliases)
     document = build.load(build.decl["source"]["declaration"]) if build.decl["source"]["kind"] == "illustrated" else {}
@@ -245,6 +249,8 @@ def prepare(args, retake=(), reason=None):
     report = {"voice": script["voice"], "model": script["model"], "language": args.language,
               "pronounce": script.get("pronounce", {}).get(args.language, {}), "authorized": sorted(authorized),
               "unit": unit, "voice_estimate": sum(row["price"] for row in pending.values()),
+              "free": free,
+              "voice_seconds": round(sum(timed), 1) if timed and None not in timed else None,
               "transcription_rate_per_second": rate, "quote": quote, "takes": [], "executed": [],
               "estimated_spent": 0.0, "status": "planned", "aliases": aliases,
               "speech_review": [],
@@ -297,16 +303,16 @@ def prepare(args, retake=(), reason=None):
             if not authorized and any(row["voice_needed"] or not row["transcript_current"] for row in report["takes"]):
                 raise RecordingRefused("no changed takes authorized; add --authorize-take NAME to execute their preparation")
             paid = [row for row in report["takes"] if row["take"] in authorized and (row["voice_needed"] or not row["transcript_current"])]
-            if paid and (args.max_cost is None or not unit):
+            if paid and not free and (args.max_cost is None or not unit):
                 raise RecordingRefused("authorized preparation needs --max-cost and a priced service unit")
-            if paid and rate is None:
+            if paid and not free and rate is None:
                 raise RecordingRefused(f"declare prices.scribe_v1 in {config_file} with a rate per second/minute/hour before authorizing transcription")
             keys = [name for name in units if name in pending and line_of(name) in authorized]
             price = sum(pending[name]["price"] for name in keys)
-            ceiling = args.max_cost
+            ceiling = args.max_cost if args.max_cost is not None else math.inf
             if paid and quote.get("left") is not None:
                 ceiling = min(ceiling, float(quote["left"]))
-            report["estimate_ceiling"] = ceiling
+            report["estimate_ceiling"] = ceiling if math.isfinite(ceiling) else None
             if paid and price > ceiling + 1e-9:
                 raise RecordingRefused("authorized voice estimate exceeds --max-cost")
             if paid:
@@ -357,7 +363,10 @@ def prepare(args, retake=(), reason=None):
                 estimate = media.seconds(str(audio)) * rate
                 if report["estimated_spent"] + estimate > ceiling + 1e-9:
                     raise RecordingRefused("transcription estimate exceeds the remaining project/--max-cost ceiling; generated takes were kept")
+                heard_here = providers.Heard(root, audio.resolve().relative_to(root).as_posix(),
+                                             takes.spoken(args.language, takes.text_of(name, args.language)))                     if free else None
                 message = transcribe(audio, build.decl["video"]["languages"][args.language],
+                                     transcriber=heard_here,
                                      base_url=profile.get("base", "https://api.elevenlabs.io"),
                                      key_env=profile.get("key_env", "ELEVENLABS_API_KEY"))
                 if message.startswith("transcribed "):
@@ -397,7 +406,9 @@ def prepare(args, retake=(), reason=None):
             os.replace(pending_report, work / "report.json")
         finally:
             pending_report.unlink(missing_ok=True)
-        print(f"prepare {report['status']}: voice estimate {report['voice_estimate']:g} {unit}; {work / 'report.json'}")
+        cost = (f"free, about {report['voice_seconds']:g} s of the local voice's time" if free and report["voice_seconds"] is not None
+                else "free" if free else f"voice estimate {report['voice_estimate']:g} {unit}")
+        print(f"prepare {report['status']}: {cost}; {work / 'report.json'}")
     return report
 
 

@@ -76,6 +76,28 @@ urdido prepare video.toml --language en --approve intro
 From five approved sentences on, that voice is held to the ranges you approved instead of
 the typed bounds.
 
+## A voice on this machine
+
+A voice served on your own computer, such as VoiceStudio, costs GPU time instead of
+credits. Declare it in `polyweave.toml` with no `prices`:
+
+```toml
+[service.voicestudio]
+base    = "http://127.0.0.1:3900"
+adapter = "voicestudio"
+```
+
+In the script, `voice` is the saved VoiceStudio profile id and `model` the engine
+(`voxcpm2`, `omnivoice`). Name the service when you plan and buy:
+
+```sh
+urdido prepare video.toml --language en --service voicestudio --authorize-take intro --execute
+```
+
+The plan shows the seconds the takes should take instead of a price, and `--max-cost` is
+not needed. Each take is transcribed on the same machine (polyweave's local
+transcriber, which needs `faster-whisper`), so no transcription is bought either.
+
 ## Two voices
 
 The script declares `speakers` (`{ "tuki": { "voice": "..." } }`) and `read_by`

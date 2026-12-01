@@ -99,6 +99,7 @@
 - ✅ **UR89** (from: jogarei) **A take that reads flat, rushed or with a falling question passes every check, and only a person listening finds it** — A take's sentences are held for review when flat, rushed or a falling question, against the bounds its voice's approved takes set (design recorded in `docs/checks.md`).
 - ✅ **UR92** (from: jogarei) **A sentence that points at the picture, like olha or look, passes check with no footage pinned to its word** — An explainer sentence that points at the picture is refused until a shot pins a footage moment to one of its words (design recorded in `docs/checks.md`).
 - ✅ **UR93** (from: jogarei) **Nothing finds where a named thing appears in a footage file, so a pin's second is read off a contact sheet by eye** — Each footage shot gets a key frame and what a local vision model says it shows, and a shot's at or moment can find a shot by a phrase.
+- ✅ **UR75 (free local voice in prepare)** (from: polyweave) **Narration can only be bought from ElevenLabs, so a free local voice from VoiceStudio cannot narrate a video** — prepare buys from a service with no prices (VoiceStudio) by time, with no --max-cost, and hears each take with the provider's local transcriber.
 
 ## Block E — The site (urdido's front door for a product manager)
 

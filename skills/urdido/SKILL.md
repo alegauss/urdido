@@ -24,7 +24,10 @@ refuses.
    bought take without current word times and the `urdido words` command that writes
    them.
 2. **Buy the takes, then hear them.** `urdido prepare video.toml --language <l>` plans
-   the narration (nothing is paid without `--authorize-take` and `--execute`). The
+   the narration (nothing is paid without `--authorize-take` and `--execute`). A voice
+   on this machine (VoiceStudio: a `[service.<name>]` in `polyweave.toml` with no
+   `prices`, `voice` the profile id, `model` the engine) is named with `--service`,
+   planned in seconds, needs no `--max-cost`, and is transcribed locally. The
    opening gate refuses a preamble or a first proof later than 20 s before anything is
    bought. Two voices: the script declares `speakers` (`{ "tuki": { "voice": ... } }`)
    and `read_by` (`{ "chapter-2-result": "tuki" }`); each speaker's lines are bought in
