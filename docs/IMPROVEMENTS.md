@@ -189,24 +189,6 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
-### §UR90 Best of N takes per sentence, scored, with a ledger
-
-Found on Jogarei's Radar de Ofertas (JO333, 2026-11-29). Today a take is kept as soon as
-one passes the last-word check. When it is wrong in another way, someone changes the
-seed by hand and reads it again. The barro-4 sentence went through seeds 46 and 47 that
-way, and the first one said "e ainda R$ 2,00" for "nem dá dois reais".
-
-A local voice (UR75) costs GPU time, not money, so it can afford several takes. urdido
-should:
-
-- read N takes per sentence (declared, e.g. 3);
-- score each with the checks that exist: the words heard (the normalised comparison), the last word whole and the closing fall (UR95's measures), the prosody profile, and the measured length;
-- keep the best take.
-
-It should also write a ledger per sentence: text, direction, seed, every take's scores
-and why the kept one won. A changed sentence is read again alone. An unchanged one keeps
-its take, and the ledger says so.
-
 ### §UR91 One voice review page per build
 
 Found on Jogarei's Radar de Ofertas (JO312/JO333, 2026-11-28 and 29). To answer "is the

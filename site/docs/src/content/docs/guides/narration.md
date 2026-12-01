@@ -89,6 +89,20 @@ Two endings are caught on every take, whether or not `prosody` is declared:
   closes less than 40% as far is listed for review. A voice that closes level is never
   held to a fall, and a question may rise.
 
+## The best of several takes
+
+A voice reads the same line differently each time. With `"best_of": 3` in the script,
+`prepare --execute` scores each take it buys: words the hearing refuses, a last word cut
+short, words heard differently, then prosody findings, in that order of weight. While a
+take is not clean it is bought again, up to three takes and never past `--max-cost`, and
+the take with the fewest faults is put in place. The others stay beside it as
+`<line>.retake-<time>.mp3`.
+
+`<line>.takes.json` beside the take lists each take's seed and scores, which one was kept
+and why. A line whose text is unchanged is not bought again. Best of several costs little
+on [a voice on this machine](#a-voice-on-this-machine), where a take costs time, not
+credits.
+
 ## A voice on this machine
 
 A voice served on your own computer, such as VoiceStudio, costs GPU time instead of

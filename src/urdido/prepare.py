@@ -15,7 +15,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from types import SimpleNamespace
 
-from urdido import heard, keywords, media, prosody, providers
+from urdido import best, heard, keywords, media, prosody, providers
 from urdido.build import Build
 from urdido.cache import file_hash
 from urdido.narration import Takes
@@ -327,6 +327,56 @@ def prepare(args, retake=(), reason=None):
                 os.close(descriptor)
                 acquired = True
             verify_inputs()
+            bought_now: set = set()
+
+            def payload_of(name):
+                return next(p for p in payloads if any(line["key"] == name for line in p["lines"]))
+
+            def choose(name, best_of, hear):
+                """UR90: score the take in place, buy it again while it is not clean and
+                the ceiling allows, keep the best and write its ledger."""
+                audio = Path(takes.source_file(args.language, name))
+                text = takes.text_of(name, args.language)
+                bounds = prosody.rules(script.get("prosody"),
+                                       prosody.profile(takes.folder, takes.voice_of(name)["voice"]))
+
+                def scored(file):
+                    try:
+                        words = keywords.word_record(file)
+                    except (RecordingRefused, ValueError, KeyError, OSError):
+                        return None
+                    return best.score(text, words, str(file), script, args.language, bounds)
+
+                tries = 1
+                while tries < best_of:
+                    now = scored(audio)
+                    if now is None or best.clean(now):
+                        break
+                    again = pending[name]["price"] + media.seconds(str(audio)) * rate
+                    if report["estimated_spent"] + again > ceiling + 1e-9:
+                        break  # another take and its hearing would pass the ceiling
+                    one = work / f"best-of-{name}.json"
+                    group = payload_of(name)
+                    one.write_text(json.dumps({**group, "lines": [line for line in group["lines"] if line["key"] == name]},
+                                              ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                    answer = voice(root, one, args.language, service, keys=[name], spend=True,
+                                   retake=[name], reason=f"best of {best_of}: take {tries} was not clean")
+                    if not answer.get("voiced"):
+                        break
+                    report["estimated_spent"] += pending[name]["price"]
+                    words_aside(root, audio)
+                    hear(name)
+                    tries += 1
+                    report["executed"].append({"stage": "best_of", "take": name, "try": tries})
+                found = [(file, scores) for file in best.candidates(audio) if (scores := scored(file)) is not None]
+                if not found:
+                    return
+                kept = min(found, key=lambda row: best.rank(row[1]))[0]
+                aside = best.put_in_place(kept, audio)
+                renamed = {kept: audio, audio: aside} if aside else {}
+                best.ledger(audio, text, (script.get("directions") or {}).get(line_of(name)),
+                            [(renamed.get(file, file), scores) for file, scores in found], audio)
+
             if keys:
                 # UR80: one purchase per speaker, each in its own voice and delivery.
                 bought = []
@@ -349,21 +399,18 @@ def prepare(args, retake=(), reason=None):
                 voiced = {row["key"] for row in answer.get("voiced", [])}
                 if voiced - set(keys):
                     raise RuntimeError("voice.lines generated an unauthorized take")
+                bought_now |= voiced
                 report["estimated_spent"] += sum(pending[name]["price"] for name in voiced)
                 fulfilled = voiced | {row["key"] for row in answer.get("current", [])}
                 remaining_voice.difference_update(fulfilled)
-            for name in units:
-                if line_of(name) not in authorized:
-                    continue
-                # UR83: a by_sentence line is heard sentence by sentence, then joined.
-                if name == line_of(name) and by_sentence(script, name):
-                    continue
+            def hear(name):
+                """Transcribe one take, unless its word times are current."""
                 audio = Path(takes.take_file(args.language, name))
                 if name in remaining_voice or not takes.current(str(audio), args.language, takes.text_of(name, args.language)):
-                    continue  # a provider budget stop never transcribes the old voice
+                    return  # a provider budget stop never transcribes the old voice
                 try:
                     keywords.word_record(audio)
-                    continue
+                    return
                 except (RecordingRefused, ValueError, KeyError, OSError):
                     pass
                 verify_inputs()
@@ -371,7 +418,8 @@ def prepare(args, retake=(), reason=None):
                 if report["estimated_spent"] + estimate > ceiling + 1e-9:
                     raise RecordingRefused("transcription estimate exceeds the remaining project/--max-cost ceiling; generated takes were kept")
                 heard_here = providers.Heard(root, audio.resolve().relative_to(root).as_posix(),
-                                             takes.spoken(args.language, takes.text_of(name, args.language)))                     if free else None
+                                             takes.spoken(args.language, takes.text_of(name, args.language))) \
+                    if free else None
                 message = transcribe(audio, build.decl["video"]["languages"][args.language],
                                      transcriber=heard_here,
                                      base_url=profile.get("base", "https://api.elevenlabs.io"),
@@ -379,6 +427,19 @@ def prepare(args, retake=(), reason=None):
                 if message.startswith("transcribed "):
                     report["estimated_spent"] += estimate
                 report["executed"].append({"stage": "transcription", "take": name, "message": message, "estimate": estimate})
+
+            heard_units = [name for name in units if line_of(name) in authorized
+                           # UR83: a by_sentence line is heard sentence by sentence, then joined.
+                           and not (name == line_of(name) and by_sentence(script, name))]
+            for name in heard_units:
+                hear(name)
+            # UR90: each take bought this run is scored, and bought again while it is not
+            # clean, up to the script's best_of; the best is kept in place.
+            best_of = int(script.get("best_of") or 1)
+            for name in (heard_units if best_of > 1 else []):
+                if name not in bought_now:
+                    continue
+                choose(name, best_of, hear)
             for name in join_lines(takes, [n for n in selected if n in authorized], args.language):
                 report["executed"].append({"stage": "join", "take": name, "breath": takes.breath()})
             verify_inputs()

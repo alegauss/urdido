@@ -518,10 +518,20 @@ SCRIPT = table(
         "directions": mapping(TEXT),
         "by_sentence": LIST,
         "breath": NUMBER,
+        # UR90: up to this many takes of a line, the best scored kept.
+        "best_of": NUMBER,
         # UR88: per name, the heard forms that pass and those that refuse a take.
         "lexicon": mapping(table({"heard": LIST, "refused": LIST})),
-        # UR89: the least pitch range (semitones) and the most syllables a second.
-        "prosody": table({"min_range": NUMBER, "max_rate": NUMBER}),
+        # UR89: the least pitch range (semitones) and the most syllables a second;
+        # UR95: the least seconds a syllable of a last word, and the highest close.
+        "prosody": table(
+            {
+                "min_range": NUMBER,
+                "max_rate": NUMBER,
+                "min_pace": NUMBER,
+                "max_fall": NUMBER,
+            }
+        ),
         # UR92: per language, the words that point at the picture.
         "pointing": mapping(LIST),
     },

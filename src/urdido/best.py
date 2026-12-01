@@ -1,0 +1,124 @@
+"""The best of several takes of a line, scored, with a ledger beside it (UR90).
+
+    "best_of": 3        # in the narration script: up to three takes of each line
+
+A take is kept as soon as one is bought, and a wrong one was found only by buying it
+again by hand. With `best_of`, `urdido prepare --execute` scores each take it buys with
+the checks it already has, and while the take is not clean (and the ceiling allows)
+buys it again, up to `best_of` takes. The best scored is moved into place; the others
+stay beside it as `<key>.retake-<time>.mp3`, as a retake leaves them. A score is, in
+order of weight: words the hearing refuses, a last word cut short (UR95), words heard
+differently, then prosody findings; a tie keeps the take already in place.
+
+`<key>.takes.json` beside the take is the ledger: the text, the direction, each take's
+seed (where its record has one) and scores, which was kept and why. A line whose text
+is unchanged is not bought again, so its ledger stands.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+from datetime import UTC, datetime
+from pathlib import Path
+
+from urdido import heard, prosody
+
+#: What a score counts, heaviest first.
+WEIGHTS = ("refused", "cut", "differs", "prosody")
+
+
+def score(text: str, words: list[dict], file: str, script: dict, language: str, bounds):
+    """A take's faults against its line."""
+    said = heard.compare(
+        text,
+        words,
+        (script.get("pronounce") or {}).get(language, {}),
+        script.get("lexicon"),
+    )
+    try:
+        sounded = prosody.check(text, words, file, bounds)
+    except (OSError, subprocess.CalledProcessError):
+        sounded = []
+    return {
+        "refused": len(said.get("refused") or []),
+        "cut": sum(1 for row in sounded if row.get("cut")),
+        "differs": len(said.get("missing") or []) + len(said.get("added") or []),
+        "prosody": sum(1 for row in sounded if not row.get("cut")),
+    }
+
+
+def rank(scores: dict) -> tuple:
+    return tuple(scores[key] for key in WEIGHTS)
+
+
+def clean(scores: dict) -> bool:
+    return not any(rank(scores))
+
+
+def record(file: Path) -> dict:
+    try:
+        return json.loads(Path(str(file) + ".prov.json").read_text("utf-8-sig"))
+    except (OSError, ValueError):
+        return {}
+
+
+def candidates(audio: Path) -> list[Path]:
+    """The take in place and those set aside beside it that read the same prompt."""
+    prompt = record(audio).get("prompt")
+    aside = sorted(audio.parent.glob(f"{audio.stem}.retake-*{audio.suffix}"))
+    return [audio, *(f for f in aside if record(f).get("prompt") == prompt)]
+
+
+def _moves(file: Path, to: Path) -> list[tuple[Path, Path]]:
+    pairs = [(file, to), (Path(str(file) + ".prov.json"), Path(str(to) + ".prov.json"))]
+    pairs.append((file.with_suffix(".words.json"), to.with_suffix(".words.json")))
+    return [(a, b) for a, b in pairs if a.exists()]
+
+
+def put_in_place(best: Path, audio: Path) -> Path | None:
+    """Move `best` (with its record and word times) into `audio`'s place, setting the
+    take there aside as a retake; the name it was set aside under, or None."""
+    if best == audio:
+        return None
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%f")
+    aside = audio.with_name(f"{audio.stem}.retake-{stamp}{audio.suffix}")
+    for a, b in _moves(audio, aside):
+        os.replace(a, b)
+    for a, b in _moves(best, audio):
+        os.replace(a, b)
+    return aside
+
+
+def ledger(
+    audio: Path, text: str, direction, scored: list[tuple[Path, dict]], kept: Path
+):
+    """Write `<key>.takes.json`: every take's scores and why the kept one won."""
+    best = dict(scored)[kept]
+    why = (
+        "every check passed"
+        if clean(best)
+        else "the fewest faults: "
+        + ", ".join(f"{k} {best[k]}" for k in WEIGHTS if best[k])
+    )
+    rows = [
+        {
+            "file": file.name,
+            "seed": (record(file).get("details") or {}).get("seed"),
+            "scores": scores,
+            "kept": file == kept,
+        }
+        for file, scores in scored
+    ]
+    file = audio.with_name(f"{audio.stem}.takes.json")
+    file.write_text(
+        json.dumps(
+            {"text": text, "direction": direction, "takes": rows, "why": why},
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return file
