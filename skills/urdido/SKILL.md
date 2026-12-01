@@ -77,7 +77,9 @@ refuses.
    only with `--execute`, once per cut, the OAuth folder outside the repository (the
    day's quota is booked there). `--publish-at <time with zone>` schedules a private
    upload; once up, `--sync`, `--retitle` and `--retire unlist|delete` (delete needs
-   `--confirm-delete`) work on its `<name>.<l>.upload.json` record.
+   `--confirm-delete`) work on its `<name>.<l>.upload.json` record. An MP4 another
+   tool rendered goes up with `--file <mp4> --title ... [--description, --chapters,
+   --thumbnail, --captions <l>=<srt>]` instead of a video.toml, with the same record.
 6. **Read the curve.** `urdido retention <Studio CSV> --captions <cut.srt> --plan
    <plan.json>` names each drop with the sentence heard. For a variant (`[video] base`,
    with `[video] published` its URL), add `--video video.toml --out <report.json>`, and

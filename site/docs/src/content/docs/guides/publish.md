@@ -62,6 +62,22 @@ and YouTube makes it public then, so `[upload] privacy` must be `"private"`:
 urdido upload video.toml --language en --publish-at 2026-12-08T12:00:00-03:00 --execute
 ```
 
+### A cut urdido did not build
+
+An MP4 another tool rendered is uploaded the same way, its pieces given as files instead
+of read from a declaration:
+
+```sh
+urdido upload --file render/show.mp4 --language pt-BR --title "The show" \
+  --description about.txt --chapters chapters.txt --thumbnail thumb.jpg \
+  --captions pt-BR=show.srt --privacy unlisted --credentials ~/keys/youtube
+```
+
+`--chapters` is appended to the description after a blank line. Privacy is private by
+default, and `--credentials` (or `URDIDO_YOUTUBE_CREDENTIALS`) names the OAuth folder.
+The record lands beside the MP4 as `<file>.<language>.upload.json`, so the operations
+below take `--file` with the same arguments.
+
 ### Once it is up
 
 Each upload writes `<name>.<language>.upload.json` beside the cut. These read and change

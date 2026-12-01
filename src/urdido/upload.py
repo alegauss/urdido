@@ -154,6 +154,60 @@ def left_today(spec: dict, home: Path, units: int) -> int:
     return left
 
 
+def built_pieces(decl: dict, here: Path, out: Path, language: str):
+    """A built cut's description, thumbnail and caption tracks, beside the build."""
+    name = decl["video"]["name"]
+    description = out / f"{name}.{language}.description.txt"
+    shape = (decl.get("thumbnail") or {}).get("out", "video/thumbnail.{language}.jpg")
+    languages = [
+        *((decl.get("video") or {}).get("languages") or {}),
+        *((decl.get("video") or {}).get("title_languages") or {}),
+    ]
+    captions = {
+        lang: out / f"{name}.{lang}.srt"
+        for lang in dict.fromkeys(languages)
+        if (out / f"{name}.{lang}.srt").is_file()
+    }
+    text = description.read_text("utf-8") if description.is_file() else ""
+    return text, here / shape.format(language=language), captions
+
+
+def outside(args) -> tuple[dict, Path, dict]:
+    """UR94: a cut urdido did not build, as a declaration, its folder and its pieces,
+    from the command line. Its record is `<stem>.<language>.upload.json` beside it."""
+    video = Path(args.file).resolve()
+    if not args.title:
+        raise DeclarationError("upload: an outside cut needs --title")
+    text = Path(args.description).read_text("utf-8") if args.description else ""
+    if args.chapters:
+        chapters = Path(args.chapters).read_text("utf-8")
+        text = (text.rstrip() + "\n\n" + chapters).strip() + "\n"
+    captions = {}
+    for pair in args.captions or []:
+        lang, sep, path = pair.partition("=")
+        if not sep or not Path(path).is_file():
+            raise DeclarationError(
+                f"upload: --captions {pair!r} is <language>=<file.srt> of a file there"
+            )
+        captions[lang] = Path(path)
+    upload_spec = {"title": args.title, "privacy": args.privacy or "private"}
+    if args.playlist:
+        upload_spec["playlist"] = args.playlist
+    if args.credentials:
+        upload_spec["credentials"] = args.credentials
+    decl = {
+        "video": {"name": video.stem, "languages": {args.language: ""}},
+        "upload": upload_spec,
+    }
+    pieces = {
+        "video": video,
+        "description": text,
+        "thumbnail": Path(args.thumbnail) if args.thumbnail else None,
+        "captions": captions,
+    }
+    return decl, video.parent, pieces
+
+
 def plan(
     decl: dict,
     here: Path,
@@ -161,12 +215,14 @@ def plan(
     language: str,
     publish_at: str | None = None,
     home: Path | None = None,
+    given: dict | None = None,
 ) -> dict:
     """What an upload of this cut sends, and what it costs; refused before anything is
-    sent where a piece is missing, the cut is up already or the quota is short."""
+    sent where a piece is missing, the cut is up already or the quota is short. `given`
+    names the pieces of a cut urdido did not build (UR94, `outside`)."""
     name = decl["video"]["name"]
     spec = decl.get("upload") or {}
-    video = out / f"{name}.{language}.mp4"
+    video = given["video"] if given else out / f"{name}.{language}.mp4"
     if not video.is_file():
         raise Refused(f"upload: {video} is not built; urdido build it first")
     record = record_of(out, name, language)
@@ -189,20 +245,16 @@ def plan(
             "upload: a scheduled video goes up private and YouTube makes it public at "
             f'--publish-at; [upload] privacy is {privacy!r}, declare "private"'
         )
-    description = out / f"{name}.{language}.description.txt"
-    shape = (decl.get("thumbnail") or {}).get("out", "video/thumbnail.{language}.jpg")
-    thumbnail = here / shape.format(language=language)
-    languages = [
-        *((decl.get("video") or {}).get("languages") or {}),
-        *((decl.get("video") or {}).get("title_languages") or {}),
-    ]
-    captions = {
-        lang: out / f"{name}.{lang}.srt"
-        for lang in dict.fromkeys(languages)
-        if (out / f"{name}.{lang}.srt").is_file()
-    }
+    if given:
+        text, thumbnail, captions = (
+            given["description"],
+            given["thumbnail"],
+            given["captions"],
+        )
+    else:
+        text, thumbnail, captions = built_pieces(decl, here, out, language)
     calls = [("upload", str(video))]
-    if thumbnail.is_file():
+    if thumbnail and thumbnail.is_file():
         calls.append(("thumbnail", str(thumbnail)))
     calls += [("caption", f"{lang}: {path}") for lang, path in captions.items()]
     if spec.get("playlist"):
@@ -212,11 +264,11 @@ def plan(
     return {
         "video": str(video),
         "title": title,
-        "description": description.read_text("utf-8") if description.is_file() else "",
+        "description": text,
         "language": language,
         "privacy": privacy,
         "publish_at": scheduled,
-        "thumbnail": str(thumbnail) if thumbnail.is_file() else None,
+        "thumbnail": str(thumbnail) if thumbnail and thumbnail.is_file() else None,
         "captions": {lang: str(path) for lang, path in captions.items()},
         "playlist": spec.get("playlist"),
         "calls": [
@@ -289,6 +341,7 @@ def operate(
     home: Path,
     replaced_by: str | None = None,
     confirm_delete: bool = False,
+    given: dict | None = None,
 ) -> dict:
     """UR94: what an operation on an uploaded cut sends and costs: `sync` (read it
     back), `retitle`, or `retire:unlist` / `retire:delete`."""
@@ -319,9 +372,12 @@ def operate(
     if action == "retitle":
         description = out / f"{name}.{language}.description.txt"
         planned["title"] = title_of(decl, language)
-        planned["description"] = (
-            description.read_text("utf-8") if description.is_file() else ""
-        )
+        if given:
+            planned["description"] = given["description"]
+        else:
+            planned["description"] = (
+                description.read_text("utf-8") if description.is_file() else ""
+            )
     planned["left"] = left_today(decl.get("upload") or {}, home, planned["units"])
     return planned
 
@@ -497,7 +553,18 @@ def arguments(argv):
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    p.add_argument("declaration", help="the video's .toml")
+    p.add_argument("declaration", nargs="?", help="the video's .toml")
+    p.add_argument("--file", help="or an MP4 urdido did not build (UR94)")
+    p.add_argument("--title", help="with --file: its title")
+    p.add_argument("--description", help="with --file: a text file of its description")
+    p.add_argument("--chapters", help="with --file: a text file of its chapter lines")
+    p.add_argument("--thumbnail", help="with --file: its thumbnail")
+    p.add_argument(
+        "--captions", action="append", help="with --file: <language>=<file.srt>"
+    )
+    p.add_argument("--privacy", choices=PRIVACY, help="with --file: private by default")
+    p.add_argument("--playlist", help="with --file: the playlist it joins")
+    p.add_argument("--credentials", help="with --file: the OAuth folder")
     p.add_argument("--language", required=True)
     p.add_argument("--execute", action="store_true", help="send it; without, only plan")
     p.add_argument("--publish-at", help="schedule it: an ISO 8601 time with its zone")
@@ -511,7 +578,10 @@ def arguments(argv):
     p.add_argument(
         "--confirm-delete", action="store_true", help="with --retire delete: mean it"
     )
-    return p.parse_args(argv)
+    a = p.parse_args(argv)
+    if bool(a.declaration) == bool(a.file):
+        p.error("name a video.toml, or --file for a cut urdido did not build")
+    return a
 
 
 def main(argv: list[str] | None = None, client=None) -> int:
@@ -520,7 +590,16 @@ def main(argv: list[str] | None = None, client=None) -> int:
 
     from urdido.build import Build
 
-    build = Build(Path(a.declaration), SimpleNamespace(language=a.language, plan=True))
+    given = None
+    if a.file:
+        decl, folder, given = outside(a)
+        build = SimpleNamespace(
+            decl=decl, here=folder, out=folder, name=decl["video"]["name"]
+        )
+    else:
+        build = Build(
+            Path(a.declaration), SimpleNamespace(language=a.language, plan=True)
+        )
     spec = build.decl.get("upload") or {}
     home = quota_home(spec, build.here, build.out)
     action = None
@@ -537,6 +616,7 @@ def main(argv: list[str] | None = None, client=None) -> int:
             home=home,
             replaced_by=a.replaced_by,
             confirm_delete=a.confirm_delete,
+            given=given,
         )
         print(
             f"upload: {action} {planned['id']}, {planned['units']} units of the "
@@ -554,6 +634,7 @@ def main(argv: list[str] | None = None, client=None) -> int:
         a.language,
         publish_at=a.publish_at,
         home=home,
+        given=given,
     )
     for call in planned["calls"]:
         print(f"{call['call']}: {call['what']} ({call['units']} units)")

@@ -10,7 +10,6 @@
 
 - 📋 **UR90** (deps: UR75 ✅, UR83 ✅, UR88 ✅, UR89 ✅, UR95) (from: jogarei) **Each sentence keeps its first passing take, and a better one is found only by changing the seed by hand** — Jogarei's Radar re-read a price sentence twice before a take said it right; scored takes and a ledger would choose. → §UR90
 - 📋 **UR91** (deps: UR87 ✅, UR88 ✅, UR90) (from: jogarei) **The voice of a cut can be reviewed only by opening each take's transcript, the logs and frames pulled one by one** — Jogarei's Radar review rebuilt the same state from scattered files every round, and the owner had no single page to judge the voice. → §UR91
-- ⏳ **UR94** (deps: —) (from: jogarei) **urdido upload sends only a cut it built, once, and cannot schedule, read back, retitle or retire a video** — Left: an outside MP4 uploaded with its title, description, chapters, thumbnail and .srt given as files. → §UR94
 - 📋 **UR95** (deps: —) (from: jogarei) **A take whose last word is cut short or whose closing statement does not fall passes hearing and prosody** — Jogarei TV put fourteen sentences on air ending cut while Whisper heard them all as whole. → §UR95
 - 📋 **UR96** (deps: UR93 ✅) (from: jogarei) **A footage clip's closing card is not indexed, so a loop or a cut that runs to its end plays the card** — urdido's own footage loop replays a short clip's end card, and Jogarei TV confirms every trailer's card by eye. → §UR96
 - 📋 **UR97** (deps: UR95, UR96) (from: jogarei) **urdido's finished-cut checks run only on cuts it built, so a video rendered elsewhere is reviewed by watching it whole** — Jogarei TV's owner found a repeated end card and two cut sentences only by watching; urdido had checks for both. → §UR97
@@ -51,12 +50,5 @@
 - **A program of store trailers is fetched and credited from its URLs** Ten store
   trailer URLs become library assets with origin, date and credit, and explainer shots
   name them; reusing a trailer without a reuse licence is a person's decision first.
-
-## Done when — UR94
-
-- **An outside MP4 uploads with its files and gets the same record** A cut urdido did
-  not build is uploaded from its MP4, title, description, thumbnail and .srt given on
-  the command line, under the same quota, and sync, retitle and retire work on its
-  record.
 
 ## Non-goals

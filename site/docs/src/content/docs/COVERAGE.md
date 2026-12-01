@@ -62,6 +62,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | Shorts | ✅ | [Publish a video](./guides/publish.md#the-shorts) |
 | End screen | ✅ | [Publish a video](./guides/publish.md#the-end-screen) |
 | YouTube upload | ✅ | [Publish a video](./guides/publish.md#upload) |
+| An outside MP4 uploaded with its files (`--file`) | ✅ | [Publish a video](./guides/publish.md#a-cut-urdido-did-not-build) |
 | Scheduling, sync, retitle and retire of an uploaded video | ✅ | [Publish a video](./guides/publish.md#once-it-is-up) |
 | Retention and funnel | ✅ | [Publish a video](./guides/publish.md#read-the-curve) |
 | Published transcript (`urdido publish`) | 🧩 | [Commands](./reference/cli.md#publish-and-measure) |

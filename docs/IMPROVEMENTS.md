@@ -226,29 +226,6 @@ The page also holds the frames at the moments the voice pins (a price card landi
 cut on a name). An agent reads that one file instead of re-deriving it, and a person can
 review the voice in a browser.
 
-### §UR94 An upload record a running channel can work from
-
-Jogarei TV uploads with its own `site/scripts/tv-upload.mjs` (579 lines,
-d:\Git\japode\jogarei). `urdido upload` sends a cut, its thumbnail, captions and
-playlist entry under a quota plan, but only for a cut built from a `video.toml`
-(`upload.py` `plan`), and refuses a cut already uploaded. A running channel also needs:
-
-- an outside MP4 with its title, description, chapters, thumbnail and .srt as files;
-- scheduling (`publishAt`), e.g. a program's Shorts one a day across a week;
-- a read-back (privacy, length, processing) into the record, after Studio changes it;
-- a new title and description for a published video;
-- retiring a video (unlist or delete) and pointing its record at the replacement.
-
-The quota ledger is wrong today: `upload-quota.json` is kept per build folder, while
-YouTube counts units per Google Cloud project, so two videos never share the count.
-
-What urdido should do: these operations read and write the existing
-`<name>.<l>.upload.json` record, extended rather than replaced, from a `video.toml` or
-an outside cut. The ledger moves beside the credentials folder, which is per project.
-Tests: `publishAt` refused unless `private` and in the future; delete refused without a
-flag of its own beyond `--execute`; the units of `videos.update`, `videos.list` and
-`videos.delete` booked. Jogarei would keep only the per-program glue.
-
 ### §UR95 A take that ends cut is refused
 
 Jogarei TV voices its hosts with VoiceStudio/VoxCPM2 (`site/scripts/tv-voice.mjs`,
