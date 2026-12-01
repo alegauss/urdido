@@ -8,6 +8,7 @@ import json
 import math
 import os
 import re
+import subprocess
 import uuid
 from datetime import UTC, datetime
 from difflib import SequenceMatcher
@@ -279,11 +280,17 @@ def prepare(args, retake=(), reason=None):
             # held to its voice's profile where the owner approved enough of its takes.
             bounds = prosody.rules(script.get("prosody"),
                                    prosody.profile(takes.folder, takes.voice_of(name)["voice"]))
-            if words and bounds:
-                sounded = prosody.check(takes.lines[name][args.language], words, str(audio), bounds)
+            # UR95: a last word cut short is measured on every heard take.
+            unmeasured = None
+            if words:
+                try:
+                    sounded = prosody.check(takes.lines[name][args.language], words, str(audio), bounds)
+                except (OSError, subprocess.CalledProcessError) as exc:
+                    unmeasured = f"its samples could not be read: {exc}"
             rows.append({"take": name, "voice_current": current, "voice_needed": voice_left(name),
                          "transcript_current": words is not None, "heard": said,
                          "prosody": sounded,
+                         **({"prosody_unmeasured": unmeasured} if unmeasured else {}),
                          "transcription_estimate": media.seconds(str(audio)) * rate if current and words is None and rate is not None else (0 if words is not None else None),
                          "impacts": {"beats": [b.get("id", f"{name}-{i}") for i, b in enumerate(beats)],
                                      "word_anchored_beats": [b.get("id", f"{name}-{i}") for i, b in enumerate(beats) if "from_word" in b],
@@ -391,7 +398,7 @@ def prepare(args, retake=(), reason=None):
                                   *[{"take": row["take"], "status": status, **differs} for row in report["takes"]
                                     for status in ("missing", "added")
                                     for differs in (row.get("heard") or {}).get(status, [])],
-                                  *[{"take": row["take"], "status": "prosody", **sounded}
+                                  *[{"take": row["take"], "status": "cut" if sounded.get("cut") else "prosody", **sounded}
                                     for row in report["takes"] for sounded in row.get("prosody") or []]]
         report["selected_takes_ready"] = all(row["voice_current"] and row["transcript_current"] for row in report["takes"]) and not report["needs_review"]
         if report["status"] == "prepared" and not report["selected_takes_ready"]:
@@ -529,7 +536,7 @@ def approved(args):
             raise ValueError(f"{name}: the take mishears {said['refused'][0].get('word')}; retake it rather than approve it")
         entries.append({"take": name, "language": args.language, "voice": takes.voice_of(name)["voice"],
                         "sha256": file_hash(audio), "at": datetime.now(UTC).isoformat(),
-                        "sentences": [{key: row[key] for key in ("sentence", "range", "rate", "end")}
+                        "sentences": [{key: row[key] for key in ("sentence", "range", "rate", "end", "fall", "pace")}
                                       for row in prosody.each(line, words, str(audio))]})
     for entry in entries:
         prosody.approve(takes.folder, entry)

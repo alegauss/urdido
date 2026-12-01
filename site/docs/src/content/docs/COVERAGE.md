@@ -37,7 +37,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 |---|---|---|
 | Plan and buy takes (`urdido prepare`) | ✅ | [Narrate a video](./guides/narration.md#1-plan-the-takes) |
 | Takes heard back, pronounce, lexicon, retakes, word times | ✅ | [Narrate a video](./guides/narration.md#3-hear-them-back) |
-| Prosody and approved voices | ✅ | [Narrate a video](./guides/narration.md#4-hold-how-it-sounds) |
+| Prosody, approved voices, cut last words and level closes | ✅ | [Narrate a video](./guides/narration.md#4-hold-how-it-sounds) |
 | A free voice on this machine (`--service`, no `prices`), its credit line and `[narration] commercial` | ✅ | [Narrate a video](./guides/narration.md#a-voice-on-this-machine) |
 | Two voices, delivery, directions | ✅ | [Narrate a video](./guides/narration.md#two-voices) |
 | A line bought sentence by sentence (`by_sentence`, `breath`, `--retake <line>.s<k>`) | ✅ | [Narrate a video](./guides/narration.md#sentence-by-sentence) |

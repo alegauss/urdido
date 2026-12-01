@@ -76,6 +76,19 @@ urdido prepare video.toml --language en --approve intro
 From five approved sentences on, that voice is held to the ranges you approved instead of
 the typed bounds.
 
+Two endings are caught on every take, whether or not `prosody` is declared:
+
+- **A last word cut short.** A transcriber often writes a word back whole from context
+  ("noventa" when the voice said "no"). urdido measures the last word from its start to
+  where the voice stops, per syllable of the word as written. Under 0.08 s a syllable the
+  take is listed as `cut` and is not ready. A number the script writes in digits is not
+  measured, since digits do not say how many syllables were spoken. `"min_pace"` in
+  `prosody` changes the bound.
+- **A statement that ends level** in a voice that closes falling. When the approved
+  statements of a voice close at least 3 semitones down as a rule, a statement that
+  closes less than 40% as far is listed for review. A voice that closes level is never
+  held to a fall, and a question may rise.
+
 ## A voice on this machine
 
 A voice served on your own computer, such as VoiceStudio, costs GPU time instead of

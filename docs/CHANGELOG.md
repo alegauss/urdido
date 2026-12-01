@@ -101,6 +101,7 @@
 - ✅ **UR93** (from: jogarei) **Nothing finds where a named thing appears in a footage file, so a pin's second is read off a contact sheet by eye** — Each footage shot gets a key frame and what a local vision model says it shows, and a shot's at or moment can find a shot by a phrase.
 - ✅ **UR75** (from: polyweave) **Narration can only be bought from ElevenLabs, so a free local voice from VoiceStudio cannot narrate a video** — The credit line names the service and engine each take recorded, and [narration] commercial refuses a take on a non-commercial engine.
 - ✅ **UR94** (from: jogarei) **urdido upload sends only a cut it built, once, and cannot schedule, read back, retitle or retire a video** — urdido upload --file sends an MP4 another tool rendered with its title, description, chapters, thumbnail and captions, under the same record and quota.
+- ✅ **UR95** (from: jogarei) **A take whose last word is cut short or whose closing statement does not fall passes hearing and prosody** — prepare measures every take's last word to where its voice stops and lists a cut one, and holds a falling voice's statements to its own close.
 
 ## Block E — The site (urdido's front door for a product manager)
 

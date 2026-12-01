@@ -49,7 +49,11 @@ refuses.
    (`{ "min_range": 3.0, "max_rate": 7.0 }`) holds a flat, rushed or falling-question
    sentence for review; once the owner has heard a take and liked it,
    `urdido prepare video.toml --language <l> --approve <take>` records it, and from five
-   approved sentences on that voice is held to the ranges approved instead.
+   approved sentences on that voice is held to the ranges approved instead. Every
+   take's last word is measured where the voice stops: under 0.08 s a syllable it is
+   `cut` and the take is not ready (a transcriber writes a cut word back whole, so the
+   hearing alone misses it); a voice whose approved statements close falling has a
+   level close listed too.
 3. **Plan before you render.** `urdido build video.toml --language <l> --plan` stops
    at the timeline; read the plan (`<name>.<l>.plan.json`) before a long encode.
 4. **Build.** `urdido build video.toml --language <l>`; `--cut all` builds every cut

@@ -96,9 +96,81 @@ def syllables(text: str) -> int:
     return max(1, len(_VOWELS.findall(text)))
 
 
-def measure(pcm, words: list[dict]) -> dict:
-    """A sentence's range, rate and ending, from its words' span of the take."""
+#: UR95: a whole last word lasts at least this many seconds a syllable; Jogarei's cut
+#: ones ("noventa" said as "no") lasted 0.02 to 0.05, its whole ones 0.10 or more.
+PACE = 0.08
+#: The last stretch of voice whose pitch is held against the sentence's (UR95).
+CLOSE = 0.3
+#: A voice whose approved statements close this far down or more falls as a rule, and
+#: is held to a share of its own fall (Tuki closes a median 6.1 down; -2.5 is level).
+FALLS, SHARE = -3.0, 0.4
+#: Where the voice stops: the last sample above this, in 16-bit units.
+FLOOR = 330
+
+
+def voice_end(pcm, start: float, until: float) -> float | None:
+    """The second the voice last rises above `FLOOR` between two seconds."""
+    first, last = int(start * RATE), min(len(pcm), int(until * RATE))
+    for i in range(last - 1, first, -1):
+        if abs(pcm[i]) >= FLOOR:
+            return (i + 1) / RATE
+    return None
+
+
+def spoken_number(word: str) -> bool:
+    from urdido.heard import HUNDREDS, JOINS, TENS, UNITS, plain
+
+    return plain(word) in {*UNITS, *TENS, *HUNDREDS, *JOINS, "mil", "thousand"}
+
+
+def last_syllables(sentence: str, heard_last: str) -> int | None:
+    """The syllables of the written sentence's last word, or of its spoken number where
+    the transcript wrote one in digits ("90" for "noventa", "25" for "vinte e cinco");
+    None where the script itself writes digits, which say nothing of how it sounds."""
+    written = [w for w in re.split(r"\s+", sentence.strip()) if re.search(r"\w", w)]
+    if not written:
+        return None
+    if re.search(r"\d", written[-1]):
+        return None
+    run = 1
+    if re.search(r"\d", heard_last):
+        while run < len(written) and spoken_number(written[-1 - run]):
+            run += 1
+        while run > 1 and written[-run].casefold() in {"e", "and"}:
+            run -= 1
+    return sum(syllables(w) for w in written[-run:])
+
+
+def pace(pcm, sentence: str, words: list[dict], until: float) -> float | None:
+    """UR95: seconds a syllable of the sentence's last word, from its start to where the
+    voice stops (a transcriber closes a word it writes in digits early)."""
+    last = words[-1]
+    count = last_syllables(sentence, last["text"])
+    if count is None:
+        return None
+    stops = voice_end(pcm, last["start"], until)
+    end = stops if stops and stops > last["start"] else last["end"]
+    return round((end - last["start"]) / count, 3)
+
+
+def fall(voiced: list[tuple[float, float]]) -> float | None:
+    """UR95: the pitch of the last `CLOSE` seconds of voice against the sentence's
+    median, in semitones (negative falls); None where too little is voiced."""
+    if len(voiced) < 5:
+        return None
+    hz = sorted(f for _, f in voiced)
+    tail = sorted(f for t, f in voiced if t >= voiced[-1][0] - CLOSE)
+    return round(semitones(hz[len(hz) // 2], tail[len(tail) // 2]), 2)
+
+
+def measure(pcm, words: list[dict], sentence: str = "", until=None, pitched=True):
+    """A sentence's range, rate, ending and closing fall, from its words' span of the
+    take, and its last word's pace (UR95). `pitched=False` measures the pace alone,
+    which needs no pitch track."""
     start, end = words[0]["start"], words[-1]["end"]
+    out = {"pace": pace(pcm, sentence, words, until or end + 0.5)}
+    if not pitched:
+        return out
     voiced = track(pcm, start, end)
     hz = sorted(f for _, f in voiced)
     spread = (
@@ -114,11 +186,35 @@ def measure(pcm, words: list[dict]) -> dict:
         "range": round(spread, 2),
         "rate": round(count / seconds, 2),
         "end": round(movement, 2),
+        "fall": fall(voiced),
+        **out,
     }
+
+
+def cut(measured: dict, rules: dict) -> str | None:
+    """UR95: why a sentence's last word reads as cut short, or None."""
+    least = rules.get("min_pace", PACE)
+    if measured.get("pace") is not None and measured["pace"] < least:
+        return (
+            f"its last word lasts {measured['pace']:g} s a syllable, under {least:g}: "
+            "it is cut short"
+        )
+    return None
 
 
 def findings(sentence: str, measured: dict, rules: dict) -> list[str]:
     found = []
+    closes = measured.get("fall")
+    if (
+        "max_fall" in rules
+        and closes is not None
+        and not sentence.rstrip().endswith("?")
+        and closes > rules["max_fall"]
+    ):
+        found.append(
+            f"it closes {closes:g} semitones from its median, where this voice falls "
+            f"under {rules['max_fall']:g}: it stops level"
+        )
     if "min_range" in rules and measured["range"] < rules["min_range"]:
         found.append(
             f"a {measured['range']:g} semitone range, under "
@@ -134,7 +230,7 @@ def findings(sentence: str, measured: dict, rules: dict) -> list[str]:
     return found
 
 
-def each(line: str, words: list[dict], file: str, pcm=None) -> list[dict]:
+def each(line: str, words: list[dict], file: str, pcm=None, pitched=True) -> list[dict]:
     """Every sentence of a take with its second and its measures."""
     from urdido.captions import sentence_ends, sentences
 
@@ -148,19 +244,33 @@ def each(line: str, words: list[dict], file: str, pcm=None) -> list[dict]:
         own = words[first : last + 1]
         first = last + 1
         if own:
+            # The voice may run past the word's time, but never into the next sentence.
+            until = words[first]["start"] if first < len(words) else len(pcm) / RATE
             out.append(
-                {"sentence": sentence, "at": own[0]["start"], **measure(pcm, own)}
+                {
+                    "sentence": sentence,
+                    "at": own[0]["start"],
+                    **measure(pcm, own, sentence, until, pitched),
+                }
             )
     return out
 
 
 def check(line: str, words: list[dict], file: str, rules: dict, pcm=None) -> list[dict]:
-    """Each sentence of a take that misses the prosody's bounds, with why."""
-    return [
-        {**row, "why": why}
-        for row in each(line, words, file, pcm)
-        for why in findings(row["sentence"], row, rules)
-    ]
+    """Each sentence of a take that misses the prosody's bounds, with why. A last word
+    cut short is always measured, and is `cut` (UR95); the rest only where `rules`
+    bound them, since a pitch track is slow."""
+    pitched = any(key in rules for key in ("min_range", "max_rate", "max_fall"))
+    out = []
+    for row in each(line, words, file, pcm, pitched):
+        short = cut(row, rules)
+        if short:
+            out.append({**row, "why": short, "cut": True})
+        if pitched:
+            out += [
+                {**row, "why": why} for why in findings(row["sentence"], row, rules)
+            ]
+    return out
 
 
 # A voice's profile (the rest of UR89): the takes the owner approved, measured.
@@ -199,18 +309,27 @@ def profile(folder, voice: str) -> dict | None:
     ]
     if len(heard) < ENOUGH:
         return None
-    return {
+    learned = {
         "min_range": min(row["range"] for row in heard),
         "max_rate": max(row["rate"] for row in heard),
         "sentences": len(heard),
     }
+    # UR95: a voice that closes its statements falling is held to a share of its fall.
+    falls = sorted(
+        row["fall"]
+        for row in heard
+        if row.get("fall") is not None and not row["sentence"].rstrip().endswith("?")
+    )
+    if len(falls) >= ENOUGH and falls[len(falls) // 2] <= FALLS:
+        learned["max_fall"] = round(falls[len(falls) // 2] * SHARE, 2)
+    return learned
 
 
 def rules(declared: dict | None, learned: dict | None) -> dict:
     """The bounds a take is held to: the voice's profile where it has one, each bound
     falling back to the script's `prosody`."""
     out = dict(declared or {})
-    for key in ("min_range", "max_rate"):
+    for key in ("min_range", "max_rate", "max_fall"):
         if learned and key in learned:
             out[key] = learned[key]
     return out

@@ -226,28 +226,6 @@ The page also holds the frames at the moments the voice pins (a price card landi
 cut on a name). An agent reads that one file instead of re-deriving it, and a person can
 review the voice in a browser.
 
-### §UR95 A take that ends cut is refused
-
-Jogarei TV voices its hosts with VoiceStudio/VoxCPM2 (`site/scripts/tv-voice.mjs`,
-d:\Git\japode\jogarei). Whisper heard every clip back and still passed Tuki ending "anos
-noventa" as "anos no" and "muito gostosa" with no close: Whisper writes a cut word back
-from context. Fourteen such sentences are on air (JO375).
-
-Jogarei shipped JO374 (`site/src/lib/tv-endings.js`, tests in `site/tests/tv-endings.test.js`), two measures over the take's samples and word times:
-- the last word's length per syllable: a whole word lasts 0.10 s a syllable or more, a cut one 0.02-0.05;
-- the closing fall: the pitch of the last 300 ms against the sentence's median, in semitones, held to the voice's own norm (Tuki closes a median 6.1 down, Capi closes level).
-
-`prosody.py` measures range, rate and the last 0.4 s, but `findings` only flags a
-question that falls, and it lists for review, never refuses.
-
-What urdido should do: add both measures to `prosody.measure`, with bounds learned per
-voice from `approved.json` as the others are. A cut last word is refused at `prepare`
-and reported at `check`; a statement that fails its voice's fall is listed. Tests: a
-last word written in digits (`syllables("90")` counts 1: count the spoken form); a
-one-syllable last word; word times from either transcriber; a voice with fewer than
-`ENOUGH` approved takes measures the cut word and skips the fall. tv-endings.js and its
-fixtures are the starting point.
-
 ### §UR96 Where a clip's closing card starts
 
 A store trailer ends on a card (logo, price, "wishlist now"). urdido plays it in two
