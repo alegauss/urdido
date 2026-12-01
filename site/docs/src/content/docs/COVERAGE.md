@@ -24,7 +24,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 
 | Cluster | Verdict | Where |
 |---|---|---|
-| explainer: shots, `"auto"` starts, moments, callouts, credits | ✅ | [Source kinds](./concepts/source-kinds.md#explainer) |
+| explainer: shots, `"auto"` starts, moments, `find` pins, callouts, credits | ✅ | [Source kinds](./concepts/source-kinds.md#explainer) |
 | scenes | ✅ | [Source kinds](./concepts/source-kinds.md#scenes) |
 | illustrated | ✅ | [Source kinds](./concepts/source-kinds.md#illustrated) |
 | chaptered, one recording per language | ✅ | [Source kinds](./concepts/source-kinds.md#chaptered) |
@@ -50,7 +50,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | Product instances (`urdido instance`) | ✅ | [Record scenes](./guides/record-scenes.md#start-a-clean-product-instance) |
 | Terminal sessions | ✅ | [Record scenes](./guides/record-scenes.md#film-a-terminal-session) |
 | Quoted pages (`urdido page`) | ✅ | [Record scenes](./guides/record-scenes.md#film-a-quoted-page) |
-| Footage index (`urdido footage`) | ✅ | [Record scenes](./guides/record-scenes.md#index-a-footage-clip) |
+| Footage index and shot descriptions (`urdido footage`, `--describe`) | ✅ | [Record scenes](./guides/record-scenes.md#index-a-footage-clip) |
 | Footage candidates and rights (`urdido library`) | 🧩 | [Commands](./reference/cli.md#footage-and-scenes) |
 
 ## Publish and measure

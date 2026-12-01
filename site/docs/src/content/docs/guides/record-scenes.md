@@ -71,3 +71,13 @@ urdido footage footage/src/clip.mp4
 It measures the clip's shot cuts, black and still stretches in one pass and keeps them
 beside it as `clip.mp4.index.json`, keyed by the file's hash. A shot whose start is
 `"auto"` reads that index, so a clip is measured again only when it changes.
+
+```sh
+urdido footage footage/src/clip.mp4 --describe
+```
+
+`--describe` also asks the local vision model polyweave runs (its `[vision]` model, never
+a paid service) what the middle frame of each shot shows and which words are on it, and
+keeps the answers in the index. A shot that names what it wants (`"at": { "find": ... }`)
+asks the same on its first plan, so the flag only shows you the descriptions ahead of
+time.

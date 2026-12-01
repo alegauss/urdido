@@ -88,7 +88,10 @@ From Python the same steps are `urdido.check(path)`, `urdido.load(path, language
   prints the second chosen; `urdido footage <file>` writes the clip's index of shot cuts,
   black and still stretches beside it), and a clip without a `[source] sources` credit stops
   `--plan`. A shot's `moment` (a second of the source) and `word` land that frame on
-  the word, solved from the take each plan, so a retake moves the shot with it. A
+  the word, solved from the take each plan, so a retake moves the shot with it. Never
+  read a second off a contact sheet: `at` or `moment` can be `{ "find": "the big
+  monster" }`, the shot a local vision model says shows it (`urdido footage <file>
+  --describe` prints what each shot shows; the plan prints the one chosen). A
   sentence that points at the picture ("olha", "look") is refused until a shot pins a
   `moment` to one of its words; the script's `pointing` changes a language's words.
 - A product filmed scene by scene (`urdido record` runs the declared steps): `scenes`.

@@ -9,6 +9,14 @@ the store replaces is measured again and an unchanged one never is.
 
 UR77's `at = "auto"` reads its black and still spans from this index, so a trailer is
 measured once however many shots take from it.
+
+    urdido footage footage/src/dolmen.mp4 --describe
+
+`--describe` (or a shot that asks for one) adds to each shot a key frame and what the
+provider's local vision model says it shows, so a shot's `at` or `moment` can name what
+it wants instead of a second:
+
+    { "src": "dolmen", "moment": { "find": "the big monster" }, "word": "bicho" }
 """
 
 from __future__ import annotations
@@ -19,6 +27,7 @@ import re
 import subprocess
 from pathlib import Path
 
+from urdido.errors import Refused
 from urdido.window import BLACK, FROZEN, intervals
 
 #: How different a frame must be from the one before it to open a new shot.
@@ -111,7 +120,7 @@ def index(file, log: str | None = None) -> dict:
         except ValueError:
             pass
     found = read(measured(str(file)) if log is None else log, sha)
-    kept.write_text(json.dumps(found, indent=2) + "\n", encoding="utf-8")
+    keep(file, found)
     return found
 
 
@@ -127,15 +136,101 @@ def bad(file) -> list[tuple[float, float]]:
     return merged
 
 
+def keep(file, found: dict) -> None:
+    beside(file).write_text(json.dumps(found, indent=2) + "\n", encoding="utf-8")
+
+
+def describe(file, root, ask=None) -> dict:
+    """The index with each shot's key frame (its middle second, `key`) and what a local
+    vision model says that frame shows (`shows`) and the words on it (`text`), asked
+    of the provider once and kept in the index. A frame the model
+    could not read is asked again next time."""
+    found = index(file)
+    missing = [shot for shot in found["shots"] if "shows" not in shot]
+    if not missing:
+        return found
+    root, path = Path(root).resolve(), Path(file).resolve()
+    if not path.is_relative_to(root):
+        raise Refused(
+            f"{file}: footage outside {root} cannot be described; keep it under the "
+            "video's folder"
+        )
+    if ask is None:
+        from urdido.providers import shows as ask
+    seconds = [round((shot["start"] + shot["end"]) / 2, 3) for shot in missing]
+    answer = ask(root, path.relative_to(root).as_posix(), seconds)
+    read = {round(float(frame["at"]), 3): frame for frame in answer.get("frames", [])}
+    for shot, at in zip(missing, seconds, strict=True):
+        shot["key"] = at
+        if at in read:
+            shot["shows"] = read[at].get("shows", "")
+            shot["text"] = read[at].get("text", "")
+    keep(file, found)
+    return found
+
+
+#: A phrase's words shorter than this (the, a, of, o, um) say nothing about a shot.
+SHORT = 4
+
+
+def _words(text: str) -> list[str]:
+    from urdido.keywords import fold
+
+    return [w for w in (fold(word) for word in re.split(r"\s+", text)) if w]
+
+
+def score(phrase: str, shot: dict) -> float:
+    """The share of the phrase's words a shot's description or on-screen text holds (a
+    word matches one that starts with it or that it starts with: monster, monsters).
+    Short words are left out, unless the phrase has nothing else."""
+    wanted = [w for w in _words(phrase) if len(w) >= SHORT] or _words(phrase)
+    said = _words(f"{shot.get('shows', '')} {shot.get('text', '')}")
+    if not wanted:
+        return 0.0
+    hits = sum(any(w.startswith(s) or s.startswith(w) for s in said) for w in wanted)
+    return hits / len(wanted)
+
+
+def find(file, phrase: str, root, ask=None) -> dict:
+    """The shot of `file` whose description best holds `phrase` (the first such, where
+    two tie), refused with the shots it read where none holds a word of it."""
+    shots = describe(file, root, ask)["shots"]
+    ranked = sorted(shots, key=lambda shot: -score(phrase, shot))
+    if not ranked or score(phrase, ranked[0]) == 0:
+        seen = "; ".join(
+            f"{shot['start']:g}-{shot['end']:g} s: {shot.get('shows') or 'unread'}"
+            for shot in shots[:6]
+        )
+        raise Refused(
+            f"{file}: no shot shows {phrase!r}; the shots read as {seen}. Name what "
+            "one of them shows, or type the second"
+        )
+    return ranked[0]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", nargs="+", type=Path)
+    parser.add_argument(
+        "--describe",
+        action="store_true",
+        help="also ask the local vision model what each shot's key frame shows",
+    )
+    parser.add_argument(
+        "--root",
+        type=Path,
+        default=Path("."),
+        help="the provider project the files are in",
+    )
     args = parser.parse_args(argv)
     for file in args.files:
         if not file.is_file():
             print(f"{file}: no such file")
             return 1
-        found = index(file)
+        found = describe(file, args.root) if args.describe else index(file)
+        if args.describe:
+            for shot in found["shots"]:
+                print(f"  {shot['start']:g}-{shot['end']:g} s: {shot.get('shows', '')}")
         print(
             f"{file}: {len(found['shots'])} shots over {found['length']:g} s, "
             f"{len(found['black'])} black and {len(found['still'])} still stretches; "

@@ -32,6 +32,13 @@ logos and still cards, read from the clip's index (`urdido footage`). A shot's `
 (a second of the source) and `word` land that frame on the word, solved from the take
 each plan, so a retake moves the shot with it.
 
+Instead of a second, a shot's `at` or `moment` can name what it wants to show:
+`{ "find": "the big monster" }`. urdido asks a local vision model what each shot of the
+clip shows ([Index a footage clip](/urdido/docs/guides/record-scenes/#index-a-footage-clip))
+and starts on the shot whose description holds the phrase; `--plan` prints the shot it
+chose and what it shows. A phrase no shot shows stops the plan, listing what the shots
+show.
+
 Keywords declared under `callouts` in the shots file appear when the take says them,
 found in the take's word times; one with a `def` stays longer and shows its definition.
 The title, the callouts and the closing card are drawn in the styles `[source] styles`

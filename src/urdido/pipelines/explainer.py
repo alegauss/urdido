@@ -165,13 +165,21 @@ def plan(
     gap=GAP,
     end=END,
     window=None,
+    find=None,
 ) -> dict:
     """The explainer's timeline: when each line is said, the shots under it, the
     callouts. `take_file(name)`, `seconds(path)`, `source_file(src)`,
-    `words_of(segment)` and `window(path, need, length)` (where a shot's `at` is
-    `"auto"`, UR77) are the build's, so this is a pure function of them."""
+    `words_of(segment)`, `window(path, need, length)` (where a shot's `at` is
+    `"auto"`, UR77) and `find(path, phrase)` (where its `at` or `moment` is
+    `{"find": ...}`, UR93) are the build's, so this is a pure function of them."""
     if window is None:
         from urdido.window import window
+    if find is None:
+        from urdido.footage import find as described
+
+        def find(path, phrase):
+            return described(path, phrase, Path(path).parent)
+
     by_take = {s["take"]: s["shots"] for s in shots_doc["segments"]}
     t, segments, shots = lead, [], []
     script_lines = lines(script, language)
@@ -210,6 +218,23 @@ def plan(
             path = source_file(s["src"])
             speed = held(s, SHOT, "speed")
             measured = s.get("at") == "auto"
+            found = None
+            for field in ("moment", "at"):
+                if isinstance(s.get(field), dict):
+                    # UR93: the shot of the footage that shows what the pin names.
+                    phrase = s[field].get("find")
+                    if not isinstance(phrase, str) or not phrase.strip():
+                        raise DeclarationError(
+                            f"{take}: shot {s['src']} {field} is a second or "
+                            f'{{"find": "what it shows"}}, not {s[field]!r}'
+                        )
+                    shot = find(str(path), phrase)
+                    found = {
+                        "find": phrase,
+                        "shot": [shot["start"], shot["end"]],
+                        "shows": shot.get("shows", ""),
+                    }
+                    s = {**s, field: shot["start"]}
             if "moment" in s:
                 # UR84: a moment of the footage lands on a word of this line's take.
                 begin = met(s, segments[-1], words_of, at, dur, speed, seconds(path))
@@ -225,6 +250,7 @@ def plan(
                         "moment": s["moment"],
                         "word": s["word"],
                         **({"box": s["box"]} if "box" in s else {}),
+                        **({"found": found} if found else {}),
                     }
                 )
                 at += dur
@@ -253,6 +279,7 @@ def plan(
                     "still": ":" in s["src"],
                     "start": round(at, 3),
                     **({"box": s["box"]} if "box" in s else {}),
+                    **({"found": found} if found else {}),
                 }
             )
             at += dur
@@ -315,6 +342,8 @@ class Explainer(Finishing):
                 raise Refused(f"{record.name} is of an older take: run {command(take)}")
             return words["words"]
 
+        from urdido.footage import find as described
+
         made = plan(
             script,
             shots_doc,
@@ -326,6 +355,7 @@ class Explainer(Finishing):
             lead=setting(self.decl, "source", "lead"),
             gap=setting(self.decl, "source", "gap"),
             end=setting(self.decl, "source", "end"),
+            find=lambda path, phrase: described(path, phrase, self.here),
         )
         from urdido import endscreen
 
@@ -341,6 +371,12 @@ class Explainer(Finishing):
         for shot in made["shots"]:
             if shot.get("window") == "auto":
                 print(f"  {shot['src']}: at {shot['at']:g} s, past black and stills")
+            if shot.get("found"):
+                found = shot["found"]
+                print(
+                    f"  {shot['src']}: {found['find']!r} found in the shot "
+                    f"{found['shot'][0]:g}-{found['shot'][1]:g} s: {found['shows']}"
+                )
         if self.args.plan:
             return 0
         return self.render_explainer(made, source)

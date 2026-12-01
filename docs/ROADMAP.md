@@ -11,12 +11,12 @@
 - 📋 **UR75** (deps: polyweave: PW729) (from: polyweave) **Narration can only be bought from ElevenLabs, so a free local voice from VoiceStudio cannot narrate a video** — Every take and retake costs credits, and the credit line the video publishes would be false for a local voice. → §UR75
 - 📋 **UR90** (deps: UR75, UR83 ✅, UR88 ✅, UR89 ✅, UR95) (from: jogarei) **Each sentence keeps its first passing take, and a better one is found only by changing the seed by hand** — Jogarei's Radar re-read a price sentence twice before a take said it right; scored takes and a ledger would choose and remember. → §UR90
 - 📋 **UR91** (deps: UR87 ✅, UR88 ✅, UR90) (from: jogarei) **The voice of a cut can be reviewed only by opening each take's transcript, the logs and frames pulled one by one** — Jogarei's Radar review rebuilt the same state from scattered files every round, and the owner had no single page to judge the voice. → §UR91
-- 🛠 **UR93** (deps: UR84 ✅, polyweave: PW734) (from: jogarei) **Nothing finds where a named thing appears in a footage file, so a pin's second is read off a contact sheet by eye** — Left: a key frame and a description per shot from a vision model, and a pin that names what it wants instead of a second. → §UR93
 - 📋 **UR94** (deps: —) (from: jogarei) **urdido upload sends only a cut it built, once, and cannot schedule, read back, retitle or retire a video** — Jogarei TV keeps a 579-line uploader of its own because a running channel needs these after the first upload. → §UR94
 - 📋 **UR95** (deps: —) (from: jogarei) **A take whose last word is cut short or whose closing statement does not fall passes hearing and prosody** — Jogarei TV put fourteen sentences on air ending cut while Whisper heard them all as whole. → §UR95
-- 📋 **UR96** (deps: UR93 🛠) (from: jogarei) **A footage clip's closing card is not indexed, so a loop or a cut that runs to its end plays the card** — urdido's own footage loop replays a short clip's end card, and Jogarei TV confirms every trailer's card by eye. → §UR96
+- 📋 **UR96** (deps: UR93 ✅) (from: jogarei) **A footage clip's closing card is not indexed, so a loop or a cut that runs to its end plays the card** — urdido's own footage loop replays a short clip's end card, and Jogarei TV confirms every trailer's card by eye. → §UR96
 - 📋 **UR97** (deps: UR95, UR96) (from: jogarei) **urdido's finished-cut checks run only on cuts it built, so a video rendered elsewhere is reviewed by watching it whole** — Jogarei TV's owner found a repeated end card and two cut sentences only by watching; urdido had checks for both. → §UR97
 - 📋 **UR98** (deps: —) (from: jogarei) **A picture rendered outside urdido cannot be finished by it, so its mix, mastering and captions are copied by hand** — Jogarei TV's 711-line page renderer redoes urdido's finishing; output from Remotion or Blender meets the same wall. → §UR98
+- 💭 **UR108** (deps: —) **A vertical crop can cut a shot's on-screen text in half and nothing says so before the cut is watched** — Blood Knot's menu was cropped through its text in Jogarei's vertical Radar, and only the owner's eye caught it. → §UR108
 
 ## Block E — The site (urdido's front door for a product manager)
 
@@ -52,12 +52,5 @@
 - **A program of store trailers is fetched and credited from its URLs** Ten store
   trailer URLs become library assets with origin, date and credit, and explainer shots
   name them; reusing a trailer without a reuse licence is a person's decision first.
-
-## Done when — UR93
-
-- **Each shot of the index has a key frame and a description** A pin can only be found
-  by name once each shot says what it shows.
-- **A shot's pin names what it wants and the plan shows the shot it chose** The second
-  read off a contact sheet goes stale when the store replaces the trailer.
 
 ## Non-goals

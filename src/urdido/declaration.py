@@ -680,10 +680,12 @@ HIGHLIGHTS = table(
 SHOT = table(
     {
         "src": TEXT,
-        # A second, or "auto": past the clip's black lead-in and still cards (UR77).
+        # A second, "auto" (past the clip's black lead-in and still cards, UR77), or
+        # {"find": "what it shows"} (the shot a local vision model says shows it, UR93).
         "at": ANY,
-        # UR84: a second of the source (`moment`) that lands on a narration `word`.
-        "moment": NUMBER,
+        # UR84: a second of the source (`moment`) that lands on a narration `word`, or
+        # {"find": "what it shows"}, the start of the shot that shows it (UR93).
+        "moment": ANY,
         "word": ANY,
         "dur": NUMBER,
         "speed": {**NUMBER, "default": 1.0},

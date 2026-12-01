@@ -72,6 +72,12 @@ def capture_web(root, source) -> dict:
     return _provider.operation("capture.web", root, source=source)
 
 
+def shows(root, video: str, seconds: list[float]) -> dict:
+    """What a local vision model says each frame of `video` (relative to `root`) at
+    `seconds` shows, and the words on it (UR93): `{"frames": [{at, shows, text}]}`."""
+    return _provider.operation("picture.shows", root, video=video, seconds=seconds)
+
+
 def config(root) -> dict:
     """The provider's project configuration (its services and prices)."""
     return _provider.config(root)

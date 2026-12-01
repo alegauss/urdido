@@ -246,27 +246,6 @@ The page also holds the frames at the moments the voice pins (a price card landi
 cut on a name). An agent reads that one file instead of re-deriving it, and a person can
 review the voice in a browser.
 
-### §UR93 A cached shot index of each footage file, searchable by description
-
-Found on Jogarei's vertical Radar de Ofertas (JO333, 2026-11-29). Pinning "olha o
-tamanho desse bicho" to the monster in Dolmen's trailer needed the second where the
-monster first appears. Nothing in urdido or polyweave answers that. The agent pulled a
-contact sheet (ffmpeg fps=2, tile), looked at it and read 41.5 s off a frame. That
-second goes stale the day the store replaces the trailer.
-
-urdido should index a footage file once and cache the index beside it, keyed by the
-file's hash:
-
-- the shot boundaries (scene detection);
-- per shot, a key frame and a short description from a vision model ("a large red creature stands over the player, low angle");
-- black or still stretches, and stretches with on-screen text or HUD.
-
-A pin could then name what it wants instead of a second (`at = { find = "the big
-monster" }`). `--plan` shows the shot it chose, with its frame, and the explicit second
-still wins. The same index lets a shot avoid HUD text the vertical square crop would cut
-in half (Blood Knot's menu, 2026-11-29). It also lets UR77's automatic window skip still
-tails.
-
 ### §UR94 An upload record a running channel can work from
 
 Jogarei TV uploads with its own `site/scripts/tv-upload.mjs` (579 lines,
@@ -377,6 +356,25 @@ writes. The rest of the build (mix, master, captions, chapters, Shorts, upload) 
 urdido's. Stepping a page by a clock stays with the consumer, or with polyweave's
 capture. Tests: a frame count that disagrees with the timeline's length is refused; a
 frame rate is declared, never guessed.
+
+### §UR108 Text a vertical crop would cut
+
+Found on Jogarei's vertical Radar de Ofertas (2026-11-29): the square crop of Blood
+Knot's menu cut its on-screen text in half, and only the owner's eye caught it. UR93
+left this out when it shipped.
+
+UR93's footage index now holds, per shot, the words a local vision model reads on its
+key frame (`text`), but not where they are. A vertical cut crops each shot to a `box` or
+to the centre, and nothing compares that crop with where the text sits.
+
+What urdido should do: find where each shot's text is. That takes a box per text block,
+from the vision model (a second question to the provider, filed in polyweave if
+`picture.shows` cannot answer it) or from OCR. Then, at `--plan`, list a vertical shot
+whose crop runs through a text block, with the shot and the box, and say which `box`
+would keep it whole. A shot with no text is never measured.
+
+Tests: a crop that holds the text whole passes; one through its middle is listed; a shot
+whose index has no text is skipped without a question to the model.
 
 ## Block E — The site (urdido's front door for a product manager)
 
