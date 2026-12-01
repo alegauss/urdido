@@ -1,7 +1,9 @@
 # urdido
 
 urdido builds a narrated video from a declaration: the timeline, the cuts, the mix,
-the cards, the captions and the export.
+the cards, the captions and the export. The site, for whoever decides whether a team
+adopts it, is [alegauss.com/urdido](https://alegauss.com/urdido/); its source is
+[`site/`](site/README.md).
 
 - [Build a first video](docs/quickstart.md), with nothing bought or recorded.
 - [The declaration reference](docs/specs/declaration.md): every key a `video.toml` takes.

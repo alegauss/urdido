@@ -21,8 +21,6 @@
 
 ## Block E — The site (urdido's front door for a product manager)
 
-- 📋 **UR105** (deps: UR99 ✅) **A shared link to the site has no social card, no llms.txt and no consent or privacy page** — The og card, llms.txt, JSON-LD and the opt-in analytics with its privacy page, all as modelado has them, make the link travel well and keep the family's consent. → §UR105
-
 ## Done when — UR19
 
 - **0.1.0 installs from PyPI and urdido build --help answers** In a fresh virtualenv,

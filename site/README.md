@@ -32,9 +32,13 @@ fails the build.
 | Path | What |
 |---|---|
 | `src/content.ts` | **Every word**, and the base and the links, written once. English only |
-| `src/routes.ts` | The routes and their metadata, read by the prerender |
+| `src/routes.ts` | The routes (the page and `/privacy/`), their metadata and the SoftwareApplication JSON-LD, read by the prerender |
 | `src/components/Chrome.tsx` | The design system's nav and footer, with urdido's brand |
-| `src/components/` | The page's own sections |
+| `src/components/Sections.tsx`, `Start.tsx` | The page's own sections: the pain, the five steps, the kinds, the checks, the first build |
+| `src/components/Consent.tsx` | Google Analytics only after the visitor allows it, sharing the `alegauss-consent` key and property with the alegauss.com hub and modelado: one answer holds for all |
+| `src/components/Policy.tsx` | The privacy policy at `/privacy/`. Its words are in `content.ts` and name only the services the package's code calls (ElevenLabs, the YouTube Data API): change them when that changes |
+| `vite.config.ts` `__VERSION__` | The version PyPI serves, read at build time: `pip install urdido` once released, the install from the source until then |
+| `public/llms.txt` | urdido summarised for language models, with its links |
 | `public/icon.svg` | The mark: warp threads with a play triangle across them |
 | `public/favicon.svg` | The mark at tab size, without the threads |
 | `scripts/prerender.mjs` | The prerender, `og.png` and `apple-touch-icon.png` |

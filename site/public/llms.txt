@@ -1,0 +1,35 @@
+# urdido
+
+> Open-source Python tool that builds a narrated video from one declaration (video.toml): the
+> timeline, the cuts, the voice-over mix, the title cards, the captions, the vertical Shorts, the
+> thumbnail and the description. When the product a video shows changes, the team edits the
+> declaration and rebuilds, instead of reopening an editing project.
+
+## What it does
+
+- Four kinds of video: explainer (narration over footage), scenes (a product filmed scene by
+  scene), illustrated (drawn cards and declared media) and chaptered (one recording cut into
+  chapters, with a teaser and vertical clips). A package can register a kind of its own.
+- Every language is the same declaration with its own narration takes.
+- Checks before anything renders or is paid for: unknown keys (with the nearest valid one),
+  a language missing from a table, a cut older than its inputs, a take that misheard a name,
+  text that overflows its box. After the build: loudness, true peak and one-frame flashes.
+- Nothing on screen is staged: scenes are the product on a clean instance, terminals are real
+  sessions replayed, clips carry their licence.
+- Ships a Claude Code skill (skills/urdido) that writes, checks and builds a declaration.
+
+## Requirements
+
+- Python 3.12 or newer; ffmpeg and ffprobe on the PATH.
+- Heavier parts are extras (cards, narration, shorts, youtube, polyweave); code that needs a
+  missing one stops with the pip install that fixes it.
+- Narration is bought from ElevenLabs with the user's own key; nothing is paid without explicit
+  flags. No telemetry.
+
+## Links
+
+- [Site](https://alegauss.com/urdido/)
+- [Source and README](https://github.com/alegauss/urdido)
+- [Quickstart](https://github.com/alegauss/urdido/blob/main/docs/quickstart.md)
+- [Declaration reference](https://github.com/alegauss/urdido/blob/main/docs/specs/declaration.md)
+- [Privacy policy](https://alegauss.com/urdido/privacy/)

@@ -194,10 +194,56 @@ export const words = {
       source: "Browse the source",
     },
   },
+  // UR105: what the site and the package send, store and never collect. The services named are
+  // the ones the package's code calls: ElevenLabs (src/urdido/prepare.py, providers/scribe.py)
+  // and the YouTube Data API (src/urdido/upload.py).
+  policy: {
+    path: "/privacy/",
+    title: "urdido privacy policy",
+    description: "What urdido and its website send, store and never collect: the package has no telemetry, and the site counts visits only if you allow it.",
+    eyebrow: "Privacy policy",
+    heading: "What urdido sends, stores and never collects",
+    updated: "Last updated 1 December 2026.",
+    sections: [
+      {
+        title: "In short",
+        body: [
+          "urdido is a program you run on your own computer. It has no account, no telemetry, no analytics and no crash reporting, and sends nothing to its developer. Your declarations, footage, takes and videos stay where you keep them.",
+        ],
+      },
+      {
+        title: "What the package connects to",
+        body: [
+          "ElevenLabs (api.elevenlabs.io), only when you buy narration or have a take heard back. Buying sends the lines of your script with your own key, and nothing is paid without the flags that authorise it. Hearing a take back, or writing its word times, sends that take's audio for transcription. What ElevenLabs does with it is set by its own terms and privacy policy.",
+          "YouTube, through Google's Data API (googleapis.com), only when you run urdido upload with --execute. It sends the cut, its thumbnail, captions and description to your own channel, through an OAuth sign-in kept in a folder you choose outside the repository.",
+          "Nothing else. Building, checking, cutting Shorts and drawing thumbnails run on your computer.",
+        ],
+      },
+      {
+        title: "This website",
+        body: [
+          "This site counts visits with Google Analytics only if you allow it in the banner. Nothing is loaded from Google before you choose, and Analytics settings in the footer changes the choice. The choice is shared with the other sites under alegauss.com. GitHub Pages, which serves the site, records requests as any web server does.",
+        ],
+      },
+      {
+        title: "Children",
+        body: ["urdido collects no personal information from anyone, children included."],
+      },
+      {
+        title: "Changes and contact",
+        body: [
+          "A change to this policy is published on this page with its date. Questions go to the project's issues on GitHub.",
+        ],
+      },
+    ],
+    contact: "Open an issue on GitHub",
+    contactUrl: `${repoUrl}/issues`,
+  },
   footer: {
     links: [
       { href: quickstartUrl, label: "Quickstart" },
       { href: docsUrl("specs/declaration.md"), label: "Declaration reference" },
+      { href: `${BASE}privacy/`, label: "Privacy" },
       { href: repoUrl, label: "GitHub" },
       { href: "https://alegauss.com/", label: "alegauss.com" },
     ],

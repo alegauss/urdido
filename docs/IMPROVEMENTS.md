@@ -416,18 +416,3 @@ the owner's disk: marketing's `turing/wordpress/video/story-30s.pt-BR.mp4`, a 30
 teaser built by urdido (8.6 MB); it needs the owner to agree and publish it (or an
 English cut) where the page can fetch it. The "What you can make" cards (UR102) show no
 poster yet for the same reason; a published cut's poster goes on its kind's card too.
-
-### §UR105 The site travels, and asks before it counts
-
-A pre-sales page is mostly reached by a link pasted in a chat or found by a search, so
-it must read well where it lands. As modelado does: the prerender draws a 1200x630
-social card from the design system's `ogCardSvg` (eyebrow, the one-line promise, the
-mark), an apple-touch icon, a sitemap and robots.txt; a SoftwareApplication JSON-LD
-links the page to the alegauss.com person; and `public/llms.txt` summarises urdido for
-language models with its links.
-
-Visits are counted with Google Analytics only after the visitor allows it, through the
-same `alegauss-consent` key and banner the hub and modelado share, so an answer on one
-site holds for all. A `/privacy/` route says what the site and the package collect: the
-site nothing without consent, the package nothing, the narration provider what its own
-terms say.

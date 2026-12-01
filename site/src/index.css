@@ -365,6 +365,72 @@ section {
   border: 1px solid #3a2c26;
 }
 
+/* UR105: the analytics banner, fixed above the page, never in the prerendered HTML. */
+.consent-settings {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.consent {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 18px 20px;
+  border: 1px solid var(--vg-border);
+  border-radius: var(--vg-radius-panel);
+  background: var(--vg-popover);
+  color: var(--vg-popover-foreground);
+  box-shadow: 0 24px 60px -20px color-mix(in oklab, var(--vg-foreground) 35%, transparent);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* UR105: the privacy policy page, prose in one readable column. */
+.policy .wrap {
+  max-width: 760px;
+}
+.policy .sec-head h1 {
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}
+.policy-updated {
+  margin-top: 12px;
+  color: var(--vg-muted-foreground);
+}
+.policy-part {
+  margin-bottom: 32px;
+}
+.policy-part h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.policy-part p {
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+.policy-contact a {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
