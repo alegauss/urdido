@@ -23,3 +23,4 @@
 
 ## Block E — The site (urdido's front door for a product manager)
 
+- ⏸ **UR100** (deps: UR99 ✅) **The site cannot show a video urdido built, so its one claim stays a claim** — set aside (Waits for the owner to publish a real cut.): A hero that plays a short cut urdido made, beside the video.toml it came from, proves in seconds that a text file becomes a finished video. → §UR100

@@ -411,7 +411,10 @@ worth watching or from a published marketing cut whose owner agrees, and it is n
 committed: media stays out of git, so the build fetches it from a release asset or
 embeds the published upload, with a poster frame for the prerendered page. Under it,
 three measured facts the build reports (length, takes, languages) replace adjectives. If
-no real cut is ready, the task waits rather than show a mock-up.
+no real cut is ready, the task waits rather than show a mock-up. A candidate exists on
+the owner's disk: marketing's `turing/wordpress/video/story-30s.pt-BR.mp4`, a 30-second
+teaser built by urdido (8.6 MB); it needs the owner to agree and publish it (or an
+English cut) where the page can fetch it.
 
 ### §UR101 The page names the pain before the tool
 
