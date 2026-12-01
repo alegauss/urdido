@@ -1,0 +1,6 @@
+# Astro's generated types and content cache, rebuilt on every dev/build.
+.astro/
+node_modules/
+# Copied from docs/specs/declaration.md by scripts/sync-reference.mjs on every build: that file,
+# which `urdido check --reference` writes, is the one copy.
+src/content/docs/reference/declaration.md

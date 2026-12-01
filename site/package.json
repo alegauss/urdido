@@ -6,7 +6,7 @@
   "description": "The public site for urdido: every word in one module, the chrome from the design system.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/prerender.mjs",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/prerender.mjs && npm --prefix docs run build",
     "typecheck": "tsc -b",
     "preview": "vite preview"
   },

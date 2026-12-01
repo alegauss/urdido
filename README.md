@@ -5,10 +5,16 @@ the cards, the captions and the export. The site, for whoever decides whether a 
 adopts it, is [alegauss.com/urdido](https://alegauss.com/urdido/); its source is
 [`site/`](site/README.md).
 
-- [Build a first video](docs/quickstart.md), with nothing bought or recorded.
-- [The declaration reference](docs/specs/declaration.md): every key a `video.toml` takes.
-- [Source kinds](docs/sources.md), [what urdido checks](docs/checks.md) and
-  [the extras and their tools](docs/extras.md).
+The documentation is at [alegauss.com/urdido/docs](https://alegauss.com/urdido/docs/)
+(its source is [`site/docs/`](site/docs/src/content/docs/)):
+
+- [Build a first video](https://alegauss.com/urdido/docs/getting-started/first-video/),
+  with nothing bought or recorded.
+- [The declaration](https://alegauss.com/urdido/docs/reference/declaration/): every key a
+  `video.toml` takes, generated into [`docs/specs/declaration.md`](docs/specs/declaration.md).
+- [Source kinds](https://alegauss.com/urdido/docs/concepts/source-kinds/),
+  [what urdido checks](https://alegauss.com/urdido/docs/concepts/checks/) and
+  [the extras and their tools](https://alegauss.com/urdido/docs/reference/extras/).
 - [The module reference](docs/video-maker.md), for working on urdido itself.
 
 ## Install

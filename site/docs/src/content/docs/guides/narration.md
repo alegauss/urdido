@@ -1,0 +1,88 @@
+---
+title: Narrate a video
+description: Plan and buy the narration's takes, hear them back against the script, retake what was said wrong, and approve a voice.
+sidebar:
+  order: 2
+---
+
+The narration is bought from ElevenLabs with your own key, one take per line of the
+script. urdido plans first and pays only when you say so, then hears every take back
+against its line.
+
+## Before you start
+
+- The `narration` extra: `pip install -e .[narration]`.
+- Your ElevenLabs key in `ELEVENLABS_API_KEY`.
+
+## 1. Plan the takes
+
+```sh
+urdido prepare video.toml --language en
+```
+
+The plan lists what would be bought and what it costs, and makes no paid call. Nothing
+is paid without `--authorize-take` and `--execute`; `--max-cost` caps the combined
+estimate.
+
+Before anything is bought, the opening check refuses an intro that opens on a preamble
+("today we will...") or whose first proof comes later than 20 seconds at the narrator's
+declared pace.
+
+## 2. Buy them
+
+Authorize each take by name, and execute:
+
+```sh
+urdido prepare video.toml --language en --authorize-take intro --authorize-take outro --execute
+```
+
+Each take lands under `narration/<language>/`, with a `.prov.json` beside it that records
+how it was made.
+
+## 3. Hear them back
+
+Each bought take's transcript is aligned with its line.
+
+- A word the script's `pronounce` map names that is missing or misheard refuses the take,
+  with the second it should have been said.
+- The script's `lexicon` names the heard forms of a name that pass and those that refuse
+  the take:
+
+  ```json
+  { "Dolmen": { "heard": ["Dólmen"], "refused": ["Domem"] } }
+  ```
+
+- Numbers, Roman numerals and spelled letters are read alike on both sides, so they raise
+  no false alarm.
+
+Re-buy a refused take with a reason:
+
+```sh
+urdido prepare video.toml --language en --retake intro --retake-reason "said the name wrong"
+```
+
+If a take has no word times, `urdido words video.toml --language en` writes them.
+
+## 4. Hold how it sounds
+
+The script's `prosody` (for example `{ "min_range": 3.0, "max_rate": 7.0 }`) lists a flat,
+rushed or falling-question sentence for review, with the bound it missed. When you have
+heard a take and liked it, record that:
+
+```sh
+urdido prepare video.toml --language en --approve intro
+```
+
+From five approved sentences on, that voice is held to the ranges you approved instead of
+the typed bounds.
+
+## Two voices
+
+The script declares `speakers` (`{ "tuki": { "voice": "..." } }`) and `read_by`
+(`{ "chapter-2-result": "tuki" }`). Each speaker's lines are bought in its voice, and
+changing a line's speaker makes it a retake. A speaker's `name` opens its first caption
+after another voice (`Tuki: ...`).
+
+A line's own `delivery` (`{ "chapter-2": { "style": 0.9 } }`) and `directions` (a
+bracketed direction the voice reads before the text) make it its own purchase; changing
+either is a retake.

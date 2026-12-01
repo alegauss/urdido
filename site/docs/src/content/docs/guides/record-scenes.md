@@ -1,0 +1,73 @@
+---
+title: Record scenes
+description: Film the product, a terminal session or a quoted web page for real, from steps the declaration names, so nothing on screen is staged.
+sidebar:
+  order: 3
+---
+
+Nothing on screen in an urdido video is staged. A scene is the product working on a
+clean instance, a terminal is a real session run and replayed, and a quoted page is the
+page as it is served. This guide records each of them from the declaration.
+
+## Run the declared steps
+
+`[[record.step]]` entries declare the commands that record a video's scenes:
+
+```sh
+urdido record video.toml
+```
+
+It runs them in order, stops at the first failure, and leaves the last complete
+recording untouched. `--list` shows the steps and what a failed run left, and
+`--from <step>` resumes a failed run at that step.
+
+## Start a clean product instance
+
+```sh
+urdido instance fresh video.toml <name>
+```
+
+A recording runs against a product instance the declaration names: a Compose fixture,
+or one `docker run` written exactly as a person types it, so a scene that shows the
+start shows the command that really ran. The actions are `plan`, `up`, `fresh`, `reset`,
+`down` and `status`. It needs Docker, and stops by name when Docker is missing.
+
+## Film a terminal session
+
+Declare what to type under `[terminal.scenes.<scene>] commands`. Then:
+
+1. `urdido terminal video.toml` runs each command for real in a cleared folder and keeps
+   what it printed. `[terminal] keep` trims a long output to the lines worth reading.
+2. `node film-terminal.mjs terminal/session.json footage/terminal`, from the
+   `urdido-record` npm package, types each command and shows its output in the terminal
+   replay's window.
+
+Declare both as `[[record.step]]` entries and `urdido record` makes them in order. A
+command that fails refuses the session, and the shot under a line is
+`terminal:<scene>`.
+
+## Film a quoted page
+
+Declare the page under `[page.scenes.<name>]`, with its `url` and the sentences to `find`:
+
+```toml
+[page.scenes.post]
+url = "https://example.org/the-post"
+find = ["The first sentence quoted.", "The second one."]
+hold = 2.5
+```
+
+`urdido page video.toml` (or `--scene post` for one) opens the published page in a
+browser and films it with each sentence found and highlighted, into
+`footage/page/<name>.webm`; the shot is `page:<name>`. A sentence the page no longer
+prints stops the film, so a quote that drifted from its source is never filmed.
+
+## Index a footage clip
+
+```sh
+urdido footage footage/src/clip.mp4
+```
+
+It measures the clip's shot cuts, black and still stretches in one pass and keeps them
+beside it as `clip.mp4.index.json`, keyed by the file's hash. A shot whose start is
+`"auto"` reads that index, so a clip is measured again only when it changes.

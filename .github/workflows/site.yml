@@ -10,9 +10,10 @@ name: site
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/site.yml"]
+    # docs/specs/declaration.md is the declaration reference the docs area copies in (UR106).
+    paths: ["site/**", ".github/workflows/site.yml", "docs/specs/declaration.md"]
   pull_request:
-    paths: ["site/**", ".github/workflows/site.yml"]
+    paths: ["site/**", ".github/workflows/site.yml", "docs/specs/declaration.md"]
   workflow_dispatch:
 
 permissions:
@@ -40,13 +41,19 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: site/package-lock.json
+          cache-dependency-path: |
+            site/package-lock.json
+            site/docs/package-lock.json
 
+      # The site's build ends with the docs area (site/docs, Astro Starlight), built last into
+      # dist/docs because each earlier step empties dist/.
       - name: Build
         working-directory: site
         run: |
           npm ci
+          npm --prefix docs ci
           npm run build
+          test -f dist/docs/index.html || { echo "no dist/docs/index.html: site/docs builds last"; exit 1; }
 
       - name: Keep the built site for the deploy
         if: github.event_name != 'pull_request'

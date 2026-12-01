@@ -1,0 +1,48 @@
+---
+title: urdido documentation
+description: urdido builds a narrated video from one declaration. Build a first video, declare your own, narrate it, check it and publish it.
+template: splash
+hero:
+  tagline: urdido builds a narrated video from one declaration, a video.toml kept beside your product. Change a line, run a build, and the video matches the product again.
+  actions:
+    - text: Build a first video
+      link: /urdido/docs/getting-started/first-video/
+      icon: right-arrow
+    - text: The declaration
+      link: /urdido/docs/reference/declaration/
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## Start here
+
+<CardGrid>
+  <LinkCard title="Build a first video" description="A short example video from generated media, with nothing bought or recorded." href="/urdido/docs/getting-started/first-video/" />
+  <LinkCard title="Install urdido" description="Python, ffmpeg, the extras and the programs some steps need." href="/urdido/docs/getting-started/install/" />
+</CardGrid>
+
+## Guides
+
+<CardGrid>
+  <LinkCard title="Declare and build a video" description="The order of work: check, plan, build every cut." href="/urdido/docs/guides/declare-and-build/" />
+  <LinkCard title="Narrate a video" description="Buy the takes, hear them back, retake and approve." href="/urdido/docs/guides/narration/" />
+  <LinkCard title="Record scenes" description="Film the product, a terminal session or a quoted page for real." href="/urdido/docs/guides/record-scenes/" />
+  <LinkCard title="Publish a video" description="Thumbnail, Shorts, end screen, upload, and reading the curve." href="/urdido/docs/guides/publish/" />
+</CardGrid>
+
+## Understand it
+
+<CardGrid>
+  <LinkCard title="Source kinds" description="Explainer, scenes, illustrated and chaptered: which pipeline builds your video." href="/urdido/docs/concepts/source-kinds/" />
+  <LinkCard title="What urdido checks" description="What is refused before anything is built, and what is measured after." href="/urdido/docs/concepts/checks/" />
+</CardGrid>
+
+## Look it up
+
+<CardGrid>
+  <LinkCard title="The declaration" description="Every table and key a video.toml takes." href="/urdido/docs/reference/declaration/" />
+  <LinkCard title="Commands" description="What each urdido command does." href="/urdido/docs/reference/cli/" />
+  <LinkCard title="Extras and tools" description="The optional installs and the programs they need." href="/urdido/docs/reference/extras/" />
+  <LinkCard title="From Python" description="check, load and make, and the errors they raise." href="/urdido/docs/reference/python/" />
+</CardGrid>

@@ -18,7 +18,9 @@ urdido's own.
 ```
 npm install        # once
 npm run dev        # dev server at /urdido/
-npm run build      # tsc, client, SSR, then the prerender: the page, og.png, the touch icon
+npm --prefix docs install   # once, for the docs area
+npm run build      # tsc, client, SSR, the prerender (the page, og.png, the touch icon), then the docs area
+npm --prefix docs run dev   # the docs area alone, at /urdido/docs/
 npm run preview    # serve the built dist/
 ```
 
@@ -39,6 +41,8 @@ fails the build.
 | `src/components/Policy.tsx` | The privacy policy at `/privacy/`. Its words are in `content.ts` and name only the services the package's code calls (ElevenLabs, the YouTube Data API): change them when that changes |
 | `vite.config.ts` `__VERSION__` | The version PyPI serves, read at build time: `pip install urdido` once released, the install from the source until then |
 | `public/llms.txt` | urdido summarised for language models, with its links |
+| `docs/` | The end-user documentation at `/urdido/docs/`: its own Astro Starlight package, built last into `dist/docs` because each earlier step empties `dist/`. Pages are in `docs/src/content/docs/` by Diataxis (getting started, guides, concepts, reference); the sidebar in `docs/astro.config.mjs` lists each one. Hand-typed links are root-absolute (`/urdido/docs/<slug>/`), since Astro rewrites only the links it generates |
+| `docs/scripts/sync-reference.mjs` | Copies `docs/specs/declaration.md` (written by `urdido check --reference`, held current by `tests/test_declaration.py`) into the area as `reference/declaration`, gitignored: one source |
 | `public/icon.svg` | The mark: warp threads with a play triangle across them |
 | `public/favicon.svg` | The mark at tab size, without the threads |
 | `scripts/prerender.mjs` | The prerender, `og.png` and `apple-touch-icon.png` |

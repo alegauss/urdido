@@ -1,0 +1,28 @@
+---
+/**
+ * The header's brand as the site draws it: the mark and "urdido", then a "Docs" label.
+ * Starlight's own SiteTitle renders the logo and the link to the docs home.
+ */
+import Default from "@astrojs/starlight/components/SiteTitle.astro";
+---
+
+<div class="urdido-brand">
+  <Default />
+  <span class="urdido-docs-label">Docs</span>
+</div>
+
+<style>
+  .urdido-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+  .urdido-docs-label {
+    font-size: var(--sl-text-sm);
+    font-weight: 700;
+    color: var(--sl-color-accent);
+    padding-inline-start: 0.6rem;
+    border-inline-start: 1px solid var(--sl-color-hairline);
+  }
+</style>

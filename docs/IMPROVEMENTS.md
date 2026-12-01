@@ -416,3 +416,23 @@ the owner's disk: marketing's `turing/wordpress/video/story-30s.pt-BR.mp4`, a 30
 teaser built by urdido (8.6 MB); it needs the owner to agree and publish it (or an
 English cut) where the page can fetch it. The "What you can make" cards (UR102) show no
 poster yet for the same reason; a published cut's poster goes on its kind's card too.
+
+### §UR107 Every feature ships with its page
+
+A feature that changes what a user does or sees ships today with no rule that the
+documentation moves with it: CLAUDE.md asks only that the consumer skill stay in step
+with `docs/`, and nothing says how a page is written.
+
+The `docs-setup` practice, as Shio runs it, closes that. A
+`.claude/skills/urdido-docs-write/SKILL.md` applies the shared `docs-writing` skill with
+urdido's paths (`site/docs/src/content/docs/`), Starlight's components, the product
+name, a glossary (declaration, take, cut, source kind, Short, check) and the gates. A
+`docs-style.test.mjs` in the site's runner holds the mechanical style rules over the
+pages, with today's offenders as a named baseline that fails when an entry is paid and
+not removed.
+
+It is wired where an agent is told to ship: CLAUDE.md says a user-facing change updates
+its docs page in the same commit, written with `urdido-docs-write`, and a test in the
+Python suite holds that wiring (the skill exists, points at `docs-writing`, names the
+lint and the gates, and CLAUDE.md names the skill), so the rule cannot drift away
+unnoticed.

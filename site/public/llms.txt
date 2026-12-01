@@ -30,6 +30,7 @@
 
 - [Site](https://alegauss.com/urdido/)
 - [Source and README](https://github.com/alegauss/urdido)
-- [Quickstart](https://github.com/alegauss/urdido/blob/main/docs/quickstart.md)
-- [Declaration reference](https://github.com/alegauss/urdido/blob/main/docs/specs/declaration.md)
+- [Documentation](https://alegauss.com/urdido/docs/)
+- [Build a first video](https://alegauss.com/urdido/docs/getting-started/first-video/)
+- [Declaration reference](https://alegauss.com/urdido/docs/reference/declaration/)
 - [Privacy policy](https://alegauss.com/urdido/privacy/)

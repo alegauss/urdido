@@ -1,0 +1,16 @@
+{
+  "name": "urdido-docs",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "urdido's end-user documentation at alegauss.com/urdido/docs: an Astro Starlight area building into the site's dist/docs.",
+  "scripts": {
+    "dev": "node scripts/sync-reference.mjs && astro dev",
+    "build": "node scripts/sync-reference.mjs && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.42.9",
+    "astro": "^7.4.7"
+  }
+}

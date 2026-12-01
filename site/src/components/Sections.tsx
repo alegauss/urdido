@@ -46,7 +46,7 @@ export function Trust() {
         <div className="staged">
           <h3>{w.staged.title}</h3>
           <p>{w.staged.body}</p>
-          <a className="card-more" href={docsUrl("checks.md")} rel="noopener">
+          <a className="card-more" href={docsUrl("concepts/checks")}>
             {w.more}
           </a>
         </div>
@@ -71,7 +71,7 @@ export function Kinds() {
               <p className="card-kind">{item.kind}</p>
               <h3>{item.title}</h3>
               <p>{item.body}</p>
-              <a className="card-more" href={docsUrl(`sources.md#${item.kind}`)} rel="noopener">
+              <a className="card-more" href={`${docsUrl("concepts/source-kinds")}#${item.kind}`}>
                 {w.more}
               </a>
             </li>

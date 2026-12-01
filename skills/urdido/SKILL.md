@@ -7,9 +7,11 @@ description: Declare and build a narrated video with urdido - write its video.to
 
 A video is one `video.toml` and the side files it names. urdido reads it, refuses what
 it can catch before spending time or money, builds, and measures the result. The
-manual is in the urdido repository (`D:\Git\alegauss\urdido\docs`): start with
-`quickstart.md`, keep `specs/declaration.md` open for every key, `sources.md` for the
-kinds of video and `checks.md` for what refuses.
+manual is https://alegauss.com/urdido/docs/, and its pages are in the urdido repository
+(`D:\Git\alegauss\urdido\site\docs\src\content\docs`): start with
+`getting-started/first-video.md`, keep `docs\specs\declaration.md` open for every key,
+`concepts/source-kinds.md` for the kinds of video and `concepts/checks.md` for what
+refuses.
 
 ## The order of work
 

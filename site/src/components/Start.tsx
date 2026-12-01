@@ -22,8 +22,8 @@ export function Start() {
             <p>{w.build.body}</p>
             <Commands lines={lines} />
             <div className="start-actions">
-              <SiteButton href={quickstartUrl} rel="noopener">{w.build.guide}</SiteButton>
-              <SiteButton variant="ghost" href={docsUrl("specs/declaration.md")} rel="noopener">
+              <SiteButton href={quickstartUrl}>{w.build.guide}</SiteButton>
+              <SiteButton variant="ghost" href={docsUrl("reference/declaration")}>
                 {w.build.reference}
               </SiteButton>
             </div>

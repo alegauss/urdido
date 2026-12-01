@@ -1,0 +1,73 @@
+---
+/**
+ * Starlight's page footer (pagination), then a short band with the site's links, so the docs and
+ * the product page read as one place.
+ */
+import Default from "@astrojs/starlight/components/Footer.astro";
+import mark from "../assets/urdido-mark.svg";
+
+const site = import.meta.env.BASE_URL.replace(/docs\/?$/, "");
+const links = [
+  { label: "The product page", href: site },
+  { label: "Privacy", href: `${site}privacy/` },
+  { label: "Source on GitHub", href: "https://github.com/alegauss/urdido" },
+  { label: "alegauss.com", href: "https://alegauss.com/" },
+];
+---
+
+<Default />
+<footer class="urdido-footer not-content">
+  <span class="urdido-footer-brand">
+    <img src={mark.src} alt="" width="24" height="24" />
+    urdido
+  </span>
+  <p>Your product video, rebuilt with every release. urdido is open source.</p>
+  <ul>
+    {
+      links.map((link) => (
+        <li>
+          <a href={link.href} rel={link.href.startsWith("http") ? "noreferrer" : undefined}>
+            {link.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</footer>
+
+<style>
+  .urdido-footer {
+    margin-top: 3rem;
+    padding: 1.75rem 1.5rem;
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-gray-3);
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: var(--urdido-radius);
+    font-size: var(--sl-text-sm);
+  }
+  .urdido-footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 800;
+    color: var(--sl-color-white);
+  }
+  .urdido-footer p {
+    margin-top: 0.6rem;
+  }
+  .urdido-footer ul {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+  }
+  .urdido-footer a {
+    color: var(--sl-color-gray-3);
+    text-decoration: none;
+  }
+  .urdido-footer a:hover {
+    color: var(--sl-color-white);
+  }
+</style>

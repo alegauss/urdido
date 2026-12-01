@@ -1,4 +1,9 @@
-# Extras and the tools they need
+---
+title: Extras and tools
+description: urdido's optional installs, what each is for and what else it needs, and the programs some commands look for.
+sidebar:
+  order: 3
+---
 
 The base install needs only `opentimelineio`. Everything heavier is an extra, and code
 that needs a missing one stops with the `pip install` that fixes it.
@@ -11,8 +16,12 @@ that needs a missing one stops with the `pip install` that fixes it.
 | `shorts` | `pip install urdido[shorts]` | The background of `urdido shorts` | |
 | `youtube` | `pip install urdido[youtube]` | `urdido upload --execute`: the cut, thumbnail, captions and playlist sent to YouTube | An OAuth client (`client_secret.json`) in a folder outside the repository, named by `[upload] credentials` |
 
-Every build also needs **ffmpeg** and **ffprobe** on the PATH. Some steps need a
-program rather than a package, and say so by name when it is missing:
+From a clone, the same extras install with `pip install -e .[<extra>]`.
+
+## Programs
+
+Every build needs **ffmpeg** and **ffprobe** on the PATH. Some steps need a program
+rather than a package, and say so by name when it is missing:
 
 - **Node.js** for the JavaScript recording helpers (`urdido-record`), which record and
   replay sessions; the build itself does not need it.

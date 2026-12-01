@@ -1,0 +1,59 @@
+---
+/**
+ * The site's top-level links in the docs header, before Starlight's own icons, so a reader can
+ * go back to the product page from any page here. Anchored on the site's base (this area's base
+ * without its `docs/`), as the site's own nav is.
+ */
+import Default from "@astrojs/starlight/components/SocialIcons.astro";
+
+const site = import.meta.env.BASE_URL.replace(/docs\/?$/, "");
+const links = [
+  { label: "Home", href: site },
+  { label: "Why", href: `${site}#problem` },
+  { label: "How it works", href: `${site}#how` },
+  { label: "Get started", href: `${site}#start`, highlight: true },
+];
+---
+
+<nav class="urdido-nav" aria-label="urdido">
+  {
+    links.map((link) => (
+      <a href={link.href} class:list={["urdido-nav-link", { "urdido-nav-pill": link.highlight }]}>
+        {link.label}
+      </a>
+    ))
+  }
+</nav>
+<Default />
+
+<style>
+  .urdido-nav {
+    display: none;
+    align-items: center;
+    gap: 1.1rem;
+    margin-inline-end: 0.5rem;
+  }
+  .urdido-nav-link {
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--sl-color-gray-3);
+    text-decoration: none;
+  }
+  .urdido-nav-link:hover {
+    color: var(--sl-color-white);
+  }
+  .urdido-nav-pill {
+    color: var(--sl-color-accent);
+    background: color-mix(in oklab, var(--sl-color-accent) 12%, transparent);
+    border: 1px solid color-mix(in oklab, var(--sl-color-accent) 35%, transparent);
+    border-radius: 999px;
+    padding: 0.2rem 0.75rem;
+    font-weight: 700;
+  }
+  @media (min-width: 64rem) {
+    .urdido-nav {
+      display: flex;
+    }
+  }
+</style>

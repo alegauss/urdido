@@ -1,0 +1,27 @@
+---
+/**
+ * Starlight's own head, plus a BreadcrumbList, so a search result reads
+ * alegauss.com > urdido > Docs > page rather than whatever is derived from the URL.
+ */
+import Default from "@astrojs/starlight/components/Head.astro";
+
+const ORIGIN = "https://alegauss.com";
+const docsHome = `${ORIGIN}${import.meta.env.BASE_URL.replace(/\/?$/, "/")}`;
+const siteHome = docsHome.replace(/docs\/$/, "");
+const url = new URL(Astro.url.pathname, ORIGIN).href;
+const items = [
+  { name: "alegauss.com", item: `${ORIGIN}/` },
+  { name: "urdido", item: siteHome },
+  { name: "Docs", item: docsHome },
+];
+if (url !== docsHome) items.push({ name: Astro.locals.starlightRoute.entry.data.title, item: url });
+
+const breadcrumbs = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, ...it })),
+}).replace(/</g, "\\u003c");
+---
+
+<Default />
+<script is:inline type="application/ld+json" set:html={breadcrumbs} />

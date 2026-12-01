@@ -21,6 +21,8 @@
 
 ## Block E — The site (urdido's front door for a product manager)
 
+- 📋 **UR107** (deps: UR106 ✅) **A feature can ship without its docs page, and nothing says how a urdido page is written** — An urdido-docs-write skill, a docs-style lint and a CLAUDE.md rule held by a test make every user-facing change update its page in the same commit. → §UR107
+
 ## Done when — UR19
 
 - **0.1.0 installs from PyPI and urdido build --help answers** In a fresh virtualenv,

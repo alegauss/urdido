@@ -1,0 +1,100 @@
+/*
+ * UR106: the docs area in the site's look: the design system's warm tone (terracotta brand over
+ * warm neutrals) on Starlight's tokens, Inter as the site names it, and the panel radius.
+ * Starlight's scale runs from --sl-color-white (strongest text) to --sl-color-black (the page),
+ * so the light theme inverts it. The same shape Shio's docs use.
+ */
+:root {
+  --sl-font: "Inter Variable", "Inter", system-ui, sans-serif;
+  --sl-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --urdido-radius: 0.75rem;
+
+  /* Dark. */
+  --sl-color-white: oklch(0.96 0.006 60);
+  --sl-color-gray-1: oklch(0.9 0.009 55);
+  --sl-color-gray-2: oklch(0.8 0.012 50);
+  --sl-color-gray-3: oklch(0.7 0.015 45);
+  --sl-color-gray-4: oklch(0.48 0.018 40);
+  --sl-color-gray-5: oklch(0.29 0.02 38);
+  --sl-color-gray-6: oklch(0.19 0.016 38);
+  --sl-color-black: oklch(0.15 0.012 40);
+  --sl-color-accent-low: oklch(0.3 0.06 40);
+  --sl-color-accent: #d97757;
+  --sl-color-accent-high: oklch(0.88 0.06 45);
+  --sl-color-bg-nav: color-mix(in oklab, var(--sl-color-black) 85%, transparent);
+}
+
+:root[data-theme="light"] {
+  /* Light. */
+  --sl-color-white: oklch(0.17 0.015 40);
+  --sl-color-gray-1: oklch(0.27 0.02 40);
+  --sl-color-gray-2: oklch(0.38 0.02 40);
+  --sl-color-gray-3: oklch(0.52 0.02 40);
+  --sl-color-gray-4: oklch(0.7 0.015 45);
+  --sl-color-gray-5: oklch(0.92 0.01 50);
+  --sl-color-gray-6: oklch(0.97 0.008 55);
+  --sl-color-gray-7: oklch(0.985 0.004 55);
+  --sl-color-black: oklch(0.99 0.004 60);
+  --sl-color-accent-low: oklch(0.95 0.025 45);
+  --sl-color-accent: #a64b2e;
+  --sl-color-accent-high: oklch(0.36 0.09 40);
+  --sl-color-bg-nav: color-mix(in oklab, var(--sl-color-black) 85%, transparent);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+header.header {
+  background-color: var(--sl-color-black);
+}
+
+.site-title {
+  color: var(--sl-color-white);
+  font-size: 1.05rem;
+  font-weight: 800;
+  gap: 0.5rem;
+}
+.site-title img {
+  height: 1.9rem;
+  width: auto;
+}
+
+.sidebar-content a[aria-current="page"],
+.sidebar-content a[aria-current="page"]:hover {
+  background: color-mix(in oklab, var(--sl-color-accent) 14%, transparent);
+  color: var(--sl-color-accent-high);
+  font-weight: 700;
+}
+
+.hero h1,
+.content-panel h1#_top {
+  color: var(--sl-color-white);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.sl-link-button.primary {
+  background: var(--sl-color-accent);
+  border: none;
+  color: #fff;
+}
+
+.card,
+.sl-link-card,
+.starlight-aside,
+.expressive-code .frame,
+.sl-markdown-content table,
+site-search dialog {
+  border-radius: var(--urdido-radius);
+}
+
+.sl-link-card:hover {
+  border-color: var(--sl-color-accent);
+  box-shadow: 0 4px 20px color-mix(in oklab, var(--sl-color-accent) 18%, transparent);
+}
+
+.sl-markdown-content table {
+  display: block;
+  overflow-x: auto;
+}

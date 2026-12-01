@@ -4,8 +4,9 @@
 export const THEME_KEY = "urdido-theme";
 export const BASE = "/urdido/";
 export const repoUrl = "https://github.com/alegauss/urdido";
-export const docsUrl = (page: string) => `${repoUrl}/blob/main/docs/${page}`;
-export const quickstartUrl = docsUrl("quickstart.md");
+// UR106: the documentation is the Starlight area at /urdido/docs/ (site/docs), one page per slug.
+export const docsUrl = (slug = "") => `${BASE}docs/${slug ? `${slug}/` : ""}`;
+export const quickstartUrl = docsUrl("getting-started/first-video");
 export const skillUrl = `${repoUrl}/blob/main/skills/urdido/SKILL.md`;
 // UR104: every "Get started" lands on the page's last section, the two ways in.
 export const startUrl = `${BASE}#start`;
@@ -25,7 +26,7 @@ export const words = {
       { href: `${BASE}#problem`, label: "Why" },
       { href: `${BASE}#how`, label: "How it works" },
       { href: `${BASE}#trust`, label: "Trust" },
-      { href: quickstartUrl, label: "Docs" },
+      { href: docsUrl(), label: "Docs" },
       { href: repoUrl, label: "Source" },
     ],
     cta: "Get started",
@@ -121,7 +122,7 @@ export const words = {
       },
     ],
   },
-  // UR103: why the video can be trusted. Each item is a check docs/checks.md describes,
+  // UR103: why the video can be trusted. Each item is a check the docs' concepts/checks page describes,
   // phrased as the mistake it keeps from going out; no claim the code does not keep.
   trust: {
     eyebrow: "Why you can trust it",
@@ -242,7 +243,7 @@ export const words = {
   footer: {
     links: [
       { href: quickstartUrl, label: "Quickstart" },
-      { href: docsUrl("specs/declaration.md"), label: "Declaration reference" },
+      { href: docsUrl("reference/declaration"), label: "Declaration reference" },
       { href: `${BASE}privacy/`, label: "Privacy" },
       { href: repoUrl, label: "GitHub" },
       { href: "https://alegauss.com/", label: "alegauss.com" },
