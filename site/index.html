@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-tone="warm">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/urdido/favicon.svg" />
+    <link rel="apple-touch-icon" href="/urdido/apple-touch-icon.png" />
+
+    <!--
+      The theme follows the OS, and a stored choice wins over it. The design system's
+      pre-paint script replaces the anchor below, inlined by vite.config.ts.
+    -->
+    <!--theme-script-->
+
+    <title>urdido: your product video, rebuilt with every release</title>
+    <meta
+      name="description"
+      content="urdido builds a narrated product video from one text file: the cuts, the voice-over, the captions, the cards and the Shorts. Change a line and rebuild, and the video matches the product again."
+    />
+
+    <!--
+      scripts/prerender.mjs patches the title, description, canonical and og:url by
+      replace-or-throw and inlines the rendered body into the root element. No closing head or
+      script token may appear in a comment here.
+    -->
+  </head>
+  <body class="vg-site">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,117 @@
+@import "tailwindcss";
+/* The ground, the type and the colours are the design system's: tokens.css (its warm tone, set
+   by data-tone on <html>) keyed by data-theme for the mode, and site.css for the nav, footer and
+   buttons. The layout below is urdido's own. No webfont is fetched: --font-sans names Inter with
+   system fallbacks. */
+@import "@viglet/viglet-design-system/tokens.css";
+@import "@viglet/viglet-design-system/site.css";
+
+:root {
+  --wrap: 1180px;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  scroll-behavior: smooth;
+}
+img,
+video {
+  max-width: 100%;
+}
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+section {
+  padding: 96px 0;
+  position: relative;
+  scroll-margin-top: 64px;
+}
+@media (max-width: 700px) {
+  section {
+    padding: 64px 0;
+  }
+  .wrap {
+    padding: 0 16px;
+  }
+}
+
+.eyebrow {
+  color: var(--vg-brand);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.sec-head {
+  max-width: 720px;
+  margin: 0 auto 48px;
+  text-align: center;
+}
+.sec-head h2 {
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.sec-lead {
+  color: var(--vg-muted-foreground);
+  line-height: 1.6;
+  margin-top: 14px;
+}
+
+/* site.css's `.vg-site a { color: inherit }` outweighs its own `.vg-site-btn-primary { color: #fff }`,
+   so a primary button outside the nav took the page's text colour. The same white, at the
+   weight that wins (as modelado's site does). */
+.vg-site a.vg-site-btn-primary {
+  color: #fff;
+}
+
+/* On a phone the nav keeps the theme toggle: the first call is the intro's own first button. */
+@media (max-width: 560px) {
+  .vg-site-nav .vg-site-btn-primary {
+    display: none;
+  }
+}
+
+.intro {
+  padding: 88px 0 72px;
+}
+.intro h1 {
+  font-size: clamp(2.4rem, 5.6vw, 4.1rem);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  max-width: 900px;
+  margin-bottom: 22px;
+  text-wrap: balance;
+}
+.intro-lead {
+  color: var(--vg-muted-foreground);
+  font-size: clamp(1.05rem, 1.8vw, 1.22rem);
+  line-height: 1.6;
+  max-width: 720px;
+  margin-bottom: 32px;
+}
+.intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

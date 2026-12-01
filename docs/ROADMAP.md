@@ -21,13 +21,12 @@
 
 ## Block E — The site (urdido's front door for a product manager)
 
-- 📋 **UR99** (deps: —) **urdido has no site: nothing tells a visitor what it is or why to try it** — A site/ workspace after modelado's (Vite, React, the viglet design system, prerendered, on Pages at alegauss.com/urdido/) is the front door a README cannot be. → §UR99
-- 📋 **UR100** (deps: UR99) **The site cannot show a video urdido built, so its one claim stays a claim** — A hero that plays a short cut urdido made, beside the video.toml it came from, proves in seconds that a text file becomes a finished video. → §UR100
-- 📋 **UR101** (deps: UR99) **Nothing names, in a product team's words, the cost urdido removes: videos that go stale every release** — A problem-then-answer section (re-edit by hand vs. change a line and rebuild) is what makes a product manager read on instead of filing urdido as a developer toy. → §UR101
-- 📋 **UR102** (deps: UR99) **A visitor cannot see how a video gets made, nor which kinds of video urdido makes** — A numbered journey (declare, check, narrate, build, publish) and the four source kinds told as use cases let a non-developer picture their own video. → §UR102
-- 📋 **UR103** (deps: UR99) **The page never says why an urdido video can be trusted: what its checks refuse before anyone watches** — A section on the checks and the nothing-staged rule answers a manager's real fear, a wrong or fake-looking video going out under the product's name. → §UR103
-- 📋 **UR104** (deps: UR99) **A convinced visitor has no next step: no install, no first video, no way to hand urdido to the team** — A closing call to action (pip install, the quickstart, the Claude skill, the source) turns interest into a first build the same afternoon. → §UR104
-- 📋 **UR105** (deps: UR99) **A shared link to the site has no social card, no llms.txt and no consent or privacy page** — The og card, llms.txt, JSON-LD and the opt-in analytics with its privacy page, all as modelado has them, make the link travel well and keep the family's consent. → §UR105
+- 📋 **UR100** (deps: UR99 ✅) **The site cannot show a video urdido built, so its one claim stays a claim** — A hero that plays a short cut urdido made, beside the video.toml it came from, proves in seconds that a text file becomes a finished video. → §UR100
+- 📋 **UR101** (deps: UR99 ✅) **Nothing names, in a product team's words, the cost urdido removes: videos that go stale every release** — A problem-then-answer section (re-edit by hand vs. change a line and rebuild) is what makes a product manager read on instead of filing urdido as a developer toy. → §UR101
+- 📋 **UR102** (deps: UR99 ✅) **A visitor cannot see how a video gets made, nor which kinds of video urdido makes** — A numbered journey (declare, check, narrate, build, publish) and the four source kinds told as use cases let a non-developer picture their own video. → §UR102
+- 📋 **UR103** (deps: UR99 ✅) **The page never says why an urdido video can be trusted: what its checks refuse before anyone watches** — A section on the checks and the nothing-staged rule answers a manager's real fear, a wrong or fake-looking video going out under the product's name. → §UR103
+- 📋 **UR104** (deps: UR99 ✅) **A convinced visitor has no next step: no install, no first video, no way to hand urdido to the team** — A closing call to action (pip install, the quickstart, the Claude skill, the source) turns interest into a first build the same afternoon. → §UR104
+- 📋 **UR105** (deps: UR99 ✅) **A shared link to the site has no social card, no llms.txt and no consent or privacy page** — The og card, llms.txt, JSON-LD and the opt-in analytics with its privacy page, all as modelado has them, make the link travel well and keep the family's consent. → §UR105
 
 ## Done when — UR19
 

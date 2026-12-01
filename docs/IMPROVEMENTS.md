@@ -399,31 +399,6 @@ roteiro.
 
 ## Block E — The site (urdido's front door for a product manager)
 
-### §UR99 A site that sells urdido to a product manager
-
-urdido's only public face is a README written for whoever installs it. The person who
-decides whether a team adopts it is usually a product manager: someone who owns a
-product, ships a release every few weeks, and watches the demo video, the release tour
-and the onboarding clip go stale the day after each release, because re-cutting them by
-hand costs a video editor's afternoon.
-
-The site speaks to that person first, as a pre-sales conversation would. It opens on the
-pain (videos that age with the product), shows the answer working (a video urdido built,
-next to the text file it was built from), explains the four steps in words that need no
-Python, turns the source kinds into use cases a product team recognises, and only then
-hands over to the install and the quickstart for whoever will drive it.
-
-It follows modelado's site so the family reads as one: a self-contained `site/`
-workspace with Vite, React and TypeScript, the chrome and tokens from
-`@viglet/viglet-design-system`, every word in one `content.ts`, prerendered to static
-HTML with a social card, sitemap and `llms.txt`, and published to GitHub Pages under
-`/urdido/` by a `site.yml` workflow that builds as the gate on a pull request and
-deploys on main.
-
-The site is English only, like modelado's. The proof on it is real: the video shown is
-one urdido built, hosted outside git, since media is never versioned, and no section
-shows an invented screen.
-
 ### §UR100 The hero shows a real video and its declaration
 
 A product manager believes what they can watch. The hero puts two things side by side:

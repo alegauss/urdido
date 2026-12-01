@@ -1,0 +1,10 @@
+import { renderToString } from "react-dom/server";
+import { App } from "./App";
+
+// The build-side render: scripts/prerender.mjs calls it for each route and writes the result
+// into its index.html, with the head patched from the route table.
+export { ROUTES, canonicalUrl, outputDir, OG_IMAGE } from "./routes";
+
+export function render(path: string): string {
+  return renderToString(<App path={path} />);
+}

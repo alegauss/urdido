@@ -102,3 +102,4 @@
 
 ## Block E — The site (urdido's front door for a product manager)
 
+- ✅ **UR99** **urdido has no site: nothing tells a visitor what it is or why to try it** — site/ builds and prerenders urdido's front page (nav, promise, two calls, social card, sitemap) and site.yml deploys it to Pages at /urdido/ (design recorded in `site/README.md`).
