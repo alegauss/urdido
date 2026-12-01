@@ -39,6 +39,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | Takes heard back, pronounce, lexicon, retakes, word times | ✅ | [Narrate a video](./guides/narration.md#3-hear-them-back) |
 | Prosody and approved voices | ✅ | [Narrate a video](./guides/narration.md#4-hold-how-it-sounds) |
 | Two voices, delivery, directions | ✅ | [Narrate a video](./guides/narration.md#two-voices) |
+| A line bought sentence by sentence (`by_sentence`, `breath`, `--retake <line>.s<k>`) | ✅ | [Narrate a video](./guides/narration.md#sentence-by-sentence) |
 | Spoken claims and their evidence (`urdido claims`) | 🧩 | [What urdido checks](./concepts/checks.md#before-anything-is-built) |
 
 ## Footage and scenes

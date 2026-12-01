@@ -39,7 +39,7 @@ unit="USD"
             audio = root / payload["out"].format(locale=language, key=name)
             record = {"key": name, "locale": language, "out": str(audio.relative_to(root))}
             again = name in retake and audio.is_file()
-            if not again and takes.current(str(audio), language, takes.lines[name][language]):
+            if not again and takes.current(str(audio), language, takes.text_of(name, language)):
                 current.append(record)
             else:
                 planned.append({**record, "price": .01})

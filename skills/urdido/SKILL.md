@@ -32,7 +32,10 @@ refuses.
    its first caption after another voice (`Tuki: ...`) in the SRT and VTT. A line's own
    `delivery` (`{ "chapter-2": { "style": 0.9 } }`) and `directions` (a bracketed
    direction the voice reads before the text) make it its own purchase; changing
-   either is a retake.
+   either is a retake. A line the script names in `by_sentence` is bought one take per
+   sentence (`chapter-2.s1.mp3`, ...), each heard back, and joined into the line's take
+   with `breath` seconds between (0.35 by default); `--retake chapter-2.s3` buys one
+   sentence again and joins the line anew.
    After purchase, a word the `pronounce` map names that the take did not say
    refuses it: re-buy with `--retake <take> --retake-reason "<what was wrong>"`. The
    script's `lexicon` (`{ "Dolmen": { "heard": ["Dólmen"], "refused": ["Domem"] } }`)

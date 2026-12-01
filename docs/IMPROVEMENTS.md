@@ -209,36 +209,6 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
-### §UR83 Per-sentence takes with a delivery direction
-
-Found on Jogarei's Radar de Ofertas pilot (JO312/JO333, 2026-11-28 and 29). The owner
-heard the first cuts and said the host "parece que está lendo um texto sem empolgação",
-and that the line about the next game was out of sync with the picture.
-
-What urdido lacks:
-
-- A take is one script block (`intro`, `chapter-N`, `chapter-N-result`, `outro`,
-  `narration.py`), so four or five sentences are read and bought together, and a
-  sentence cannot be retaken or paced alone.
-- Delivery is global: `stability`, `similarity` and `style` are one setting for the
-  whole script (`prepare.py`), and polyweave's `voice.lines` takes one per lines file.
-  VoiceStudio's `--instruct` (VoxCPM2) takes a direction per line, which is what made
-  the JO333 reads sound alive.
-
-Cutting on a sentence inside a take already works: illustrated beats take `from_word`
-and `[anchors]` pin a mark to a take's word. The out-of-sync cut was a hand edit, not a
-missing anchor.
-
-The JO333 workaround lives in `.cache/tv/video/piloto-ofertas/vertical/` of the Jogarei
-repo: `falas.json` holds one sentence per line with its direction, and `gerar-voz.py`
-reads each sentence alone.
-
-urdido should let a script line carry a `direction`, passed to a service that takes one
-(and per-line delivery settings for one that takes those instead), let a block be split
-into sentence takes placed with a declared breath between them, and record both in the
-take's provenance so a changed direction is a retake. Lines are grouped for
-`voice.lines` the way UR80 groups them by speaker, hence that dep.
-
 ### §UR90 Best of N takes per sentence, scored, with a ledger
 
 Found on Jogarei's Radar de Ofertas (JO333, 2026-11-29). Today a take is kept as soon as

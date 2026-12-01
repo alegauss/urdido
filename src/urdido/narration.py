@@ -103,6 +103,36 @@ class Takes:
                     f"read_by gives {line} to {who}, whom speakers does not declare "
                     f"({', '.join(speakers) or 'none'})"
                 )
+        for line in script.get("by_sentence") or []:
+            if line not in self.lines:
+                raise ValueError(f"by_sentence names {line}, which the script has no line for")
+
+    def text_of(self, name: str, language: str) -> str | None:
+        """A take's text: its line's, or for a sentence take (`chapter-2.s3`, UR83) that
+        sentence of its line; None where the line or the sentence is not there."""
+        from urdido.sentences import line_of, part_index, units
+
+        line = line_of(name)
+        text = (self.lines.get(line) or {}).get(language)
+        if text is None or name == line:
+            return text
+        found = dict(units(self.script, line, text))
+        return found.get(name) if part_index(name) else None
+
+    def parts(self, file: str, language: str, text: str) -> list[tuple[str, str, str]]:
+        """A by_sentence line's sentence takes beside its take `file`: key, file, text."""
+        from urdido.sentences import units
+
+        line = os.path.splitext(os.path.basename(file))[0]
+        folder = os.path.dirname(file)
+        return [(key, os.path.join(folder, f"{key}.mp3"), said)
+                for key, said in units(self.script, line, text)]
+
+    def breath(self) -> float:
+        """The silence between a by_sentence line's sentences (UR83)."""
+        from urdido.sentences import BREATH
+
+        return float(self.script.get("breath", BREATH))
 
     def speaker_of(self, name: str) -> str | None:
         """Who reads a line: the speaker `read_by` names, or None for the script's voice."""
@@ -152,6 +182,18 @@ class Takes:
         if os.path.basename(folder).startswith("tempo-"):
             # A stretched copy is current when the take it was made from is (VM72).
             file = os.path.join(os.path.dirname(folder), os.path.basename(file))
+        from urdido import sentences
+
+        line = os.path.splitext(os.path.basename(file))[0]
+        if text is not None and sentences.by_sentence(self.script, line):
+            # UR83: a line bought by sentence is current while each sentence take is and
+            # its take is the join of them, at the script's breath.
+            from pathlib import Path
+
+            parts = self.parts(file, language, text)
+            return all(self.current(part, language, said) for _, part, said in parts) \
+                and sentences.joined(file, [Path(part) for _, part, _ in parts],
+                                     self.breath())
         record = f"{file}.prov.json"
         if text is None or not (os.path.exists(file) and os.path.exists(record)):
             return False

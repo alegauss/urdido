@@ -86,3 +86,27 @@ after another voice (`Tuki: ...`).
 A line's own `delivery` (`{ "chapter-2": { "style": 0.9 } }`) and `directions` (a
 bracketed direction the voice reads before the text) make it its own purchase; changing
 either is a retake.
+
+## Sentence by sentence
+
+A line read as one take runs its sentences together. Name the line in the script's
+`by_sentence` and each sentence is bought as its own take, with the line's voice,
+delivery and direction:
+
+```json
+{ "by_sentence": ["chapter-2"], "breath": 0.35 }
+```
+
+Authorize the line as usual (`--authorize-take chapter-2`). `prepare` buys
+`chapter-2.s1.mp3`, `chapter-2.s2.mp3` and so on, hears each one back, and joins them into
+`chapter-2.mp3` with `breath` seconds of silence between sentences (0.35 by default).
+Every cut reads the joined take as it reads any other.
+
+Retake one sentence alone by its number, and the line is joined again:
+
+```sh
+urdido prepare video.toml --language en --retake chapter-2.s3 --retake-reason "rushed" --authorize-take chapter-2 --execute --max-cost 1
+```
+
+`--retake chapter-2` buys every sentence of the line again. Changing `breath` joins the
+line again without buying anything.
