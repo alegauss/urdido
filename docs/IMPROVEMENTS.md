@@ -416,20 +416,6 @@ the owner's disk: marketing's `turing/wordpress/video/story-30s.pt-BR.mp4`, a 30
 teaser built by urdido (8.6 MB); it needs the owner to agree and publish it (or an
 English cut) where the page can fetch it.
 
-### §UR101 The page names the pain before the tool
-
-Pre-sales starts from the buyer's problem. Before any feature, the page states what a
-product team lives with: a demo video recorded for one release shows last release's
-screens by the next; a voice-over in a second language doubles the editing; a renamed
-button breaks a tutorial nobody has time to recut; and the person who knew the editing
-project has moved on.
-
-Then the answer, item by item, in the same three-card grid modelado uses: the video is a
-declaration in the repository, reviewed like code; a change is a line edited and a build
-run, not an editor's afternoon; every language is the same declaration with its own
-takes; and the checks refuse a stale or contradictory cut before anyone watches it. Each
-card says what changes for the team, never which module does it.
-
 ### §UR102 How it works, and what you can make
 
 Two sections, written for someone who will not open a terminal. The journey, in

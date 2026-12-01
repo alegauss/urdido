@@ -110,6 +110,66 @@ section {
   gap: 12px;
 }
 
+/* A muted band, alternating with the page's ground. */
+.band {
+  background: var(--vg-muted);
+}
+
+/* UR101: today's cost beside what changes, one row each. */
+.pain {
+  max-width: 980px;
+  margin: 0 auto;
+  border: 1px solid var(--vg-border);
+  border-radius: 16px;
+  background: var(--vg-card);
+  overflow: hidden;
+}
+.pain-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+}
+.pain-row + .pain-row {
+  border-top: 1px solid var(--vg-border);
+}
+.pain-row > * {
+  padding: 20px 24px;
+  line-height: 1.6;
+}
+.pain-head {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vg-muted-foreground);
+}
+.pain-head > :last-child {
+  color: var(--vg-brand);
+}
+.pain-before {
+  font-weight: 700;
+  color: var(--vg-muted-foreground);
+}
+.pain-after {
+  border-left: 1px solid var(--vg-border);
+}
+@media (max-width: 700px) {
+  .pain-row {
+    grid-template-columns: 1fr;
+  }
+  .pain-head {
+    display: none;
+  }
+  .pain-row > * {
+    padding: 16px 18px;
+  }
+  .pain-before {
+    padding-bottom: 0;
+  }
+  .pain-after {
+    border-left: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

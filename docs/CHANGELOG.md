@@ -103,3 +103,4 @@
 ## Block E — The site (urdido's front door for a product manager)
 
 - ✅ **UR99** **urdido has no site: nothing tells a visitor what it is or why to try it** — site/ builds and prerenders urdido's front page (nav, promise, two calls, social card, sitemap) and site.yml deploys it to Pages at /urdido/ (design recorded in `site/README.md`).
+- ✅ **UR101** **Nothing names, in a product team's words, the cost urdido removes: videos that go stale every release** — The page's "Why" section names four costs a product team pays today, each beside what changes with urdido, before any feature.
