@@ -13,6 +13,13 @@
 - 📋 **UR90** (deps: UR75, UR83 🛠, UR88 ✅, UR89 ✅) (from: jogarei) **Each sentence keeps its first passing take, and a better one is found only by changing the seed by hand** — Jogarei's Radar re-read a price sentence twice before a take said it right; scored takes and a ledger would choose and remember. → §UR90
 - 📋 **UR91** (deps: UR87 ✅, UR88 ✅, UR90) (from: jogarei) **The voice of a cut can be reviewed only by opening each take's transcript, the logs and frames pulled one by one** — Jogarei's Radar review rebuilt the same state from scattered files every round, and the owner had no single page to judge the voice. → §UR91
 - 🛠 **UR93** (deps: UR84 ✅, polyweave: PW734) (from: jogarei) **Nothing finds where a named thing appears in a footage file, so a pin's second is read off a contact sheet by eye** — Left: a key frame and a description per shot from a vision model, and a pin that names what it wants instead of a second. → §UR93
+- 📋 **UR94** (deps: —) (from: jogarei) **urdido upload sends only a cut it built, once, and cannot schedule, read back, retitle or retire a video** — Jogarei TV keeps a 579-line uploader of its own because a running channel needs these after the first upload. → §UR94
+- 📋 **UR95** (deps: —) (from: jogarei) **A take whose last word is cut short or whose closing statement does not fall passes hearing and prosody** — Jogarei TV put fourteen sentences on air ending cut while Whisper heard them all as whole. → §UR95
+- 📋 **UR96** (deps: —) (from: jogarei) **The footage index cannot say where a trailer's end card begins, so a cut or a loop plays the card** — Jogarei TV measures and confirms every trailer's end card by eye because no index names it. → §UR96
+- 📋 **UR97** (deps: —) (from: jogarei) **urdido's finished-cut checks run only on cuts it built, so a video rendered elsewhere is reviewed by watching it whole** — Jogarei TV's owner found a repeated end card and two cut sentences only by watching; urdido had checks for both. → §UR97
+- 📋 **UR98** (deps: —) (from: jogarei) **A video whose picture is a web page stepped by a clock cannot be a urdido source** — Jogarei TV's 711-line renderer copies urdido's mix, mastering and captions by hand because its picture is a page. → §UR98
+
+## Block E — The site (urdido's front door for a product manager)
 
 ## Done when — UR19
 

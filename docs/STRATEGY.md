@@ -8,3 +8,5 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
+## Block E — The site (urdido's front door for a product manager)
+

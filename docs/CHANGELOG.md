@@ -99,3 +99,6 @@
 - ✅ **UR89** (from: jogarei) **A take that reads flat, rushed or with a falling question passes every check, and only a person listening finds it** — A take's sentences are held for review when flat, rushed or a falling question, against the bounds its voice's approved takes set (design recorded in `docs/checks.md`).
 - ✅ **UR92** (from: jogarei) **A sentence that points at the picture, like olha or look, passes check with no footage pinned to its word** — An explainer sentence that points at the picture is refused until a shot pins a footage moment to one of its words (design recorded in `docs/checks.md`).
 - ✅ **UR93 (shot index)** (from: jogarei) **Nothing finds where a named thing appears in a footage file, so a pin's second is read off a contact sheet by eye** — urdido footage keeps a clip's shot cuts, black and still stretches beside it by hash, and an auto shot reads them from there.
+
+## Block E — The site (urdido's front door for a product manager)
+
