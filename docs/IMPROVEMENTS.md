@@ -399,3 +399,112 @@ roteiro.
 
 ## Block E — The site (urdido's front door for a product manager)
 
+### §UR99 A site that sells urdido to a product manager
+
+urdido's only public face is a README written for whoever installs it. The person who
+decides whether a team adopts it is usually a product manager: someone who owns a
+product, ships a release every few weeks, and watches the demo video, the release tour
+and the onboarding clip go stale the day after each release, because re-cutting them by
+hand costs a video editor's afternoon.
+
+The site speaks to that person first, as a pre-sales conversation would. It opens on the
+pain (videos that age with the product), shows the answer working (a video urdido built,
+next to the text file it was built from), explains the four steps in words that need no
+Python, turns the source kinds into use cases a product team recognises, and only then
+hands over to the install and the quickstart for whoever will drive it.
+
+It follows modelado's site so the family reads as one: a self-contained `site/`
+workspace with Vite, React and TypeScript, the chrome and tokens from
+`@viglet/viglet-design-system`, every word in one `content.ts`, prerendered to static
+HTML with a social card, sitemap and `llms.txt`, and published to GitHub Pages under
+`/urdido/` by a `site.yml` workflow that builds as the gate on a pull request and
+deploys on main.
+
+The site is English only, like modelado's. The proof on it is real: the video shown is
+one urdido built, hosted outside git, since media is never versioned, and no section
+shows an invented screen.
+
+### §UR100 The hero shows a real video and its declaration
+
+A product manager believes what they can watch. The hero puts two things side by side:
+on the left the `video.toml` (and a few lines of `script.json`), on the right the video
+urdido built from them, playing muted with its captions on, with a "becomes" arrow
+between them as modelado's photo-to-model hero has.
+
+The video is built by urdido itself, from `examples/first-video` grown into something
+worth watching or from a published marketing cut whose owner agrees, and it is never
+committed: media stays out of git, so the build fetches it from a release asset or
+embeds the published upload, with a poster frame for the prerendered page. Under it,
+three measured facts the build reports (length, takes, languages) replace adjectives. If
+no real cut is ready, the task waits rather than show a mock-up.
+
+### §UR101 The page names the pain before the tool
+
+Pre-sales starts from the buyer's problem. Before any feature, the page states what a
+product team lives with: a demo video recorded for one release shows last release's
+screens by the next; a voice-over in a second language doubles the editing; a renamed
+button breaks a tutorial nobody has time to recut; and the person who knew the editing
+project has moved on.
+
+Then the answer, item by item, in the same three-card grid modelado uses: the video is a
+declaration in the repository, reviewed like code; a change is a line edited and a build
+run, not an editor's afternoon; every language is the same declaration with its own
+takes; and the checks refuse a stale or contradictory cut before anyone watches it. Each
+card says what changes for the team, never which module does it.
+
+### §UR102 How it works, and what you can make
+
+Two sections, written for someone who will not open a terminal. The journey, in
+modelado's numbered steps: write the declaration (what is said, what plays under it, in
+which languages); check it, which names every mistake before anything renders; narrate,
+buying the takes and hearing them back; build the video, its captions, Shorts and
+thumbnail; publish, with the description and chapters written from the declaration.
+
+Then the source kinds turned into the products a team asks for: explainer becomes
+"narration over footage, a feature explained"; scenes becomes "your product filmed
+screen by screen, the release tour"; illustrated becomes "an editorial piece with drawn
+cards"; chaptered becomes "one recording cut into a course, with a teaser and vertical
+clips". Each card links to the matching part of `docs/sources.md` for whoever will build
+it, and each kind that has a real cut shows its poster frame.
+
+### §UR103 Why the video can be trusted
+
+A product manager who publishes a video answers for it. The trust section shows what
+urdido catches so the owner does not have to: a sentence that points at something no
+shot shows, two labels that collide, a take that drifts from the script, a cut built
+from stale inputs, a misspelled key named with the nearest valid one. Each item is drawn
+from `docs/checks.md`, phrased as the mistake it prevents.
+
+Beside it, the rule that sets urdido apart: nothing on screen is staged. A scene is the
+product working on a clean instance, a terminal is a real session replayed, and a clip
+carries its licence, so what the video shows is what the product does. The section links
+to the checks reference for whoever wants the full list, and makes no claim the code
+does not keep.
+
+### §UR104 The page ends on a first video
+
+The page ends where modelado's ends on its download: a "Get started" section with two
+paths. For whoever will drive it: `pip install urdido`, then the quickstart that builds
+`examples/first-video` with nothing bought or recorded, shown as a short copyable block,
+and a link to the declaration reference. For the manager who will hand it over: the line
+that says urdido ships a Claude Code skill that writes and builds the declaration, so a
+teammate can ask for a video in plain words, and the link to the repository.
+
+The nav carries the same call ("Get started") so it is one click from anywhere. The
+version shown is read from PyPI at build time, falling back to the repository when the
+fetch fails, as modelado reads its latest release.
+
+### §UR105 The site travels, and asks before it counts
+
+A pre-sales page is mostly reached by a link pasted in a chat or found by a search, so
+it must read well where it lands. As modelado does: the prerender draws a 1200x630
+social card from the design system's `ogCardSvg` (eyebrow, the one-line promise, the
+mark), an apple-touch icon, a sitemap and robots.txt; a SoftwareApplication JSON-LD
+links the page to the alegauss.com person; and `public/llms.txt` summarises urdido for
+language models with its links.
+
+Visits are counted with Google Analytics only after the visitor allows it, through the
+same `alegauss-consent` key and banner the hub and modelado share, so an answer on one
+site holds for all. A `/privacy/` route says what the site and the package collect: the
+site nothing without consent, the package nothing, the narration provider what its own
+terms say.
