@@ -1,0 +1,74 @@
+# Documentation coverage
+
+Not a page: `content.config.ts` leaves it out of the collection. It maps every shipped
+feature cluster to the end-user page and anchor that documents it, so a feature with no row
+is a visible gap rather than a forgotten one. `urdido-roadmap-docs` says when a row changes;
+`site/scripts/docs-links.test.mjs` fails on a citation that reaches no page or anchor.
+
+Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task to write it) ·
+🔒 deliberately internal, no public page.
+
+## Declare, check and build
+
+| Cluster | Verdict | Where |
+|---|---|---|
+| The declaration, its tables and keys | ✅ | [The declaration](./reference/declaration.md) |
+| `urdido check`, unknown keys, languages, stale cuts | ✅ | [Declare and build](./guides/declare-and-build.md#2-check-it) |
+| The plan and the build, every cut | ✅ | [Declare and build](./guides/declare-and-build.md#5-build) |
+| Variants of a published video | ✅ | [Declare and build](./guides/declare-and-build.md#a-variant-of-a-published-video) |
+| Series from one template (`urdido expand`) | ✅ | [Declare and build](./guides/declare-and-build.md#a-series-of-one-structure) |
+| Storyboard edits by beat id (`urdido storyboard`) | 🧩 | [Commands](./reference/cli.md#build-and-check) |
+| A DaVinci Resolve project (`--project`, `urdido export`) | 🧩 | [Extras and tools](./reference/extras.md#programs) |
+
+## Source kinds
+
+| Cluster | Verdict | Where |
+|---|---|---|
+| explainer: shots, `"auto"` starts, moments, callouts, credits | ✅ | [Source kinds](./concepts/source-kinds.md#explainer) |
+| scenes | ✅ | [Source kinds](./concepts/source-kinds.md#scenes) |
+| illustrated | ✅ | [Source kinds](./concepts/source-kinds.md#illustrated) |
+| chaptered, one recording per language | ✅ | [Source kinds](./concepts/source-kinds.md#chaptered) |
+| A drawn presenter | ✅ | [Source kinds](./concepts/source-kinds.md#a-drawn-host-on-screen) |
+| A kind of your own (entry point) | ✅ | [Source kinds](./concepts/source-kinds.md#a-kind-of-your-own) |
+
+## Narration
+
+| Cluster | Verdict | Where |
+|---|---|---|
+| Plan and buy takes (`urdido prepare`) | ✅ | [Narrate a video](./guides/narration.md#1-plan-the-takes) |
+| Takes heard back, pronounce, lexicon, retakes, word times | ✅ | [Narrate a video](./guides/narration.md#3-hear-them-back) |
+| Prosody and approved voices | ✅ | [Narrate a video](./guides/narration.md#4-hold-how-it-sounds) |
+| Two voices, delivery, directions | ✅ | [Narrate a video](./guides/narration.md#two-voices) |
+| Spoken claims and their evidence (`urdido claims`) | 🧩 | [What urdido checks](./concepts/checks.md#before-anything-is-built) |
+
+## Footage and scenes
+
+| Cluster | Verdict | Where |
+|---|---|---|
+| Declared record steps (`urdido record`) | ✅ | [Record scenes](./guides/record-scenes.md#run-the-declared-steps) |
+| Product instances (`urdido instance`) | ✅ | [Record scenes](./guides/record-scenes.md#start-a-clean-product-instance) |
+| Terminal sessions | ✅ | [Record scenes](./guides/record-scenes.md#film-a-terminal-session) |
+| Quoted pages (`urdido page`) | ✅ | [Record scenes](./guides/record-scenes.md#film-a-quoted-page) |
+| Footage index (`urdido footage`) | ✅ | [Record scenes](./guides/record-scenes.md#index-a-footage-clip) |
+| Footage candidates and rights (`urdido library`) | 🧩 | [Commands](./reference/cli.md#footage-and-scenes) |
+
+## Publish and measure
+
+| Cluster | Verdict | Where |
+|---|---|---|
+| Thumbnail and title | ✅ | [Publish a video](./guides/publish.md#the-thumbnail-and-its-title) |
+| Shorts | ✅ | [Publish a video](./guides/publish.md#the-shorts) |
+| End screen | ✅ | [Publish a video](./guides/publish.md#the-end-screen) |
+| YouTube upload | ✅ | [Publish a video](./guides/publish.md#upload) |
+| Retention and funnel | ✅ | [Publish a video](./guides/publish.md#read-the-curve) |
+| Published transcript (`urdido publish`) | 🧩 | [Commands](./reference/cli.md#publish-and-measure) |
+
+## Checks, install and the library
+
+| Cluster | Verdict | Where |
+|---|---|---|
+| What is refused and measured | ✅ | [What urdido checks](./concepts/checks.md) |
+| Install, extras and programs | ✅ | [Install urdido](./getting-started/install.md), [Extras and tools](./reference/extras.md) |
+| The Python API | ✅ | [From Python](./reference/python.md) |
+| The Claude Code skill | ✅ | [Install urdido](./getting-started/install.md#use-it-from-a-coding-agent) |
+| The module reference, the gates, the release tooling, roadkeep | 🔒 | Internal: `docs/video-maker.md`, `CLAUDE.md` |

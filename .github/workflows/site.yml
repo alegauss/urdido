@@ -55,6 +55,11 @@ jobs:
           npm run build
           test -f dist/docs/index.html || { echo "no dist/docs/index.html: site/docs builds last"; exit 1; }
 
+      # The docs gates: the style lint and every link, anchor, sidebar row and COVERAGE citation.
+      - name: Docs gates
+        working-directory: site
+        run: npm test
+
       - name: Keep the built site for the deploy
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3

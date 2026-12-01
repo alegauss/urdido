@@ -42,6 +42,8 @@ fails the build.
 | `vite.config.ts` `__VERSION__` | The version PyPI serves, read at build time: `pip install urdido` once released, the install from the source until then |
 | `public/llms.txt` | urdido summarised for language models, with its links |
 | `docs/` | The end-user documentation at `/urdido/docs/`: its own Astro Starlight package, built last into `dist/docs` because each earlier step empties `dist/`. Pages are in `docs/src/content/docs/` by Diataxis (getting started, guides, concepts, reference); the sidebar in `docs/astro.config.mjs` lists each one. Hand-typed links are root-absolute (`/urdido/docs/<slug>/`), since Astro rewrites only the links it generates |
+| `scripts/docs-style.test.mjs`, `scripts/docs-links.test.mjs` | `npm test`, the docs gates (after Shio's): the mechanical style rules with a shrinking `BASELINE`, and every `/urdido/docs` link, anchor, sidebar row and `COVERAGE.md` citation. The skills `urdido-docs-write`, `urdido-roadmap-docs` and `urdido-docs-sync` (in `.claude/skills/`) say how a page is written, when it changes and how it is checked |
+| `docs/src/content/docs/COVERAGE.md` | Not a page: every shipped feature cluster mapped to its page and anchor (✅), a page that only names it (🧩), or internal (🔒) |
 | `docs/scripts/sync-reference.mjs` | Copies `docs/specs/declaration.md` (written by `urdido check --reference`, held current by `tests/test_declaration.py`) into the area as `reference/declaration`, gitignored: one source |
 | `public/icon.svg` | The mark: warp threads with a play triangle across them |
 | `public/favicon.svg` | The mark at tab size, without the threads |

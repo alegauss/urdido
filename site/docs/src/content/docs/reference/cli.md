@@ -1,6 +1,6 @@
 ---
 title: Commands
-description: Every urdido command, what it does, and the guide that uses it.
+description: Every urdido command, what it does, the arguments it needs first, and the guide that uses it.
 sidebar:
   order: 2
 ---

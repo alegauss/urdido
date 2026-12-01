@@ -53,11 +53,21 @@ the owner runs: it pushes a tag that `publish.yml` takes to PyPI.
   `urdido.extras.require`, which names the `pip install urdido[<extra>]` that fixes it.
   DaVinci Resolve and Docker are programs: find the binary and refuse by name.
 
+## The documentation
+
+The end-user docs are the Astro Starlight area `site/docs/` (pages in
+`site/docs/src/content/docs/`), served at `alegauss.com/urdido/docs/` and built with the
+site. **Every task that ships a user-facing change updates its docs page and its
+`COVERAGE.md` row in the same commit**, following the `urdido-roadmap-docs` skill. Write
+the page with the `urdido-docs-write` skill; check the docs against the code with
+`urdido-docs-sync`. The docs gates are `cd site && npm test` and `npm run build`. The
+declaration reference is generated: `urdido check --reference > docs/specs/declaration.md`.
+
 ## The consumer skill
 
 `skills/urdido/SKILL.md` (installed in `~/.claude/skills/`) teaches a project that
 drives urdido to declare and build a video: the order of work, the source kinds, and
-the rules above. Keep it in step with `docs/` when a command or a key changes.
+the rules above. Keep it in step with `site/docs/` when a command or a key changes.
 
 ## Friction from consumers
 
