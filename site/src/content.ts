@@ -6,6 +6,9 @@ export const BASE = "/urdido/";
 export const repoUrl = "https://github.com/alegauss/urdido";
 export const docsUrl = (page: string) => `${repoUrl}/blob/main/docs/${page}`;
 export const quickstartUrl = docsUrl("quickstart.md");
+export const skillUrl = `${repoUrl}/blob/main/skills/urdido/SKILL.md`;
+// UR104: every "Get started" lands on the page's last section, the two ways in.
+export const startUrl = `${BASE}#start`;
 
 /** A file under public/, with the base. */
 export const asset = (path: string) => `${BASE}${path}`;
@@ -155,6 +158,41 @@ export const words = {
       body: "A scene is the product working on a clean instance. A terminal is a real session, run and replayed, never typed by hand. A clip carries its licence and its credit. What the video shows is what the product does.",
     },
     more: "Everything urdido checks",
+  },
+  // UR104: the page ends on a first build, with one path for whoever drives urdido and one
+  // for the manager who hands it over.
+  start: {
+    eyebrow: "Get started",
+    title: "Your first video this afternoon",
+    lead: "The quickstart builds a short example video with nothing bought or recorded: the media is generated, so you see the whole build before writing a video of your own.",
+    build: {
+      title: "If you will build it",
+      body: "You need Python 3.12 or newer and ffmpeg on your PATH.",
+      released: (version: string) => [
+        `pip install urdido   # ${version}`,
+        "git clone https://github.com/alegauss/urdido",
+        "cd urdido",
+        "python examples/first-video/make_media.py",
+        "urdido build examples/first-video/video.toml --language en",
+      ],
+      fromSource: [
+        "git clone https://github.com/alegauss/urdido",
+        "cd urdido",
+        "pip install -e .",
+        "python examples/first-video/make_media.py",
+        "urdido build examples/first-video/video.toml --language en",
+      ],
+      copy: "Copy",
+      copied: "Copied",
+      guide: "Read the quickstart",
+      reference: "The declaration reference",
+    },
+    handOver: {
+      title: "If you will hand it to your team",
+      body: "urdido ships a Claude Code skill that writes the declaration, checks it and builds it. A teammate asks for the video in plain words; the skill follows the order of work and fixes what the checks refuse.",
+      skill: "See the skill",
+      source: "Browse the source",
+    },
   },
   footer: {
     links: [

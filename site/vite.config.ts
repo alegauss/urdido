@@ -25,8 +25,23 @@ function themeScript(): Plugin {
   };
 }
 
-export default defineConfig({
+// UR104: the version PyPI serves, read once at build time rather than typed, so the first release
+// is what the next build shows. Before it, or offline, the page installs from the source instead.
+async function publishedVersion(): Promise<string | null> {
+  try {
+    const answer = await fetch("https://pypi.org/pypi/urdido/json", { headers: { "User-Agent": "urdido-site" } });
+    if (!answer.ok) throw new Error(`PyPI answered ${answer.status}`);
+    const project = (await answer.json()) as { info: { version: string } };
+    return project.info.version;
+  } catch (error) {
+    console.warn(`site: no urdido release read from PyPI (${(error as Error).message}); the page installs from the source`);
+    return null;
+  }
+}
+
+export default defineConfig(async () => ({
   base: BASE,
   plugins: [react(), tailwindcss(), themeScript()],
+  define: { __VERSION__: JSON.stringify(await publishedVersion()) },
   build: { outDir: "dist", emptyOutDir: true },
-});
+}));

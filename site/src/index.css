@@ -299,6 +299,72 @@ section {
   }
 }
 
+/* UR104: the two ways to start. */
+.start-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .start-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.start-card {
+  padding: 28px;
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .start-card {
+    padding: 20px;
+  }
+}
+.start-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.commands {
+  position: relative;
+  margin-top: 16px;
+  border-radius: 12px;
+  background: #1a1411;
+  color: #f4eee9;
+}
+.commands pre {
+  overflow-x: auto;
+  padding: 18px 20px;
+  padding-right: 84px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+.commands-copy {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #4a3a33;
+  background: #2a201c;
+  color: #f4eee9;
+  cursor: pointer;
+}
+/* On a phone the lines scroll sideways, so the copy button gets a row of its own. */
+@media (max-width: 640px) {
+  .commands pre {
+    padding: 50px 16px 16px;
+  }
+}
+:root[data-theme="dark"] .commands {
+  border: 1px solid #3a2c26;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

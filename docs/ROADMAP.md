@@ -21,7 +21,6 @@
 
 ## Block E — The site (urdido's front door for a product manager)
 
-- 📋 **UR104** (deps: UR99 ✅) **A convinced visitor has no next step: no install, no first video, no way to hand urdido to the team** — A closing call to action (pip install, the quickstart, the Claude skill, the source) turns interest into a first build the same afternoon. → §UR104
 - 📋 **UR105** (deps: UR99 ✅) **A shared link to the site has no social card, no llms.txt and no consent or privacy page** — The og card, llms.txt, JSON-LD and the opt-in analytics with its privacy page, all as modelado has them, make the link travel well and keep the family's consent. → §UR105
 
 ## Done when — UR19

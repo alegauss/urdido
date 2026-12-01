@@ -417,19 +417,6 @@ teaser built by urdido (8.6 MB); it needs the owner to agree and publish it (or 
 English cut) where the page can fetch it. The "What you can make" cards (UR102) show no
 poster yet for the same reason; a published cut's poster goes on its kind's card too.
 
-### §UR104 The page ends on a first video
-
-The page ends where modelado's ends on its download: a "Get started" section with two
-paths. For whoever will drive it: `pip install urdido`, then the quickstart that builds
-`examples/first-video` with nothing bought or recorded, shown as a short copyable block,
-and a link to the declaration reference. For the manager who will hand it over: the line
-that says urdido ships a Claude Code skill that writes and builds the declaration, so a
-teammate can ask for a video in plain words, and the link to the repository.
-
-The nav carries the same call ("Get started") so it is one click from anywhere. The
-version shown is read from PyPI at build time, falling back to the repository when the
-fetch fails, as modelado reads its latest release.
-
 ### §UR105 The site travels, and asks before it counts
 
 A pre-sales page is mostly reached by a link pasted in a chat or found by a search, so
