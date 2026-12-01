@@ -118,8 +118,16 @@ SCHEMA = table(
             required=("kind",),
         ),
         "narration": table(
-            # UR87: `breath`, the least pause between two takes, in seconds.
-            {"script": ANY, "takes": ANY, "tempo": ANY, "breath": NUMBER},
+            # UR87: `breath`, the least pause between two takes, in seconds. UR75:
+            # `commercial`, true where the channel earns, so a take on a
+            # non-commercial voice is refused.
+            {
+                "script": ANY,
+                "takes": ANY,
+                "tempo": ANY,
+                "breath": NUMBER,
+                "commercial": {"type": "boolean"},
+            },
             required=("script", "takes"),
         ),
         "cards": table({"declaration": ANY, "words": ANY, "channel": ANY}),

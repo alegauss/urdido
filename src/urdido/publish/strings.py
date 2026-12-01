@@ -33,6 +33,9 @@ STRINGS = {
         "video_changes": "Trechos sem áudio original; reenquadrados.",
         "photo_changes": "Fotografia integral, sem cortes.",
         "generated": "Narração e trilha geradas com ElevenLabs.",
+        # UR75: the service `generated` credits, and the line for any other.
+        "generated_by": "elevenlabs",
+        "narrated_by": "Narração gerada com {by}.",
     },
     "en": {
         "chapters": "Chapters",
@@ -49,6 +52,8 @@ STRINGS = {
         "video_changes": "Excerpts without their original sound; reframed.",
         "photo_changes": "Whole photograph, uncropped.",
         "generated": "Narration and music generated with ElevenLabs.",
+        "generated_by": "elevenlabs",
+        "narrated_by": "Narration generated with {by}.",
     },
 }
 

@@ -98,6 +98,18 @@ The plan shows the seconds the takes should take instead of a price, and `--max-
 not needed. Each take is transcribed on the same machine (polyweave's local
 transcriber, which needs `faster-whisper`), so no transcription is bought either.
 
+Each take's record keeps the service, the engine and the engine's licence. The
+description's credit line names the service and engine that read the takes
+(`Narration generated with voicestudio (voxcpm2).`) unless the storyboard declares its
+own `generated` line. Some engines' weights forbid a channel that earns: OmniVoice's are
+CC-BY-NC. Declare the channel as commercial and a take read by such an engine stops the
+plan, naming the take and its licence:
+
+```toml
+[narration]
+commercial = true
+```
+
 ## Two voices
 
 The script declares `speakers` (`{ "tuki": { "voice": "..." } }`) and `read_by`

@@ -392,5 +392,8 @@ def description(document: dict, script: dict, plan: dict, language: str, out: Pa
     for i, (key, chapter) in enumerate(script["chapters"].items()):
         at = int(max(0, placed[1 + i * 2]["at"] - 0.4))
         lines.append(f"{at // 60}:{at % 60:02} {chapter['title'][language]}")
-    text, provenance = illustrated(document, lines, options, language)
+    from urdido.narration import recorded
+
+    voices = [recorded(take["file"]) for take in placed if take.get("file")]
+    text, provenance = illustrated(document, lines, options, language, voices)
     write(out, f"{name}.{language}", text, provenance)

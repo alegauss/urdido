@@ -117,8 +117,20 @@ def format_description(summary: str, chapters: list[str], credits: list[dict], *
     return text
 
 
+def credit(voices, words: dict) -> str:
+    """UR75: the default credit line, from what each take's record says made it: the
+    table's `generated` line where every take is of the service it names (or none
+    says), else the services and models that read them."""
+    made = list(dict.fromkeys((v.get("service"), v.get("model")) for v in voices
+                              if v.get("service")))
+    if not made or all(service == words.get("generated_by") for service, _ in made):
+        return words["generated"]
+    by = ", ".join(f"{service} ({model})" if model else service for service, model in made)
+    return words["narrated_by"].format(by=by)
+
+
 def illustrated(document: dict, chapters: list[str], options: dict | None = None,
-                language: str = "en") -> tuple[str, dict]:
+                language: str = "en", voices=()) -> tuple[str, dict]:
     options = options or {}
     words = strings(language, options.get("strings"))
     used = dict.fromkeys(b["asset"] for beats in document["scenes"].values() for b in beats if b.get("asset"))
@@ -154,7 +166,7 @@ def illustrated(document: dict, chapters: list[str], options: dict | None = None
         sources.extend(citations(claim_report))
     text = format_description(options.get("summary", document["description"]), chapters, credits,
                               sources=sources, notes=options.get("notes", document["credits"]),
-                              generated=document.get("generated", words["generated"]), words=words)
+                              generated=document.get("generated", credit(voices, words)), words=words)
     return text, {"assets": credits, "sources": document["sources"], "original_notes": document["credits"],
                   **({"claims": claim_report} if claim_report else {})}
 

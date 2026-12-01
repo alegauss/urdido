@@ -72,6 +72,47 @@ def stretched(source: str, tempo: float) -> str:
     return out
 
 
+def recorded(file: str) -> dict:
+    """What made a take, as its record says (UR75): the service, the model or engine,
+    its licence and whether it allows a channel that earns (None where unsaid). A
+    stretched copy (VM72) answers for the take it was made from."""
+    folder = os.path.dirname(file)
+    if os.path.basename(folder).startswith("tempo-"):
+        file = os.path.join(os.path.dirname(folder), os.path.basename(file))
+    try:
+        with open(f"{file}.prov.json", encoding="utf-8-sig") as f:
+            prov = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    engine = prov.get("engine") or {}
+    return {
+        "service": prov.get("service") or engine.get("name"),
+        "model": engine.get("model"),
+        "licence": engine.get("licence") or engine.get("plan"),
+        "commercial": engine.get("commercial"),
+    }
+
+
+def refuse_licences(data: Mapping, commercial: bool | None) -> None:
+    """UR75: on a channel that earns (`[narration] commercial = true`), a placed take
+    whose record says its voice is non-commercial (OmniVoice's CC-BY-NC) is refused."""
+    if not commercial:
+        return
+    from urdido.errors import Refused
+    from urdido.overlaps import placed_takes
+
+    for takes in placed_takes(dict(data)).values():
+        for take in takes:
+            said = recorded(take["file"])
+            if said.get("commercial") is False:
+                raise Refused(
+                    f"{take['file']}: read by {said.get('service')} "
+                    f"({said.get('model')}) under {said.get('licence') or 'a licence'} "
+                    "that forbids a channel that earns, and [narration] commercial is "
+                    "true; buy it again on a commercial engine"
+                )
+
+
 #: The delivery settings a speaker (or the script) may set, and the provider's names.
 DELIVERY = {"stability": "stability", "similarity": "similarity_boost", "style": "style",
             "speed": "speed"}

@@ -8,8 +8,7 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- ⏳ **UR75** (deps: polyweave: PW729) (from: polyweave) **Narration can only be bought from ElevenLabs, so a free local voice from VoiceStudio cannot narrate a video** — Left: the credit line written from each take's recorded service, and a non-commercial take refused on a commercial channel. → §UR75
-- 📋 **UR90** (deps: UR75 ⏳, UR83 ✅, UR88 ✅, UR89 ✅, UR95) (from: jogarei) **Each sentence keeps its first passing take, and a better one is found only by changing the seed by hand** — Jogarei's Radar re-read a price sentence twice before a take said it right; scored takes and a ledger would choose. → §UR90
+- 📋 **UR90** (deps: UR75 ✅, UR83 ✅, UR88 ✅, UR89 ✅, UR95) (from: jogarei) **Each sentence keeps its first passing take, and a better one is found only by changing the seed by hand** — Jogarei's Radar re-read a price sentence twice before a take said it right; scored takes and a ledger would choose. → §UR90
 - 📋 **UR91** (deps: UR87 ✅, UR88 ✅, UR90) (from: jogarei) **The voice of a cut can be reviewed only by opening each take's transcript, the logs and frames pulled one by one** — Jogarei's Radar review rebuilt the same state from scattered files every round, and the owner had no single page to judge the voice. → §UR91
 - 📋 **UR94** (deps: —) (from: jogarei) **urdido upload sends only a cut it built, once, and cannot schedule, read back, retitle or retire a video** — Jogarei TV keeps a 579-line uploader of its own because a running channel needs these after the first upload. → §UR94
 - 📋 **UR95** (deps: —) (from: jogarei) **A take whose last word is cut short or whose closing statement does not fall passes hearing and prosody** — Jogarei TV put fourteen sentences on air ending cut while Whisper heard them all as whole. → §UR95
@@ -52,14 +51,5 @@
 - **A program of store trailers is fetched and credited from its URLs** Ten store
   trailer URLs become library assets with origin, date and credit, and explainer shots
   name them; reusing a trailer without a reuse licence is a person's decision first.
-
-## Done when — UR75
-
-- **The credit line names the service each take recorded** A description built from
-  VoiceStudio takes credits VoiceStudio and its engine, not ElevenLabs; a declared
-  generated line still wins.
-- **A non-commercial take is refused on a commercial channel** A take whose record says
-  commercial false (OmniVoice's CC-BY-NC) stops the build of a video the declaration
-  marks commercial, naming the take and its licence.
 
 ## Non-goals

@@ -162,26 +162,6 @@ ships with a commit there too.
 `chapters.json` shape, and Turing's stories pass as tests with
 `VIGLET_MARKETING_WORDPRESS` pointing nowhere.
 
-### §UR75 Narration from a local voice service
-
-Found while trying VoiceStudio 0.5.8 (github.com/debpalash/VoiceStudio), a local
-text-to-speech app, as a free replacement for ElevenLabs narration (2026-11-24). The
-Jogarei site's /tv/ already voices its lines with it through its own script, outside
-urdido.
-
-**What ties urdido to ElevenLabs today.**
-- `urdido prepare` (`prepare.py`) accepts a service only when its `[service]` table prices the script's `model`, and refuses an authorized run without `--max-cost` and a priced unit. A free service has no price to match.
-- The takes land as `{locale}/{key}.mp3`, and the payload carries ElevenLabs' delivery knobs (`stability`, `similarity`, `style`).
-- `prepare` builds the transcriber from the voice's own service profile and prices it at that profile's `scribe_v1` (`narration_words.py` takes any transcriber), and `Takes.current` compares ElevenLabs' delivery settings.
-- The credit line's per-language default names ElevenLabs (`publish/strings.py`); a declaration can override it, but the default is false for a VoiceStudio take.
-
-**What urdido should do.** Once polyweave voices lines through VoiceStudio (polyweave PW729):
-1. Let `prepare` choose a service that costs nothing, planned by time instead of price.
-2. Declare the voice as a VoiceStudio profile plus `engine` and `seed` in `video.toml`, and accept WAV takes.
-3. Take word times from a local transcriber. polyweave's `sound.speech` already times words with faster-whisper (polyweave PW703), and VoiceStudio's `/v1/audio/transcriptions` with `timestamp_granularities[]=word` does too.
-4. Write the credit line from the service and engine each take records.
-5. Refuse a build for a commercial channel when a take's recorded licence (polyweave PW729) is non-commercial, as OmniVoice's CC-BY-NC is.
-
 ### §UR77 Shots from a trailer URL, with an automatic window and a credit
 
 Jogarei TV airs third-party game trailers: each program shows eight to ten Steam

@@ -299,6 +299,9 @@ class Project:
 
         # UR87: no two takes heard at once, and a breath between them where declared.
         refuse(data, (self.decl.get("narration") or {}).get("breath"))
+        from urdido.narration import refuse_licences
+
+        refuse_licences(data, (self.decl.get("narration") or {}).get("commercial"))
         file = self.parts / f"{name}.{self.language}.plan.json"
         tidy = rounded(self._portable_all(dict(data)))
         text = json.dumps(tidy, ensure_ascii=False, indent=TAB) + NEWLINE

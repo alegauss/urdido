@@ -27,7 +27,9 @@ refuses.
    the narration (nothing is paid without `--authorize-take` and `--execute`). A voice
    on this machine (VoiceStudio: a `[service.<name>]` in `polyweave.toml` with no
    `prices`, `voice` the profile id, `model` the engine) is named with `--service`,
-   planned in seconds, needs no `--max-cost`, and is transcribed locally. The
+   planned in seconds, needs no `--max-cost`, and is transcribed locally; the
+   credit line names the service and engine each take recorded, and `[narration]
+   commercial = true` refuses a take on a non-commercial engine (OmniVoice). The
    opening gate refuses a preamble or a first proof later than 20 s before anything is
    bought. Two voices: the script declares `speakers` (`{ "tuki": { "voice": ... } }`)
    and `read_by` (`{ "chapter-2-result": "tuki" }`); each speaker's lines are bought in
