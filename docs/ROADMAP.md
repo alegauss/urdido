@@ -11,6 +11,7 @@
 - 📋 **UR109** (deps: —) (from: jogarei) **A Short cut from an outside 16:9 video is cropped to the centred 4:3, cutting the source's edge graphics in every Short** — A TV program's lower third and channel mark sit at the edges, so a Short loses the game's name and the brand JO141 keeps. → §UR109
 - 📋 **UR110** (deps: —) (from: jogarei) **A Short cannot carry its own pointer: one pointer per language serves every cut of a declaration** — Each TV Short ends on its own game's address, so one program needs eight declarations and eight runs. → §UR110
 - 📋 **UR111** (deps: —) (from: jogarei) **urdido shorts refuses to cut anything when the provider has no vision model, though the crop-text check only advises** — A Short cannot be cut on a machine without a running ollama and a 6 GB model, for a check that is advice. → §UR111
+- 📋 **UR112** (deps: —) (from: jogarei) **urdido upload --retire can only unlist or delete a replaced video, never make it private** — A claimed cut stays playable by its link when unlisted and loses its claim record when deleted, so Jogarei keeps its own YouTube call. → §UR112
 
 ## Block E — The site (urdido's front door for a product manager)
 
