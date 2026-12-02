@@ -189,25 +189,6 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
-### §UR109 Shorts: a full-width fit over a blurred fill
-
-Jogarei (JO385) moved its TV Shorts to `urdido shorts` with `video` naming a rendered
-program
-(`D:\Git\japode\jogarei\.cache\tv\video\achados-brasileiros\achados-brasileiros.mp4`)
-and a `[[shorts.cut]]` per game. `window()` in shorts.py keeps the centred 4:3 (KEPT
-0.75) of that 16:9 picture. A TV program carries its own graphics at the edges: the
-game's lower third ("9 Kings / Sad Socket · RPG · 2026") starts at x 0.02 and the
-"jogarei.tv" mark sits at x 0.92, so the crop runs through the first and drops the
-second in every Short. The TV's own Shorts (JO141, tv-shorts.js) never crop: the picture
-at full width over a blurred, darker copy of itself filling 9:16, the game's title above
-it.
-
-What urdido should do: a `[shorts] fit` (or a `[shorts.look]` key) choosing between the
-crop and a full-width fit over a blurred fill, with the band's height and the blur and
-darkening as numbers; the captions and hook then place themselves around the band, and
-UR108's crop check reads the fit's window (the whole width). Until then Jogarei keeps
-its own reframing, and JO385 waits on this line.
-
 ### §UR110 Shorts: a pointer per cut
 
 Jogarei's TV Shorts (JO385) are one per game cut from one program: each must end on that

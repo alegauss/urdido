@@ -70,7 +70,9 @@ refuses.
    and `urdido shorts --measure <file.mp4>` holds a Short any tool made to the same
    bounds (length, loudness, true peak, frozen end). Text the Short's 4:3 crop would
    cut in half is advised with its second (polyweave reads where it sits); reframe that
-   shot's `box` rather than ship it. A video urdido did not build is
+   shot's `box` rather than ship it. A picture with its own edge graphics (a TV
+   program's lower third) takes `[shorts.rules] fit = "width"`: the whole width over
+   its own blurred fill (`fill_blur`, `fill_dim`). A video urdido did not build is
    cut too: `[shorts] video` and `transcript` (its word times), and each
    `[[shorts.cut]]` a `start` and `length` instead of `takes`.
    A `[shorts]` table declares one cutter: `declaration` alone (the scenes selection,

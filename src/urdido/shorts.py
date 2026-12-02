@@ -73,6 +73,11 @@ video's seconds), and each `[[shorts.cut]]` gives a `start` and `length` in plac
     title = "R$ 9,90 por um jogo de corrida #shorts"
     text = "O preço caiu esta semana."
 
+A picture with its own graphics at the edges (a TV program's lower third, a channel
+mark) keeps its whole width instead of the 4:3 (UR109): `[shorts.rules] fit = "width"`
+lays it at full width over a blurred, darkened copy of itself filling the 9:16, by
+`fill_blur` pixels and `fill_dim` of black, and the crop check then keeps every x.
+
 A title, hashtag count or length past those bounds is refused; a hook with no number
 and a length outside 20-55 s but under a minute are advised. Where the provider runs,
 the burned .ass is held to `video.safe_area`'s youtube-shorts bounds before encoding,
@@ -139,6 +144,15 @@ class Rules:
     hashtags: tuple[int, int] = (3, 5)
     seconds: tuple[float, float] = (20.0, 55.0)
     hard_seconds: float = 60.0
+    # UR109: "crop" keeps the centred 4:3; "width" keeps the whole picture at full
+    # width over a blurred, darkened copy of itself filling the 9:16.
+    fit: str = "crop"
+    fill_blur: float = 40.0  # the fill's blur radius, in pixels of the 1080x1920
+    fill_dim: float = 0.45  # the black laid over the fill, 0 to 1
+
+
+#: How a Short holds its picture (UR109).
+FITS = ("crop", "width")
 
 
 @dataclass(frozen=True)
@@ -205,7 +219,18 @@ def rules_of(spec: dict) -> Rules:
             f"shorts: [shorts.rules] has no {', '.join(unknown)}; "
             f"it takes {', '.join(sorted(known))}"
         )
-    return Rules(**{k: tuple(v) if isinstance(v, list) else v for k, v in spec.items()})
+    rules = Rules(
+        **{k: tuple(v) if isinstance(v, list) else v for k, v in spec.items()}
+    )
+    if rules.fit not in FITS:
+        raise ValueError(
+            f"shorts: [shorts.rules] fit is one of {', '.join(FITS)}, got {rules.fit!r}"
+        )
+    if not 0 <= rules.fill_dim <= 1 or rules.fill_blur < 0:
+        raise ValueError(
+            "shorts: [shorts.rules] fill_dim is 0 to 1 and fill_blur a radius in pixels"
+        )
+    return rules
 
 
 def look_of(spec: dict) -> Look:
@@ -424,11 +449,17 @@ def graph(
     rules: Rules,
     ass: Path,
     fonts: Path | None,
+    aspect: float = 16 / 9,
 ) -> str:
     """The ffmpeg graph: the picture cut to 4:3 between two accent rules over the
     background, punched in where `spans` say, sped up with its sound, captions burned
-    in, sound normalised. Inputs: 0 the picture, 1 the mix, 2 the background still."""
-    fw, fh = W, W * 3 // 4
+    in, sound normalised. Inputs: 0 the picture, 1 the mix, 2 the background still.
+
+    With `rules.fit = "width"` (UR109) the picture keeps its whole width, `aspect`
+    deciding the band's height, and the background is the picture itself, blurred and
+    darkened to fill the 9:16; input 2 is then not read."""
+    width = rules.fit == "width"
+    fw, fh = W, (2 * round(W / aspect / 2) if width else W * 3 // 4)
     punched = "+".join(f"between(it,{a:.2f},{b:.2f})" for a, b in spans) or "0"
     accent = look.accent.replace("#", "0x")
     burn = f"subtitles='{filter_path(ass)}'"
@@ -440,10 +471,26 @@ def graph(
     )
     sound = f"loudnorm=I={rules.loudness}:TP={rules.true_peak}:LRA=11,aresample=48000"
     fade_at = cut_span.length - 0.25
+    if width:
+        # The fill is blurred at a quarter of the frame: the same look, a sixteenth
+        # of the work.
+        qw, qh = W // 4, H // 4
+        radius = max(1, min(round(rules.fill_blur / 4), qw // 2))
+        head = "[0:v]split[pic][fill];[pic]"
+        background = (
+            f"[fill]setpts=(PTS-STARTPTS)/{rules.speed},"
+            f"scale={qw}:{qh}:force_original_aspect_ratio=increase,crop={qw}:{qh},"
+            f"boxblur={radius}:2,scale={W}:{H},"
+            f"drawbox=0:0:{W}:{H}:black@{rules.fill_dim:g}:t=fill,"
+            f"format=yuv420p[bg];"
+        )
+    else:
+        head = "[0:v]crop=ih*4/3:ih,"
+        background = "[2:v]format=yuv420p[bg];"
     return (
-        f"[0:v]crop=ih*4/3:ih,scale={fw * 2}:{fh * 2},{zoom},"
+        f"{head}scale={fw * 2}:{fh * 2},{zoom},"
         f"setpts=(PTS-STARTPTS)/{rules.speed}[fg];"
-        f"[2:v]format=yuv420p[bg];"
+        f"{background}"
         f"[bg][fg]overlay=0:{rules.top}:shortest=1,"
         f"drawbox=0:{rules.top - 8}:{W}:8:{accent}:t=fill,"
         f"drawbox=0:{rules.top + fh}:{W}:8:{accent}:t=fill,"
@@ -489,10 +536,12 @@ KEPT = 0.75
 
 
 def window(punched: bool, rules: Rules) -> tuple[float, float, float, float]:
-    """The part of the picture a Short shows, as fractions: the centred 4:3, narrowed
-    by the punch-in where the shot is punched."""
+    """The part of the picture a Short shows, as fractions: the centred 4:3 (the whole
+    width where `fit` is "width"), narrowed by the punch-in where the shot is
+    punched."""
     zoom = rules.punch if punched else 1.0
-    half_w, half_h = KEPT / 2 / zoom, 0.5 / zoom
+    kept = 1.0 if rules.fit == "width" else KEPT
+    half_w, half_h = kept / 2 / zoom, 0.5 / zoom
     return (0.5 - half_w, 0.5 - half_h, 0.5 + half_w, 0.5 + half_h)
 
 
@@ -888,17 +937,24 @@ def cut_one(d: Declared, cut: Cut, plan: dict, language: str) -> Path:
     fonts = (d.here / d.look.fonts).resolve() if d.look.fonts else None
     safe_area(ass, d.here, fonts)
     spans = punches(plan, cut_span.start, cut_span.voice_end + d.rules.tail, d.rules)
-    still = background(d.look, work / "short-background.png")
     video = out.with_suffix(".mp4")
     start, clip, length = f"{cut_span.start}", f"{cut_span.clip}", f"{cut_span.length}"
     # An outside video carries its picture and its mixed sound in one file.
     picture = d.path("video") if outside(d) else d.path("picture")
     mix = d.path("video") if outside(d) else d.path("mix")
+    aspect, still_input = 16 / 9, []
+    if d.rules.fit == "width":
+        pw, ph = media.size(str(picture))
+        aspect = pw / ph
+    else:
+        still = background(d.look, work / "short-background.png")
+        still_input = ["-loop", "1", "-framerate", "30", "-t", length, "-i", str(still)]
+    drawn = graph(cut_span, spans, d.look, d.rules, ass, fonts, aspect)
     media.ffmpeg(
         ["-ss", start, "-t", clip, "-i", str(picture)]
         + ["-ss", start, "-t", clip, "-i", str(mix)]
-        + ["-loop", "1", "-framerate", "30", "-t", length, "-i", str(still)]
-        + ["-filter_complex", graph(cut_span, spans, d.look, d.rules, ass, fonts)]
+        + still_input
+        + ["-filter_complex", drawn]
         + ["-map", "[v]", "-map", "[a]", "-t", length]
         + ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-r", "30"]
         + ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(video)]

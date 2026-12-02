@@ -279,7 +279,7 @@ YouTube Shorts: the scenes selection, or `urdido shorts` cuts.
 - `fixes`: *any name*
 - `notes`: *any name*
 - `look`: `night`, `accent`, `ink`, `title_font`, `text_font`, `fonts`
-- `rules`: `speed`, `tail`, `pointer`, `punch_after`, `punch`, `top`, `caption_chars`, `loudness`, `true_peak`, `title_chars`, `hashtags`, `seconds`, `hard_seconds`
+- `rules`: `speed`, `tail`, `pointer`, `punch_after`, `punch`, `top`, `caption_chars`, `loudness`, `true_peak`, `title_chars`, `hashtags`, `seconds`, `hard_seconds`, `fit`, `fill_blur`, `fill_dim`
 - `pointer`: *any name*
 - `cut`: `n` (required), `takes`, `start`, `length`, `hook` (required), `title` (required), `text` (required)
 

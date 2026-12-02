@@ -99,6 +99,21 @@ def test_the_graph_speeds_both_streams_normalises_loudness_and_rules_the_picture
     assert built.count("0x2BCB6B") == 2 and "fontsdir" not in built
 
 
+def test_a_width_fit_keeps_the_whole_picture_over_its_own_blurred_fill_ur109(tmp_path):
+    rules = shorts.rules_of({"fit": "width", "fill_blur": 40, "fill_dim": 0.5})
+    cut = shorts.span(PLAN, CUT, rules)
+    built = shorts.graph(cut, [], LOOK, rules, tmp_path / "a.ass", None, 16 / 9)
+    assert "crop=ih*4/3" not in built and "[2:v]" not in built
+    assert "[0:v]split[pic][fill]" in built and "boxblur=10:2" in built
+    assert "black@0.5" in built and "s=1080x608" in built  # the band, 16:9 wide
+    assert "drawbox=0:1128:1080:8" in built  # the lower rule under the band
+    assert shorts.window(False, rules) == (0.0, 0.0, 1.0, 1.0)
+    with pytest.raises(ValueError, match="fit is one of crop, width"):
+        shorts.rules_of({"fit": "pad"})
+    with pytest.raises(ValueError, match="fill_dim is 0 to 1"):
+        shorts.rules_of({"fill_dim": 2})
+
+
 def test_a_short_is_refused_for_a_long_title_wrong_hashtags_or_past_a_minute():
     rules = shorts.Rules()
     long = shorts.Cut(2, ("chapter-1",), ("sem número", "aqui"), "x" * 61, "")
@@ -228,7 +243,7 @@ def test_without_polyweave_the_short_says_it_went_unmeasured(tmp_path, capsys):
         pytest.skip("polyweave is installed here")
 
 
-def declaration(folder, plan=PLAN, title=CUT.title):
+def declaration(folder, plan=PLAN, title=CUT.title, rules=""):
     (folder / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
     (folder / "words").mkdir(exist_ok=True)
     for take in ("chapter-1", "chapter-1-result"):
@@ -254,6 +269,7 @@ sources = "sources.json"
 credit = "- {{title}} ({{url}})"
 [shorts.rules]
 seconds = [5, 55]
+{rules}
 [shorts.look]
 night = "#0b1410"
 accent = "#2BCB6B"
@@ -285,7 +301,8 @@ def test_the_cli_check_reads_the_declaration_without_encoding(tmp_path, capsys):
 
 
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg is not on PATH")
-def test_a_short_is_encoded_vertical_with_sound_and_its_description(tmp_path):
+@pytest.mark.parametrize("rules", ["", 'fit = "width"'])
+def test_a_short_is_encoded_vertical_with_sound_and_its_description(tmp_path, rules):
     pytest.importorskip("PIL")
     plan = {
         **PLAN,
@@ -297,7 +314,7 @@ def test_a_short_is_encoded_vertical_with_sound_and_its_description(tmp_path):
         "shots": [{"src": "origin", "start": 0.0}],
         "callouts": [],
     }
-    file = declaration(tmp_path, plan)
+    file = declaration(tmp_path, plan, rules=rules)
     subprocess.run(
         [
             "ffmpeg",

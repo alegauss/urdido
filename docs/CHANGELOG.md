@@ -108,6 +108,7 @@
 - ✅ **UR97** (from: jogarei) **urdido's finished-cut checks run only on cuts it built, so a video rendered elsewhere is reviewed by watching it whole** — urdido review runs flashes, loudness, peak, held stills, reused footage, closing cards and cut endings on any MP4, naming what it could not check.
 - ✅ **UR98** (from: jogarei) **A picture rendered outside urdido cannot be finished by it, so its mix, mastering and captions are copied by hand** — A rendered source kind takes a picture drawn elsewhere and a timeline, and urdido lays footage under it, mixes, masters, captions, describes and checks the cut.
 - ✅ **UR108** **A vertical crop can cut a shot's on-screen text in half and nothing says so before the cut is watched** — urdido shorts reads where the built picture's text sits at each shot and advises any block the Short's 4:3 crop would cut, with its second (design superseded: it reads the cut, not the clip).
+- ✅ **UR109** (from: jogarei) **A Short cut from an outside 16:9 video is cropped to the centred 4:3, cutting the source's edge graphics in every Short** — [shorts.rules] fit = "width" keeps the whole picture over its own blurred, darkened fill; the crop check keeps every x (design recorded in `src/urdido/shorts.py`).
 
 ## Block E — The site (urdido's front door for a product manager)
 

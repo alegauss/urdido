@@ -283,6 +283,9 @@ SCHEMA = table(
                         "hashtags": LIST,
                         "seconds": LIST,
                         "hard_seconds": NUMBER,
+                        "fit": TEXT,
+                        "fill_blur": NUMBER,
+                        "fill_dim": NUMBER,
                     }
                 ),
                 "pointer": mapping(table({"lead": TEXT, "key": TEXT})),

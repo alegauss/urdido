@@ -34,6 +34,20 @@ sits at each shot of the Short, and a block of text the window's edge runs throu
 advised, with its second and how far it spans: reframe that shot (its `box`) or start
 the Short elsewhere. `--check` runs this too, once the picture is built.
 
+A picture that carries its own graphics at the edges, such as a TV program's lower third
+or a channel mark, keeps its whole width instead. Set `fit = "width"` in `[shorts.rules]`:
+the picture sits at full width over a blurred, darkened copy of itself that fills the
+9:16. `fill_blur` sets the blur radius in pixels (40 by default) and `fill_dim` the black
+laid over the fill, from 0 to 1 (0.45 by default). The text check then keeps every x of
+the picture.
+
+```toml
+[shorts.rules]
+fit = "width"
+fill_blur = 40
+fill_dim = 0.45
+```
+
 - `urdido shorts --measure <file.mp4>` holds a Short any tool made to the same bounds
   (length, loudness, true peak, frozen end).
 - A video urdido did not build is cut too: `[shorts] video` and `transcript` (its word
