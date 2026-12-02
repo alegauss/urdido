@@ -62,7 +62,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | Cluster | Verdict | Where |
 |---|---|---|
 | Thumbnail and title | ✅ | [Publish a video](./guides/publish.md#the-thumbnail-and-its-title) |
-| Shorts | ✅ | [Publish a video](./guides/publish.md#the-shorts) |
+| Shorts, and text their crop would cut | ✅ | [Publish a video](./guides/publish.md#the-shorts) |
 | End screen | ✅ | [Publish a video](./guides/publish.md#the-end-screen) |
 | YouTube upload | ✅ | [Publish a video](./guides/publish.md#upload) |
 | An outside MP4 uploaded with its files (`--file`) | ✅ | [Publish a video](./guides/publish.md#a-cut-urdido-did-not-build) |

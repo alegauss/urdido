@@ -72,10 +72,14 @@ def capture_web(root, source) -> dict:
     return _provider.operation("capture.web", root, source=source)
 
 
-def shows(root, video: str, seconds: list[float]) -> dict:
+def shows(root, video: str, seconds: list[float], boxes: bool = False) -> dict:
     """What a local vision model says each frame of `video` (relative to `root`) at
-    `seconds` shows, and the words on it (UR93): `{"frames": [{at, shows, text}]}`."""
-    return _provider.operation("picture.shows", root, video=video, seconds=seconds)
+    `seconds` shows, and the words on it (UR93): `{"frames": [{at, shows, text}]}`.
+    With `boxes`, each frame also has `blocks`, its text as `{text, box}` with the box
+    in fractions of the frame (UR108)."""
+    return _provider.operation(
+        "picture.shows", root, video=video, seconds=seconds, boxes=boxes
+    )
 
 
 def heard(root, take: str, text: str) -> list[dict]:

@@ -107,6 +107,7 @@
 - ✅ **UR96** (from: jogarei) **A footage clip's closing card is not indexed, so a loop or a cut that runs to its end plays the card** — The footage index names where a clip's closing card starts and how it was found, and a trusted card is never played by an auto start, a shot or a loop.
 - ✅ **UR97** (from: jogarei) **urdido's finished-cut checks run only on cuts it built, so a video rendered elsewhere is reviewed by watching it whole** — urdido review runs flashes, loudness, peak, held stills, reused footage, closing cards and cut endings on any MP4, naming what it could not check.
 - ✅ **UR98** (from: jogarei) **A picture rendered outside urdido cannot be finished by it, so its mix, mastering and captions are copied by hand** — A rendered source kind takes a picture drawn elsewhere and a timeline, and urdido lays footage under it, mixes, masters, captions, describes and checks the cut.
+- ✅ **UR108** **A vertical crop can cut a shot's on-screen text in half and nothing says so before the cut is watched** — urdido shorts reads where the built picture's text sits at each shot and advises any block the Short's 4:3 crop would cut, with its second (design superseded: it reads the cut, not the clip).
 
 ## Block E — The site (urdido's front door for a product manager)
 

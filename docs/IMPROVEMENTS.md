@@ -189,25 +189,6 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
-### §UR108 Text a vertical crop would cut
-
-Found on Jogarei's vertical Radar de Ofertas (2026-11-29): the square crop of Blood
-Knot's menu cut its on-screen text in half, and only the owner's eye caught it. UR93
-left this out when it shipped.
-
-UR93's footage index now holds, per shot, the words a local vision model reads on its
-key frame (`text`), but not where they are. A vertical cut crops each shot to a `box` or
-to the centre, and nothing compares that crop with where the text sits.
-
-What urdido should do: find where each shot's text is. That takes a box per text block,
-from the provider: `picture.shows` returns the words but no box, so this waits on
-polyweave PW736 (filed 2026-12-01). Then, at `--plan`, list a vertical shot whose crop
-runs through a text block, with the shot and the box, and say which `box` would keep it
-whole. A shot with no text is never measured.
-
-Tests: a crop that holds the text whole passes; one through its middle is listed; a shot
-whose index has no text is skipped without a question to the model.
-
 ## Block E — The site (urdido's front door for a product manager)
 
 ### §UR100 The hero shows a real video and its declaration

@@ -50,7 +50,10 @@ What every Short keeps (`[shorts.rules]` moves a number, never drops a rule):
 - captions burned in, word-timed, `caption_chars` a line, numbers in the accent
   colour, left of the buttons column and above the title band;
 - the sound normalised to `loudness` LUFS under a true peak of `true_peak` dBTP;
-- a title of 60 characters at most, 3 to 5 hashtags, 20 to 55 s, opening on a number.
+- a title of 60 characters at most, 3 to 5 hashtags, 20 to 55 s, opening on a number;
+- no on-screen text cut in half by the crop (UR108): where the provider runs, the
+  picture's text blocks at each shot are held against the window the Short keeps, and
+  one the window's edge runs through is advised with its second.
 
 A video urdido did not build is cut the same way (UR76): `video` names the MP4, its
 picture and its mixed sound, `transcript` its word times (`{text, start, end}` in the
@@ -481,6 +484,104 @@ def check(cut: Cut, cut_span: Span | None, rules: Rules, tags: list[str]) -> lis
     return found
 
 
+#: The share of a 16:9 picture's width the Short's 4:3 window keeps, centred.
+KEPT = 0.75
+
+
+def window(punched: bool, rules: Rules) -> tuple[float, float, float, float]:
+    """The part of the picture a Short shows, as fractions: the centred 4:3, narrowed
+    by the punch-in where the shot is punched."""
+    zoom = rules.punch if punched else 1.0
+    half_w, half_h = KEPT / 2 / zoom, 0.5 / zoom
+    return (0.5 - half_w, 0.5 - half_h, 0.5 + half_w, 0.5 + half_h)
+
+
+def through(box, kept) -> bool:
+    """Whether a window's edge runs through a box: part of it in, part of it out."""
+    x0, y0, x1, y1 = box
+    a0, b0, a1, b1 = kept
+    overlaps = x0 < a1 and x1 > a0 and y0 < b1 and y1 > b0
+    inside = x0 >= a0 and x1 <= a1 and y0 >= b0 and y1 <= b1
+    return overlaps and not inside
+
+
+def moments(plan: dict, cut_span: Span, rules: Rules) -> list[tuple[float, bool]]:
+    """The picture's seconds a Short's crop is judged at, each with whether it is
+    punched in: the middle of each shot's stretch inside the Short, and of its punched
+    half; every 3 s where the plan has no shots (an outside video)."""
+    start, end = cut_span.start, cut_span.start + cut_span.clip
+    punched = [(start + a, start + b) for a, b in punches(plan, start, end, rules)]
+    shots, out = plan.get("shots") or [], []
+    for i, shot in enumerate(shots):
+        following = shots[i + 1]["start"] if i + 1 < len(shots) else plan["length"]
+        a, b = max(shot["start"], start), min(following, end)
+        if b > a:
+            out.append((round((a + b) / 2, 2), False))
+    out += [(round((a + b) / 2, 2), True) for a, b in punched]
+    if not shots:
+        at = start + 1.5
+        while at < end:
+            out.append((round(at, 2), False))
+            at += 3.0
+    return sorted(set(out))
+
+
+def cropped_text(
+    cut: Cut,
+    plan: dict,
+    cut_span: Span,
+    rules: Rules,
+    picture: Path,
+    root: Path,
+    ask=None,
+) -> list[dict]:
+    """UR108: each block of on-screen text the Short's crop runs through, read off the
+    built picture by the provider's local vision model (a frame with no text costs no
+    second question). Advised, with the second, the words and the window."""
+    from urdido import providers
+
+    asked = moments(plan, cut_span, rules)
+    if not asked:
+        return []
+    if ask is None:
+        if not providers.available():
+            print(
+                f"short {cut.n}: text under the crop is unchecked; "
+                + providers.unavailable(),
+                file=sys.stderr,
+            )
+            return []
+        ask = providers.shows
+    try:
+        video = picture.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        print(
+            f"short {cut.n}: text under the crop is unchecked; {picture} is outside "
+            f"{root}",
+            file=sys.stderr,
+        )
+        return []
+    punched = dict(asked)
+    answer = ask(root, video, [at for at, _ in asked], boxes=True)
+    found = []
+    for frame in answer.get("frames", []):
+        at = round(float(frame["at"]), 2)
+        kept = window(punched.get(at, False), rules)
+        for block in frame.get("blocks") or []:
+            if len(block.get("box") or ()) == 4 and through(block["box"], kept):
+                x0, _, x1, _ = block["box"]
+                message = (
+                    f"at {at:g} s the crop runs through “{block['text']}” "
+                    f"(x {x0:.2f}-{x1:.2f}); it keeps x {kept[0]:.2f}-{kept[2]:.2f}: "
+                    "reframe that shot (its box) or start the Short elsewhere"
+                )
+                found.append(
+                    {"short": cut.n, "rule": "text cut", "severity": "advise",
+                     "message": message}
+                )  # fmt: skip
+    return found
+
+
 def enforce(findings: list[dict]) -> None:
     for row in findings:
         if row["severity"] == "advise":
@@ -655,6 +756,13 @@ def declared(declaration: Path) -> Declared:
     )
 
 
+def picture_of(d: Declared, language: str) -> Path:
+    """The picture a Short is cut from: the build's, or the outside video."""
+    if outside(d):
+        return d.path("video")
+    return d.path("picture", language=language)
+
+
 def outside(d: Declared) -> bool:
     """UR76: Shorts cut from a video urdido did not build (`[shorts] video`)."""
     return "video" in d.spec
@@ -751,6 +859,7 @@ def cut_one(d: Declared, cut: Cut, plan: dict, language: str) -> Path:
     tags = list(d.spec["tags"])
     cut_span = span(plan, cut, d.rules)
     enforce(check(cut, cut_span, d.rules, tags))
+    enforce(cropped_text(cut, plan, cut_span, d.rules, picture_of(d, language), d.here))
     pointer = pointer_of(d, language)
     words = {}
     if outside(d):
@@ -889,9 +998,14 @@ def main(argv: list[str]) -> int:
         if args.check:
             tags = list(d.spec["tags"])
             findings = []
+            picture = picture_of(d, args.language)
             for cut in chosen:
                 cut_span = span(plan, cut, d.rules) if plan else None
                 findings += check(cut, cut_span, d.rules, tags)
+                if cut_span and picture.is_file():
+                    findings += cropped_text(
+                        cut, plan, cut_span, d.rules, picture, d.here
+                    )
             enforce(findings)
             unbuilt = f"; {plan_file.name} is not built, so lengths are unchecked"
             print(f"shorts: {len(chosen)} pass" + ("" if plan else unbuilt))

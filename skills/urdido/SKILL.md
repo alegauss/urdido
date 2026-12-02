@@ -68,7 +68,9 @@ refuses.
 5. **Publish.** `urdido thumbnail video.toml --language <l> --check` checks the title
    and thumbnail as a pair; `urdido shorts video.toml --language <l>` cuts the Shorts,
    and `urdido shorts --measure <file.mp4>` holds a Short any tool made to the same
-   bounds (length, loudness, true peak, frozen end). A video urdido did not build is
+   bounds (length, loudness, true peak, frozen end). Text the Short's 4:3 crop would
+   cut in half is advised with its second (polyweave reads where it sits); reframe that
+   shot's `box` rather than ship it. A video urdido did not build is
    cut too: `[shorts] video` and `transcript` (its word times), and each
    `[[shorts.cut]]` a `start` and `length` instead of `takes`.
    A `[shorts]` table declares one cutter: `declaration` alone (the scenes selection,

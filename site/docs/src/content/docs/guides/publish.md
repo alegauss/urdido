@@ -28,6 +28,12 @@ It cuts the Shorts the `[shorts]` table declares. A Short over a minute, a title
 characters or the wrong number of hashtags is refused; one outside 20 to 55 seconds is
 advised.
 
+A Short keeps the centre of the 16:9 picture as 4:3, narrower where a long shot is
+punched in. Where polyweave runs, its local vision model reads where the picture's text
+sits at each shot of the Short, and a block of text the window's edge runs through is
+advised, with its second and how far it spans: reframe that shot (its `box`) or start
+the Short elsewhere. `--check` runs this too, once the picture is built.
+
 - `urdido shorts --measure <file.mp4>` holds a Short any tool made to the same bounds
   (length, loudness, true peak, frozen end).
 - A video urdido did not build is cut too: `[shorts] video` and `transcript` (its word

@@ -67,7 +67,8 @@ made before it says it is done. Each check below names what it refuses and what 
   and the clip; a faint one (a clip's own light leak) is reported for you to look at.
   `[qa] flash_refuse` and `flash_threshold` move the two levels.
 - **Shorts.** A Short over a minute, a title over 60 characters, or the wrong number of
-  hashtags is refused; one outside 20 to 55 seconds is advised.
+  hashtags is refused; one outside 20 to 55 seconds is advised. On-screen text the Short's crop
+  would cut in half is advised with its second, where polyweave runs.
 
 ## A cut rendered elsewhere
 

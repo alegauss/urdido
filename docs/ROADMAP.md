@@ -8,8 +8,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 🛠 **UR108** (deps: polyweave: PW736) **A vertical crop can cut a shot's on-screen text in half and nothing says so before the cut is watched** — Blood Knot's menu was cropped through its text in Jogarei's vertical Radar, and only the owner's eye caught it. → §UR108
-
 ## Block E — The site (urdido's front door for a product manager)
 
 ## Done when — UR19
