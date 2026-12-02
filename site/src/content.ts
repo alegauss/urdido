@@ -94,7 +94,7 @@ export const words = {
       },
     ],
   },
-  // UR102: the four source kinds, told as the videos a product team asks for.
+  // UR102: the source kinds (UR98 added rendered), told as the videos a product team asks for.
   kinds: {
     eyebrow: "What you can make",
     title: "The videos a product team keeps asking for",
@@ -119,6 +119,11 @@ export const words = {
         kind: "chaptered",
         title: "A course from one recording",
         body: "One recording cut into chapters, with an opening, title cards and push-ins on what matters, plus a teaser and vertical clips.",
+      },
+      {
+        kind: "rendered",
+        title: "A picture drawn elsewhere",
+        body: "A page, Remotion or Blender draws the picture; urdido places the narration, mixes and masters it, writes the captions and chapters, and checks the cut.",
       },
     ],
   },
