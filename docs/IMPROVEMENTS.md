@@ -189,6 +189,52 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
+### §UR109 Shorts: a full-width fit over a blurred fill
+
+Jogarei (JO385) moved its TV Shorts to `urdido shorts` with `video` naming a rendered
+program
+(`D:\Git\japode\jogarei\.cache\tv\video\achados-brasileiros\achados-brasileiros.mp4`)
+and a `[[shorts.cut]]` per game. `window()` in shorts.py keeps the centred 4:3 (KEPT
+0.75) of that 16:9 picture. A TV program carries its own graphics at the edges: the
+game's lower third ("9 Kings / Sad Socket · RPG · 2026") starts at x 0.02 and the
+"jogarei.tv" mark sits at x 0.92, so the crop runs through the first and drops the
+second in every Short. The TV's own Shorts (JO141, tv-shorts.js) never crop: the picture
+at full width over a blurred, darker copy of itself filling 9:16, the game's title above
+it.
+
+What urdido should do: a `[shorts] fit` (or a `[shorts.look]` key) choosing between the
+crop and a full-width fit over a blurred fill, with the band's height and the blur and
+darkening as numbers; the captions and hook then place themselves around the band, and
+UR108's crop check reads the fit's window (the whole width). Until then Jogarei keeps
+its own reframing, and JO385 waits on this line.
+
+### §UR110 Shorts: a pointer per cut
+
+Jogarei's TV Shorts (JO385) are one per game cut from one program: each must end on that
+game's own address ("Onde jogar: jogarei.com.br/jogo/<id>"), which is the only place the
+viewer learns where to find it. `pointer_of()` in shorts.py reads one
+`[shorts.pointer.<language>]` (lead, key) for the whole declaration, and
+`[[shorts.cut]]` takes no pointer of its own. The only way round is one declaration per
+Short, which splits one program's cuts across eight files and runs the cutter eight
+times.
+
+What urdido should do: let a `[[shorts.cut]]` carry its own `pointer = [lead, key]` (per
+language where the cut has languages), falling back to `[shorts.pointer.<language>]`.
+
+### §UR111 Shorts: no vision model, no refusal
+
+`urdido shorts urdido-shorts.toml --language pt-BR 1`, cutting a Short from an outside
+program video (Jogarei JO385), exited 2 before cutting anything: `picture.shows refused:
+[vision] names no model to ask`, remedy `ollama pull qwen2.5vl:7b`. The check that asks
+(UR108, `crop_text`) is documented as advice: when the provider is not installed it
+prints "text under the crop is unchecked" and goes on. With the provider installed but
+no vision model declared, the same advisory check stops the whole render, so a Short
+cannot be cut on a machine without a 6 GB model and a running ollama.
+
+What urdido should do: treat a provider refusal of `shows` the way it treats a missing
+provider, printing that the crop text is unchecked and why, and cut the Short; refuse
+only when the declaration asked for the check outright.
+
 ## Block E — The site (urdido's front door for a product manager)
 
 ### §UR100 The hero shows a real video and its declaration
