@@ -78,6 +78,10 @@ mark) keeps its whole width instead of the 4:3 (UR109): `[shorts.rules] fit = "w
 lays it at full width over a blurred, darkened copy of itself filling the 9:16, by
 `fill_blur` pixels and `fill_dim` of black, and the crop check then keeps every x.
 
+A Short that ends on its own address (one game of a program, one product of a review)
+names it in its cut (UR110): `pointer = ["Onde jogar", "jogarei.com.br/jogo/42"]`, or
+a table of such pairs by language, over `[shorts.pointer.<language>]`.
+
 A title, hashtag count or length past those bounds is refused; a hook with no number
 and a length outside 20-55 s but under a minute are advised. Where the provider runs,
 the burned .ass is held to `video.safe_area`'s youtube-shorts bounds before encoding,
@@ -175,6 +179,9 @@ class Cut:
     # UR76: a Short of an outside video is a stretch of it, not a list of takes.
     start: float | None = None
     length: float | None = None
+    # UR110: this Short's own [lead, key], or a table of them by language; None
+    # falls back to [shorts.pointer.<language>].
+    pointer: object = field(default=None, compare=False)
 
 
 @dataclass
@@ -247,6 +254,29 @@ def look_of(spec: dict) -> Look:
     return look
 
 
+def pointer_row(n: int, value):
+    """UR110: a cut's `pointer`, [lead, key] or a table of them by language, as the
+    tuple (or the table of tuples) `pointer_of` reads; None where it names none."""
+    if value is None:
+        return None
+
+    def pair(item):
+        if not (
+            isinstance(item, list)
+            and len(item) == 2
+            and all(isinstance(x, str) and x for x in item)
+        ):
+            raise ValueError(
+                f"shorts: short {n}'s pointer is two lines, the lead and the key "
+                "(or a table of them by language)"
+            )
+        return (item[0], item[1])
+
+    if isinstance(value, dict):
+        return {language: pair(item) for language, item in value.items()}
+    return pair(value)
+
+
 def cuts_of(spec: list) -> list[Cut]:
     cuts = []
     for row in spec:
@@ -268,18 +298,26 @@ def cuts_of(spec: list) -> list[Cut]:
             )
         hooked = (hook[0], hook[1])
         n = int(row["n"])
+        pointer = pointer_row(n, row.get("pointer"))
         if stretch and "takes" not in row:
             start, length = float(row["start"]), float(row["length"])
             if start < 0 or length <= 0:
                 raise ValueError(f"shorts: short {n}'s start and length are seconds")
             cuts.append(
                 Cut(
-                    n, (f"short-{n}",), hooked, row["title"], row["text"], start, length
+                    n,
+                    (f"short-{n}",),
+                    hooked,
+                    row["title"],
+                    row["text"],
+                    start,
+                    length,
+                    pointer,
                 )
             )
             continue
         takes = tuple(row["takes"])
-        cuts.append(Cut(n, takes, hooked, row["title"], row["text"]))
+        cuts.append(Cut(n, takes, hooked, row["title"], row["text"], pointer=pointer))
     numbers = [cut.n for cut in cuts]
     if len(set(numbers)) != len(numbers):
         raise ValueError("shorts: two [[shorts.cut]] share a number")
@@ -881,7 +919,13 @@ def outside_words(cut: Cut, transcript: list[dict]) -> dict[str, list[dict]]:
     return {cut.takes[0]: inside}
 
 
-def pointer_of(d: Declared, language: str) -> tuple[str, str]:
+def pointer_of(d: Declared, language: str, cut: Cut | None = None) -> tuple[str, str]:
+    """The pointer a Short ends on: its cut's own (UR110), else the declaration's for
+    the language, else the framework's default for the language."""
+    if cut is not None and cut.pointer is not None:
+        own = language_key(cut.pointer, language)
+        if own:
+            return own
     declared_pointer = language_key(d.spec.get("pointer", {}), language)
     if declared_pointer:
         return declared_pointer["lead"], declared_pointer["key"]
@@ -909,7 +953,7 @@ def cut_one(d: Declared, cut: Cut, plan: dict, language: str) -> Path:
     cut_span = span(plan, cut, d.rules)
     enforce(check(cut, cut_span, d.rules, tags))
     enforce(cropped_text(cut, plan, cut_span, d.rules, picture_of(d, language), d.here))
-    pointer = pointer_of(d, language)
+    pointer = pointer_of(d, language, cut)
     words = {}
     if outside(d):
         words = outside_words(cut, transcript_of(d))

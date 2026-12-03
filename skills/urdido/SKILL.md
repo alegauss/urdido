@@ -72,7 +72,9 @@ refuses.
    cut in half is advised with its second (polyweave reads where it sits); reframe that
    shot's `box` rather than ship it. A picture with its own edge graphics (a TV
    program's lower third) takes `[shorts.rules] fit = "width"`: the whole width over
-   its own blurred fill (`fill_blur`, `fill_dim`). A video urdido did not build is
+   its own blurred fill (`fill_blur`, `fill_dim`). A Short that ends on its own address
+   names it in its cut: `pointer = [lead, key]` (or by language), over
+   `[shorts.pointer.<l>]`. A video urdido did not build is
    cut too: `[shorts] video` and `transcript` (its word times), and each
    `[[shorts.cut]]` a `start` and `length` instead of `takes`.
    A `[shorts]` table declares one cutter: `declaration` alone (the scenes selection,

@@ -189,19 +189,6 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
-### §UR110 Shorts: a pointer per cut
-
-Jogarei's TV Shorts (JO385) are one per game cut from one program: each must end on that
-game's own address ("Onde jogar: jogarei.com.br/jogo/<id>"), which is the only place the
-viewer learns where to find it. `pointer_of()` in shorts.py reads one
-`[shorts.pointer.<language>]` (lead, key) for the whole declaration, and
-`[[shorts.cut]]` takes no pointer of its own. The only way round is one declaration per
-Short, which splits one program's cuts across eight files and runs the cutter eight
-times.
-
-What urdido should do: let a `[[shorts.cut]]` carry its own `pointer = [lead, key]` (per
-language where the cut has languages), falling back to `[shorts.pointer.<language>]`.
-
 ### §UR111 Shorts: no vision model, no refusal
 
 `urdido shorts urdido-shorts.toml --language pt-BR 1`, cutting a Short from an outside

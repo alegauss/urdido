@@ -299,6 +299,7 @@ SCHEMA = table(
                             "hook": LIST,
                             "title": TEXT,
                             "text": TEXT,
+                            "pointer": ANY,
                         },
                         required=("n", "hook", "title", "text"),
                     )

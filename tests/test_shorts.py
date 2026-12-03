@@ -152,6 +152,25 @@ def test_rules_look_and_cuts_refuse_what_they_do_not_know():
         )
 
 
+def test_a_cut_ends_on_its_own_pointer_before_the_declarations_ur110(tmp_path):
+    rows = [
+        {"n": 1, "takes": ["a"], "hook": ["x", "1"], "title": "t", "text": "",
+         "pointer": ["Onde jogar", "jogarei.com.br/jogo/1"]},
+        {"n": 2, "start": 0, "length": 30, "hook": ["x", "2"], "title": "t",
+         "text": "", "pointer": {"en": ["Play it", "jogarei.com.br/en/2"]}},
+        {"n": 3, "takes": ["a"], "hook": ["x", "3"], "title": "t", "text": ""},
+    ]  # fmt: skip
+    own, by_language, plain = shorts.cuts_of(rows)
+    spec = {"pointer": {"pt-BR": {"lead": "Tudo", "key": "no canal"}}}
+    d = shorts.Declared(tmp_path, spec, shorts.Rules(), LOOK, [])
+    assert shorts.pointer_of(d, "pt-BR", own) == ("Onde jogar", "jogarei.com.br/jogo/1")
+    assert shorts.pointer_of(d, "en", by_language) == ("Play it", "jogarei.com.br/en/2")
+    assert shorts.pointer_of(d, "pt-BR", by_language) == ("Tudo", "no canal")
+    assert shorts.pointer_of(d, "pt-BR", plain) == ("Tudo", "no canal")
+    with pytest.raises(ValueError, match="short 4's pointer is two lines"):
+        shorts.cuts_of([{**rows[2], "n": 4, "pointer": ["only"]}])
+
+
 def test_the_description_names_title_length_link_credits_notes_and_tags():
     text = shorts.description(
         CUT,

@@ -8,7 +8,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 📋 **UR110** (deps: —) (from: jogarei) **A Short cannot carry its own pointer: one pointer per language serves every cut of a declaration** — Each TV Short ends on its own game's address, so one program needs eight declarations and eight runs. → §UR110
 - 📋 **UR111** (deps: —) (from: jogarei) **urdido shorts refuses to cut anything when the provider has no vision model, though the crop-text check only advises** — A Short cannot be cut on a machine without a running ollama and a 6 GB model, for a check that is advice. → §UR111
 - 📋 **UR112** (deps: —) (from: jogarei) **urdido upload --retire can only unlist or delete a replaced video, never make it private** — A claimed cut stays playable by its link when unlisted and loses its claim record when deleted, so Jogarei keeps its own YouTube call. → §UR112
 - 📋 **UR113** (deps: polyweave: PW737) (from: jogarei) **A declared voice carries no seed and a line's direction never reaches VoiceStudio as an instruction** — A VoiceStudio host cannot read the same way twice or retake a cut word with the next seed, so Jogarei TV keeps its own voice loop. → §UR113

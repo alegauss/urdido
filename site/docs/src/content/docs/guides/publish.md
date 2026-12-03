@@ -53,6 +53,23 @@ fill_dim = 0.45
 - A video urdido did not build is cut too: `[shorts] video` and `transcript` (its word
   times), and each `[[shorts.cut]]` a `start` and `length` instead of `takes`.
 
+Over its last seconds a Short replaces the hook with a pointer to the full video:
+`[shorts.pointer.<language>]` `lead` and `key`, or a default per language. A Short that
+ends on its own address, such as one game of a program, names it in its cut with
+`pointer = [lead, key]`, or a table of such pairs by language. A language the cut's table
+lacks falls back to `[shorts.pointer.<language>]`.
+
+```toml
+[[shorts.cut]]
+n = 3
+start = 412.0
+length = 38.0
+hook = ["Um RPG de reis", "por R$ 19"]
+title = "9 Kings em 38 segundos #shorts"
+text = "Um RPG de estratégia."
+pointer = ["Onde jogar", "jogarei.com.br/jogo/9-kings"]
+```
+
 A `[shorts]` table declares one cutter: `declaration` alone (the scenes selection, built
 with `urdido build --cut short:<c>`) or the `urdido shorts` keys, never both.
 
