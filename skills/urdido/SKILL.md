@@ -90,7 +90,7 @@ refuses.
    cut, thumbnail, each caption track, the playlist) and the quota it spends; it sends
    only with `--execute`, once per cut, the OAuth folder outside the repository (the
    day's quota is booked there). `--publish-at <time with zone>` schedules a private
-   upload; once up, `--sync`, `--retitle` and `--retire unlist|delete` (delete needs
+   upload; once up, `--sync`, `--retitle` and `--retire private|unlist|delete` (private for a claimed cut; delete needs
    `--confirm-delete`) work on its `<name>.<l>.upload.json` record. A video rendered by
    another tool is checked with `urdido review <mp4> [--with inputs.json]` (flashes,
    loudness, held stills; with segments, reused footage and closing cards; with takes,

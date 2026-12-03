@@ -111,6 +111,7 @@
 - ✅ **UR109** (from: jogarei) **A Short cut from an outside 16:9 video is cropped to the centred 4:3, cutting the source's edge graphics in every Short** — [shorts.rules] fit = "width" keeps the whole picture over its own blurred, darkened fill; the crop check keeps every x (design recorded in `src/urdido/shorts.py`).
 - ✅ **UR110** (from: jogarei) **A Short cannot carry its own pointer: one pointer per language serves every cut of a declaration** — A [[shorts.cut]] names its own pointer = [lead, key], or a table of them by language, over [shorts.pointer.<language>]: one declaration cuts every game's Short.
 - ✅ **UR111** (from: jogarei) **urdido shorts refuses to cut anything when the provider has no vision model, though the crop-text check only advises** — A provider that cannot look (no vision model, no ollama) leaves the crop text unchecked, says why, and the Short is cut.
+- ✅ **UR112** (from: jogarei) **urdido upload --retire can only unlist or delete a replaced video, never make it private** — --retire private makes a claimed cut private with its successor recorded; a privacy change now sends back the status the upload set and drops a pending publishAt.
 
 ## Block E — The site (urdido's front door for a product manager)
 

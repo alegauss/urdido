@@ -30,6 +30,7 @@ operation planned first and sent with `--execute`:
     ... --sync                              read its privacy, length and processing back
     ... --retitle                           send the title and description again
     ... --retire unlist --replaced-by <id>  unlist it, naming its successor
+    ... --retire private --replaced-by <id> make it private: its link stops playing
     ... --retire delete --confirm-delete    delete it
 
 A retired cut can be uploaded again, and the new record keeps the old one's history.
@@ -57,14 +58,28 @@ UNITS = {
     "delete": 50,
 }
 DAY = 10000
+#: The `status` fields an update can write; the rest (uploadStatus, madeForKids, ...)
+#: YouTube sets itself. `publishAt` is left out on purpose (`YouTube.privacy`).
+WRITABLE_STATUS = (
+    "embeddable",
+    "license",
+    "publicStatsViewable",
+    "selfDeclaredMadeForKids",
+    "containsSyntheticMedia",
+)
 PRIVACY = ("private", "unlisted", "public")
-RETIRE = ("unlist", "delete")
+RETIRE = ("unlist", "private", "delete")
+#: What each retirement leaves the video as, where it is kept (UR112).
+RETIRED_AS = {"unlist": "unlisted", "private": "private"}
 #: What each operation on an uploaded cut calls: a new title reads the snippet first,
 #: since YouTube's update replaces the whole snippet.
 OPERATIONS = {
     "sync": ["list"],
     "retitle": ["list", "update"],
-    "retire:unlist": ["update"],
+    # A privacy change reads the status first: YouTube's update replaces the whole
+    # part, and the fields the upload set (made for kids, embeddable) go back with it.
+    "retire:unlist": ["list", "update"],
+    "retire:private": ["list", "update"],
     "retire:delete": ["delete"],
 }
 
@@ -344,7 +359,7 @@ def operate(
     given: dict | None = None,
 ) -> dict:
     """UR94: what an operation on an uploaded cut sends and costs: `sync` (read it
-    back), `retitle`, or `retire:unlist` / `retire:delete`."""
+    back), `retitle`, or `retire:unlist` / `retire:private` / `retire:delete`."""
     name = decl["video"]["name"]
     record = record_of(out, name, language)
     if not record.is_file():
@@ -358,7 +373,8 @@ def operate(
     if action == "retire:delete" and not confirm_delete:
         raise Refused(
             f"upload: deleting {done['id']} cannot be undone; add --confirm-delete, or "
-            "use --retire unlist to keep it reachable by its link"
+            "use --retire private to keep it (and its claim record) where only you "
+            "can play it, or --retire unlist to keep it reachable by its link"
         )
     calls = OPERATIONS[action]
     planned = {
@@ -393,9 +409,10 @@ def carry_out(planned: dict, client, home: Path) -> dict:
     elif action == "retitle":
         client.retitle(video_id, planned["title"], planned["description"])
         done.update(title=planned["title"], retitled=str(date.today()))
-    elif action == "retire:unlist":
-        client.privacy(video_id, "unlisted")
-        done["privacy"] = "unlisted"
+    elif action in ("retire:unlist", "retire:private"):
+        privacy = RETIRED_AS[action.split(":")[1]]
+        client.privacy(video_id, privacy)
+        done["privacy"] = privacy
     else:
         client.delete(video_id)
     spend(home, planned["units"])
@@ -519,8 +536,15 @@ class YouTube:
         ).execute()
 
     def privacy(self, video_id, privacy) -> None:
+        """Change a video's privacy, sending back the status fields it has (UR112):
+        the update replaces the whole part, so a field left out is cleared. A
+        scheduled `publishAt` is dropped, or a video retired to private would still go
+        public at its hour."""
+        status = self._item(video_id, "status")["status"]
+        kept = {key: status[key] for key in WRITABLE_STATUS if key in status}
+        kept["privacyStatus"] = privacy
         self.api.videos().update(
-            part="status", body={"id": video_id, "status": {"privacyStatus": privacy}}
+            part="status", body={"id": video_id, "status": kept}
         ).execute()
 
     def delete(self, video_id) -> None:
@@ -573,7 +597,9 @@ def arguments(argv):
     doing.add_argument(
         "--retitle", action="store_true", help="send the title and description again"
     )
-    doing.add_argument("--retire", choices=RETIRE, help="unlist or delete it")
+    doing.add_argument(
+        "--retire", choices=RETIRE, help="unlist it, make it private, or delete it"
+    )
     p.add_argument("--replaced-by", help="with --retire: the video that replaces it")
     p.add_argument(
         "--confirm-delete", action="store_true", help="with --retire delete: mean it"

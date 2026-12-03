@@ -128,6 +128,64 @@ def test_a_retired_cut_points_at_its_successor_and_can_go_up_again(tmp_path):
     assert again["history"][0]["id"] == "vid1"
 
 
+def test_a_claimed_cut_retires_to_private_with_its_successor_ur112(tmp_path, capsys):
+    toml, out, channel = uploaded(tmp_path)
+    run(toml, "--retire", "private", "--replaced-by", "vid9", client=channel)
+    assert "retire:private vid1, 51 units" in capsys.readouterr().out
+    run(
+        toml, "--retire", "private", "--replaced-by", "vid9", "--execute",
+        client=channel,
+    )  # fmt: skip
+    assert channel.calls[-1] == ("privacy", "vid1", "private")
+    kept = record(out)
+    assert kept["privacy"] == "private"
+    assert kept["retired"]["how"] == "private"
+    assert kept["retired"]["replaced_by"] == "vid9"
+
+
+def test_a_privacy_change_sends_back_the_status_the_upload_set_ur112():
+    sent = []
+
+    class Videos:
+        def list(self, part, id):
+            status = {
+                "privacyStatus": "public",
+                "uploadStatus": "processed",
+                "selfDeclaredMadeForKids": False,
+                "embeddable": False,
+                "publishAt": "2099-01-02T12:00:00Z",
+            }
+            return Done({"items": [{"status": status}]})
+
+        def update(self, part, body):
+            sent.append((part, body))
+            return Done({})
+
+    class Done:
+        def __init__(self, answer):
+            self.answer = answer
+
+        def execute(self):
+            return self.answer
+
+    youtube = object.__new__(upload.YouTube)
+    youtube.api = type("Api", (), {"videos": lambda self: Videos()})()
+    youtube.privacy("vid1", "private")
+    assert sent == [
+        (
+            "status",
+            {
+                "id": "vid1",
+                "status": {
+                    "embeddable": False,
+                    "selfDeclaredMadeForKids": False,
+                    "privacyStatus": "private",
+                },
+            },
+        )
+    ]
+
+
 def test_delete_needs_a_flag_of_its_own(tmp_path):
     toml, out, channel = uploaded(tmp_path)
     with pytest.raises(Refused, match="cannot be undone; add --confirm-delete"):

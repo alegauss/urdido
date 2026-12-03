@@ -189,27 +189,6 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
-### §UR112 Retire a video to private
-
-Found while moving Jogarei TV's uploads onto `urdido upload` (Jogarei JO387). Jogarei's
-own uploader retires a replaced video by making it private (`tv-upload.mjs retire
-<videoId>`, JO384): when a TV program is claimed on YouTube for a song in a trailer, it
-is rendered again without that sound, uploaded as a new video, and the claimed one goes
-private so its link stops playing for anyone but the owner, while nothing is deleted and
-the claim history stays in Studio.
-
-`urdido upload --retire` offers `unlist` and `delete` only (`RETIRE` in
-`src/urdido/upload.py`). Unlisted keeps the claimed cut playing for anyone holding the
-link, which is what the retire is meant to stop; delete loses the video and its claim
-record. Neither is the owner's decision, so Jogarei cannot drop its own YouTube call for
-this step and JO387 stays blocked.
-
-What urdido should do: accept `--retire private`, planned and sent like `unlist`
-(`videos.update` on `status`, 50 units), recorded as `retired: {how: "private", ...}`
-with `--replaced-by`. The update replaces the whole `status` part, so it should send the
-fields an upload set (`selfDeclaredMadeForKids`, and `embeddable` where the cut had it)
-again rather than clearing them, the same care `retitle` takes with the snippet.
-
 ### §UR113 Seed and instruction for a VoiceStudio voice
 
 Found while moving Jogarei TV's voices onto `urdido prepare` (Jogarei JO388). The TV's

@@ -126,8 +126,15 @@ the video it names; each is planned first and sent with `--execute`:
 |---|---|---|
 | `--sync` | Reads the privacy, length and processing status back into the record | 1 |
 | `--retitle` | Sends the declared title and the current description again | 51 |
-| `--retire unlist` | Unlists it; `--replaced-by <id>` records the video that replaces it | 50 |
+| `--retire private` | Makes it private: its link stops playing for anyone but you, and the video and its claim record stay in Studio; `--replaced-by <id>` records the video that replaces it | 51 |
+| `--retire unlist` | Unlists it: anyone with the link can still play it; `--replaced-by <id>` as above | 51 |
 | `--retire delete --confirm-delete` | Deletes it. Without `--confirm-delete` it is refused | 50 |
+
+A cut retired for a copyright claim is usually best made private: unlisted keeps the
+claimed cut playing for anyone holding the link, and a deletion loses the claim record.
+Both privacy changes read the video's status first and send back what the upload set
+(made for kids, embeddable), and drop a pending `--publish-at`, so a retired video never
+goes public at its scheduled hour.
 
 A retired cut can be uploaded again: the new record keeps the old one under `history`.
 
