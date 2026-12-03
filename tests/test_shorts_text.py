@@ -59,6 +59,22 @@ def test_without_the_provider_it_says_it_did_not_check(tmp_path, monkeypatch, ca
     assert found == [] and "text under the crop is unchecked" in capsys.readouterr().err
 
 
+def test_a_provider_that_cannot_look_leaves_it_unchecked_ur111(tmp_path, capsys):
+    from urdido import providers
+
+    def refusing(root, video, seconds, boxes=False):
+        raise providers.ProviderRefused(
+            "picture.shows refused: [vision] names no model to ask"
+        )
+
+    picture = tmp_path / "work" / "picture.mp4"
+    found = shorts.cropped_text(CUT, PLAN, SPAN, RULES, picture, tmp_path, refusing)
+    err = capsys.readouterr().err
+    assert found == []
+    assert "short 1: text under the crop is unchecked" in err
+    assert "names no model to ask" in err
+
+
 @pytest.mark.parametrize("start", [0.0])
 def test_an_outside_video_is_sampled_every_three_seconds(start):
     bare = {"length": 20.0, "shots": [], "segments": []}

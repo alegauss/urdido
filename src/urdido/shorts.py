@@ -649,7 +649,16 @@ def cropped_text(
         )
         return []
     punched = dict(asked)
-    answer = ask(root, video, [at for at, _ in asked], boxes=True)
+    try:
+        answer = ask(root, video, [at for at, _ in asked], boxes=True)
+    except providers.ProviderRefused as refused:
+        # UR111: the check is advice, so a provider that cannot look (no vision model
+        # declared, no ollama running) leaves it unchecked and the Short is still cut.
+        print(
+            f"short {cut.n}: text under the crop is unchecked; {refused}",
+            file=sys.stderr,
+        )
+        return []
     found = []
     for frame in answer.get("frames", []):
         at = round(float(frame["at"]), 2)

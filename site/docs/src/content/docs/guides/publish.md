@@ -32,7 +32,9 @@ A Short keeps the centre of the 16:9 picture as 4:3, narrower where a long shot 
 punched in. Where polyweave runs, its local vision model reads where the picture's text
 sits at each shot of the Short, and a block of text the window's edge runs through is
 advised, with its second and how far it spans: reframe that shot (its `box`) or start
-the Short elsewhere. `--check` runs this too, once the picture is built.
+the Short elsewhere. `--check` runs this too, once the picture is built. The check is
+advice: where polyweave is missing or cannot look (no vision model declared, no ollama
+running), it says the text is unchecked and why, and the Short is cut anyway.
 
 A picture that carries its own graphics at the edges, such as a TV program's lower third
 or a channel mark, keeps its whole width instead. Set `fit = "width"` in `[shorts.rules]`:

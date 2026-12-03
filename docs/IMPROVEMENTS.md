@@ -189,20 +189,6 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
-### §UR111 Shorts: no vision model, no refusal
-
-`urdido shorts urdido-shorts.toml --language pt-BR 1`, cutting a Short from an outside
-program video (Jogarei JO385), exited 2 before cutting anything: `picture.shows refused:
-[vision] names no model to ask`, remedy `ollama pull qwen2.5vl:7b`. The check that asks
-(UR108, `crop_text`) is documented as advice: when the provider is not installed it
-prints "text under the crop is unchecked" and goes on. With the provider installed but
-no vision model declared, the same advisory check stops the whole render, so a Short
-cannot be cut on a machine without a 6 GB model and a running ollama.
-
-What urdido should do: treat a provider refusal of `shows` the way it treats a missing
-provider, printing that the crop text is unchecked and why, and cut the Short; refuse
-only when the declaration asked for the check outright.
-
 ### §UR112 Retire a video to private
 
 Found while moving Jogarei TV's uploads onto `urdido upload` (Jogarei JO387). Jogarei's
