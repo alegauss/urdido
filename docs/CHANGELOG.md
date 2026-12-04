@@ -116,6 +116,7 @@
 - ✅ **UR112** (from: jogarei) **urdido upload --retire can only unlist or delete a replaced video, never make it private** — --retire private makes a claimed cut private with its successor recorded; a privacy change now sends back the status the upload set and drops a pending publishAt.
 - ✅ **UR113** (from: jogarei) **A declared voice carries no seed and a line's direction never reaches VoiceStudio as an instruction** — A VoiceStudio voice sends its seed and each line's instruction; a rebought take steps the seed (design recorded in `site/docs/src/content/docs/guides/narration.md`).
 - ✅ **UR114** (from: jogarei) **urdido shorts fails on a [shorts.look] fonts folder outside the declaration's folder, naming no key** — A [shorts.look] fonts folder anywhere is handed to the safe-area check whole; one that is not a folder is refused naming the key.
+- ✅ **UR115** (from: jogarei) **A Short's file can be named only by its number: [shorts] out takes n and language, never the cut's own name** — A [[shorts.cut]] carries its own name, {name} in [shorts] out, so urdido writes the files the channel keeps.
 
 ## Block E — The site (urdido's front door for a product manager)
 

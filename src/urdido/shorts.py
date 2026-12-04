@@ -182,6 +182,8 @@ class Cut:
     # UR110: this Short's own [lead, key], or a table of them by language; None
     # falls back to [shorts.pointer.<language>].
     pointer: object = field(default=None, compare=False)
+    # UR115: the cut's own name, `{name}` in [shorts] out; "" where it gives none.
+    name: str = ""
 
 
 @dataclass
@@ -299,6 +301,12 @@ def cuts_of(spec: list) -> list[Cut]:
         hooked = (hook[0], hook[1])
         n = int(row["n"])
         pointer = pointer_row(n, row.get("pointer"))
+        name = row.get("name", "")
+        if not (isinstance(name, str) and re.fullmatch(r"[A-Za-z0-9._-]*", name)):
+            raise ValueError(
+                f"shorts: short {n}'s name is {name!r}; a file name takes letters, "
+                "digits, '.', '_' and '-'"
+            )
         if stretch and "takes" not in row:
             start, length = float(row["start"]), float(row["length"])
             if start < 0 or length <= 0:
@@ -313,14 +321,20 @@ def cuts_of(spec: list) -> list[Cut]:
                     start,
                     length,
                     pointer,
+                    name,
                 )
             )
             continue
         takes = tuple(row["takes"])
-        cuts.append(Cut(n, takes, hooked, row["title"], row["text"], pointer=pointer))
+        cuts.append(
+            Cut(n, takes, hooked, row["title"], row["text"], pointer=pointer, name=name)
+        )
     numbers = [cut.n for cut in cuts]
     if len(set(numbers)) != len(numbers):
         raise ValueError("shorts: two [[shorts.cut]] share a number")
+    names = [cut.name for cut in cuts if cut.name]
+    if len(set(names)) != len(names):
+        raise ValueError("shorts: two [[shorts.cut]] share a name")
     return cuts
 
 
@@ -863,12 +877,21 @@ def declared(declaration: Path) -> Declared:
     missing = [key for key in needed if key not in spec]
     if missing:
         raise ValueError(f"shorts: [shorts] needs {', '.join(missing)}")
+    cuts = cuts_of(spec["cut"])
+    if "{name" in spec["out"]:
+        unnamed = [str(cut.n) for cut in cuts if not cut.name]
+        if unnamed:
+            raise ValueError(
+                f"shorts: [shorts] out names each file by {{name}}, and short "
+                f'{", ".join(unnamed)} gives none; add name = "..." to its '
+                "[[shorts.cut]]"
+            )
     return Declared(
         declaration.parent,
         spec,
         rules_of(spec.get("rules", {})),
         look_of(spec.get("look", {})),
-        cuts_of(spec["cut"]),
+        cuts,
     )
 
 
@@ -1000,7 +1023,7 @@ def cut_one(d: Declared, cut: Cut, plan: dict, language: str) -> Path:
                 raise ValueError(f"shorts: {refused}") from None
             continue
         words[segment["take"]] = json.loads(file.read_text(encoding="utf-8"))["words"]
-    out = d.path("out", n=cut.n, language=language)
+    out = d.path("out", n=cut.n, language=language, name=cut.name)
     work = out.parent / "work"
     work.mkdir(parents=True, exist_ok=True)
     ass = work / f"{out.name}.ass"

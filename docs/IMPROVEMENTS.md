@@ -189,22 +189,6 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
-### §UR115 A cut names its own files
-
-Jogarei TV cuts one Short per game of a program (JO385, `site/scripts/tv-video.mjs
---shorts`), and the channel's uploader (`tv-upload.mjs --shorts`) and its records key
-each Short by `<nn>-<game id>` (`01-automobilista.mp4`, `.txt`, `.upload.json`).
-urdido's `[shorts] out` is formatted with `n` and `language` only, so one declaration of
-ten cuts can name its files by number and nothing else.
-
-Workaround in Jogarei: the declaration says `out = "shorts/{n:02d}"`, and tv-video.mjs
-renames each `NN.mp4` to its `NN-<id>.mp4` after urdido finishes, deleting urdido's
-`NN.txt` and writing the channel's own youtube text in its place.
-
-urdido should let a `[[shorts.cut]]` carry its own name (say `name = "automobilista"`,
-usable as `{name}` in `out`), so the files urdido writes are the ones the channel keeps
-and a rerun never leaves a numbered copy beside a renamed one.
-
 ## Block E — The site (urdido's front door for a product manager)
 
 ### §UR100 The hero shows a real video and its declaration

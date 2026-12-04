@@ -171,6 +171,59 @@ def test_a_cut_ends_on_its_own_pointer_before_the_declarations_ur110(tmp_path):
         shorts.cuts_of([{**rows[2], "n": 4, "pointer": ["only"]}])
 
 
+NAMED = """
+[shorts]
+video = "program.mp4"
+transcript = "program.words.json"
+out = "shorts/{n:02d}-{name}"
+tags = ["#a", "#b", "#c"]
+[shorts.look]
+night = "#000000"
+accent = "#ffffff"
+ink = "#111111"
+title_font = "A"
+text_font = "B"
+[[shorts.cut]]
+n = 1
+name = "automobilista"
+start = 0
+length = 30
+hook = ["x", "y"]
+title = "t"
+text = ""
+"""
+
+
+def test_a_cut_names_its_own_files_ur115(tmp_path):
+    declaration = tmp_path / "video.toml"
+    declaration.write_text(NAMED, encoding="utf-8")
+    d = shorts.declared(declaration)
+    (cut,) = d.cuts
+    assert cut.name == "automobilista"
+    out = d.path("out", n=cut.n, language="pt-BR", name=cut.name)
+    assert out == tmp_path / "shorts/01-automobilista"
+
+
+def test_a_name_out_asks_for_is_refused_where_a_cut_gives_none(tmp_path):
+    declaration = tmp_path / "video.toml"
+    declaration.write_text(NAMED.replace('name = "automobilista"\n', ""), "utf-8")
+    with pytest.raises(ValueError, match=r"short 1 gives none; add name"):
+        shorts.declared(declaration)
+
+
+@pytest.mark.parametrize("name", ["a b", "../up", 3])
+def test_a_cut_name_is_a_file_name(name):
+    row = {"n": 1, "takes": ["a"], "hook": ["x", "y"], "title": "t", "text": ""}
+    with pytest.raises(ValueError, match="short 1's name"):
+        shorts.cuts_of([{**row, "name": name}])
+
+
+def test_two_cuts_never_share_a_name():
+    row = {"takes": ["a"], "hook": ["x", "y"], "title": "t", "text": "", "name": "a"}
+    with pytest.raises(ValueError, match="share a name"):
+        shorts.cuts_of([{**row, "n": 1}, {**row, "n": 2}])
+
+
 def test_the_description_names_title_length_link_credits_notes_and_tags():
     text = shorts.description(
         CUT,

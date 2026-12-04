@@ -50,6 +50,11 @@ fill_blur = 40
 fill_dim = 0.45
 ```
 
+- `[shorts] out` names each Short's files (`.mp4` and `.txt`) from `{n}`, `{language}`
+  and `{name}`. A cut's `name` (letters, digits, `.`, `_`, `-`) is its own: with
+  `out = "shorts/{n:02d}-{name}"` and `name = "automobilista"`, Short 1 is written as
+  `shorts/01-automobilista.mp4`. Where `out` uses `{name}`, a cut without one is
+  refused, and two cuts never share a name.
 - `[shorts.look] fonts` names the folder holding the look's font files, relative to the
   declaration's folder or as a whole path. It can sit anywhere, such as once in the
   repository for every program's declaration. A path that is not a folder is refused,

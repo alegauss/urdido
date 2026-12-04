@@ -300,6 +300,8 @@ SCHEMA = table(
                             "title": TEXT,
                             "text": TEXT,
                             "pointer": ANY,
+                            # UR115: the cut's own name, {name} in [shorts] out.
+                            "name": TEXT,
                         },
                         required=("n", "hook", "title", "text"),
                     )
