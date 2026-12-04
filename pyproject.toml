@@ -68,6 +68,15 @@ extend-exclude = [".claude"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
+# Frozen dataclasses used as argument defaults: immutable, so B008 does not apply.
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = [
+    "urdido.audio.mix.Duck",
+    "urdido.audio.mix.Loudness",
+    "urdido.edit.stretch.SkipKeep",
+    "urdido.motion.pushin.PushIn",
+]
+
 # The modules and tests imported from marketing's video-maker (UR21) were written without
 # ruff. Reformatting them would bury each module's history under one commit, so each file
 # keeps exactly the rules it broke on arrival, and UR43 pays the list down. A file leaves
