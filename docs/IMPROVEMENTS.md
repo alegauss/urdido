@@ -189,6 +189,53 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
+### §UR120 What the voice reads apart from what is checked
+
+Found in Jogarei (JO388), 2026-12-04. Jogarei TV keeps a dictionary of how the voice
+must say a word it gets wrong (`roteiro.voice.pronounce`: "Steam" -> "Stím") and, per
+line, a `say` spelling ("91%" -> "noventa e um por cento"). tv-voice.mjs reads the
+respelled text but checks what Whisper heard against the *written* text, so captions and
+checks keep the real spelling.
+
+urdido's script has one text per line, so Jogarei sends the respelled one
+(site/src/lib/tv-urdido.js, `spokenWith`). Then every respelled word is a false alarm:
+the first test program came back `needs_review` on all four takes, mostly for `missing
+["noventa","e","um","por","cento","stím"]` / `extra ["91","steam"]`, which buries the
+two real mishearings ("duelo" heard as "duela de", "Necrosphere" as "necrosfire").
+urdido's `pronounce` map is a check (a word that must be heard), not a respelling.
+
+Do: a line (and the script, as a dictionary) may carry the text the voice reads apart
+from the text it is checked and captioned against: `{"pt": "Tem 91% no Steam", "say":
+{"pt": "Tem noventa e um por cento no Stím"}}` plus a script-level `respell` map applied
+only to what is sent. The hearing compares against the written text, reading numbers
+alike as it already does; the record keeps both.
+
+### §UR121 Narration with its own line names and no picture
+
+Found in Jogarei (JO388), 2026-12-04, via `urdido prepare` on VoiceStudio. A TV program
+is voice only: an opening, a run of host lines (pitches, verdicts, chapters of an
+Análise, a Radar's lines) and a close, read by two voices.
+
+Two things the narration script cannot say:
+
+- **Line names.** A script names its lines only as `intro`, `chapters.<n>.card`,
+  `chapters.<n>.result` and `outro` (narration.py, `Takes.__init__`). Jogarei maps its
+  lines onto that (site/src/lib/tv-urdido.js, `lineNames`): first = intro, last = outro,
+  the rest paired as card/result, and a program whose middle count is odd is refused
+  rather than padded. A duel's `pitch:<p>:1:2` becomes `chapter-1-result`, so a refusal
+  or a review page names a line the owner never wrote.
+- **A declaration with no picture.** `prepare` builds the whole declaration first, so a
+  narration-only one still needs `[source] kind = "explainer"` and a shots file holding
+  `{"title": ..., "segments": []}`; with `[]` it died with a traceback (`'list' object has
+  no attribute 'get'` in pointing.py) and with `{"segments": []}` it was refused for the
+  missing title. Jogarei writes both as filler (site/scripts/tv-urdido.mjs).
+
+Do: a script may declare `lines` as an ordered map of its own names (`{"opening": {...},
+"pitch-1-1": {...}}`) beside or instead of intro/chapters/outro, and every refusal,
+review and take file uses those names; and `prepare` accepts a declaration with only
+`[video]` and `[narration]` (no `[source]`), checking only what narration reads. A shots
+file of the wrong shape is a refusal naming the file, never a traceback.
+
 ## Block E — The site (urdido's front door for a product manager)
 
 ### §UR100 The hero shows a real video and its declaration
