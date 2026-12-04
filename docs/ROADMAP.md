@@ -8,7 +8,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 📋 **UR114** (deps: —) (from: jogarei) **urdido shorts fails on a [shorts.look] fonts folder outside the declaration's folder, naming no key** — A channel keeping its font once in its repo must copy it beside every declaration before each cut. → §UR114
 - 📋 **UR115** (deps: —) (from: jogarei) **A Short's file can be named only by its number: [shorts] out takes n and language, never the cut's own name** — A channel keying each Short by its subject renames every file urdido writes after each cut. → §UR115
 
 ## Block E — The site (urdido's front door for a product manager)

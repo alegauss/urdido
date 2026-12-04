@@ -189,25 +189,6 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
-### §UR114 Fonts outside the declaration's folder
-
-Jogarei TV's Shorts (JO385) are cut by `urdido shorts` from a declaration that
-`site/scripts/tv-video.mjs --shorts` writes beside each program's MP4, in
-`.cache/tv/video/<program>/`. The channel's font, a static TTF of Bricolage Grotesque,
-lives once in the repo at `site/scripts/fonts/`. Declaring `[shorts.look] fonts =
-"D:\...\site\scripts\fonts"` (absolute) failed every Short with only `'D:\...\fonts' is
-not in the subpath of '<declaration folder>'`: `safe_area` calls
-`fonts.relative_to(root)` to hand the provider a relative path, so a folder outside the
-declaration's own is a bare `ValueError` with no remedy, though the ffmpeg burn itself
-reads an absolute `fontsdir` fine.
-
-Workaround in Jogarei: tv-video.mjs copies the TTF into `<out>/fonts/` before every cut
-and declares `fonts = "fonts"`.
-
-urdido should accept a fonts folder anywhere: resolve it, and give the provider an
-absolute path (or the path relative to whatever root it can use), or refuse at
-`declared()` with a sentence naming the key and what it takes.
-
 ### §UR115 A cut names its own files
 
 Jogarei TV cuts one Short per game of a program (JO385, `site/scripts/tv-video.mjs

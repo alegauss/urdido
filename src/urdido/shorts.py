@@ -737,6 +737,28 @@ def background(look: Look, path: Path) -> Path:
     return path
 
 
+def given(path: Path, root: Path) -> str:
+    """A path as the provider is handed it: relative to `root` where it lies inside,
+    else whole, so a fonts folder kept elsewhere in the repo is read too (UR114)."""
+    path, root = Path(path).resolve(), Path(root).resolve()
+    return (path.relative_to(root) if path.is_relative_to(root) else path).as_posix()
+
+
+def fonts_folder(here: Path, fonts: str) -> Path | None:
+    """`[shorts.look] fonts`, resolved against the declaration's folder; refused by
+    name where it is not a folder (UR114)."""
+    if not fonts:
+        return None
+    folder = (Path(here) / fonts).resolve()
+    if not folder.is_dir():
+        raise ValueError(
+            f"shorts: [shorts.look] fonts = {fonts!r} is not a folder ({folder}); "
+            "name the folder holding the look's font files, relative to the "
+            "declaration's folder or whole"
+        )
+    return folder
+
+
 def safe_area(ass: Path, root: Path, fonts: Path | None) -> None:
     """Hold the burned .ass to the provider's youtube-shorts bounds (PW698)."""
     from urdido import providers
@@ -746,9 +768,7 @@ def safe_area(ass: Path, root: Path, fonts: Path | None) -> None:
         print(f"shorts: the safe area is unchecked: {why}", file=sys.stderr)
         return
     answer = providers.safe_area(
-        root,
-        ass.relative_to(root).as_posix(),
-        fonts.relative_to(root).as_posix() if fonts else None,
+        root, given(ass, root), given(fonts, root) if fonts else None
     )
     if not answer.get("passed", False):
         rows = []
@@ -987,7 +1007,7 @@ def cut_one(d: Declared, cut: Cut, plan: dict, language: str) -> Path:
     fixes = d.spec.get("fixes")
     text = subtitles(plan, cut, cut_span, words, d.look, d.rules, pointer, fixes)
     ass.write_text(text, encoding="utf-8")
-    fonts = (d.here / d.look.fonts).resolve() if d.look.fonts else None
+    fonts = fonts_folder(d.here, d.look.fonts)
     safe_area(ass, d.here, fonts)
     spans = punches(plan, cut_span.start, cut_span.voice_end + d.rules.tail, d.rules)
     video = out.with_suffix(".mp4")

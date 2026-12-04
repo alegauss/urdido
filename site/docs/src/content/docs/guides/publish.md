@@ -50,6 +50,10 @@ fill_blur = 40
 fill_dim = 0.45
 ```
 
+- `[shorts.look] fonts` names the folder holding the look's font files, relative to the
+  declaration's folder or as a whole path. It can sit anywhere, such as once in the
+  repository for every program's declaration. A path that is not a folder is refused,
+  naming the key.
 - `urdido shorts --measure <file.mp4>` holds a Short any tool made to the same bounds
   (length, loudness, true peak, frozen end).
 - A video urdido did not build is cut too: `[shorts] video` and `transcript` (its word

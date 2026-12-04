@@ -391,3 +391,34 @@ def test_a_short_is_encoded_vertical_with_sound_and_its_description(tmp_path, ru
     )
     text = (tmp_path / "shorts" / "demo-short-1-pt-BR.txt").read_text(encoding="utf-8")
     assert "- Origin (https://o)" in text and "Narração gerada." in text
+
+
+def test_a_fonts_folder_outside_the_declaration_is_handed_whole(tmp_path, monkeypatch):
+    # UR114: the channel keeps its font once in its repo, beside no declaration.
+    here, fonts = tmp_path / "cut", tmp_path / "repo" / "fonts"
+    here.mkdir()
+    fonts.mkdir(parents=True)
+    ass = here / "work" / "short.ass"
+    asked = {}
+
+    def safe_area(root, subtitles, fonts=None):
+        asked.update(subtitles=subtitles, fonts=fonts)
+        return {"passed": True}
+
+    monkeypatch.setattr("urdido.providers.safe_area", safe_area)
+    monkeypatch.setattr("urdido.providers.available", lambda: True)
+    folder = shorts.fonts_folder(here, "../repo/fonts")
+    shorts.safe_area(ass, here, folder)
+    assert asked == {"subtitles": "work/short.ass", "fonts": fonts.resolve().as_posix()}
+    shorts.safe_area(ass, here, shorts.fonts_folder(here, str(fonts)))
+    assert asked["fonts"] == fonts.resolve().as_posix()
+
+
+def test_a_fonts_folder_inside_the_declaration_stays_relative(tmp_path):
+    (tmp_path / "fonts").mkdir()
+    assert shorts.given(shorts.fonts_folder(tmp_path, "fonts"), tmp_path) == "fonts"
+
+
+def test_a_missing_fonts_folder_is_refused_naming_its_key(tmp_path):
+    with pytest.raises(ValueError, match=r"\[shorts.look\] fonts = 'nowhere'"):
+        shorts.fonts_folder(tmp_path, "nowhere")
