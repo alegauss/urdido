@@ -209,6 +209,41 @@ line's direction (and a voice's question instruction, where it declares one) to
 the seed rather than repeat it, recording the seed that passed in the take record so the
 voice page (UR91) and the ledger (UR90) show it.
 
+### §UR114 Fonts outside the declaration's folder
+
+Jogarei TV's Shorts (JO385) are cut by `urdido shorts` from a declaration that
+`site/scripts/tv-video.mjs --shorts` writes beside each program's MP4, in
+`.cache/tv/video/<program>/`. The channel's font, a static TTF of Bricolage Grotesque,
+lives once in the repo at `site/scripts/fonts/`. Declaring `[shorts.look] fonts =
+"D:\...\site\scripts\fonts"` (absolute) failed every Short with only `'D:\...\fonts' is
+not in the subpath of '<declaration folder>'`: `safe_area` calls
+`fonts.relative_to(root)` to hand the provider a relative path, so a folder outside the
+declaration's own is a bare `ValueError` with no remedy, though the ffmpeg burn itself
+reads an absolute `fontsdir` fine.
+
+Workaround in Jogarei: tv-video.mjs copies the TTF into `<out>/fonts/` before every cut
+and declares `fonts = "fonts"`.
+
+urdido should accept a fonts folder anywhere: resolve it, and give the provider an
+absolute path (or the path relative to whatever root it can use), or refuse at
+`declared()` with a sentence naming the key and what it takes.
+
+### §UR115 A cut names its own files
+
+Jogarei TV cuts one Short per game of a program (JO385, `site/scripts/tv-video.mjs
+--shorts`), and the channel's uploader (`tv-upload.mjs --shorts`) and its records key
+each Short by `<nn>-<game id>` (`01-automobilista.mp4`, `.txt`, `.upload.json`).
+urdido's `[shorts] out` is formatted with `n` and `language` only, so one declaration of
+ten cuts can name its files by number and nothing else.
+
+Workaround in Jogarei: the declaration says `out = "shorts/{n:02d}"`, and tv-video.mjs
+renames each `NN.mp4` to its `NN-<id>.mp4` after urdido finishes, deleting urdido's
+`NN.txt` and writing the channel's own youtube text in its place.
+
+urdido should let a `[[shorts.cut]]` carry its own name (say `name = "automobilista"`,
+usable as `{name}` in `out`), so the files urdido writes are the ones the channel keeps
+and a rerun never leaves a numbered copy beside a renamed one.
+
 ## Block E — The site (urdido's front door for a product manager)
 
 ### §UR100 The hero shows a real video and its declaration
