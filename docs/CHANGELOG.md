@@ -112,6 +112,7 @@
 - ✅ **UR110** (from: jogarei) **A Short cannot carry its own pointer: one pointer per language serves every cut of a declaration** — A [[shorts.cut]] names its own pointer = [lead, key], or a table of them by language, over [shorts.pointer.<language>]: one declaration cuts every game's Short.
 - ✅ **UR111** (from: jogarei) **urdido shorts refuses to cut anything when the provider has no vision model, though the crop-text check only advises** — A provider that cannot look (no vision model, no ollama) leaves the crop text unchecked, says why, and the Short is cut.
 - ✅ **UR112** (from: jogarei) **urdido upload --retire can only unlist or delete a replaced video, never make it private** — --retire private makes a claimed cut private with its successor recorded; a privacy change now sends back the status the upload set and drops a pending publishAt.
+- ✅ **UR113** (from: jogarei) **A declared voice carries no seed and a line's direction never reaches VoiceStudio as an instruction** — A VoiceStudio voice sends its seed and each line's instruction; a rebought take steps the seed (design recorded in `site/docs/src/content/docs/guides/narration.md`).
 
 ## Block E — The site (urdido's front door for a product manager)
 

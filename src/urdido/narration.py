@@ -117,6 +117,22 @@ def refuse_licences(data: Mapping, commercial: bool | None) -> None:
 DELIVERY = {"stability": "stability", "similarity": "similarity_boost", "style": "style",
             "speed": "speed"}
 
+#: UR113: how a voice is directed. `seed` (a whole number) reads an unchanged line the
+#: same way twice; `direct = "instruct"` sends a line's direction beside its text, as
+#: VoiceStudio takes it, and `question` is the instruction a question is read with.
+DIRECTED = ("seed", "direct", "question")
+
+#: The seeds retakes stepped to, per `<language>/<take>`, beside the takes (UR113).
+SEEDS = "seeds.json"
+
+
+def _seeds(file: str) -> dict:
+    try:
+        with open(file, encoding="utf-8-sig") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
 
 class Takes:
     """A script's takes. A line is read by the script's `voice` and `model`, or by the
@@ -147,6 +163,12 @@ class Takes:
         for line in script.get("by_sentence") or []:
             if line not in self.lines:
                 raise ValueError(f"by_sentence names {line}, which the script has no line for")
+        for where, voice in [("the script", script), *((f"speaker {k}", v) for k, v in speakers.items())]:
+            seed = voice.get("seed")
+            if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int) or seed < 0):
+                raise ValueError(f"{where} has seed = {seed!r}, not a whole number from 0")
+            if voice.get("direct") not in (None, "bracket", "instruct"):
+                raise ValueError(f"{where} has direct = {voice['direct']!r}; say \"bracket\" or \"instruct\"")
 
     def text_of(self, name: str, language: str) -> str | None:
         """A take's text: its line's, or for a sentence take (`chapter-2.s3`, UR83) that
@@ -187,17 +209,65 @@ class Takes:
         name = line_of(name)  # a sentence take is read as its line is (UR83)
         own = (self.script.get("speakers") or {}).get(self.speaker_of(name)) or {}
         line = (self.script.get("delivery") or {}).get(name) or {}
-        keys = ("voice", "model", *DELIVERY)
+        keys = ("voice", "model", *DELIVERY, *DIRECTED)
         return {key: line.get(key, own.get(key, self.script.get(key))) for key in keys}
+
+    def instructs(self, name: str) -> bool:
+        """Whether a line's voice takes its direction as an instruction beside the text
+        (`direct = "instruct"`, UR113) rather than bracketed inside it."""
+        return self.voice_of(name)["direct"] == "instruct"
+
+    def instruct(self, name: str, text: str | None) -> str | None:
+        """The instruction a take is read with on a voice that takes one (UR113): its
+        line's `directions` entry, else its voice's `question` where the take asks one."""
+        from urdido.sentences import line_of
+
+        if not self.instructs(name):
+            return None
+        direction = (self.script.get("directions") or {}).get(line_of(name))
+        if direction:
+            return direction
+        question = self.voice_of(name)["question"]
+        return question if question and (text or "").rstrip().endswith("?") else None
+
+    def seeds_file(self) -> str:
+        return os.path.join(self.folder, SEEDS)
+
+    def seed_of(self, name: str, language: str | None) -> int | None:
+        """The seed a take is read with (UR113): its voice's declared `seed`, or the one
+        a retake stepped to from it and `seeds.json` kept; None where none is declared."""
+        base = self.voice_of(name)["seed"]
+        if base is None:
+            return None
+        kept = _seeds(self.seeds_file()).get(f"{language}/{name}") or {}
+        return int(kept["seed"]) if kept.get("base") == base else int(base)
+
+    def keep_seed(self, name: str, language: str, seed: int | None) -> None:
+        """Record the seed a take that passed was read with, beside its declared one."""
+        base = self.voice_of(name)["seed"]
+        file = self.seeds_file()
+        seeds = _seeds(file)
+        key = f"{language}/{name}"
+        if base is None or seed is None or seed == base:
+            if seeds.pop(key, None) is None:
+                return
+        else:
+            seeds[key] = {"base": base, "seed": seed}
+        os.makedirs(self.folder, exist_ok=True)
+        with open(file, "w", encoding="utf-8") as f:
+            f.write(json.dumps(dict(sorted(seeds.items())), indent=2) + "\n")
 
     def said(self, name: str, language: str | None, text: str) -> str:
         """What the voice is given for a line: its text as it sounds, after the line's
         `directions` entry as a bracketed voice direction (UR83), which the opening
-        gate and the captions read as no words."""
+        gate and the captions read as no words. A voice that takes an instruction is
+        given the direction beside the text instead (UR113)."""
         from urdido.sentences import line_of
 
         direction = (self.script.get("directions") or {}).get(line_of(name))
         spoken = self.spoken(language, text)
+        if self.instructs(name):
+            return spoken
         return f"[{direction}] {spoken}" if direction else spoken
 
     def spoken(self, language: str | None, text: str) -> str:
@@ -251,6 +321,13 @@ class Takes:
         for key, field in DELIVERY.items():
             if said_by[key] is not None and (prov.get("details") or {}).get("delivery", {}).get(field) != float(said_by[key]):
                 return False
+        # UR113: a take is current under the seed and instruction it was read with.
+        directed = (prov.get("details") or {}).get("take") or {}
+        seed = self.seed_of(name, os.path.basename(os.path.dirname(file)))
+        if seed is not None and directed.get("seed") != seed:
+            return False
+        if self.instructs(name) and directed.get("instruct") != self.instruct(name, text):
+            return False
         return (
             str(prov.get("prompt", "")).strip() == self.said(name, language, text).strip()
             and (prov.get("details") or {}).get("voice") == said_by["voice"]

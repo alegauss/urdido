@@ -42,6 +42,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | A voice review page (`urdido voice`) | ✅ | [Narrate a video](./guides/narration.md#5-review-the-voice-on-one-page) |
 | The best of several takes (`best_of`, `<line>.takes.json`) | ✅ | [Narrate a video](./guides/narration.md#the-best-of-several-takes) |
 | A free voice on this machine (`--service`, no `prices`), its credit line and `[narration] commercial` | ✅ | [Narrate a video](./guides/narration.md#a-voice-on-this-machine) |
+| A voice's seed and instruction (`seed`, `direct`, `question`, `seeds.json`) | ✅ | [Narrate a video](./guides/narration.md#seed-and-instruction) |
 | Two voices, delivery, directions | ✅ | [Narrate a video](./guides/narration.md#two-voices) |
 | A line bought sentence by sentence (`by_sentence`, `breath`, `--retake <line>.s<k>`) | ✅ | [Narrate a video](./guides/narration.md#sentence-by-sentence) |
 | Spoken claims and their evidence (`urdido claims`) | 🧩 | [What urdido checks](./concepts/checks.md#before-anything-is-built) |

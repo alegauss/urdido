@@ -37,9 +37,11 @@ def voice(root, lines_file, language, service, *, keys=None, spend=False, retake
     return providers.voice_lines(root, str(lines_file), language, service, keys=keys or None, spend=spend, **extra)
 
 
-def grouped(takes, selected, language, out) -> list[dict]:
+def grouped(takes, selected, language, out, stepped=()) -> list[dict]:
     """UR80: the selected lines as one voice.lines payload per speaker, each with its
-    speaker's voice, model and delivery (the script's, for lines no speaker reads)."""
+    speaker's voice, model and delivery (the script's, for lines no speaker reads).
+    UR113: each line carries its `seed` and `instruct` where its voice declares them,
+    a take in `stepped` the seed after the one it was read with."""
     from urdido.narration import DELIVERY
 
     groups: dict[str, dict] = {}
@@ -50,9 +52,21 @@ def grouped(takes, selected, language, out) -> list[dict]:
             "voice": said_by["voice"], "model": said_by["model"], "out": out, "lines": [],
             **{k: said_by[k] for k in DELIVERY if said_by[k] is not None},
         })
-        group["lines"].append({"key": name, "locale": language,
-                               "text": takes.said(name, language, takes.text_of(name, language))})
+        text = takes.text_of(name, language)
+        line = {"key": name, "locale": language, "text": takes.said(name, language, text)}
+        seed = takes.seed_of(name, language)
+        if seed is not None:
+            line["seed"] = seed + 1 if name in stepped else seed
+        if (instruct := takes.instruct(name, text)) is not None:
+            line["instruct"] = instruct
+        group["lines"].append(line)
     return list(groups.values())
+
+
+def seed_read(audio) -> int | None:
+    """The seed a take was read with, as its record keeps it (UR113)."""
+    seed = (best.record(Path(audio)).get("details") or {}).get("take", {}).get("seed")
+    return seed if isinstance(seed, int) and not isinstance(seed, bool) else None
 
 
 def bought_as(takes, selected, language) -> list[str]:
@@ -201,16 +215,17 @@ def prepare(args, retake=(), reason=None):
     if not folder.is_relative_to(root):
         raise ValueError("the narration folder must stay inside the Polyweave project root")
     inputs = {script_file: file_hash(script_file), config_file: file_hash(config_file)}
-    payloads = grouped(takes, selected, args.language,
-                       folder.relative_to(root).as_posix() + "/{locale}/{key}.mp3")
-    identity = hashlib.sha256(json.dumps(payloads, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
-    work = providers.work_dir(root, "prepare", identity)
-    work.mkdir(parents=True, exist_ok=True)
     from urdido.sentences import by_sentence, line_of
 
     units = bought_as(takes, selected, args.language)
     retake = [name for name in bought_as(takes, retake, args.language)
               if line_of(name) in selected and name in units]
+    # UR113: a retake under a declared seed is read with the next one, or it reads the same.
+    payloads = grouped(takes, selected, args.language,
+                       folder.relative_to(root).as_posix() + "/{locale}/{key}.mp3", stepped=retake)
+    identity = hashlib.sha256(json.dumps(payloads, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+    work = providers.work_dir(root, "prepare", identity)
+    work.mkdir(parents=True, exist_ok=True)
     answers = []
     for n, payload in enumerate(payloads):
         lines_file = work / ("lines.json" if n == 0 else f"lines-{n}.json")
@@ -357,13 +372,19 @@ def prepare(args, retake=(), reason=None):
                         break  # another take and its hearing would pass the ceiling
                     one = work / f"best-of-{name}.json"
                     group = payload_of(name)
-                    one.write_text(json.dumps({**group, "lines": [line for line in group["lines"] if line["key"] == name]},
+                    # UR113: the same seed would read the same take again; step it.
+                    lines = [dict(line) for line in group["lines"] if line["key"] == name]
+                    for line in lines:
+                        if "seed" in line:
+                            line["seed"] = (seed_read(audio) or line["seed"]) + 1
+                    one.write_text(json.dumps({**group, "lines": lines},
                                               ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
                     answer = voice(root, one, args.language, service, keys=[name], spend=True,
                                    retake=[name], reason=f"best of {best_of}: take {tries} was not clean")
                     if not answer.get("voiced"):
                         break
                     report["estimated_spent"] += pending[name]["price"]
+                    takes.keep_seed(name, args.language, seed_read(audio))
                     words_aside(root, audio)
                     hear(name)
                     tries += 1
@@ -440,6 +461,9 @@ def prepare(args, retake=(), reason=None):
                 if name not in bought_now:
                     continue
                 choose(name, best_of, hear)
+            # UR113: the seed each take in place was read with, so it stays current.
+            for name in sorted(bought_now):
+                takes.keep_seed(name, args.language, seed_read(takes.source_file(args.language, name)))
             for name in join_lines(takes, [n for n in selected if n in authorized], args.language):
                 report["executed"].append({"stage": "join", "take": name, "breath": takes.breath()})
             verify_inputs()

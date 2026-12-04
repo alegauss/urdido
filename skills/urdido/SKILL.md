@@ -29,7 +29,11 @@ refuses.
    `prices`, `voice` the profile id, `model` the engine) is named with `--service`,
    planned in seconds, needs no `--max-cost`, and is transcribed locally; the
    credit line names the service and engine each take recorded, and `[narration]
-   commercial = true` refuses a take on a non-commercial engine (OmniVoice). The
+   commercial = true` refuses a take on a non-commercial engine (OmniVoice). On
+   VoiceStudio the script (or a speaker) may declare `seed` (reads an unchanged line
+   the same way), `direct = "instruct"` (a line's `directions` entry is sent as an
+   instruction, not bracketed) and `question` (the instruction for a `?` take); a
+   retake or a best-of rebuy steps the seed, and `seeds.json` keeps the one that passed. The
    opening gate refuses a preamble or a first proof later than 20 s before anything is
    bought. Two voices: the script declares `speakers` (`{ "tuki": { "voice": ... } }`)
    and `read_by` (`{ "chapter-2-result": "tuki" }`); each speaker's lines are bought in

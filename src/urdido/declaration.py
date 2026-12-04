@@ -496,6 +496,10 @@ SCRIPT = table(
         "similarity": ANY,
         "style": ANY,
         "speed": ANY,
+        # UR113: a fixed seed, directions sent as instructions, a question's one.
+        "seed": NUMBER,
+        "direct": TEXT,
+        "question": TEXT,
         # UR80: the voices that read the script, and which line each one reads.
         "speakers": mapping(
             table(
@@ -507,6 +511,10 @@ SCRIPT = table(
                     "style": NUMBER,
                     "speed": NUMBER,
                     "name": TEXT,
+                    # UR113: how a VoiceStudio voice is directed.
+                    "seed": NUMBER,
+                    "direct": TEXT,
+                    "question": TEXT,
                 },
                 required=("voice",),
             )

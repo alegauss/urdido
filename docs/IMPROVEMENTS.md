@@ -189,26 +189,6 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
-### §UR113 Seed and instruction for a VoiceStudio voice
-
-Found while moving Jogarei TV's voices onto `urdido prepare` (Jogarei JO388). The TV's
-two hosts are VoiceStudio clones on VoxCPM2, each read with its own fixed seed, and
-lines holding a question or a delivery direction are read with VoxCPM2's `--instruct`
-(`site/scripts/tv-voice.mjs`). A take cut short inside its last word is read again with
-the next seed.
-
-urdido's narration script reaches VoiceStudio through polyweave's `voice.lines`, which
-sends neither a seed nor an instruction (polyweave PW737). Once that lands, urdido still
-has nothing to send: a voice in the declaration names a profile and a model but no seed,
-and the per-line direction UR83 added is not known to reach this service as an
-instruction, nor is a question given its own instruction.
-
-What urdido should do, after PW737: let a declared voice carry a `seed`; pass each
-line's direction (and a voice's question instruction, where it declares one) to
-`voice.lines` as `instruct`; when a take is refused as cut (UR95) and bought again, step
-the seed rather than repeat it, recording the seed that passed in the take record so the
-voice page (UR91) and the ledger (UR90) show it.
-
 ### §UR114 Fonts outside the declaration's folder
 
 Jogarei TV's Shorts (JO385) are cut by `urdido shorts` from a declaration that

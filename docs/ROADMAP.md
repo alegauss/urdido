@@ -8,7 +8,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 📋 **UR113** (deps: polyweave: PW737) (from: jogarei) **A declared voice carries no seed and a line's direction never reaches VoiceStudio as an instruction** — A VoiceStudio host cannot read the same way twice or retake a cut word with the next seed, so Jogarei TV keeps its own voice loop. → §UR113
 - 📋 **UR114** (deps: —) (from: jogarei) **urdido shorts fails on a [shorts.look] fonts folder outside the declaration's folder, naming no key** — A channel keeping its font once in its repo must copy it beside every declaration before each cut. → §UR114
 - 📋 **UR115** (deps: —) (from: jogarei) **A Short's file can be named only by its number: [shorts] out takes n and language, never the cut's own name** — A channel keying each Short by its subject renames every file urdido writes after each cut. → §UR115
 

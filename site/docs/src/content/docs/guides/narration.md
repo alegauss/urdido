@@ -157,6 +157,36 @@ plan, naming the take and its licence:
 commercial = true
 ```
 
+### Seed and instruction
+
+VoxCPM2 reads a line differently on each run unless it is given a seed, and it takes a
+direction as an instruction beside the text, not inside it. Declare both in the script,
+or per speaker:
+
+```json
+{
+  "seed": 7,
+  "direct": "instruct",
+  "question": "rising at the end, a real question",
+  "directions": { "outro": "slow and warm, a farewell" }
+}
+```
+
+- `seed`: a whole number from 0. An unchanged line is read the same way on every run.
+- `direct = "instruct"`: each line's `directions` entry goes to the voice as an
+  instruction, and its text is sent without the bracketed direction. The default,
+  `"bracket"`, puts the direction in brackets before the text, as ElevenLabs reads it.
+- `question`: the instruction for a take whose text ends in `?` and which has no
+  direction of its own.
+
+Changing the seed or a line's instruction means the take has to be bought again. A
+take bought again with the same seed would read the same, so a `--retake`, or a take
+that [best of several](#the-best-of-several-takes) buys again because it was cut
+short, is read with the next seed. The seed of the take that passed is kept in
+`seeds.json` beside the takes, and the take stays current under it until you change the
+declared `seed`. A service that takes no seed or instruction refuses them by name
+before anything is bought.
+
 ## Two voices
 
 The script declares `speakers` (`{ "tuki": { "voice": "..." } }`) and `read_by`
