@@ -11,6 +11,7 @@
 - ✅ **UR54** **No example builds a first video from a clean clone with nothing bought or recorded** — docs/quickstart.md builds examples/first-video from media its own script makes, with check, build and outputs named, and a test follows it end to end.
 - ✅ **UR116** **The repository carries no licence, so the hub cannot list urdido and the wheel declares none** — urdido is Apache-2.0: LICENSE at the root, and the wheel and sdist carry it with a PEP 639 License-Expression.
 - ✅ **UR117** **ruff fails B008 on frozen dataclass defaults in mix.py, stretch.py and pushin.py** — The four frozen dataclass defaults are declared immutable to ruff, and the lint gate passes again (design recorded in `pyproject.toml`).
+- ✅ **UR118** **CI gates fail on every run: requests is missing and the media oracle's Windows paths fail on Linux** — The test extra brings requests and the media oracle test reads both path separators, so CI runs what the local gate runs.
 
 ## Block B — The engine extracted (videomaker without marketing)
 

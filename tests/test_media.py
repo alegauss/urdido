@@ -31,7 +31,9 @@ CONTEXTS = [
 def test_arguments_equal_ffmpeg_mjs(tmp_path, width, height, fps, encoder):
     js = ORACLE[f"{width}x{height}@{fps}-{encoder}"]
     py = m.media(width, height, str(tmp_path), fps, encoder)
-    here = lambda path: path.replace(str(tmp_path), "<work>")  # noqa: E731
+    # The oracle was frozen on Windows: a path in the work folder reads `<work>\name`.
+    work = str(tmp_path)
+    here = lambda path: path.replace(work + os.sep, "<work>\\").replace(work, "<work>")  # noqa: E731
 
     assert py.encode == js["encode"]
     assert m.video_codec("nvenc", 18) == js["videoCodec"]["nvenc"]
@@ -48,11 +50,11 @@ def test_arguments_equal_ffmpeg_mjs(tmp_path, width, height, fps, encoder):
     assert [QUIET + [here(a) for a in job.args] for job in freeze] == js["freeze"]["calls"]
 
     # a join
-    segments = [s.replace("<work>", str(tmp_path)) for s in js["concat"]["segments"]]
+    segments = [s.replace("<work>\\", work + os.sep).replace("<work>", work) for s in js["concat"]["segments"]]
     _, join = py.concat_job(segments, "joined.mp4")
     assert here(join.file) == js["concat"]["file"]
     assert [QUIET + [here(a) for a in join.args]] == js["concat"]["calls"]
-    assert here(py.concat_list(segments)).replace(str(tmp_path).replace(chr(92), "/"), "<work>") == js["concat"]["list"]
+    assert py.concat_list(segments).replace(work.replace(chr(92), "/"), "<work>") == js["concat"]["list"]
 
 
 def test_forced_encoder(monkeypatch):
