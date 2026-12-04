@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -10,6 +10,8 @@ dynamic = ["version"]
 description = "Build a narrated video from a declaration: timeline, cuts, mix, cards, captions and export."
 readme = "README.md"
 requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [{ name = "Alexandre Oliveira" }]
 keywords = ["video", "timeline", "narration", "captions", "opentimelineio"]
 classifiers = [
@@ -43,7 +45,7 @@ urdido = "urdido.cli:main"
 path = "src/urdido/__init__.py"
 
 [tool.hatch.build.targets.sdist]
-only-include = ["src/urdido", "README.md", "pyproject.toml"]
+only-include = ["src/urdido", "README.md", "LICENSE", "pyproject.toml"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/urdido"]

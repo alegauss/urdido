@@ -9,6 +9,7 @@
 - ✅ **UR20** **An agent working in this repo or driving urdido has no CLAUDE.md, skill or friction path** — An urdido skill teaches a consumer the order of work, the source kinds and the rules, installed beside the friction skill that files gaps here.
 - ✅ **UR35** **Nobody outside this machine can learn what a declaration accepts or how to build a first video** — The manual has a quickstart, the declaration reference, pages on source kinds, checks and extras with their tools, and names no ticket; a test keeps it so.
 - ✅ **UR54** **No example builds a first video from a clean clone with nothing bought or recorded** — docs/quickstart.md builds examples/first-video from media its own script makes, with check, build and outputs named, and a test follows it end to end.
+- ✅ **UR116** **The repository carries no licence, so the hub cannot list urdido and the wheel declares none** — urdido is Apache-2.0: LICENSE at the root, and the wheel and sdist carry it with a PEP 639 License-Expression.
 
 ## Block B — The engine extracted (videomaker without marketing)
 
