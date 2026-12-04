@@ -236,6 +236,32 @@ review and take file uses those names; and `prepare` accepts a declaration with 
 `[video]` and `[narration]` (no `[source]`), checking only what narration reads. A shots
 file of the wrong shape is a refusal naming the file, never a traceback.
 
+### §UR122 The close measured where the voice stops
+
+Found in Jogarei (JO388), 2026-12-04, trying to retire Jogarei's own ending check
+(site/src/lib/tv-endings.js) for urdido's (UR95). The same 676 sentence endings of the
+TV's 524 clips, measured two ways:
+
+- Jogarei's tv-endings.js: 3 cut, all Tuki "ends level".
+- `urdido.prosody.check(line, words, file, {"max_fall": -2.5})` with each word timed by
+  the clip's caption cues: 62 cut in 46 lines. 52 are "it stops level" on sentences the
+  owner hears falling. Several report a close of exactly 0 semitones. Six are "cut short".
+  One is a falling question.
+
+Why they differ: urdido tracks pitch between the first word's start and the last word's
+end (`track(pcm, start, end)`) and takes the last 0.3 s of that span. tv-endings takes
+the last 0.3 s of *voice*, found where the samples stop (`voiceEnd`), which a word's end
+does not mark. urdido also reads at 8 kHz (`RATE = 8000`).
+
+Also: an exclamation is held to the fall too. The owner ruled (2026-12-01) that an
+exclamation may close level or up by design ("nem dá dois reais!", laughing), and
+tv-endings exempts a sentence ending in "!".
+
+Do: measure the close over the last `CLOSE` seconds before `voice_end` (as the pace
+already does), refuse to report a fall from too few voiced frames instead of 0, and skip
+the fall for a sentence ending in "!". Done when those 676 endings give tv-endings' 3
+(the list is in Jogarei's `tv-voice.mjs --audit`), so Jogarei can drop tv-endings.js.
+
 ## Block E — The site (urdido's front door for a product manager)
 
 ### §UR100 The hero shows a real video and its declaration
