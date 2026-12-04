@@ -20,6 +20,7 @@
 
 ## Requirements
 
+- Install from PyPI: `pip install urdido`.
 - Python 3.12 or newer; ffmpeg and ffprobe on the PATH.
 - Heavier parts are extras (cards, narration, shorts, youtube, polyweave); code that needs a
   missing one stops with the pip install that fixes it.
@@ -30,6 +31,7 @@
 
 - [Site](https://alegauss.com/urdido/)
 - [Source and README](https://github.com/alegauss/urdido)
+- [PyPI package](https://pypi.org/project/urdido/)
 - [Documentation](https://alegauss.com/urdido/docs/)
 - [Build a first video](https://alegauss.com/urdido/docs/getting-started/first-video/)
 - [Declaration reference](https://alegauss.com/urdido/docs/reference/declaration/)

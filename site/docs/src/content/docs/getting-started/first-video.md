@@ -13,7 +13,7 @@ generated with ffmpeg, so you see the whole build before you write a video of yo
 
 - Python 3.12 or newer.
 - ffmpeg and ffprobe on your PATH.
-- A clone of the repository:
+- A clone of the repository, which holds the example:
 
 ```sh
 git clone https://github.com/alegauss/urdido
@@ -23,7 +23,7 @@ cd urdido
 ## 1. Install urdido
 
 ```sh
-pip install -e .
+pip install urdido
 ```
 
 ## 2. Make the example's media

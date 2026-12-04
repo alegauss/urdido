@@ -12,6 +12,7 @@
 - ✅ **UR116** **The repository carries no licence, so the hub cannot list urdido and the wheel declares none** — urdido is Apache-2.0: LICENSE at the root, and the wheel and sdist carry it with a PEP 639 License-Expression.
 - ✅ **UR117** **ruff fails B008 on frozen dataclass defaults in mix.py, stretch.py and pushin.py** — The four frozen dataclass defaults are declared immutable to ruff, and the lint gate passes again (design recorded in `pyproject.toml`).
 - ✅ **UR118** **CI gates fail on every run: requests is missing and the media oracle's Windows paths fail on Linux** — The test extra brings requests and the media oracle test reads both path separators, so CI runs what the local gate runs.
+- ✅ **UR119** **The README, the docs and llms.txt install urdido from a clone, though 0.1.0 is on PyPI** — The README, the install and first-video pages, the extras and llms.txt install urdido with pip install urdido from PyPI.
 
 ## Block B — The engine extracted (videomaker without marketing)
 

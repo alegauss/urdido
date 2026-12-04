@@ -19,21 +19,29 @@ The documentation is at [alegauss.com/urdido/docs](https://alegauss.com/urdido/d
 
 ## Install
 
+urdido is on [PyPI](https://pypi.org/project/urdido/):
+
 ```
-pip install -e .[test]
+pip install urdido
 urdido --version
 ```
 
-Python 3.12 or newer. The base install needs only `opentimelineio`. Heavier parts are
-extras, and code that needs a missing one stops with the `pip install` that fixes it:
+Python 3.12 or newer, and ffmpeg on the PATH. The base install needs only
+`opentimelineio`. Heavier parts are extras, added the same way
+(`pip install "urdido[cards,narration]"`), and code that needs a missing one stops with
+the `pip install` that fixes it:
 
-| Extra       | Brings                 | For                          |
-| ----------- | ---------------------- | ---------------------------- |
-| `cards`     | playwright, fonttools  | title cards and thumbnails   |
-| `narration` | requests               | buying narration takes       |
-| `polyweave` | polyweave-gamekit      | the polyweave operations     |
-| `shorts`    | pillow                 | `urdido shorts` backgrounds  |
-| `test`      | pytest, pillow, ruff   | the suite and the lint       |
+| Extra       | Brings                                      | For                          |
+| ----------- | ------------------------------------------- | ---------------------------- |
+| `cards`     | playwright, fonttools                       | title cards and thumbnails   |
+| `narration` | requests                                    | buying narration takes       |
+| `polyweave` | polyweave-gamekit                           | the polyweave operations     |
+| `shorts`    | pillow                                      | `urdido shorts` backgrounds  |
+| `youtube`   | google-api-python-client, google-auth-oauthlib | `urdido upload`           |
+| `test`      | pytest, pillow, ruff, requests              | the suite and the lint       |
+
+To work on urdido itself, install it from a clone instead:
+`pip install -e .[test]` (see [Develop](#develop)).
 
 DaVinci Resolve and Docker are programs rather than Python packages, so the commands
 that use them look for the program and stop by name when it is missing.

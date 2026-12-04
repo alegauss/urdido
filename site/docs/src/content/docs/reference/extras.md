@@ -16,7 +16,8 @@ that needs a missing one stops with the `pip install` that fixes it.
 | `shorts` | `pip install urdido[shorts]` | The background of `urdido shorts` | |
 | `youtube` | `pip install urdido[youtube]` | `urdido upload --execute`: the cut, thumbnail, captions and playlist sent to YouTube | An OAuth client (`client_secret.json`) in a folder outside the repository, named by `[upload] credentials` |
 
-From a clone, the same extras install with `pip install -e .[<extra>]`.
+Several install together (`pip install "urdido[cards,narration]"`). From a clone, the
+same extras install with `pip install -e .[<extra>]`.
 
 ## Programs
 

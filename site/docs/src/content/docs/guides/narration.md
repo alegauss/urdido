@@ -11,7 +11,7 @@ against its line.
 
 ## Before you start
 
-- The `narration` extra: `pip install -e .[narration]`.
+- The `narration` extra: `pip install "urdido[narration]"`.
 - Your ElevenLabs key in `ELEVENLABS_API_KEY`.
 
 ## 1. Plan the takes

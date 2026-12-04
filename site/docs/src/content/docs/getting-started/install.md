@@ -1,6 +1,6 @@
 ---
 title: Install urdido
-description: Install urdido from its source, add the extras a step needs, and find the programs some commands look for.
+description: Install urdido from PyPI, add the extras a step needs, and find the programs some commands look for.
 sidebar:
   order: 2
 ---
@@ -13,14 +13,15 @@ urdido runs on Windows, macOS and Linux. The base install needs only Python and
 - Python 3.12 or newer.
 - ffmpeg and ffprobe on your PATH. Every build needs them.
 
-## Install from the source
+## Install from PyPI
 
 ```sh
-git clone https://github.com/alegauss/urdido
-cd urdido
-pip install -e .
+pip install urdido
 urdido --version
 ```
+
+To work on urdido itself, install it from a clone instead: `git clone
+https://github.com/alegauss/urdido`, then `pip install -e .` inside it.
 
 ## Add an extra
 
@@ -28,7 +29,7 @@ A command that needs a missing extra stops and names the `pip install` that fixe
 you can add each one when you reach it:
 
 ```sh
-pip install -e .[cards,narration]
+pip install "urdido[cards,narration]"
 ```
 
 [Extras and tools](/urdido/docs/reference/extras/) lists every extra, what it is for and
@@ -45,4 +46,5 @@ needs none of them.
 
 The repository ships a Claude Code skill, `skills/urdido/SKILL.md`, that writes the
 declaration, checks it and builds it in the order this documentation describes. Copy the
-`skills/urdido` folder into `~/.claude/skills/` and ask for the video in plain words.
+`skills/urdido` folder from [the repository](https://github.com/alegauss/urdido) into
+`~/.claude/skills/` and ask for the video in plain words.
