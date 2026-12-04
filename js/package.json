@@ -1,6 +1,6 @@
 {
   "name": "urdido-record",
-  "version": "0.1.0-dev.0",
+  "version": "0.1.0",
   "description": "urdido's recording and narration helpers: the terminal replay, the story moves, take reading, the opening gate and the take buyer.",
   "type": "module",
   "engines": {

@@ -26,7 +26,7 @@ from urdido.errors import DeclarationError, MissingTool, Refused, UrdidoError
 if TYPE_CHECKING:
     from urdido.project import Project
 
-__version__ = "0.1.0.dev0"
+__version__ = "0.1.0"
 
 __all__ = [
     "DeclarationError",
