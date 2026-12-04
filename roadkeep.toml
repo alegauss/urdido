@@ -51,7 +51,7 @@ held = 60
 # declared = ["hardware"]
 
 [install]
-wired = "0.2.610"
+wired = "0.2.625"
 
 # the sibling projects whose tasks a line here can wait on, spelled `<name>: <id>` in its
 # deps and answered from that project's own ledger

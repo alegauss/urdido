@@ -214,6 +214,8 @@ status a ledger of shipped work does not state about itself. **And a line that t
 be part of another is neither**: `retire <id> --folds-into <other>` is the third door, where
 this symptom becomes a criterion on the open line that absorbs it and the line leaves, in one
 write — refused where that id has already left, an absorbed line needing somewhere to go.
+A line that moved to another project takes `--superseded-by <name>: <id>`, read in the
+sibling `[projects]` declares, so the pointer resolves instead of living in the reason.
 `ship` is not the way round
 it either way: an outcome filed under ✅ is a shipment, and `Backlog.retired` reads the
 marker. **`amend <id> --add-dep <d>` and `amend <id> --drop-dep <d>` are the narrow doors on
@@ -242,7 +244,12 @@ intended and a word in it was wrong, so the answer and the payload record which 
 acts it was — without it every spelling fix reads as a premise that turned out false,
 which is the one thing this verb exists to keep greppable. It is a declaration and never
 inferred, and it relaxes no limit: a slip of the pen that lands over the budget is still
-over it. **`ship <id>` is also how one that stopped halfway is finished**: the ledger is
+over it. **A line filed under the wrong block** is `move <id> --block <X>`, not `retire`
+plus `add`: id, marker, deps, claim and section stay, and only its heading changes. It is
+not a served tool, so run it through the CLI. `move <id> --to <project> --reason "…"` files
+it in a sibling `[projects]` declares instead — design, deps and pause carried — and retires
+it here against the new id; `--check` prints both writes first.
+**`ship <id>` is also how one that stopped halfway is finished**: the ledger is
 written first, so a crash leaves the id in two files (`lint` says `id.two-files`) and
 re-running `ship` closes the line without writing a second entry. It refuses instead where
 the files say the work is in halves — a ⏳ line or an entry naming one — or where the line
