@@ -11,6 +11,8 @@
 - 📋 **UR120** (deps: —) **A take is checked against the text the voice read, so a respelled word for the voice reads as a misheard one** — Every respelling (Stím for Steam) is a false alarm that buries the real mishearings in the review. → §UR120
 - 📋 **UR121** (deps: —) **A narration script names lines only intro, chapter-N and outro, and prepare needs a shots file even for voice alone** — A voice-only program (Jogarei TV) has to rename its lines and fake a picture to be read, and refusals name lines nobody wrote. → §UR121
 - 📋 **UR122** (deps: —) **urdido's closing fall flags 52 of 676 TV sentence endings as level where Jogarei's own check flags 3** — Jogarei cannot retire its ending check (JO388) while urdido's would flood its review sheet with false findings. → §UR122
+- 📋 **UR123** (deps: —) (from: jogarei) **A rendered picture's footage plays silent, and its timeline cannot place a sound effect or another bed** — Jogarei TV cannot move its programs to urdido build: its trailers would lose their own sound and the stinger hit. → §UR123
+- 📋 **UR124** (deps: —) (from: jogarei) **A rendered timeline names only takes urdido bought, so voices made by a product's own engine cannot be placed** — Jogarei TV makes its voices with its own clones and cues; until urdido takes them as given files, its programs stay on their own mix. → §UR124
 
 ## Block E — The site (urdido's front door for a product manager)
 

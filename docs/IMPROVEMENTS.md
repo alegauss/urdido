@@ -262,6 +262,53 @@ already does), refuse to report a fall from too few voiced frames instead of 0, 
 the fall for a sentence ending in "!". Done when those 676 endings give tv-endings' 3
 (the list is in Jogarei's `tv-voice.mjs --audit`), so Jogarei can drop tv-endings.js.
 
+### §UR123 The rendered timeline carries footage sound and sound effects
+
+Found while taking up Jogarei's JO389 (2026-12-06): moving Jogarei TV's programs from
+`site/scripts/tv-video.mjs` to `urdido build` with the `rendered` kind (UR98).
+
+The TV's picture is a page stepped by a clock, and its sound is more than a narration
+over one bed. Today tv-video.mjs mixes, on the page's timeline:
+
+- each trailer's own sound under its span, except where a song was claimed on YouTube,
+  where the span plays silent and the bed carries it;
+- a one-shot sound (the stinger hit) at given seconds;
+- a music bed chosen per program mood, ducked under the voice;
+- two speakers (the presenter and a cohost), each line its own file.
+
+`rendered.composite` lays footage with `-an`, the timeline has no place for a sound
+effect or a second bed, and `mixed` takes one bed. So the TV cannot move: its trailers
+would go silent.
+
+What urdido could take instead: a footage span's `sound` (on, or off for a claimed one),
+a timeline `sounds` list (file, at, gain) for one-shot effects, and the bed per build
+(already a declaration key, but one per video is enough if the TV writes one declaration
+per program). The mix keeps urdido's ducking and mastering over all of it.
+
+Takes that urdido did not buy (UR121 is the voice-only half) are the second gap: the
+TV's voices come from its own engine, with their word cues. That is its own line.
+
+### §UR124 A rendered timeline takes voice files it did not buy
+
+Found while taking up Jogarei's JO389 (2026-12-06): moving Jogarei TV's programs from
+`site/scripts/tv-video.mjs` to `urdido build` with the `rendered` kind (UR98).
+
+`Rendered.rendered` reads takes only through `Takes`: a script line urdido knows and a
+take file `urdido prepare` bought. Jogarei TV's voices are made by its own engine
+(tv-voice.mjs: a VoxCPM2 clone per speaker, the presenter and the cohost), stored with
+their text, duration and word cues in `.cache/tv/voz/` and listed in a voice manifest.
+JO388 moves the reading and refusing of those voices to urdido and waits on UR122; until
+then, and for any product with its own voice pipeline, the timeline cannot name a voice
+file urdido did not buy.
+
+What urdido could take instead: a timeline take given by file, text and speaker (and its
+word times when the file has them), which the mix, the captions and the finished-cut
+checks treat like a bought take, and which `urdido prepare` never re-buys. The captions
+then come from that text, as tv-srt.js writes them today.
+
+UR121 (voice-only programs naming lines freely) is the neighbouring half: it lets the TV
+buy its voices through urdido later; this line lets it finish them before then.
+
 ## Block E — The site (urdido's front door for a product manager)
 
 ### §UR100 The hero shows a real video and its declaration
