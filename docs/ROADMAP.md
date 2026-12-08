@@ -13,6 +13,10 @@
 - 📋 **UR122** (deps: —) **urdido's closing fall flags 52 of 676 TV sentence endings as level where Jogarei's own check flags 3** — Jogarei cannot retire its ending check (JO388) while urdido's would flood its review sheet with false findings. → §UR122
 - 📋 **UR123** (deps: —) (from: jogarei) **A rendered picture's footage plays silent, and its timeline cannot place a sound effect or another bed** — Jogarei TV cannot move its programs to urdido build: its trailers would lose their own sound and the stinger hit. → §UR123
 - 📋 **UR124** (deps: —) (from: jogarei) **A rendered timeline names only takes urdido bought, so voices made by a product's own engine cannot be placed** — Jogarei TV makes its voices with its own clones and cues; until urdido takes them as given files, its programs stay on their own mix. → §UR124
+- 📋 **UR125** (deps: —) (from: FESPSP Institucional) **A silent video cannot be declared: chaptered and rendered require a narration script and takes folder** — A video meant to have no voice must fake an empty script and folder, and the checks cannot tell a deliberate silence from a missing take. → §UR125
+- 📋 **UR126** (deps: —) (from: FESPSP Institucional) **A chaptered declaration without title_languages passes check, then the build dies on KeyError 'title_languages'** — The reference treats the key as optional, so a declaration that passed check costs a traceback and a read of the pipeline's code. → §UR126
+- 📋 **UR127** (deps: —) (from: FESPSP Institucional) **Card lengths are fixed in code: a 57 s cut spends 21 s on cards and 8.5 s on the closing card, none declarable** — Fitting a cut to a one-minute limit means re-recording the product until the plan total fits, instead of shortening a card. → §UR127
+- 📋 **UR128** (deps: —) (from: FESPSP Institucional) **The cards theme and a chaptered recording's chapters.json are documented only in the code and a test fixture** — The first chaptered video outside the demo cost an afternoon reading cards/html.py and tests/fonts.py to learn the theme and marks. → §UR128
 
 ## Block E — The site (urdido's front door for a product manager)
 

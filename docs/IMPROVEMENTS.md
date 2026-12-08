@@ -309,6 +309,80 @@ then come from that text, as tv-srt.js writes them today.
 UR121 (voice-only programs naming lines freely) is the neighbouring half: it lets the TV
 buy its voices through urdido later; this line lets it finish them before then.
 
+### §UR125 Silent videos
+
+Making fespsp-institucional's video/busca-ia (2026-12-08): a silent, one-minute walk
+through a site's search, recorded by Playwright and built as `chaptered`. The owner
+asked for no sound at all.
+
+`[narration] script` and `takes` are required by `chaptered` and `rendered` alike, and
+`Takes` reads `intro`, every `chapters.<n>.card` and `.result`, and `outro` from the
+script. A silent video therefore declares a roteiro.json whose lines are all empty
+strings and an empty `narracao/` folder, only so the build can find nothing in them. The
+build then worked: chapter cues became chapter-title captions, and the output has no
+audio stream. But nothing in the declaration says the video is meant to be silent, so a
+forgotten take and a deliberate silence look the same to the checks.
+
+What urdido should do: let a video declare itself silent (`[video] silent = true`, or
+`[narration]` omitted for `chaptered` and `rendered`), with chapter titles read from the
+recording's `chapters.json` or a small titles table. `check` then refuses a silent video
+that declares takes, and a narrated one whose takes are missing, instead of treating
+both as the same empty folder.
+
+### §UR126 title_languages in chaptered
+
+video/busca-ia in fespsp-institucional (2026-12-08), `urdido build video.toml --language
+pt-BR --plan` on a `chaptered` declaration that `urdido check` passed.
+
+The plan rasterised the nine cards and then died with a traceback, `KeyError:
+'title_languages'`, at `pipelines/chaptered.py` line 107
+(`self.decl["video"]["title_languages"]`). The reference (docs/specs/declaration.md)
+lists `title_languages` under `[video]` with no default and not as required, and `check`
+accepts a `[video]` without it. Worked around by declaring `title_languages = { "pt-BR"
+= "por" }`, the same table as `languages`.
+
+What urdido should do: default `title_languages` to `languages` when absent (what the
+captions code already does when it is None), or make `check` require it for `chaptered`.
+Either way a declaration that passes `check` never dies on a KeyError, the rule UR65 and
+UR86 set for other tables.
+
+### §UR127 Declarable card lengths and a length budget
+
+video/busca-ia in fespsp-institucional (2026-12-08): a silent `chaptered` cut that had
+to fit in one minute.
+
+The cards' lengths are fixed in code: `ClipVideo.card_seconds` 2.5,
+`FullVideo.title_seconds` 3 and `final_seconds` 6, so the opening, four chapter cards
+and the closing card cost about 21 s of a 57 s video, and the closing card alone holds
+for 8.5 s (its title card, then held again). None of it is in the declaration, so the
+only lever left was the recording: I re-recorded three times, trimming pauses in the
+product, and checked `total` in the plan JSON by hand after each.
+
+What urdido should do: declare the card lengths (`[cards] seconds`, `closing`, or
+per-card) and a length budget (`[video] max_seconds = 60`) that `--plan` checks,
+refusing with how many seconds over and which pieces are longest, so fitting a cut to a
+limit is one plan and not a loop of re-records.
+
+### §UR128 Documented card theme and chapters contract
+
+video/busca-ia in fespsp-institucional (2026-12-08), the first `chaptered` video outside
+the Dumont demo.
+
+`[cards] declaration` must hold a theme with `fonts.dir/display.files/text.file`, nine
+`colors`, `background`, `glow.{color,landscape,portrait}` and
+`ridges.{far,near,height,drift}` with SVG polygon points, and a words table with `what`,
+`brand`, `line`, `chapter`, `store`, `tryIt`, `tryTitle` and `tryLinks` (icons limited
+to store, docs, code). None of it is in docs/specs/declaration.md or the site's guides;
+I learned the shape from `cards/html.py` and the fixture in `tests/fonts.py`. Likewise
+the `chapters.json` a `chaptered` recording must leave (record, language, chapters with
+numbered titles, start/end, skip from/to, focus at/box x,y,width,height) is documented
+only in the docstring of `sources/recording.py`.
+
+What urdido should do: document both contracts in the reference, generated from the code
+like the declaration, and ship a starter (`urdido init --kind chaptered`, or an example
+under examples/) with a neutral theme a brand edits, so a new video starts from a file
+that builds.
+
 ## Block E — The site (urdido's front door for a product manager)
 
 ### §UR100 The hero shows a real video and its declaration
