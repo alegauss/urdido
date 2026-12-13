@@ -190,7 +190,17 @@ def prepare(args, retake=(), reason=None):
     script_file = Path(build.path(build.decl["narration"]["script"]))
     script = build.load(build.decl["narration"]["script"])
     takes = Takes(script, build.path(build.decl["narration"]["takes"]))
-    selected = args.take or list(takes.lines)
+    # UR124: a line the script gives a file for in this language is never bought.
+    from urdido.sentences import line_of as line_of_take
+
+    given = [name for name in takes.lines if takes.given_file(args.language, name)]
+    asked = [line_of_take(name) for name in [*(args.take or []), *retake]]
+    if refused := sorted({name for name in asked if name in given}):
+        raise ValueError(
+            f"{', '.join(refused)}: the script gives this take as a file, so prepare "
+            "never buys it; drop it from given to buy it"
+        )
+    selected = args.take or [name for name in takes.lines if name not in given]
     if len(set(selected)) != len(selected) or set(selected) - set(takes.lines) \
             or any(not re.fullmatch(r"[A-Za-z0-9_-]+", name) for name in selected):
         raise ValueError("select known narration takes once each")

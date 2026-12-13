@@ -122,6 +122,7 @@
 - ✅ **UR120** **pronounce swaps only whole words, so a line read unlike its text (91% spelled out) cannot be sent apart from it** — A script's say gives a line the text its voice reads apart from the written one; pronounce now swaps keys ending in a symbol (91%).
 - ✅ **UR122 (close at voice end)** **urdido's closing fall flags 52 of 676 TV sentence endings as level where Jogarei's own check flags 3** — The close is read before the voice stops, a thin close reports no fall and an exclamation is free: Tuki's level closes on the TV fell from 66 to 15.
 - ✅ **UR123** (from: jogarei) **A rendered picture's footage plays silent and its timeline cannot place a sound effect** — A rendered timeline plays a footage span's own sound (true or a gain) and places one-shot sounds, mixed by the shared mixer at the declared [audio].
+- ✅ **UR124** (from: jogarei) **Only takes urdido bought can be placed, so a voice recorded by hand or by another engine cannot narrate** — A script's given names a take file per line and language; every kind places it like a bought take, and prepare never buys or overwrites it.
 
 ## Block E — The site (urdido's front door for a product manager)
 

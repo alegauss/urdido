@@ -226,6 +226,25 @@ hearing still use the written line. Changing a `say` text makes the line a retak
 named in `by_sentence` cannot take a `say` text, because its sentences are cut from the
 written text: respell its words with `pronounce` instead.
 
+## A take you did not buy
+
+A line can be read by someone at a microphone, or by a voice engine of your own. Give
+the script its file, per line and language, as a path from the takes folder (or an
+absolute one):
+
+```json
+{ "given": { "intro": { "pt-BR": "../voz/abertura.mp3" } } }
+```
+
+Every source kind places a given take as it places a bought one: the mix, the captions
+(from the line's text) and the finished-cut checks read it. `urdido prepare` never
+plans or buys it, and naming it in `--take` or `--retake` stops the plan, so the file
+is never written over. It is never sped up by `tempo`. A line given in one language is
+still bought in the others. A line named in `by_sentence` cannot be given.
+
+A given take has no word times until you ask for them: `urdido words video.toml
+--language pt-BR` writes them, as for a bought take.
+
 ## Sentence by sentence
 
 A line read as one take runs its sentences together. Name the line in the script's

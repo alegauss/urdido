@@ -50,6 +50,10 @@ refuses.
    a line's `say` (`{ "intro": { "pt-BR": "..." } }`) is the text the voice reads instead
    of the written one, never for a `by_sentence` line; the captions and the hearing keep
    the written text, so send the script as written, never respelled.
+   A line read by a person or by an engine of your own is `given`
+   (`{ "intro": { "pt-BR": "../voz/abertura.mp3" } }`, from the takes folder): every
+   kind places it, `prepare` never buys it (a `--take`/`--retake` of it is refused),
+   `tempo` never stretches it, and `urdido words` gives it word times.
    After purchase, a word the `pronounce` map names that the take did not say
    refuses it: re-buy with `--retake <take> --retake-reason "<what was wrong>"`. The
    script's `lexicon` (`{ "Dolmen": { "heard": ["Dólmen"], "refused": ["Domem"] } }`)

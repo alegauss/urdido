@@ -149,6 +149,18 @@ def _check_say(script: Mapping, lines: Mapping) -> None:
             raise ValueError(f"say gives {line} a {type(texts).__name__}; give it a text per language")
 
 
+def _check_given(script: Mapping, lines: Mapping) -> None:
+    """UR124: `given` names, per line and language, a take file urdido did not buy; never
+    for a by_sentence line, whose take is joined from sentence takes urdido buys."""
+    for line, files in (script.get("given") or {}).items():
+        if line not in lines:
+            raise ValueError(f"given names {line}, which the script has no line for")
+        if line in (script.get("by_sentence") or []):
+            raise ValueError(f"given gives {line} a file, but it is bought by_sentence")
+        if not isinstance(files, Mapping) or not all(isinstance(f, str) for f in files.values()):
+            raise ValueError(f"given gives {line} a {type(files).__name__}; give it a file per language")
+
+
 class Takes:
     """A script's takes. A line is read by the script's `voice` and `model`, or by the
     speaker `read_by` names for it (UR80): `"speakers": {"tuki": {"voice": ..., "model":
@@ -179,6 +191,12 @@ class Takes:
             if line not in self.lines:
                 raise ValueError(f"by_sentence names {line}, which the script has no line for")
         _check_say(script, self.lines)
+        _check_given(script, self.lines)
+        self._given = {
+            os.path.normcase(os.path.abspath(self.given_file(language, line)))
+            for line, files in (script.get("given") or {}).items()
+            for language in files
+        }
         for where, voice in [("the script", script), *((f"speaker {k}", v) for k, v in speakers.items())]:
             seed = voice.get("seed")
             if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int) or seed < 0):
@@ -307,18 +325,36 @@ class Takes:
             said = re.sub(rf"(?<!\w){re.escape(word)}(?!\w)", lambda _, sound=sound: sound, said)
         return said
 
+    def given_file(self, language: str | None, name: str) -> str | None:
+        """UR124: the take file the script's `given` names for a line in a language (a
+        path from the takes folder, or absolute), which urdido never buys; else None."""
+        file = ((self.script.get("given") or {}).get(name) or {}).get(language)
+        return None if file is None else os.path.normpath(os.path.join(self.folder, file))
+
+    def is_given(self, file: str) -> bool:
+        """Whether a take file is one the script gives rather than one urdido bought."""
+        return os.path.normcase(os.path.abspath(file)) in self._given
+
     def source_file(self, language: str, name: str) -> str:
-        """The take as bought, whatever the tempo."""
+        """The take as bought, whatever the tempo, or the file `given` names (UR124)."""
+        given = self.given_file(language, name)
+        if given is not None:
+            return given
         return os.path.join(self.folder, language, f"{name}.mp3")
 
     def take_file(self, language: str, name: str) -> str:
-        """The take the video hears: the bought one, or at a tempo its stretched copy (VM72)."""
+        """The take the video hears: the bought one, or at a tempo its stretched copy (VM72).
+        A given take (UR124) is heard as it was given, never stretched."""
         source = self.source_file(language, name)
-        if self.tempo == 1.0 or not os.path.exists(source):
+        if self.tempo == 1.0 or not os.path.exists(source) or self.is_given(source):
             return source
         return stretched(source, self.tempo)
 
     def current(self, file: str, language: str | None, text: str | None) -> bool:
+        if self.is_given(file):
+            # UR124: a given take has no record of urdido's; it is the line's while it is
+            # there, and the hearing (`urdido words`, the checks) holds it to the text.
+            return text is not None and os.path.exists(file)
         folder = os.path.dirname(file)
         if os.path.basename(folder).startswith("tempo-"):
             # A stretched copy is current when the take it was made from is (VM72).

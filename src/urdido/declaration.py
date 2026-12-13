@@ -537,6 +537,9 @@ SCRIPT = table(
         # UR120: per line, per language, the text the voice reads instead of the
         # written one, which the hearing and the captions keep.
         "say": mapping(mapping(TEXT)),
+        # UR124: per line, per language, a take file urdido did not buy (a path from
+        # the takes folder), placed like a bought take and never bought.
+        "given": mapping(mapping(TEXT)),
         "by_sentence": LIST,
         "breath": NUMBER,
         # UR90: up to this many takes of a line, the best scored kept.

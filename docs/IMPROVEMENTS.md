@@ -240,28 +240,6 @@ so matching needs numpy, which urdido does not depend on: the owner's call.
 Done when Jogarei's audit and urdido agree on Tuki's endings, so Jogarei can drop
 tv-endings.js.
 
-### §UR124 Takes urdido did not buy
-
-Found while taking up Jogarei's JO389 (2026-12-06): moving Jogarei TV's programs from
-`site/scripts/tv-video.mjs` to `urdido build` with the `rendered` kind (UR98).
-
-`Rendered.rendered` reads takes only through `Takes`: a script line urdido knows and a
-take file `urdido prepare` bought. Jogarei TV's voices are made by its own engine
-(tv-voice.mjs: a VoxCPM2 clone per speaker, the presenter and the cohost), stored with
-their text, duration and word cues in `.cache/tv/voz/` and listed in a voice manifest.
-JO388 moves the reading and refusing of those voices to urdido and waits on UR122; until
-then, and for any product with its own voice pipeline, the timeline cannot name a voice
-file urdido did not buy.
-
-Validated 2026-12-13: wider than the rendered kind. `Takes.current` holds a take only
-with urdido's own `.prov.json`, so a narration a person recorded is refused by every
-kind. Do, at `Takes`: a given take (file, text, speaker, word times when it has them),
-declared per line, which every kind places, the mix, captions and finished-cut checks
-treat like a bought one, and `urdido prepare` never buys again.
-
-UR121 (voice-only programs naming lines freely) is the neighbouring half: it lets the TV
-buy its voices through urdido later; this line lets it finish them before then.
-
 ### §UR125 Silent videos
 
 Making fespsp-institucional's video/busca-ia (2026-12-08): a silent, one-minute walk

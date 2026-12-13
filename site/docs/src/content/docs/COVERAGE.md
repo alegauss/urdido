@@ -45,6 +45,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | A voice's seed and instruction (`seed`, `direct`, `question`, `seeds.json`) | ✅ | [Narrate a video](./guides/narration.md#seed-and-instruction) |
 | Two voices, delivery, directions | ✅ | [Narrate a video](./guides/narration.md#two-voices) |
 | Respelling for the voice (`pronounce`, a line's `say`) | ✅ | [Narrate a video](./guides/narration.md#respell-what-the-voice-reads) |
+| A take given by file, never bought (`given`) | ✅ | [Narrate a video](./guides/narration.md#a-take-you-did-not-buy) |
 | A line bought sentence by sentence (`by_sentence`, `breath`, `--retake <line>.s<k>`) | ✅ | [Narrate a video](./guides/narration.md#sentence-by-sentence) |
 | Spoken claims and their evidence (`urdido claims`) | 🧩 | [What urdido checks](./concepts/checks.md#before-anything-is-built) |
 
