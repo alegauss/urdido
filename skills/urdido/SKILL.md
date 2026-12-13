@@ -81,6 +81,9 @@ refuses.
    kept take and place on the cut. Read that file instead of re-deriving it.
 3. **Plan before you render.** `urdido build video.toml --language <l> --plan` stops
    at the timeline; read the plan (`<name>.<l>.plan.json`) before a long encode.
+   A cut held to a limit declares `[video] max_seconds`, which the plan refuses past
+   with the longest pieces; shorten the cards with `[cards] seconds`, `title` and
+   `closing` rather than re-recording the product to fit.
 4. **Build.** `urdido build video.toml --language <l>`; `--cut all` builds every cut
    (the long one, then each chapter or Short, an explainer's `urdido shorts` too) and
    skips one built from today's inputs. The final verification measures

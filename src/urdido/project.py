@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from urdido.declaration import setting
-from urdido.errors import DeclarationError
+from urdido.errors import DeclarationError, Refused
 from urdido.sources import RecordingRefused
 
 TAB, NEWLINE = chr(9), chr(10)
@@ -302,11 +302,38 @@ class Project:
         from urdido.narration import refuse_licences
 
         refuse_licences(data, (self.decl.get("narration") or {}).get("commercial"))
+        if name == self.name:
+            self.refuse_over_budget(data)
         file = self.parts / f"{name}.{self.language}.plan.json"
         tidy = rounded(self._portable_all(dict(data)))
         text = json.dumps(tidy, ensure_ascii=False, indent=TAB) + NEWLINE
         file.write_text(text, encoding="utf-8", newline="")
         return file
+
+    def refuse_over_budget(self, data: Mapping) -> None:
+        """UR127: a full cut longer than `[video] max_seconds` is refused at the plan,
+        with how far over it runs and its longest pieces."""
+        budget = self.decl["video"].get("max_seconds")
+        total = data.get("total", data.get("length"))
+        if budget is None or total is None or total <= budget + 1e-6:
+            return
+        rows = [
+            (float(row.get("length") or row.get("dur") or 0), row)
+            for key in ("pieces", "segments", "shots")
+            for row in data.get(key) or []
+        ]
+        rows.sort(key=lambda r: -r[0])
+        longest = ", ".join(
+            f"{Path(str(row.get('file') or row.get('take') or row.get('src'))).name}"
+            f" {length:.1f} s"
+            for length, row in rows[:3]
+        )
+        raise Refused(
+            f"urdido build: {self.name} runs {total:.1f} s, "
+            f"{total - budget:.1f} s over [video] max_seconds = {budget:g}"
+            + (f"; the longest pieces: {longest}" if longest else "")
+            + "; shorten a card ([cards] seconds, title, closing) or the footage"
+        )
 
     # -- side files --------------------------------------------------------------------
 

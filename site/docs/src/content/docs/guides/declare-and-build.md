@@ -51,6 +51,24 @@ The plan stops at the timeline and writes `<name>.<language>.plan.json`. Read it
 a long encode: it names each shot, the second chosen for an `"auto"` start, and the takes
 in order.
 
+### Fit a cut to a length
+
+A video that must stay under a limit declares it, and the plan refuses a full cut that
+runs longer, with how many seconds over and its three longest pieces:
+
+```toml
+[video]
+max_seconds = 60
+
+[cards]
+seconds = 1.5   # a card with no voice over it (2.5 by default)
+title = 2       # a chapter's title card before its footage (3)
+closing = 3     # the closing card (5 in a chapter clip, 6 in the full video)
+```
+
+The card lengths reach the chaptered cuts; a scenes video reads `seconds` alone. A card
+with a line over it holds as long as the line needs, whatever `seconds` says.
+
 ## 5. Build
 
 ```sh

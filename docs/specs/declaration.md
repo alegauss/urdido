@@ -36,6 +36,7 @@ The video's name, its languages and, for a variant, its base.
 - `published`: a string
 - `frame`: a array, [1920, 1080] if absent
 - `silent`: a boolean
+- `max_seconds`: a number
 
 ## [roots]
 
@@ -94,6 +95,9 @@ The cards' declaration (theme and words), and a browser channel.
 - `declaration`: a string
 - `words`
 - `channel`: a string
+- `seconds`: a number
+- `title`: a number
+- `closing`: a number
 
 ## [music]
 

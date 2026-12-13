@@ -90,6 +90,8 @@ SCHEMA = table(
                 "frame": ANY,
                 # UR125: a video with no narration, said so rather than faked.
                 "silent": FLAG,
+                # UR127: the longest the full cut may run, checked by every plan.
+                "max_seconds": NUMBER,
             },
             required=("name", "languages"),
         ),
@@ -136,7 +138,18 @@ SCHEMA = table(
             },
             required=("script", "takes"),
         ),
-        "cards": table({"declaration": ANY, "words": ANY, "channel": ANY}),
+        "cards": table(
+            {
+                "declaration": ANY,
+                "words": ANY,
+                "channel": ANY,
+                # UR127: seconds a card holds with no voice, a chapter's title card
+                # before its footage, and the closing card.
+                "seconds": NUMBER,
+                "title": NUMBER,
+                "closing": NUMBER,
+            }
+        ),
         "music": table(
             {"bed": ANY, "reference": ANY, "between": ANY, "under": ANY, "ramp": ANY}
         ),
@@ -917,6 +930,46 @@ def a_kind(kind: str) -> str:
     return f"{'an' if kind[:1] in 'aeiou' else 'a'} {kind} source"
 
 
+#: UR127: the declared card lengths, by the assembler field each one sets.
+CARD_LENGTHS = {
+    "seconds": ("card_seconds",),
+    "title": ("title_seconds",),
+    "closing": ("closing_seconds", "final_seconds"),
+}
+
+
+def card_lengths(decl: dict, fields: tuple[str, ...]) -> dict:
+    """The assembler fields `[cards]` sets among `fields` (UR127); the rest keep their
+    defaults."""
+    cards = decl.get("cards") or {}
+    return {
+        field: float(cards[key])
+        for key, set_ in CARD_LENGTHS.items()
+        if key in cards
+        for field in set_
+        if field in fields
+    }
+
+
+def lengths_problems(document: dict, file: str) -> list[str]:
+    """A card length or a length budget that is not a positive number (UR127)."""
+    found = []
+    for table_, key in [
+        *(("cards", k) for k in CARD_LENGTHS),
+        ("video", "max_seconds"),
+    ]:
+        value = (document.get(table_) or {}).get(key)
+        if (
+            isinstance(value, (int, float))
+            and not isinstance(value, bool)
+            and value <= 0
+        ):
+            found.append(
+                f"{file} [{table_}]: {key} is {value:g}; give it seconds above 0"
+            )
+    return found
+
+
 #: UR125: the kinds a video with no narration can be (`[video] silent = true`).
 SILENT_KINDS = ("chaptered", "rendered")
 
@@ -1154,6 +1207,7 @@ def check(document: dict, file: str = "video.toml") -> list[str]:
                     found.append(f"{file} [source]: {a_kind(kind)} needs {key}")
             found += kind_tables(document, kind, file)
     found += check_shorts(document.get("shorts"), file)
+    found += lengths_problems(document, file)
     if not found:
         from urdido import endscreen, languages
 

@@ -11,7 +11,7 @@ from urdido import cache, media
 from urdido import captions as cap
 from urdido.audio import mix
 from urdido.cards import html
-from urdido.declaration import setting
+from urdido.declaration import card_lengths, setting
 from urdido.errors import DeclarationError, Refused
 from urdido.narration import Takes
 from urdido.pipelines.finishing import Finishing
@@ -119,6 +119,7 @@ class Scenes(Finishing):
             encoder=encoder,
             intro=self.intro(),
             anchors=self.decl.get("anchors") or {},
+            **card_lengths(self.decl, ("card_seconds",)),  # UR127
         )
         cut = self.args.cut
         if cut.startswith("short:"):

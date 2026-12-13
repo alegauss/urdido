@@ -214,28 +214,6 @@ so matching needs numpy, which urdido does not depend on: the owner's call.
 Done when Jogarei's audit and urdido agree on Tuki's endings, so Jogarei can drop
 tv-endings.js.
 
-### §UR127 Declarable card lengths and a length budget
-
-video/busca-ia in fespsp-institucional (2026-12-08): a silent `chaptered` cut that had
-to fit in one minute.
-
-The cards' lengths are fixed in code: `ClipVideo.card_seconds` 2.5,
-`FullVideo.title_seconds` 3 and `final_seconds` 6, so the opening, four chapter cards
-and the closing card cost about 21 s of a 57 s video, and the closing card alone holds
-for 8.5 s (its title card, then held again). None of it is in the declaration, so the
-only lever left was the recording: I re-recorded three times, trimming pauses in the
-product, and checked `total` in the plan JSON by hand after each.
-
-What urdido should do: declare the card lengths (`[cards] seconds`, `closing`, or
-per-card) and a length budget (`[video] max_seconds = 60`) that `--plan` checks,
-refusing with how many seconds over and which pieces are longest, so fitting a cut to a
-limit is one plan and not a loop of re-records.
-
-Validated 2026-12-13: the fixed lengths are three sets, `ClipVideo.card_seconds`
-(assemble/clip.py), the scenes assembler's own `card_seconds` (assemble/scenes.py) and
-`FullVideo.title_seconds`/`final_seconds` (assemble/video.py); the declared lengths
-reach all three, and the budget reads every kind's plan `total`.
-
 ### §UR128 Documented card theme and chapters contract
 
 video/busca-ia in fespsp-institucional (2026-12-08), the first `chaptered` video outside

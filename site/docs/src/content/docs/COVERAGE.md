@@ -15,6 +15,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | The declaration, its tables and keys | ✅ | [The declaration](./reference/declaration.md) |
 | `urdido check`, unknown keys, languages, stale cuts | ✅ | [Declare and build](./guides/declare-and-build.md#2-check-it) |
 | The plan and the build, every cut | ✅ | [Declare and build](./guides/declare-and-build.md#5-build) |
+| Card lengths and a length budget (`[cards] seconds`, `title`, `closing`, `[video] max_seconds`) | ✅ | [Declare and build](./guides/declare-and-build.md#fit-a-cut-to-a-length) |
 | Variants of a published video | ✅ | [Declare and build](./guides/declare-and-build.md#a-variant-of-a-published-video) |
 | Series from one template (`urdido expand`) | ✅ | [Declare and build](./guides/declare-and-build.md#a-series-of-one-structure) |
 | Storyboard edits by beat id (`urdido storyboard`) | 🧩 | [Commands](./reference/cli.md#build-and-check) |

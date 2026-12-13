@@ -126,6 +126,7 @@
 - ✅ **UR126** (from: FESPSP Institucional) **check passes a declaration missing a table or key its kind's build reads (title_languages, [narration], [cards] words)** — check names a kind's missing [narration], [cards] or [video] folders; title_languages and cards words fall back.
 - ✅ **UR121** **A narration script names lines only intro, chapter-N and outro, and prepare needs a shots file even for voice alone** — A script names its own lines in lines, used by every take, refusal and review, and prepare plans a voice-only declaration.
 - ✅ **UR125** (from: FESPSP Institucional) **A silent video cannot be declared: chaptered and rendered require a narration script and takes folder** — [video] silent declares a chaptered or rendered video with no narration; check refuses it beside [narration], and a silent cut has no audio stream.
+- ✅ **UR127** (from: FESPSP Institucional) **Card lengths are fixed in code: a 57 s cut spends 21 s on cards and 8.5 s on the closing card, none declarable** — [cards] seconds, title and closing set the card lengths, and [video] max_seconds refuses a longer plan with its longest pieces.
 
 ## Block E — The site (urdido's front door for a product manager)
 

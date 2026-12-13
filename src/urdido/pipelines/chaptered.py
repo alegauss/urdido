@@ -11,7 +11,7 @@ from urdido import captions as cap
 from urdido import endscreen, media
 from urdido.audio import mix
 from urdido.cards import html
-from urdido.declaration import setting, silent_of
+from urdido.declaration import card_lengths, setting, silent_of
 from urdido.errors import DeclarationError, Refused
 from urdido.jsnum import fixed
 from urdido.narration import Silence, Takes
@@ -107,6 +107,12 @@ class Chaptered(Finishing):
             # pipeline reads it; without it the QA's "increase [audio].margin" had
             # nothing to act on.
             loudness=mix.Loudness(**self.decl.get("audio", {})),
+            # UR127: the card lengths the declaration sets.
+            **card_lengths(
+                self.decl,
+                ("card_seconds", "closing_seconds")
+                + (() if clip is not None else ("title_seconds", "final_seconds")),
+            ),
         )
         from urdido.cuts.render import Renderer
 
