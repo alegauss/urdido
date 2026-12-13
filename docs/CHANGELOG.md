@@ -127,7 +127,7 @@
 - ✅ **UR121** **A narration script names lines only intro, chapter-N and outro, and prepare needs a shots file even for voice alone** — A script names its own lines in lines, used by every take, refusal and review, and prepare plans a voice-only declaration.
 - ✅ **UR125** (from: FESPSP Institucional) **A silent video cannot be declared: chaptered and rendered require a narration script and takes folder** — [video] silent declares a chaptered or rendered video with no narration; check refuses it beside [narration], and a silent cut has no audio stream.
 - ✅ **UR127** (from: FESPSP Institucional) **Card lengths are fixed in code: a 57 s cut spends 21 s on cards and 8.5 s on the closing card, none declarable** — [cards] seconds, title and closing set the card lengths, and [video] max_seconds refuses a longer plan with its longest pieces.
-- ✅ **UR128 (side-file reference and cards shape)** (from: FESPSP Institucional) **The cards theme and a chaptered recording's chapters.json are documented only in the code and a test fixture** — The reference documents every side file's keys, and the cards theme's colours, fonts and words have a shape check names.
+- ✅ **UR128** (from: FESPSP Institucional) **The cards theme and a chaptered recording's chapters.json are documented only in the code and a test fixture** — check reads a recording's chapters.json against its schema, and examples/chaptered-video is a starter that checks, plans and builds.
 
 ## Block E — The site (urdido's front door for a product manager)
 

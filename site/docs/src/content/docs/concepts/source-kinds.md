@@ -69,6 +69,16 @@ One recording of a product, cut into chapters. `[source] folder`, `recording` an
 build adds the cards, the opening, push-ins on what the recording marked, and the cuts:
 the full video, a teaser, a chapter clip and its vertical cut.
 
+The recording leaves a `chapters.json` beside it, and `urdido check` reads it against
+[its shape](/urdido/docs/reference/declaration/#the-side-files): each chapter's numbered
+title, its start and end, and its marks. The cards draw from the `[cards]` theme and
+words that the same reference lists.
+
+To start one, copy `examples/chaptered-video` from the repository: `make_media.py` makes
+a stand-in recording, its `chapters.json` and two fonts, and the video builds as it is.
+Then point it at your product's recording and replace the theme's fonts, colours and
+words with your brand's.
+
 Narrated in two languages, give each its own recording, so recording one never
 overwrites the other:
 

@@ -919,6 +919,88 @@ def side_files(decl: dict) -> list[tuple[str, dict]]:
     return found
 
 
+_LINE_MARK = table({"name": TEXT, "at": NUMBER}, required=("name", "at"))
+
+#: UR128: the `chapters.json` a chaptered recording leaves beside it, as the product's
+#: recording writes it; a key whose value is null is read as absent.
+CHAPTERS = table(
+    {
+        "record": FLAG,
+        "language": TEXT,
+        "chapters": array(
+            table(
+                {
+                    "title": TEXT,
+                    "start": NUMBER,
+                    "end": NUMBER,
+                    "voice": _LINE_MARK,
+                    "result": _LINE_MARK,
+                    "highlight": NUMBER,
+                    "focus": array(
+                        table(
+                            {
+                                "at": NUMBER,
+                                "box": table(
+                                    {k: NUMBER for k in ("x", "y", "width", "height")},
+                                    required=("x", "y", "width", "height"),
+                                ),
+                            },
+                            required=("at",),
+                        )
+                    ),
+                    "skip": array(
+                        table({"from": NUMBER, "to": NUMBER}, required=("from", "to"))
+                    ),
+                },
+                required=("title", "start", "end"),
+            )
+        ),
+    },
+    required=("chapters",),
+)
+
+
+def unnulled(value):
+    """A JSON value with every null-valued key dropped, as the recording reads it."""
+    if isinstance(value, dict):
+        return {k: unnulled(v) for k, v in value.items() if v is not None}
+    if isinstance(value, list):
+        return [unnulled(v) for v in value]
+    return value
+
+
+def recording_folders(decl: dict) -> list[str]:
+    """Every recording folder a chaptered source declares, in any language."""
+    source = decl.get("source") or {}
+    if source.get("kind") != "chaptered":
+        return []
+    found = []
+    for key in ("folder", "vertical_folder"):
+        value = source.get(key)
+        values = value.values() if isinstance(value, dict) else [value]
+        found += [v for v in values if isinstance(v, str) and v not in found]
+    return found
+
+
+def check_chapters(decl: dict, resolve) -> list[str]:
+    """UR128: each chapters.json a chaptered source's folders hold, against CHAPTERS."""
+    found: list[str] = []
+    for folder in recording_folders(decl):
+        try:
+            path = Path(resolve(folder)) / "chapters.json"
+        except Exception:  # an undeclared root: the build names it
+            continue
+        if not path.is_file():
+            continue  # not recorded yet: the build says which command records it
+        try:
+            document = json.loads(path.read_text(encoding="utf-8-sig"))
+        except ValueError as broken:
+            found.append(f"{path}: is not JSON ({broken})")
+            continue
+        walk(unnulled(document), CHAPTERS, str(path), "", found)
+    return found
+
+
 def check_side_files(decl: dict, resolve) -> list[str]:
     """Every problem inside the side files a declaration names, each with its file.
 
@@ -949,6 +1031,7 @@ def check_side_files(decl: dict, resolve) -> list[str]:
             found += languages.side(decl, kind, document, str(path))
     from urdido import languages, pointing
 
+    found += check_chapters(decl, resolve)
     found += languages.recordings(decl, resolve)
     found += pointing.problems(decl, resolve)
     return found
@@ -1205,6 +1288,7 @@ SIDE_FILES = (
     ("The shots", "an explainer's `[source] shots`", "SHOTS"),
     ("The highlights", "`[highlights] declaration`", "HIGHLIGHTS"),
     ("The claims", "`[claims] declaration`", "CLAIMS"),
+    ("A recording's chapters", "a chaptered recording's `chapters.json`", "CHAPTERS"),
 )
 
 
@@ -1267,6 +1351,16 @@ def side_reference() -> list[str]:
                 "",
             ]
             out += [f"- `{k}`: {v}" for k, v in CARD_WORDS.items()]
+        if schema == "CHAPTERS":
+            out += [
+                "",
+                "The product's recording writes it: `record` true for a",
+                "recording (not a test run), `language` the store it played in, and",
+                "per chapter a `title` that starts with its number (`3. Asks...`), its",
+                "`start` and `end` in seconds, the `voice` and `result` lines (`name`,",
+                "`at`), the `highlight` second, the `focus` boxes and the `skip`",
+                "spans. A null value is absent.",
+            ]
     return out
 
 

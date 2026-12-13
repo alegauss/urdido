@@ -214,31 +214,6 @@ so matching needs numpy, which urdido does not depend on: the owner's call.
 Done when Jogarei's audit and urdido agree on Tuki's endings, so Jogarei can drop
 tv-endings.js.
 
-### §UR128 Documented card theme and chapters contract
-
-video/busca-ia in fespsp-institucional (2026-12-08), the first `chaptered` video outside
-the Dumont demo.
-
-`[cards] declaration` must hold a theme with `fonts.dir/display.files/text.file`, nine
-`colors`, `background`, `glow.{color,landscape,portrait}` and
-`ridges.{far,near,height,drift}` with SVG polygon points, and a words table with `what`,
-`brand`, `line`, `chapter`, `store`, `tryIt`, `tryTitle` and `tryLinks` (icons limited
-to store, docs, code). None of it is in docs/specs/declaration.md or the site's guides;
-I learned the shape from `cards/html.py` and the fixture in `tests/fonts.py`. Likewise
-the `chapters.json` a `chaptered` recording must leave (record, language, chapters with
-numbered titles, start/end, skip from/to, focus at/box x,y,width,height) is documented
-only in the docstring of `sources/recording.py`.
-
-Validated 2026-12-13, and wider: `--reference` documents only video.toml, though the
-script, cards, shots, storyboard, highlights and claims schemas already sit in
-declaration.py; `CARDS` holds `words` and `colors` as any value, so neither `check` nor
-a reference can name their keys; and chapters.json has no schema at all.
-
-What urdido should do: generate a side-file reference from those schemas, give `words`
-and `colors` a shape, add a chapters.json schema `check` reads, and ship a starter
-(`urdido init --kind chaptered`, or an example under examples/) with a neutral theme a
-brand edits, so a new video starts from a file that builds.
-
 ### §UR129 The explainer mixed by the shared mixer
 
 Found shipping UR123 (2026-12-13), which moved the `rendered` kind onto

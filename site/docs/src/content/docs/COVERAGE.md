@@ -29,7 +29,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | explainer: shots, `"auto"` starts, moments, `find` pins, callouts, credits | ✅ | [Source kinds](./concepts/source-kinds.md#explainer) |
 | scenes | ✅ | [Source kinds](./concepts/source-kinds.md#scenes) |
 | illustrated | ✅ | [Source kinds](./concepts/source-kinds.md#illustrated) |
-| chaptered, one recording per language | ✅ | [Source kinds](./concepts/source-kinds.md#chaptered) |
+| chaptered, one recording per language, its checked `chapters.json`, the starter example | ✅ | [Source kinds](./concepts/source-kinds.md#chaptered) |
 | rendered, a picture drawn elsewhere over a timeline, its footage sound and effects | ✅ | [Source kinds](./concepts/source-kinds.md#rendered) |
 | A silent chaptered or rendered video (`[video] silent`) | ✅ | [Source kinds](./concepts/source-kinds.md#a-silent-video) |
 | A drawn presenter | ✅ | [Source kinds](./concepts/source-kinds.md#a-drawn-host-on-screen) |

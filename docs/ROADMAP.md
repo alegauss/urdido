@@ -8,7 +8,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- ⏳ **UR128** (deps: —) (from: FESPSP Institucional) **The cards theme and a chaptered recording's chapters.json are documented only in the code and a test fixture** — A chapters.json schema check reads, and a starter chaptered video with a neutral theme, are still to come. → §UR128
 - 📋 **UR129** (deps: —) **An explainer's mix ignores its declared [audio] and bed settings, fixed at -14 LUFS by a mixer of its own** — The QA's advice to change [audio] does nothing on an explainer, and every fix to the shared mixer misses it. → §UR129
 - 📋 **UR130** (deps: —) **A narrated chaptered cut renders with a take missing and says nothing; only rendered refuses a missing take** — Now that silence is declared, a missing take is always a mistake, and it reaches the export unseen. → §UR130
 
@@ -53,11 +52,5 @@
   tv-voice.mjs --audit and urdido's prosody.check over the same read lines (words from
   the manifest's cues): Tuki's level closes agree within one, so Jogarei can drop
   tv-endings.js.
-
-## Done when — UR128
-
-- **chapters.json is checked and a starter chaptered video builds** check refuses a
-  recording's chapters.json whose keys or shape are wrong, and a starter declaration
-  with a neutral theme passes check and plans.
 
 ## Non-goals

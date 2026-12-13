@@ -1,0 +1,46 @@
+{
+  "theme": {
+    "fonts": {
+      "dir": "<root>/fonts",
+      "display": { "family": "Starter Display", "files": { "800": "display.ttf" } },
+      "text": { "family": "Starter Text", "file": "text.ttf" }
+    },
+    "colors": {
+      "text": "#F4F6FA",
+      "muted": "#C9D2E3",
+      "accent": "#6FA8FF",
+      "ink": "#0E1420",
+      "hot": "#E0703A",
+      "hotText": "#FFFFFF",
+      "mainLabel": "#F4F6FA",
+      "tile": "rgba(244,246,250,.08)",
+      "tileBorder": "rgba(244,246,250,.18)"
+    },
+    "background": "linear-gradient(135deg, #0E1420, #1B2840)",
+    "glow": { "color": "rgba(111,168,255,.28)", "landscape": "24% 46%", "portrait": "30% 40%" },
+    "ridges": {
+      "far": {
+        "fill": "fill=\"#22324F\" fill-opacity=\".75\"",
+        "points": "0,420 0,240 480,150 960,230 1440,140 1920,200 1920,420"
+      },
+      "near": {
+        "fill": "fill=\"#172338\"",
+        "points": "0,420 0,320 480,250 960,320 1440,240 1920,300 1920,420"
+      },
+      "height": { "landscape": 0.34, "portrait": 0.22 },
+      "drift": { "far": 24, "near": 64 }
+    }
+  },
+  "words": {
+    "en": {
+      "brand": "Your product",
+      "what": "A short tour",
+      "line": "Two steps, start to finish",
+      "chapter": "Step",
+      "store": "As it runs today",
+      "tryIt": "Try it",
+      "tryTitle": "Start on your own",
+      "tryLinks": [{ "icon": "docs", "label": "Docs", "url": "example.org/docs" }]
+    }
+  }
+}

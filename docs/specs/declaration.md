@@ -610,3 +610,38 @@ Named by `[claims] declaration`.
   - `illustrations`
   - `review`
   - `reviews`
+
+### A recording's chapters
+
+Named by a chaptered recording's `chapters.json`.
+
+- `record`: true or false
+- `language`: a text
+- `chapters` (required): a list
+  - `title` (required): a text
+  - `start` (required): a number
+  - `end` (required): a number
+  - `voice`
+    - `name` (required): a text
+    - `at` (required): a number
+  - `result`
+    - `name` (required): a text
+    - `at` (required): a number
+  - `highlight`: a number
+  - `focus`: a list
+    - `at` (required): a number
+    - `box`
+      - `x` (required): a number
+      - `y` (required): a number
+      - `width` (required): a number
+      - `height` (required): a number
+  - `skip`: a list
+    - `from` (required): a number
+    - `to` (required): a number
+
+The product's recording writes it: `record` true for a
+recording (not a test run), `language` the store it played in, and
+per chapter a `title` that starts with its number (`3. Asks...`), its
+`start` and `end` in seconds, the `voice` and `result` lines (`name`,
+`at`), the `highlight` second, the `focus` boxes and the `skip`
+spans. A null value is absent.

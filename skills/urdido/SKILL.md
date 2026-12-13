@@ -11,9 +11,11 @@ manual is https://alegauss.com/urdido/docs/, and its pages are in the urdido rep
 (`D:\Git\alegauss\urdido\site\docs\src\content\docs`): start with
 `getting-started/first-video.md`, keep `docs\specs\declaration.md` open for every key
 (its second half, "The side files", gives the script's, the cards' theme and words,
-the storyboard's, the shots', the highlights' and the claims' keys),
-`concepts/source-kinds.md` for the kinds of video and `concepts/checks.md` for what
-refuses.
+the storyboard's, the shots', the highlights' and the claims' keys, and a chaptered
+recording's `chapters.json`, which `urdido check` reads), `concepts/source-kinds.md`
+for the kinds of video and `concepts/checks.md` for what refuses. A new chaptered video
+starts from a copy of `examples/chaptered-video`, whose `make_media.py` makes stand-in
+media, so it builds before the product is recorded.
 
 ## The order of work
 

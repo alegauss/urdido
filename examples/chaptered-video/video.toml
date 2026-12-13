@@ -1,0 +1,18 @@
+# A chaptered video: one recording of a product cut into chapters, with cards, no voice.
+# make_media.py makes a stand-in recording, its chapters.json and two fonts; a real video
+# records the product (its own run writes both files) and uses its brand's fonts.
+
+[video]
+name = "chaptered-video"
+languages = { en = "eng" }
+silent = true
+
+[source]
+kind = "chaptered"
+folder = "recording"
+recording = "story.webm"
+chapters = 2
+record_command = "python make_media.py"
+
+[cards]
+declaration = "cards.json"
