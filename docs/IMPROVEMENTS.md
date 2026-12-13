@@ -192,29 +192,31 @@ What urdido needs:
 ### §UR120 What the voice reads apart from what is checked
 
 Found in Jogarei (JO388), 2026-12-04. Jogarei TV keeps a dictionary of how the voice
-must say a word it gets wrong (`roteiro.voice.pronounce`: "Steam" -> "Stím") and, per
-line, a `say` spelling ("91%" -> "noventa e um por cento"). tv-voice.mjs reads the
-respelled text but checks what Whisper heard against the *written* text, so captions and
-checks keep the real spelling.
+must say a word it gets wrong ("Steam" -> "Stím") and, per line, a `say` spelling ("91%"
+-> "noventa e um por cento"). It sent urdido the respelled text
+(site/src/lib/tv-urdido.js, `spokenWith`), so the first test program came back
+`needs_review` on all four takes for `missing ["noventa",...,"stím"]` / `extra
+["91","steam"]`, burying two real mishearings.
 
-urdido's script has one text per line, so Jogarei sends the respelled one
-(site/src/lib/tv-urdido.js, `spokenWith`). Then every respelled word is a false alarm:
-the first test program came back `needs_review` on all four takes, mostly for `missing
-["noventa","e","um","por","cento","stím"]` / `extra ["91","steam"]`, which buries the
-two real mishearings ("duelo" heard as "duela de", "Necrosphere" as "necrosfire").
-urdido's `pronounce` map is a check (a word that must be heard), not a respelling.
+Validated 2026-12-13: most of that is not urdido's. `pronounce` already respells what is
+sent (narration.py `spoken`, used by `said`), the hearing takes the sound as the written
+word (heard.py `compare`), and `canon` reads "91%" and "noventa e um por cento" alike.
+Sent the written text with its dictionary in `pronounce`, Jogarei loses those alarms
+with no change here.
 
-Do: a line (and the script, as a dictionary) may carry the text the voice reads apart
-from the text it is checked and captioned against: `{"pt": "Tem 91% no Steam", "say":
-{"pt": "Tem noventa e um por cento no Stím"}}` plus a script-level `respell` map applied
-only to what is sent. The hearing compares against the written text, reading numbers
-alike as it already does; the record keeps both.
+What is left: `spoken` swaps whole words with `\b...\b`, so a key ending in a symbol
+(`91%`) never matches, and a line whose spoken form is not a word swap has no way to be
+sent apart from its text.
+
+Do: match a `pronounce` key on whitespace or text edges rather than `\b`, and let a line
+carry `say` (`{"pt": "Tem 91% no Steam", "say": {"pt": "..."}}`), sent instead of its
+text while the hearing, captions and record keep the written one. Tests: a symbol key, a
+`say` line heard clean, a stale take when `say` changes.
 
 ### §UR121 Narration with its own line names and no picture
 
 Found in Jogarei (JO388), 2026-12-04, via `urdido prepare` on VoiceStudio. A TV program
-is voice only: an opening, a run of host lines (pitches, verdicts, chapters of an
-Análise, a Radar's lines) and a close, read by two voices.
+is voice only: an opening, a run of host lines  and a close, read by two voices.
 
 Two things the narration script cannot say:
 
@@ -234,7 +236,8 @@ Do: a script may declare `lines` as an ordered map of its own names (`{"opening"
 "pitch-1-1": {...}}`) beside or instead of intro/chapters/outro, and every refusal,
 review and take file uses those names; and `prepare` accepts a declaration with only
 `[video]` and `[narration]` (no `[source]`), checking only what narration reads. A shots
-file of the wrong shape is a refusal naming the file, never a traceback.
+file of the wrong shape is a refusal, never a traceback: `check_side_files` runs
+`pointing.problems` on a file that failed its shape (validated 2026-12-13); skip it.
 
 ### §UR122 The close measured where the voice stops
 
@@ -280,15 +283,17 @@ over one bed. Today tv-video.mjs mixes, on the page's timeline:
 effect or a second bed, and `mixed` takes one bed. So the TV cannot move: its trailers
 would go silent.
 
-What urdido could take instead: a footage span's `sound` (on, or off for a claimed one),
-a timeline `sounds` list (file, at, gain) for one-shot effects, and the bed per build
-(already a declaration key, but one per video is enough if the TV writes one declaration
-per program). The mix keeps urdido's ducking and mastering over all of it.
+Validated 2026-12-13: `rendered` and `explainer` mix through `explainer.mixed`, which
+takes only the takes and one bed and fixes -14 LUFS, ignoring `[audio]`;
+`audio.mix.voice_track` already places a `Sound` (file, from, at, length, gain) and
+reads `Loudness`, as scenes and chaptered do. Do: move both kinds onto `voice_track`; a
+footage span's `sound` (on, gain, or off for a claimed song) and a timeline `sounds`
+list become `Sound`s. One bed per declaration is enough.
 
 Takes that urdido did not buy (UR121 is the voice-only half) are the second gap: the
 TV's voices come from its own engine, with their word cues. That is its own line.
 
-### §UR124 A rendered timeline takes voice files it did not buy
+### §UR124 Takes urdido did not buy
 
 Found while taking up Jogarei's JO389 (2026-12-06): moving Jogarei TV's programs from
 `site/scripts/tv-video.mjs` to `urdido build` with the `rendered` kind (UR98).
@@ -301,10 +306,11 @@ JO388 moves the reading and refusing of those voices to urdido and waits on UR12
 then, and for any product with its own voice pipeline, the timeline cannot name a voice
 file urdido did not buy.
 
-What urdido could take instead: a timeline take given by file, text and speaker (and its
-word times when the file has them), which the mix, the captions and the finished-cut
-checks treat like a bought take, and which `urdido prepare` never re-buys. The captions
-then come from that text, as tv-srt.js writes them today.
+Validated 2026-12-13: wider than the rendered kind. `Takes.current` holds a take only
+with urdido's own `.prov.json`, so a narration a person recorded is refused by every
+kind. Do, at `Takes`: a given take (file, text, speaker, word times when it has them),
+declared per line, which every kind places, the mix, captions and finished-cut checks
+treat like a bought one, and `urdido prepare` never buys again.
 
 UR121 (voice-only programs naming lines freely) is the neighbouring half: it lets the TV
 buy its voices through urdido later; this line lets it finish them before then.
@@ -329,7 +335,11 @@ recording's `chapters.json` or a small titles table. `check` then refuses a sile
 that declares takes, and a narrated one whose takes are missing, instead of treating
 both as the same empty folder.
 
-### §UR126 title_languages in chaptered
+Validated 2026-12-13: chaptered reads `[narration]` unconditionally (chaptered.py
+`Takes(...)`), and a silent rendered would die in the mix too: `explainer.mixed` builds
+`amix=inputs=0`, which ffmpeg refuses. Comes after UR126, which sets each kind's needs.
+
+### §UR126 What each kind needs, checked before the build
 
 video/busca-ia in fespsp-institucional (2026-12-08), `urdido build video.toml --language
 pt-BR --plan` on a `chaptered` declaration that `urdido check` passed.
@@ -345,6 +355,13 @@ What urdido should do: default `title_languages` to `languages` when absent (wha
 captions code already does when it is None), or make `check` require it for `chaptered`.
 Either way a declaration that passes `check` never dies on a KeyError, the rule UR65 and
 UR86 set for other tables.
+
+Validated 2026-12-13: the same chaptered build indexes `[narration] script/takes`,
+`[cards] declaration` and `[cards] words` too, while `check` requires only `[video]` at
+the top and only `[source]` keys per kind (`KIND_NEEDS`). This is the third one-key fix.
+Do it once: extend `KIND_NEEDS` to the tables and keys each kind's build reads, default
+`title_languages` to `languages`, and test that a minimal declaration of each kind that
+passes `check` runs `--plan` without a KeyError.
 
 ### §UR127 Declarable card lengths and a length budget
 
@@ -363,6 +380,11 @@ per-card) and a length budget (`[video] max_seconds = 60`) that `--plan` checks,
 refusing with how many seconds over and which pieces are longest, so fitting a cut to a
 limit is one plan and not a loop of re-records.
 
+Validated 2026-12-13: the fixed lengths are three sets, `ClipVideo.card_seconds`
+(assemble/clip.py), the scenes assembler's own `card_seconds` (assemble/scenes.py) and
+`FullVideo.title_seconds`/`final_seconds` (assemble/video.py); the declared lengths
+reach all three, and the budget reads every kind's plan `total`.
+
 ### §UR128 Documented card theme and chapters contract
 
 video/busca-ia in fespsp-institucional (2026-12-08), the first `chaptered` video outside
@@ -378,10 +400,15 @@ the `chapters.json` a `chaptered` recording must leave (record, language, chapte
 numbered titles, start/end, skip from/to, focus at/box x,y,width,height) is documented
 only in the docstring of `sources/recording.py`.
 
-What urdido should do: document both contracts in the reference, generated from the code
-like the declaration, and ship a starter (`urdido init --kind chaptered`, or an example
-under examples/) with a neutral theme a brand edits, so a new video starts from a file
-that builds.
+Validated 2026-12-13, and wider: `--reference` documents only video.toml, though the
+script, cards, shots, storyboard, highlights and claims schemas already sit in
+declaration.py; `CARDS` holds `words` and `colors` as any value, so neither `check` nor
+a reference can name their keys; and chapters.json has no schema at all.
+
+What urdido should do: generate a side-file reference from those schemas, give `words`
+and `colors` a shape, add a chapters.json schema `check` reads, and ship a starter
+(`urdido init --kind chaptered`, or an example under examples/) with a neutral theme a
+brand edits, so a new video starts from a file that builds.
 
 ## Block E — The site (urdido's front door for a product manager)
 
