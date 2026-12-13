@@ -240,34 +240,6 @@ so matching needs numpy, which urdido does not depend on: the owner's call.
 Done when Jogarei's audit and urdido agree on Tuki's endings, so Jogarei can drop
 tv-endings.js.
 
-### §UR123 The rendered timeline carries footage sound and sound effects
-
-Found while taking up Jogarei's JO389 (2026-12-06): moving Jogarei TV's programs from
-`site/scripts/tv-video.mjs` to `urdido build` with the `rendered` kind (UR98).
-
-The TV's picture is a page stepped by a clock, and its sound is more than a narration
-over one bed. Today tv-video.mjs mixes, on the page's timeline:
-
-- each trailer's own sound under its span, except where a song was claimed on YouTube,
-  where the span plays silent and the bed carries it;
-- a one-shot sound (the stinger hit) at given seconds;
-- a music bed chosen per program mood, ducked under the voice;
-- two speakers (the presenter and a cohost), each line its own file.
-
-`rendered.composite` lays footage with `-an`, the timeline has no place for a sound
-effect or a second bed, and `mixed` takes one bed. So the TV cannot move: its trailers
-would go silent.
-
-Validated 2026-12-13: `rendered` and `explainer` mix through `explainer.mixed`, which
-takes only the takes and one bed and fixes -14 LUFS, ignoring `[audio]`;
-`audio.mix.voice_track` already places a `Sound` (file, from, at, length, gain) and
-reads `Loudness`, as scenes and chaptered do. Do: move both kinds onto `voice_track`; a
-footage span's `sound` (on, gain, or off for a claimed song) and a timeline `sounds`
-list become `Sound`s. One bed per declaration is enough.
-
-Takes that urdido did not buy (UR121 is the voice-only half) are the second gap: the
-TV's voices come from its own engine, with their word cues. That is its own line.
-
 ### §UR124 Takes urdido did not buy
 
 Found while taking up Jogarei's JO389 (2026-12-06): moving Jogarei TV's programs from
@@ -384,6 +356,28 @@ What urdido should do: generate a side-file reference from those schemas, give `
 and `colors` a shape, add a chapters.json schema `check` reads, and ship a starter
 (`urdido init --kind chaptered`, or an example under examples/) with a neutral theme a
 brand edits, so a new video starts from a file that builds.
+
+### §UR129 The explainer mixed by the shared mixer
+
+Found shipping UR123 (2026-12-13), which moved the `rendered` kind onto
+`audio.mix.voice_track`. The `explainer` kind still mixes through `explainer.mixed`
+(pipelines/explainer.py), its own ffmpeg graph: the takes, one bed at `[music] under` as
+a plain volume, a sidechain compressor for the duck, then `loudnorm=I=-14:TP=-1.5`. So
+an explainer ignores `[audio]` (target, peak, margin), the bed's `reference`, `between`
+and `ramp`, and places no sound but its takes. UR71 fixed the same gap for chaptered;
+the QA's advice to raise `[audio].margin` changes nothing on an explainer.
+
+Do: build the explainer's voice with `voice_track`, as scenes, chaptered and now
+rendered do: the segments as `mix.Take`s, the bed as `mix.Bed` with its `reference`,
+`mix.Duck` from `setting(decl, "music", ...)` (whose explainer default for `under` is
+already 0.07, `KIND_DEFAULTS`), `mix.Loudness` from `[audio]`. Then delete `mixed`.
+
+Careful: the duck changes from a sidechain compressor to the gain envelope
+`duck_expression` draws, so a published explainer rebuilt sounds different under the
+voice. Rebuild one published explainer before and after and compare the bed's level
+between and under the lines; if the envelope reads lower or higher, set the explainer's
+`between`/`under` defaults so it matches. Tests: an explainer's mix honours a declared
+`[audio] target`, and `mixed` has no caller left.
 
 ## Block E — The site (urdido's front door for a product manager)
 

@@ -108,3 +108,69 @@ def test_footage_into_its_closing_card_is_refused(monkeypatch):
     shots = [{"src": "dolmen", "at": 8.0, "start": 0.0, "dur": 4.0}]
     with pytest.raises(Refused, match="runs 2.00 s into its closing card"):
         rendered.composite("p.mov", 30.0, shots, 4.0, "out.mp4", lambda s: f"{s}.mp4")
+
+
+def test_a_span_keeps_its_clip_sound_only_where_it_says(tmp_path):
+    timeline = {
+        "footage": [
+            {"src": "a.mp4", "at": 0.0, "length": 2.0},
+            {"src": "b.mp4", "at": 2.0, "length": 2.0, "sound": True},
+            {"src": "c.mp4", "at": 4.0, "length": 2.0, "sound": -6},
+            {"src": "d.mp4", "at": 6.0, "length": 2.0, "sound": False},
+        ],
+        "sounds": [{"file": "hit.wav", "at": 5.0, "gain": -3}],
+    }
+    made = rendered.plan(timeline, 10.0, 30.0, takes(tmp_path), "pt-BR", lambda f: 1.5)
+    assert [s.get("sound") for s in made["shots"]] == [None, 0.0, -6.0, None]
+    assert made["sounds"] == [
+        {"file": "hit.wav", "at": 5.0, "from": 0.0, "length": 1.5, "gain": -3.0}
+    ]
+    sounds = rendered.sounds_of(made, lambda p: f"/v/{p}", audible=lambda f: True)
+    assert [(s.file, s.at, s.length, s.gain_db) for s in sounds] == [
+        ("/v/b.mp4", 2.0, 2.0, 0.0),
+        ("/v/c.mp4", 4.0, 2.0, -6.0),
+        ("/v/hit.wav", 5.0, 1.5, -3.0),
+    ]
+
+
+def test_a_sound_the_picture_cannot_hold_is_refused(tmp_path):
+    late = {"sounds": [{"file": "hit.wav", "at": 9.0}]}
+    with pytest.raises(Refused, match="runs 0.50 s past the picture's end"):
+        rendered.plan(late, 10.0, 30.0, takes(tmp_path), "pt-BR", lambda f: 1.5)
+    loud = {"footage": [{"src": "a.mp4", "at": 0, "length": 1, "sound": "loud"}]}
+    with pytest.raises(DeclarationError, match="say true, false or a gain in dB"):
+        rendered.plan(loud, 10.0, 30.0, takes(tmp_path), "pt-BR", lambda f: 1.5)
+    with pytest.raises(DeclarationError, match="needs a file and an at"):
+        rendered.plan(
+            {"sounds": [{"at": 1}]}, 10.0, 30.0, takes(tmp_path), "pt-BR", len
+        )
+    mute = {"shots": [{"src": "a.mp4", "at": 0, "start": 0, "dur": 1, "sound": 0.0}]}
+    with pytest.raises(Refused, match="a.mp4 has no sound"):
+        rendered.sounds_of(mute, str, audible=lambda f: False)
+
+
+def _mean_db(file, start, length):
+    log = subprocess.run(
+        ["ffmpeg", "-v", "info", "-ss", str(start), "-t", str(length), "-i", str(file),
+         "-af", "volumedetect", "-f", "null", "-"],
+        capture_output=True, text=True, check=True,
+    ).stderr  # fmt: skip
+    return float(log.split("mean_volume:")[1].split("dB")[0])
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg is not here")
+def test_the_clip_sound_plays_under_its_span_in_the_mix(tmp_path):
+    clip = tmp_path / "clip.mp4"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=320x240:d=4",
+         "-f", "lavfi", "-i", "sine=f=440:d=4", "-shortest", str(clip)],
+        check=True,
+    )  # fmt: skip
+    assert media.has_audio(str(clip))
+    made = {"shots": [{"src": "clip", "at": 0.5, "start": 2.0, "dur": 2.0, "sound": 0}]}
+    out = tmp_path / "mix.m4a"
+    from urdido.audio import mix
+
+    sounds = rendered.sounds_of(made, lambda p: str(clip))
+    mix._voice_track([], 6.0, str(out), str(tmp_path), sounds=sounds)
+    assert _mean_db(out, 2.3, 1.2) > _mean_db(out, 0.2, 1.2) + 30  # silent before it

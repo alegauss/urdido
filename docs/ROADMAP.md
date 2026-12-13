@@ -9,12 +9,12 @@
 ## Block D — Inherited from video-maker (marketing Block B)
 
 - 📋 **UR121** (deps: UR126) **A narration script names lines only intro, chapter-N and outro, and prepare needs a shots file even for voice alone** — A voice-only program (Jogarei TV) has to rename its lines and fake a picture to be read, and refusals name lines nobody wrote. → §UR121
-- 📋 **UR123** (deps: —) (from: jogarei) **A rendered picture's footage plays silent and its timeline cannot place a sound effect** — Jogarei TV cannot move its programs to urdido build: its trailers would lose their own sound and the stinger hit. → §UR123
 - 📋 **UR124** (deps: —) (from: jogarei) **Only takes urdido bought can be placed, so a voice recorded by hand or by another engine cannot narrate** — Jogarei TV makes its voices with its own clones and cues; until urdido takes them as given files, its programs stay on their own mix. → §UR124
 - 📋 **UR125** (deps: UR126) (from: FESPSP Institucional) **A silent video cannot be declared: chaptered and rendered require a narration script and takes folder** — A video meant to have no voice must fake an empty script and folder, and the checks cannot tell a deliberate silence from a missing take. → §UR125
 - 📋 **UR126** (deps: —) (from: FESPSP Institucional) **check passes a declaration missing a table or key its kind's build reads (title_languages, [narration], [cards] words)** — Third one-key fix after UR65 and UR86: a declaration that passed check still costs a traceback and a read of the pipeline's code. → §UR126
 - 📋 **UR127** (deps: —) (from: FESPSP Institucional) **Card lengths are fixed in code: a 57 s cut spends 21 s on cards and 8.5 s on the closing card, none declarable** — Fitting a cut to a one-minute limit means re-recording the product until the plan total fits, instead of shortening a card. → §UR127
 - 📋 **UR128** (deps: —) (from: FESPSP Institucional) **The cards theme and a chaptered recording's chapters.json are documented only in the code and a test fixture** — The first chaptered video outside the demo cost an afternoon reading cards/html.py and tests/fonts.py to learn the theme and marks. → §UR128
+- 📋 **UR129** (deps: —) **An explainer's mix ignores its declared [audio] and bed settings, fixed at -14 LUFS by a mixer of its own** — The QA's advice to change [audio] does nothing on an explainer, and every fix to the shared mixer misses it. → §UR129
 
 ## Block E — The site (urdido's front door for a product manager)
 

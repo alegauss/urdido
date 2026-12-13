@@ -14,15 +14,19 @@ cut. The timeline places what the picture does not carry:
 
     {"takes": [{"take": "intro", "at": 0.4}, {"take": "chapter-1", "at": 9.2}],
      "footage": [{"src": "footage/src/dolmen.mp4", "at": 3.0, "from": 12.0,
-                  "length": 6.0}],
+                  "length": 6.0, "sound": -6}],
+     "sounds": [{"file": "sfx/hit.wav", "at": 9.0, "gain": -3}],
      "chapters": [{"at": 0, "title": {"pt-BR": "Abertura"}}],
      "length": 64.0}
 
 `takes` names the script's lines (their takes are urdido's, bought by `urdido
 prepare`); `footage` lays a span of a clip under the picture, which shows through where
-the picture is transparent, and never past the clip's closing card (UR96); `length`,
-where given, must agree with the picture's own within a frame. Stepping a page by a
-clock stays with whoever draws it.
+the picture is transparent, and never past the clip's closing card (UR96); a span plays
+its clip's own sound where `sound` says so (true, or a gain in dB; silent when absent
+or false), and `sounds` places one-shot effects (`from`, `length` and `gain` optional,
+UR123). Both mix under the narration with the bed's ducking and the declared `[audio]`
+loudness. `length`, where given, must agree with the picture's own within a frame.
+Stepping a page by a clock stays with whoever draws it.
 """
 
 from __future__ import annotations
@@ -30,9 +34,10 @@ from __future__ import annotations
 from pathlib import Path
 
 from urdido import media
+from urdido.audio import mix
 from urdido.declaration import setting
 from urdido.errors import DeclarationError, Refused
-from urdido.pipelines.explainer import FPS, H, W, captions_srt, mixed
+from urdido.pipelines.explainer import FPS, H, W, captions_srt
 from urdido.pipelines.finishing import Finishing
 
 
@@ -66,10 +71,52 @@ def count_frames(pattern: str) -> int:
     )
 
 
+def gain_of(value, where: str) -> float | None:
+    """A footage span's `sound`: None for silent, else its gain in dB (UR123)."""
+    if value is None or value is False:
+        return None
+    if value is True:
+        return 0.0
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return float(value)
+    raise DeclarationError(
+        f"{where} has sound = {value!r}; say true, false or a gain in dB"
+    )
+
+
+def placed_sounds(timeline: dict, length: float, seconds) -> list[dict]:
+    """The timeline's one-shot `sounds`, each `{file, at, from, length, gain}`, refused
+    where one runs past the picture's end (UR123)."""
+    out = []
+    for n, sound in enumerate(timeline.get("sounds") or []):
+        where = f"the timeline's sounds[{n}]"
+        if not isinstance(sound, dict) or "file" not in sound or "at" not in sound:
+            raise DeclarationError(f"{where} needs a file and an at")
+        start = float(sound.get("from", 0))
+        lasts = (
+            float(sound["length"])
+            if sound.get("length") is not None
+            else seconds(sound["file"]) - start
+        )
+        at = float(sound["at"])
+        if at + lasts > length + 1e-6:
+            raise Refused(
+                f"{where} ({sound['file']}) runs {at + lasts - length:.2f} s past the "
+                "picture's end; shorten it with length"
+            )
+        gain = gain_of(sound.get("gain", True), where)
+        out.append(
+            {"file": sound["file"], "at": at, "from": start, "length": lasts,
+             "gain": gain}
+        )  # fmt: skip
+    return out
+
+
 def plan(
     timeline: dict, length: float, fps: float, takes, language: str, seconds
 ) -> dict:
-    """The timeline as a plan: the explainer's segments, footage spans, length."""
+    """The timeline as a plan: the explainer's segments, footage spans and their sound,
+    the one-shot sounds, length."""
     declared = timeline.get("length")
     if declared is not None and abs(float(declared) - length) > 1.0 / fps + 1e-6:
         raise Refused(
@@ -107,22 +154,54 @@ def plan(
         )
     segments.sort(key=lambda s: s["voice_at"])
     shots = []
-    for span in timeline.get("footage") or []:
-        shots.append(
-            {
-                "src": span["src"],
-                "at": float(span.get("from", 0)),
-                "start": float(span["at"]),
-                "dur": float(span["length"]),
-            }
-        )
+    for n, span in enumerate(timeline.get("footage") or []):
+        shot = {
+            "src": span["src"],
+            "at": float(span.get("from", 0)),
+            "start": float(span["at"]),
+            "dur": float(span["length"]),
+        }
+        gain = gain_of(span.get("sound"), f"the timeline's footage[{n}]")
+        if gain is not None:
+            shot["sound"] = gain
+        shots.append(shot)
     return {
         "length": round(length, 3),
         "fps": fps,
         "segments": segments,
         "shots": shots,
+        "sounds": placed_sounds(timeline, length, lambda f: seconds(f)),
         "chapters": timeline.get("chapters") or [],
     }
+
+
+def sounds_of(made: dict, paths, audible=media.has_audio) -> list[mix.Sound]:
+    """What plays besides the narration and the bed (UR123): each footage span that
+    keeps its clip's sound, and each one-shot sound, as the mixer places them. A span
+    asked to sound whose clip has no audio is refused by name."""
+    out = []
+    for shot in made["shots"]:
+        if "sound" not in shot:
+            continue
+        file = paths(shot["src"])
+        if not audible(file):
+            raise Refused(
+                f"{shot['src']} has no sound to play under its span; drop its sound"
+            )
+        out.append(
+            mix.Sound(file, shot["at"], shot["start"], shot["dur"], shot["sound"])
+        )
+    for sound in made.get("sounds") or []:
+        out.append(
+            mix.Sound(
+                paths(sound["file"]),
+                sound["from"],
+                sound["at"],
+                sound["length"],
+                sound["gain"] or 0.0,
+            )
+        )
+    return out
 
 
 def composite(
@@ -211,7 +290,7 @@ class Rendered(Finishing):
             float(fps),
             takes,
             self.language,
-            lambda f: media.seconds(str(f)),
+            lambda f: media.seconds(self.path(str(f))),
         )
         made["script"] = script
         file = self.write_plan(self.name, made)
@@ -229,10 +308,7 @@ class Rendered(Finishing):
         )
         srt = self.out / f"{self.name}.{self.language}.srt"
         srt.write_text(captions_srt(made), encoding="utf-8", newline="")
-        music = self.decl.get("music") or {}
-        bed = self.path(music["bed"]) if music.get("bed") else None
-        sound = work / "mix.wav"
-        mixed(made, bed, sound, setting(self.decl, "music", "under"))
+        sound = self.mix(made, length, work)
         final = self.out / f"{self.name}.{self.language}.mp4"
         track = self.decl["video"]["languages"][self.language]
         media.ffmpeg(
@@ -250,9 +326,7 @@ class Rendered(Finishing):
                 "-c:v",
                 "copy",
                 "-c:a",
-                "aac",
-                "-b:a",
-                "192k",
+                "copy",
                 "-metadata:s:a:0",
                 f"language={track}",
                 "-movflags",
@@ -264,6 +338,33 @@ class Rendered(Finishing):
         if self.decl.get("description"):
             self.describe_rendered(made)
         return 0
+
+    def mix(self, made: dict, length: float, work: Path) -> Path:
+        """UR123: the takes, the footage's and the timeline's sounds and the ducked bed,
+        through the mixer the scenes and chaptered kinds use, at the declared
+        `[audio]` loudness."""
+        music = self.decl.get("music") or {}
+        bed = self.path(music["bed"]) if music.get("bed") else None
+        out = work / f"mix.{self.language}.m4a"
+        mix.voice_track(
+            [mix.Take(s["file"], s["voice_at"], s["voice"]) for s in made["segments"]],
+            length,
+            str(out),
+            str(work),
+            sounds=sounds_of(made, self.path),
+            bed=mix.Bed(bed, 0.0, setting(self.decl, "music", "reference"))
+            if bed and Path(bed).exists()
+            else None,
+            duck=mix.Duck(
+                **{
+                    k: setting(self.decl, "music", k)
+                    for k in ("between", "under", "ramp")
+                }
+            ),
+            loudness=mix.Loudness(**self.decl.get("audio", {})),
+            name=f"mix.{self.language}",
+        )
+        return out
 
     def describe_rendered(self, made: dict) -> Path:
         """The description: the summary and the timeline's chapters."""

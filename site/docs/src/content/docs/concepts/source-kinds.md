@@ -80,7 +80,7 @@ folder = { en = "recordings/story-en", "pt-BR" = "recordings/story-pt-BR" }
 
 The picture is drawn by another tool and handed over finished: a video (alpha allowed,
 such as ProRes 4444 or qtrle) or a frame sequence. urdido does everything else: the
-narration placed and mixed over the music at -14 LUFS, the captions, the chapters in the
+narration placed and mixed over the music at the `[audio]` loudness, the captions, the chapters in the
 description, the checks, and the Shorts and upload that follow from any cut.
 
 ```toml
@@ -96,7 +96,10 @@ picture does not carry:
 ```json
 {
   "takes": [{ "take": "intro", "at": 0.4 }, { "take": "chapter-1", "at": 9.2 }],
-  "footage": [{ "src": "footage/src/dolmen.mp4", "at": 3.0, "from": 12.0, "length": 6.0 }],
+  "footage": [
+    { "src": "footage/src/dolmen.mp4", "at": 3.0, "from": 12.0, "length": 6.0, "sound": -6 }
+  ],
+  "sounds": [{ "file": "sfx/hit.wav", "at": 9.0, "gain": -3 }],
   "chapters": [{ "at": 0, "title": { "pt-BR": "Abertura" } }],
   "length": 64.0
 }
@@ -107,7 +110,16 @@ picture does not carry:
 - `footage` lays a span of a clip under the picture, seen where the picture is
   transparent. A span that runs into the clip's
   [closing card](/urdido/docs/guides/record-scenes/#the-closing-card) stops the build.
+  A span is silent unless its `sound` says otherwise: `true` plays the clip's own sound,
+  a number plays it at that gain in dB. A span asked to sound whose clip has no audio
+  stops the build.
+- `sounds` places one-shot effects: a `file` at a second `at`, with an optional `from`
+  (where in the file to start), `length` (all of it by default) and `gain` in dB. A sound
+  that would run past the picture's end stops the plan.
 - `length`, where given, must agree with the picture's own length within a frame.
+
+The footage's sound and the effects are mixed with the narration, under which the bed
+ducks as `[music]` declares, and the whole is brought to the `[audio]` loudness.
 
 Stepping a page by a clock into frames stays with whatever draws it.
 

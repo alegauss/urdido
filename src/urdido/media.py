@@ -104,6 +104,21 @@ def video_codec(encoder: Encoder, quality: int) -> list[str]:
     ]
 
 
+def has_audio(file: str) -> bool:
+    """Whether a file carries an audio stream (UR123)."""
+    out = subprocess.run(
+        [
+            "ffprobe", "-v", "error", "-select_streams", "a",
+            "-show_entries", "stream=index", "-of", "csv=p=0", file,
+        ],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return bool(out.stdout.strip())
+
+
 def seconds(file: str) -> float:
     """A file's length in seconds."""
     out = subprocess.run(
