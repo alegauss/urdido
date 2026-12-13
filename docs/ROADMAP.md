@@ -9,7 +9,7 @@
 ## Block D — Inherited from video-maker (marketing Block B)
 
 - 📋 **UR121** (deps: UR126) **A narration script names lines only intro, chapter-N and outro, and prepare needs a shots file even for voice alone** — A voice-only program (Jogarei TV) has to rename its lines and fake a picture to be read, and refusals name lines nobody wrote. → §UR121
-- 📋 **UR122** (deps: —) **urdido's closing fall flags 52 of 676 TV sentence endings as level where Jogarei's own check flags 3** — Jogarei cannot retire its ending check (JO388) while urdido's would flood its review sheet with false findings. → §UR122
+- ⏳ **UR122** (deps: —) **urdido's closing fall flags 52 of 676 TV sentence endings as level where Jogarei's own check flags 3** — Tuki's TV closes give 15 level to tv-endings' 3: urdido measures inner sentences and a coarser 8 kHz track. → §UR122
 - 📋 **UR123** (deps: —) (from: jogarei) **A rendered picture's footage plays silent and its timeline cannot place a sound effect** — Jogarei TV cannot move its programs to urdido build: its trailers would lose their own sound and the stinger hit. → §UR123
 - 📋 **UR124** (deps: —) (from: jogarei) **Only takes urdido bought can be placed, so a voice recorded by hand or by another engine cannot narrate** — Jogarei TV makes its voices with its own clones and cues; until urdido takes them as given files, its programs stay on their own mix. → §UR124
 - 📋 **UR125** (deps: UR126) (from: FESPSP Institucional) **A silent video cannot be declared: chaptered and rendered require a narration script and takes folder** — A video meant to have no voice must fake an empty script and folder, and the checks cannot tell a deliberate silence from a missing take. → §UR125
@@ -51,5 +51,12 @@
 - **A program of store trailers is fetched and credited from its URLs** Ten store
   trailer URLs become library assets with origin, date and credit, and explainer shots
   name them; reusing a trailer without a reuse licence is a person's decision first.
+
+## Done when — UR122
+
+- **Tuki's TV endings flagged by urdido match tv-endings' audit** Run Jogarei's
+  tv-voice.mjs --audit and urdido's prosody.check over the same read lines (words from
+  the manifest's cues): Tuki's level closes agree within one, so Jogarei can drop
+  tv-endings.js.
 
 ## Non-goals

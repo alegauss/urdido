@@ -86,8 +86,11 @@ Two endings are caught on every take, whether or not `prosody` is declared:
   `prosody` changes the bound.
 - **A statement that ends level** in a voice that closes falling. When the approved
   statements of a voice close at least 3 semitones down as a rule, a statement that
-  closes less than 40% as far is listed for review. A voice that closes level is never
-  held to a fall, and a question may rise.
+  closes less than 40% as far is listed for review. The close is the last 0.3 seconds
+  before the voice stops, read from the take's samples, since a transcriber often ends
+  the last word early. A close with too little voice to measure is not reported. A voice
+  that closes level is never held to a fall, a question may rise, and an exclamation may
+  close level or up.
 
 ## 5. Review the voice on one page
 

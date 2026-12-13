@@ -106,6 +106,9 @@ CLOSE = 0.3
 FALLS, SHARE = -3.0, 0.4
 #: Where the voice stops: the last sample above this, in 16-bit units.
 FLOOR = 330
+#: The fewest voiced frames a close is measured from (UR122): fewer say nothing, where
+#: one or two frames read as a close of exactly 0 semitones.
+CLOSING_FRAMES = 3
 
 
 def voice_end(pcm, start: float, until: float) -> float | None:
@@ -153,14 +156,25 @@ def pace(pcm, sentence: str, words: list[dict], until: float) -> float | None:
     return round((end - last["start"]) / count, 3)
 
 
-def fall(voiced: list[tuple[float, float]]) -> float | None:
+def fall(voiced: list[tuple[float, float]], stops: float | None = None) -> float | None:
     """UR95: the pitch of the last `CLOSE` seconds of voice against the sentence's
-    median, in semitones (negative falls); None where too little is voiced."""
+    median, in semitones (negative falls). UR122: those seconds end where the voice
+    stops (`stops`, from the samples), not where the last word's time ends; None where
+    too little is voiced, overall or in the close."""
     if len(voiced) < 5:
         return None
+    close_at = voiced[-1][0] if stops is None else stops
     hz = sorted(f for _, f in voiced)
-    tail = sorted(f for t, f in voiced if t >= voiced[-1][0] - CLOSE)
+    tail = sorted(f for t, f in voiced if close_at - CLOSE <= t <= close_at)
+    if len(tail) < CLOSING_FRAMES:
+        return None
     return round(semitones(hz[len(hz) // 2], tail[len(tail) // 2]), 2)
+
+
+def free_close(sentence: str) -> bool:
+    """A sentence whose close is not held to a fall: a question rises by design, and an
+    exclamation may close level or up (the owner's ruling, UR122)."""
+    return sentence.rstrip().endswith(("?", "!"))
 
 
 def measure(pcm, words: list[dict], sentence: str = "", until=None, pitched=True):
@@ -168,17 +182,21 @@ def measure(pcm, words: list[dict], sentence: str = "", until=None, pitched=True
     take, and its last word's pace (UR95). `pitched=False` measures the pace alone,
     which needs no pitch track."""
     start, end = words[0]["start"], words[-1]["end"]
-    out = {"pace": pace(pcm, sentence, words, until or end + 0.5)}
+    until = until or end + 0.5
+    out = {"pace": pace(pcm, sentence, words, until)}
     if not pitched:
         return out
-    voiced = track(pcm, start, end)
+    # UR122: the voice runs past its last word's time; the close is read where it stops.
+    stops = voice_end(pcm, words[-1]["start"], until)
+    close_at = stops if stops and stops > end else end
+    voiced = track(pcm, start, close_at)
     hz = sorted(f for _, f in voiced)
     spread = (
         semitones(hz[int(len(hz) * 0.1)], hz[int(len(hz) * 0.9) - 1])
         if len(hz) >= 5
         else 0.0
     )
-    tail = [f for t, f in voiced if t >= end - END]
+    tail = [f for t, f in voiced if t >= close_at - END]
     movement = semitones(tail[0], tail[-1]) if len(tail) >= 2 else 0.0
     seconds = max(end - start, 1e-3)
     count = sum(syllables(w["text"]) for w in words)
@@ -186,7 +204,7 @@ def measure(pcm, words: list[dict], sentence: str = "", until=None, pitched=True
         "range": round(spread, 2),
         "rate": round(count / seconds, 2),
         "end": round(movement, 2),
-        "fall": fall(voiced),
+        "fall": fall(voiced, close_at),
         **out,
     }
 
@@ -208,7 +226,7 @@ def findings(sentence: str, measured: dict, rules: dict) -> list[str]:
     if (
         "max_fall" in rules
         and closes is not None
-        and not sentence.rstrip().endswith("?")
+        and not free_close(sentence)
         and closes > rules["max_fall"]
     ):
         found.append(
@@ -318,7 +336,7 @@ def profile(folder, voice: str) -> dict | None:
     falls = sorted(
         row["fall"]
         for row in heard
-        if row.get("fall") is not None and not row["sentence"].rstrip().endswith("?")
+        if row.get("fall") is not None and not free_close(row["sentence"])
     )
     if len(falls) >= ENOUGH and falls[len(falls) // 2] <= FALLS:
         learned["max_fall"] = round(falls[len(falls) // 2] * SHARE, 2)

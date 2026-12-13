@@ -218,28 +218,30 @@ file of the wrong shape is a refusal, never a traceback: `check_side_files` runs
 ### §UR122 The close measured where the voice stops
 
 Found in Jogarei (JO388), 2026-12-04, trying to retire Jogarei's own ending check
-(site/src/lib/tv-endings.js) for urdido's (UR95). The same 676 sentence endings of the
-TV's 524 clips, measured two ways:
+(site/src/lib/tv-endings.js) for urdido's (UR95).
 
-- Jogarei's tv-endings.js: 3 cut, all Tuki "ends level".
-- `urdido.prosody.check(line, words, file, {"max_fall": -2.5})` with each word timed by
-  the clip's caption cues: 62 cut in 46 lines. 52 are "it stops level" on sentences the
-  owner hears falling. Several report a close of exactly 0 semitones. Six are "cut short".
-  One is a falling question.
+Landed 2026-12-13: the close is the last `CLOSE` seconds before `voice_end`, not before
+the last word's time; a close under `CLOSING_FRAMES` voiced frames reports no fall
+instead of 0; a sentence ending in "!" is never held to the fall (the owner's ruling,
+2026-12-01), nor learned from in a profile.
 
-Why they differ: urdido tracks pitch between the first word's start and the last word's
-end (`track(pcm, start, end)`) and takes the last 0.3 s of that span. tv-endings takes
-the last 0.3 s of *voice*, found where the samples stop (`voiceEnd`), which a word's end
-does not mark. urdido also reads at 8 kHz (`RATE = 8000`).
+Measured on Jogarei's TV that day (507 read lines, `prosody.check` with `max_fall` -2.5,
+words timed by the manifest's cues; a scratch dump of the lines --audit reads, kept in
+neither repo): 1309 sentence endings. Tuki's level closes went from 66 to 15 (all voices
+820 to 91, though Capi closes level and is never held to a fall). Jogarei's
+`tv-voice.mjs --audit` flags 3 of its 659.
 
-Also: an exclamation is held to the fall too. The owner ruled (2026-12-01) that an
-exclamation may close level or up by design ("nem dá dois reais!", laughing), and
-tv-endings exempts a sentence ending in "!".
+What is left between 15 and 3:
 
-Do: measure the close over the last `CLOSE` seconds before `voice_end` (as the pace
-already does), refuse to report a fall from too few voiced frames instead of 0, and skip
-the fall for a sentence ending in "!". Done when those 676 endings give tv-endings' 3
-(the list is in Jogarei's `tv-voice.mjs --audit`), so Jogarei can drop tv-endings.js.
+- Scope. urdido measures every sentence of a line, so a non-calm line's inner sentences
+  ("Muda o clima.") are measured where tv-endings reads only the line's end. Jogarei
+  splits a calm line by its pauses, urdido by its words.
+- Resolution. urdido tracks 40 ms frames end to end at 8 kHz (`RATE`), about 7 in a
+  close; tv-endings hops 10 ms at 16 kHz, about 30. A 10 ms hop over the close alone
+  was tried and gave 17, not fewer, so the hop alone is not it; try 16 kHz with it.
+
+Done when Jogarei's audit and urdido agree on Tuki's endings, so Jogarei can drop
+tv-endings.js.
 
 ### §UR123 The rendered timeline carries footage sound and sound effects
 

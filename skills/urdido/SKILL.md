@@ -62,8 +62,10 @@ refuses.
    take's last word is measured where the voice stops: under 0.08 s a syllable it is
    `cut` and the take is not ready (a transcriber writes a cut word back whole, so the
    hearing alone misses it); a voice whose approved statements close falling has a
-   level close listed too. `"best_of": 3` in the script buys a faulty take again (up to
-   three, within `--max-cost`) and keeps the best scored; `<line>.takes.json` says why.
+   level close listed too (read in the last 0.3 s before the voice stops; a question or
+   an exclamation is never held to the fall). `"best_of": 3` in the script buys a
+   faulty take again (up to three, within `--max-cost`) and keeps the best scored;
+   `<line>.takes.json` says why.
    To judge the voice, `urdido voice video.toml --language <l>` (after a `--plan`)
    writes `review/voice.<l>.html` and `.json`: each sentence heard, marked, its curves,
    kept take and place on the cut. Read that file instead of re-deriving it.

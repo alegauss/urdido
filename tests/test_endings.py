@@ -95,3 +95,41 @@ def test_a_voice_that_closes_level_is_not_held_to_a_fall(tmp_path):
     assert "max_fall" not in prosody.profile(tmp_path, "tuki")
     approved(tmp_path, [-6.0, -6.0])  # fewer than ENOUGH: no profile, no fall
     assert prosody.profile(tmp_path, "tuki") is None
+
+
+def two_tones(spans, seconds=2.0):
+    """Samples with a tone of its own pitch over each (start, end, hz) span."""
+    pcm = array.array("h", [0] * int(seconds * prosody.RATE))
+    for start, end, hz in spans:
+        for i in range(int(start * prosody.RATE), int(end * prosody.RATE)):
+            pcm[i] = int(8000 * math.sin(2 * math.pi * hz * i / prosody.RATE))
+    return pcm
+
+
+def test_the_close_is_read_where_the_voice_stops_not_where_the_word_ends():
+    # UR122: the transcript closes the last word at 1.0 s; the voice falls until 1.35 s.
+    words = [{"text": "Ela", "start": 0.2, "end": 0.6},
+             {"text": "cai", "start": 0.6, "end": 1.0}]  # fmt: skip
+    pcm = two_tones([(0.2, 1.0, 200.0), (1.0, 1.35, 140.0)])
+    measured = prosody.measure(pcm, words, "Ela cai.", until=1.9)
+    assert measured["fall"] < -5
+    assert prosody.findings("Ela cai.", measured, {"max_fall": -2.5}) == []
+
+
+def test_a_close_with_too_few_voiced_frames_reports_no_fall():
+    level = [(t / 100, 200.0) for t in range(100)]
+    assert prosody.fall(level, stops=0.99) == 0
+    assert prosody.fall(level[:-30], stops=0.99) is None  # under 3 frames in the close
+    assert prosody.fall(level, stops=2.0) is None  # nothing voiced in the close
+
+
+def test_an_exclamation_may_close_level(tmp_path):
+    level = {"range": 4.0, "rate": 5.0, "end": 0.0, "fall": -0.5}
+    assert prosody.findings("Nem dá dois reais!", level, {"max_fall": -2.5}) == []
+    assert prosody.findings("Nem dá dois reais.", level, {"max_fall": -2.5})
+    approved(tmp_path, [-6.1, -5.0, -7.2, -6.5, -4.8])
+    rows = json.loads((tmp_path / prosody.LEDGER).read_text(encoding="utf-8"))
+    for row in rows[0]["sentences"]:
+        row["sentence"] = row["sentence"].replace(".", "!")
+    (tmp_path / prosody.LEDGER).write_text(json.dumps(rows), encoding="utf-8")
+    assert "max_fall" not in prosody.profile(tmp_path, "tuki")  # no statement to learn
