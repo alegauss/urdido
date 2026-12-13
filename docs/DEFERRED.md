@@ -20,6 +20,7 @@
 - ⏸ **UR15** (deps: marketing VM3) **The recording driver and the pointer exist in three copies, and the copies already differ** — set aside (Needs the demo stacks up and a commit in Turing.): The story, the walkthrough and Viglet Shio's scenes each carry their own pointer. → §UR15
 - ⏸ **UR4** (deps: UR2 ✅, UR33 ✅, UR36 ✅, UR53 ✅) **The Japode explainer videos are built by scripts copied into each video, outside video-maker** — set aside (That work is committed in the marketing repository, not here.): Left: marketing's Docker and Scion as declarations, matching their published cuts. → §UR4
 - ⏸ **UR77** (deps: —) **A third-party trailer must be downloaded and trimmed by hand, and nothing finds where its real footage starts** — set aside (Needs the owner's call on store trailers.): Left: shots naming a library asset, and trailer fetch, which polyweave stock.clip refuses without a reuse licence. → §UR77
+- ⏸ **UR122** (deps: —) **urdido's closing fall flags 52 of 676 TV sentence endings as level where Jogarei's own check flags 3** — set aside (Waits on the owner adding numpy for a finer pitch track.): Tuki's TV closes give 15 level to tv-endings' 3: urdido measures inner sentences and a coarser 8 kHz track. → §UR122
 
 ## Block E — The site (urdido's front door for a product manager)
 

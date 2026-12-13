@@ -222,23 +222,20 @@ Found in Jogarei (JO388), 2026-12-04, trying to retire Jogarei's own ending chec
 
 Landed 2026-12-13: the close is the last `CLOSE` seconds before `voice_end`, not before
 the last word's time; a close under `CLOSING_FRAMES` voiced frames reports no fall
-instead of 0; a sentence ending in "!" is never held to the fall (the owner's ruling,
-2026-12-01), nor learned from in a profile.
+instead of 0; a sentence ending in "!" is never held to the fall (the owner's ruling),
+nor learned from in a profile.
 
 Measured on Jogarei's TV that day (507 read lines, `prosody.check` with `max_fall` -2.5,
-words timed by the manifest's cues; a scratch dump of the lines --audit reads, kept in
-neither repo): 1309 sentence endings. Tuki's level closes went from 66 to 15 (all voices
-820 to 91, though Capi closes level and is never held to a fall). Jogarei's
-`tv-voice.mjs --audit` flags 3 of its 659.
+words timed by the manifest's cues, from a scratch dump kept in neither repo): 1309
+sentence endings. Tuki's level closes went from 66 to 15. Of those 15, 8 fall where
+tv-endings measures at all (a calm line's sentences, or a line's last one); the other 7
+are inner sentences of a line read whole, which tv-endings never reads. Jogarei's
+`tv-voice.mjs --audit` flags 3 of its 659; urdido shares 2 of them.
 
-What is left between 15 and 3:
-
-- Scope. urdido measures every sentence of a line, so a non-calm line's inner sentences
-  ("Muda o clima.") are measured where tv-endings reads only the line's end. Jogarei
-  splits a calm line by its pauses, urdido by its words.
-- Resolution. urdido tracks 40 ms frames end to end at 8 kHz (`RATE`), about 7 in a
-  close; tv-endings hops 10 ms at 16 kHz, about 30. A 10 ms hop over the close alone
-  was tried and gave 17, not fewer, so the hop alone is not it; try 16 kHz with it.
+Left, 8 against 3 on the same sentences: the pitch track. tv-endings reads 40 ms frames
+every 10 ms at 16 kHz, mean removed; urdido reads them end to end at 8 kHz. A 10 ms hop
+at 8 kHz gave 17. A 16 kHz, 10 ms track in pure Python costs tens of seconds a sentence,
+so matching needs numpy, which urdido does not depend on: the owner's call.
 
 Done when Jogarei's audit and urdido agree on Tuki's endings, so Jogarei can drop
 tv-endings.js.
