@@ -11,11 +11,20 @@ from urdido import declaration, stale
 from urdido.build import Build
 from urdido.errors import Refused
 
+#: What every source kind's build reads beside its [source] (UR126).
+NEEDS = (
+    '[narration]\nscript="script.json"\ntakes="narration"\n'
+    '[cards]\ndeclaration="cards.json"\nwords="w"\n'
+)
+
 
 def made(tmp_path, source: str = ""):
     toml = tmp_path / "video.toml"
     toml.write_text(
-        '[video]\nname="promo"\nlanguages={en="eng"}\n' + source, encoding="utf-8"
+        '[video]\nname="promo"\nlanguages={en="eng"}\nfolders={en="en"}\n'
+        + source
+        + (NEEDS if "kind=" in source else ""),
+        encoding="utf-8",
     )
     return toml, Build(toml, SimpleNamespace(language="en"))
 

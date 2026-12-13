@@ -264,30 +264,6 @@ Validated 2026-12-13: chaptered reads `[narration]` unconditionally (chaptered.p
 `Takes(...)`), and a silent rendered would die in the mix too: `explainer.mixed` builds
 `amix=inputs=0`, which ffmpeg refuses. Comes after UR126, which sets each kind's needs.
 
-### §UR126 What each kind needs, checked before the build
-
-video/busca-ia in fespsp-institucional (2026-12-08), `urdido build video.toml --language
-pt-BR --plan` on a `chaptered` declaration that `urdido check` passed.
-
-The plan rasterised the nine cards and then died with a traceback, `KeyError:
-'title_languages'`, at `pipelines/chaptered.py` line 107
-(`self.decl["video"]["title_languages"]`). The reference (docs/specs/declaration.md)
-lists `title_languages` under `[video]` with no default and not as required, and `check`
-accepts a `[video]` without it. Worked around by declaring `title_languages = { "pt-BR"
-= "por" }`, the same table as `languages`.
-
-What urdido should do: default `title_languages` to `languages` when absent (what the
-captions code already does when it is None), or make `check` require it for `chaptered`.
-Either way a declaration that passes `check` never dies on a KeyError, the rule UR65 and
-UR86 set for other tables.
-
-Validated 2026-12-13: the same chaptered build indexes `[narration] script/takes`,
-`[cards] declaration` and `[cards] words` too, while `check` requires only `[video]` at
-the top and only `[source]` keys per kind (`KIND_NEEDS`). This is the third one-key fix.
-Do it once: extend `KIND_NEEDS` to the tables and keys each kind's build reads, default
-`title_languages` to `languages`, and test that a minimal declaration of each kind that
-passes `check` runs `--plan` without a KeyError.
-
 ### §UR127 Declarable card lengths and a length budget
 
 video/busca-ia in fespsp-institucional (2026-12-08): a silent `chaptered` cut that had

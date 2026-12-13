@@ -12,7 +12,9 @@ from urdido.pipelines import explainer
 
 def declaration(**endscreen_keys):
     return {
-        "video": {"name": "demo", "languages": {"en": "eng"}},
+        "video": {"name": "demo", "languages": {"en": "eng"}, "folders": {"en": "en"}},
+        "narration": {"script": "script.json", "takes": "narration"},
+        "cards": {"declaration": "cards.json", "words": "w"},
         "source": {
             "kind": "explainer",
             "shots": "shots.json",

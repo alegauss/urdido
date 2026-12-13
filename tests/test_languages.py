@@ -29,11 +29,12 @@ def folder(tmp_path, kind="scenes", script=SCRIPT, cards=None, extra=""):
     )
     toml = tmp_path / "video.toml"
     needs = {
-        "scenes": 'listing = "cenas.json"',
+        "scenes": 'listing = "cenas.json"',  # UR126: and [video] folders
         "chaptered": 'folder = "s"\nrecording = "s.webm"\nchapters = 1',
     }[kind]
     toml.write_text(
         '[video]\nname = "promo"\nlanguages = { "pt-BR" = "por", en = "eng" }\n'
+        'folders = { "pt-BR" = "pt", en = "en" }\n'
         f'[source]\nkind = "{kind}"\n{needs}\n'
         '[narration]\nscript = "script.json"\ntakes = "narration"\n'
         '[cards]\ndeclaration = "cards.json"\n' + extra,
@@ -102,6 +103,8 @@ def test_one_rule_reads_every_table_by_language():
 def chaptered(folder=None, **source):
     return {
         "video": {"name": "demo", "languages": {"pt-BR": "por", "en": "eng"}},
+        "narration": {"script": "script.json", "takes": "narration"},
+        "cards": {"declaration": "cards.json"},
         "source": {
             "kind": "chaptered",
             "folder": folder if folder is not None else "story",

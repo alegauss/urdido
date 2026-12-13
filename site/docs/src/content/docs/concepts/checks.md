@@ -12,7 +12,9 @@ made before it says it is done. Each check below names what it refuses and what 
 
 - **The declaration.** `urdido check` and every build refuse a key no table takes, with
   the nearest valid name, a missing required key, and a source without what its kind
-  needs. The check follows the declaration into its narration script and storyboard and
+  needs: the `[source]` keys and the tables its build reads (every kind a `[narration]`,
+  a chaptered, scenes or illustrated video a `[cards]` declaration, a scenes or
+  illustrated video `[video] folders`). The check follows the declaration into its narration script and storyboard and
   refuses a misspelled key there too, with the file and the nearest name. See
   [the declaration](/urdido/docs/reference/declaration/).
 - **Every declared language.** A table keyed by language that lacks one `[video]

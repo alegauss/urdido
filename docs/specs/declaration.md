@@ -10,11 +10,11 @@ check first.
 
 ## Source kinds
 
-- `chaptered` needs `folder`, `recording`, `chapters`
-- `scenes` needs `listing`
-- `illustrated` needs `declaration`
-- `explainer` needs `shots`
-- `rendered` needs `picture`, `timeline`
+- `chaptered` needs `folder`, `recording`, `chapters`, and `[narration]`, `[cards]` (`declaration`)
+- `scenes` needs `listing`, and `[narration]`, `[cards]` (`declaration`), `[video]` (`folders`)
+- `illustrated` needs `declaration`, and `[narration]`, `[cards]` (`declaration`), `[video]` (`folders`)
+- `explainer` needs `shots`, and `[narration]`
+- `rendered` needs `picture`, `timeline`, and `[narration]`
 
 ## Shorts cutters
 
@@ -143,7 +143,7 @@ Translated captions, burned-in captions and the player's safe area.
 
 Word-timed callouts over the picture, and their fonts.
 
-- `declaration`: a string
+- `declaration` (required): a string
 - `fonts`: a string
 
 ## [claims]
@@ -240,13 +240,13 @@ How the final verification treats a flash.
 
 Where the transcript and stills are published.
 
-- `declaration`
+- `declaration` (required)
 
 ## [resolve]
 
 The DaVinci Resolve project's settings.
 
-- `declaration`
+- `declaration` (required)
 
 ## [thumbnail]
 

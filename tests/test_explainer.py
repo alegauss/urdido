@@ -112,5 +112,6 @@ def test_the_explainer_is_a_declared_kind_that_needs_its_shots():
         "source": {"kind": "explainer"},
     }
     assert declaration.check(document) == [
-        "video.toml [source]: a explainer source needs shots"
+        "video.toml [source]: an explainer source needs shots",
+        "video.toml: an explainer source needs a [narration] table",  # UR126
     ]

@@ -17,6 +17,7 @@ GOOD = {
     },
     "source": {"kind": "scenes", "listing": "scenes.json"},
     "narration": {"script": "script.json", "takes": "narration"},
+    "cards": {"declaration": "cards.json"},
     "captions": {"translations": {"en": {"file": "en.json"}}},
     "instances": {"shio": {"url": "http://localhost:2710", "compose": "compose.yml"}},
     "record": {"step": [{"name": "scenes", "command": "npm run scenes"}]},
@@ -243,9 +244,10 @@ def test_a_value_of_the_wrong_type_is_refused_ur47():
 def test_a_typo_inside_the_script_or_the_storyboard_is_refused_ur47(tmp_path, capsys):
     toml = tmp_path / "video.toml"
     toml.write_text(
-        '[video]\nname = "x"\nlanguages = { en = "eng" }\n'
+        '[video]\nname = "x"\nlanguages = { en = "eng" }\nfolders = { en = "en" }\n'
         '[source]\nkind = "illustrated"\ndeclaration = "story.json"\n'
-        '[narration]\nscript = "script.json"\ntakes = "narration"\n',
+        '[narration]\nscript = "script.json"\ntakes = "narration"\n'
+        '[cards]\ndeclaration = "cards.json"\n',
         encoding="utf-8",
     )
     script = {

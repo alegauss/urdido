@@ -86,9 +86,10 @@ def test_build_loads_illustrated_edit_report_vm66(tmp_path, monkeypatch):
     from urdido.build import Build
 
     (tmp_path / "video.toml").write_text(
-        '[video]\nname="test"\nlanguages={en="eng"}\n'
+        '[video]\nname="test"\nlanguages={en="eng"}\nfolders={en="en"}\n'
         '[source]\nkind="illustrated"\ndeclaration="storyboard.json"\n'
-        '[narration]\nscript="script.json"\ntakes="narration"\n', encoding="utf-8")
+        '[narration]\nscript="script.json"\ntakes="narration"\n'
+        '[cards]\ndeclaration="cards.json"\n', encoding="utf-8")
     (tmp_path / "script.json").write_text(
         '{"intro": {"en": "Hi."}, "chapters": {}, "outro": {"en": "Bye."}}',
         encoding="utf-8",

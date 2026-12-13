@@ -68,7 +68,10 @@ class Chaptered(Finishing):
         )
         cards = self.load(self.decl["cards"]["declaration"])
         theme = html.Theme.load(cards["theme"], self.roots)
-        words = cards["words"][self.decl["cards"]["words"]]
+        # UR126: `[cards] words` names a set of the words, or they are by language.
+        words = cards["words"]
+        if self.decl["cards"].get("words"):
+            words = words[self.decl["cards"]["words"]]
         words = words.get(self.language, words.get("en"))
         chapters = [cap.Chapter(str(c.n), c.title) for c in recording.chapters]
         pages = html.pages(
@@ -104,7 +107,10 @@ class Chaptered(Finishing):
         )
         from urdido.cuts.render import Renderer
 
-        titles = self.decl["video"]["title_languages"]
+        # UR126: the titles' languages default to the narration's.
+        titles = (
+            self.decl["video"].get("title_languages") or self.decl["video"]["languages"]
+        )
         tracks = {**titles, **self.decl["video"]["languages"]}
         if clip is not None:
             from urdido.assemble.clip import ClipVideo

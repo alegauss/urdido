@@ -28,8 +28,10 @@ def base(folder):
     (folder / "video" / "published.mp4").write_bytes(b"render")
     (folder / "video.toml").write_text(
         '[video]\nname = "wordpress"\nlanguages = { en = "eng" }\n'
+        'folders = { en = "en" }\n'
         '[source]\nkind = "illustrated"\ndeclaration = "storyboard.json"\n'
-        '[narration]\nscript = "script.json"\ntakes = "narration"\ntempo = 1.0\n',
+        '[narration]\nscript = "script.json"\ntakes = "narration"\ntempo = 1.0\n'
+        '[cards]\ndeclaration = "cards.json"\n',
         encoding="utf-8",
     )
 

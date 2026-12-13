@@ -160,7 +160,9 @@ SCHEMA = table(
                 "safe_area": table({"bottom": ANY, "action": ANY}),
             }
         ),
-        "highlights": table({"declaration": ANY, "fonts": ANY}),
+        "highlights": table(
+            {"declaration": ANY, "fonts": ANY}, required=("declaration",)
+        ),
         "claims": table({"declaration": ANY, "action": ANY}),
         "description": table(
             {
@@ -223,8 +225,8 @@ SCHEMA = table(
         ),
         "anchors": mapping(ANY),
         "qa": table({"flashes": ANY, "flash_threshold": ANY, "flash_refuse": ANY}),
-        "publish": table({"declaration": ANY}),
-        "resolve": table({"declaration": ANY}),
+        "publish": table({"declaration": ANY}, required=("declaration",)),
+        "resolve": table({"declaration": ANY}, required=("declaration",)),
         "thumbnail": table(
             {
                 "layout": ANY,
@@ -852,6 +854,43 @@ KIND_NEEDS = {
     "rendered": ("picture", "timeline"),
 }
 
+#: UR126: the other tables a source kind's build reads, each with the keys it reads
+#: there, so a declaration `check` passes never dies on a KeyError in the build.
+#: `[video] title_languages` is not here: it defaults to `[video] languages`.
+KIND_TABLES = {
+    "chaptered": {"narration": (), "cards": ("declaration",)},
+    "scenes": {"narration": (), "cards": ("declaration",), "video": ("folders",)},
+    "illustrated": {
+        "narration": (),
+        "cards": ("declaration",),
+        "video": ("folders",),
+    },
+    "explainer": {"narration": ()},
+    "rendered": {"narration": ()},
+}
+
+
+def a_kind(kind: str) -> str:
+    """`a scenes source`, `an explainer source`."""
+    return f"{'an' if kind[:1] in 'aeiou' else 'a'} {kind} source"
+
+
+def kind_tables(document: dict, kind: str, file: str) -> list[str]:
+    """What a source kind's build reads that the declaration lacks (UR126)."""
+    found = []
+    for name, keys in KIND_TABLES.get(kind, {}).items():
+        value = document.get(name)
+        if not isinstance(value, dict):
+            found.append(f"{file}: {a_kind(kind)} needs a [{name}] table")
+            continue
+        found += [
+            f"{file} [{name}]: {a_kind(kind)} needs {key}"
+            for key in keys
+            if key not in value
+        ]
+    return found
+
+
 #: The `[shorts]` keys a scenes build's `--cut short:<c>` reads; every other key there
 #: is `urdido shorts`'s, and one table holds one cutter's keys (UR48).
 SELECTION_KEYS = ("declaration",)
@@ -951,8 +990,16 @@ def reference() -> str:
         "## Source kinds",
         "",
     ]
+
+    def tables_of(kind: str) -> str:
+        parts = [
+            f"`[{name}]`" + (f" ({', '.join(f'`{k}`' for k in keys)})" if keys else "")
+            for name, keys in KIND_TABLES.get(kind, {}).items()
+        ]
+        return f", and {', '.join(parts)}" if parts else ""
+
     out += [
-        f"- `{kind}` needs " + ", ".join(f"`{k}`" for k in needs)
+        f"- `{kind}` needs " + ", ".join(f"`{k}`" for k in needs) + tables_of(kind)
         for kind, needs in KIND_NEEDS.items()
     ]
     out += [
@@ -1040,7 +1087,8 @@ def check(document: dict, file: str = "video.toml") -> list[str]:
         else:
             for key in KIND_NEEDS.get(kind, ()):
                 if key not in source:
-                    found.append(f"{file} [source]: a {kind} source needs {key}")
+                    found.append(f"{file} [source]: {a_kind(kind)} needs {key}")
+            found += kind_tables(document, kind, file)
     found += check_shorts(document.get("shorts"), file)
     if not found:
         from urdido import endscreen, languages

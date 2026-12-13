@@ -18,6 +18,10 @@ languages = { en = "eng" }
 kind = "explainer"
 shots = "shots.json"
 
+[narration]
+script = "script.json"
+takes = "narration"
+
 [page.scenes.post]
 url = "https://example.org/post"
 find = ["The first sentence.", "A \\"quoted\\" second."]
