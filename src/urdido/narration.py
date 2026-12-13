@@ -161,6 +161,23 @@ def _check_given(script: Mapping, lines: Mapping) -> None:
             raise ValueError(f"given gives {line} a {type(files).__name__}; give it a file per language")
 
 
+#: UR130: what a narrated build says of a line with no current take, in every kind.
+TAKE_MISSING = (
+    "buy it with `urdido prepare`, or declare `[video] silent` for a video with no "
+    "narration"
+)
+
+
+def missing_takes(takes: Takes, language: str) -> list[str]:
+    """The lines with words in `language` and no current take of them (UR130)."""
+    return [
+        name
+        for name, text in takes.lines.items()
+        if ((text or {}).get(language) or "").strip()
+        and not takes.takes(name, [language])
+    ]
+
+
 class Silence:
     """UR125: a silent video's takes: it has no line, so no take is placed."""
 

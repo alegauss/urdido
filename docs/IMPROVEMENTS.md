@@ -214,23 +214,6 @@ so matching needs numpy, which urdido does not depend on: the owner's call.
 Done when Jogarei's audit and urdido agree on Tuki's endings, so Jogarei can drop
 tv-endings.js.
 
-### §UR130 A missing take in a narrated cut
-
-Left over from UR125 (2026-12-13). A video can now declare itself silent with `[video]
-silent = true`, so an empty takes folder in a narrated video is a mistake, not an
-intent. A rendered build already refuses a missing take (`rendered.plan`: "missing take
-...: buy the narration first"). A chaptered, scenes or illustrated build does not:
-`Takes.takes(name, voices)` returns no take for a line whose file is missing or stale,
-and the assemblers (`assemble/video.py`, `assemble/clip.py`) place nothing for it, so
-the cut renders with the voice missing and no word about it.
-
-Do: in a narrated chaptered build, outside `--plan` and `--cards`, refuse a line whose
-take is missing in the build's language, naming the line and the `urdido prepare`
-command that buys it, and the `[video] silent` that declares no narration. Check what
-scenes and illustrated do with a missing take first (preflight already reads takes for
-illustrated) so the three kinds refuse with one sentence. Test: a chaptered declaration
-with a script and no takes is refused at render and planned under `--plan`.
-
 ## Block E — The site (urdido's front door for a product manager)
 
 ### §UR100 The hero shows a real video and its declaration

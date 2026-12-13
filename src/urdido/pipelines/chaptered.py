@@ -69,6 +69,7 @@ class Chaptered(Finishing):
                 self.path(self.decl["narration"]["takes"]),
                 setting(self.decl, "narration", "tempo"),
             )
+            self.refuse_missing_takes(takes)  # UR130
         cards = self.load(self.decl["cards"]["declaration"])
         theme = html.Theme.load(cards["theme"], self.roots)
         # UR126: `[cards] words` names a set of the words, or they are by language.

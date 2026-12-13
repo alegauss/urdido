@@ -8,8 +8,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 📋 **UR130** (deps: —) **A narrated chaptered cut renders with a take missing and says nothing; only rendered refuses a missing take** — Now that silence is declared, a missing take is always a mistake, and it reaches the export unseen. → §UR130
-
 ## Block E — The site (urdido's front door for a product manager)
 
 ## Done when — UR19

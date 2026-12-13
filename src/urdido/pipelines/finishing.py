@@ -123,6 +123,20 @@ class Finishing(Project):
         )
         return Intro(self.path(opening["intro"]), meta.get("from", 0))
 
+    def refuse_missing_takes(self, takes) -> None:
+        """UR130: a narrated cut is not rendered with a line's take missing; a plan
+        or the cards alone are drawn without them."""
+        from urdido.narration import TAKE_MISSING, missing_takes
+
+        if getattr(self.args, "plan", False) or getattr(self.args, "cards", False):
+            return
+        missing = missing_takes(takes, self.language)
+        if missing:
+            raise Refused(
+                f"urdido build: {', '.join(missing)}: no current {self.language} "
+                f"take; {TAKE_MISSING}"
+            )
+
     def bed_file(self) -> str | None:
         """The declared music bed, where its file is there."""
         music = self.decl.get("music") or {}

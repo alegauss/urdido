@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from urdido import captions, keywords, media
 from urdido.cards.html import Frame, Theme, resolve
 from urdido.declaration import BEAT, HIGHLIGHT_LINE, HIGHLIGHTS, held, setting
-from urdido.narration import Takes
+from urdido.narration import TAKE_MISSING, Takes
 from urdido.sources.illustrated import (
     anchored_frames,
     paced,
@@ -112,7 +112,7 @@ def illustrated(build):
             if found is None:
                 continue
             if len(found) != 1:
-                issue(file, "narration.provenance", "missing or stale take; prepare the current narration explicitly", name)
+                issue(file, "narration.provenance", f"missing or stale take; {TAKE_MISSING}", name)
                 continue
             take = voices[name] = found[0]
             transcript = check(file.with_suffix(".words.json"), "words.sha256", lambda file=file: keywords.word_record(file), name)

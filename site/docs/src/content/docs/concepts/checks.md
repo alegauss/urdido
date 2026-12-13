@@ -60,6 +60,10 @@ made before it says it is done. Each check below names what it refuses and what 
 
 ## While and after it builds
 
+- **A missing take.** A narrated cut is not rendered while a line with words has no
+  current take in the build's language: the refusal names the lines, to buy with
+  `urdido prepare`, or to declare `[video] silent` for a video with no narration. A plan
+  and `--cards` draw without the takes.
 - **Safe areas.** `[captions.safe_area]` holds captions out of the band a player covers;
   Shorts are held to the platform's controls where the provider runs.
 - **Loudness and peaks.** The mix is held to `[audio]`'s target and true-peak ceiling,

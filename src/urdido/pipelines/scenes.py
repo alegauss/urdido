@@ -64,6 +64,8 @@ class Scenes(Finishing):
             self.path(self.decl["narration"]["takes"]),
             setting(self.decl, "narration", "tempo"),
         )
+        if not illustrated:  # UR130; preflight refuses an illustrated one by take
+            self.refuse_missing_takes(takes)
         encoder = os.environ.get("STORY_ENCODER") or (
             "x264" if self.args.cards or self.args.plan else media.detect_encoder()
         )
