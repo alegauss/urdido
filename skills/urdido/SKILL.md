@@ -45,6 +45,11 @@ refuses.
    sentence (`chapter-2.s1.mp3`, ...), each heard back, and joined into the line's take
    with `breath` seconds between (0.35 by default); `--retake chapter-2.s3` buys one
    sentence again and joins the line anew.
+   `pronounce` respells a word for the voice alone (`{ "pt-BR": { "Steam": "Stím",
+   "91%": "noventa e um por cento" } }`, a key matched where no letter touches it), and
+   a line's `say` (`{ "intro": { "pt-BR": "..." } }`) is the text the voice reads instead
+   of the written one, never for a `by_sentence` line; the captions and the hearing keep
+   the written text, so send the script as written, never respelled.
    After purchase, a word the `pronounce` map names that the take did not say
    refuses it: re-buy with `--retake <take> --retake-reason "<what was wrong>"`. The
    script's `lexicon` (`{ "Dolmen": { "heard": ["Dólmen"], "refused": ["Domem"] } }`)

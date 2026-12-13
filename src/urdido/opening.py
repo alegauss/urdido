@@ -88,7 +88,7 @@ def check(script: Mapping, locale: str | None = None) -> list[dict]:
             text = (texts or {}).get(language)
             if not isinstance(text, str):
                 raise RecordingRefused(f"opening {language}: missing text for {key}")
-            length = len(words(takes.spoken(language, text)))
+            length = len(words(takes.sent(key, language, text)))
             if key == proof.get("take"):
                 if before >= length:
                     raise RecordingRefused(

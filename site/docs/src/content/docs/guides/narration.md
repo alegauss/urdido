@@ -198,6 +198,31 @@ A line's own `delivery` (`{ "chapter-2": { "style": 0.9 } }`) and `directions` (
 bracketed direction the voice reads before the text) make it its own purchase; changing
 either is a retake.
 
+## Respell what the voice reads
+
+The voice reads the script's text and the captions show it. When the voice says a word
+wrong, respell it for the voice alone in `pronounce`, per language:
+
+```json
+{ "pronounce": { "pt-BR": { "Steam": "Stím", "91%": "noventa e um por cento" } } }
+```
+
+A key is swapped wherever no letter or digit touches it, so a key that ends in a symbol
+(`91%`) works too. When you hear the take back, the respelled sound counts as the written
+word, so `Stím` passes for `Steam`.
+
+When a whole line should be read differently from how it is written, give the line a
+`say` text, per language:
+
+```json
+{ "say": { "intro": { "pt-BR": "Tem noventa e um por cento no Stím." } } }
+```
+
+The voice reads the `say` text, after any `pronounce` swaps. The captions and the
+hearing still use the written line. Changing a `say` text makes the line a retake. A line
+named in `by_sentence` cannot take a `say` text, because its sentences are cut from the
+written text: respell its words with `pronounce` instead.
+
 ## Sentence by sentence
 
 A line read as one take runs its sentences together. Name the line in the script's

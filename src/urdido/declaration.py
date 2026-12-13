@@ -534,6 +534,9 @@ SCRIPT = table(
             )
         ),
         "directions": mapping(TEXT),
+        # UR120: per line, per language, the text the voice reads instead of the
+        # written one, which the hearing and the captions keep.
+        "say": mapping(mapping(TEXT)),
         "by_sentence": LIST,
         "breath": NUMBER,
         # UR90: up to this many takes of a line, the best scored kept.

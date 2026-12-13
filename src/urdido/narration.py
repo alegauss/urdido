@@ -134,6 +134,21 @@ def _seeds(file: str) -> dict:
         return {}
 
 
+def _check_say(script: Mapping, lines: Mapping) -> None:
+    """UR120: `say` respells whole lines the script has, a text per language, and never
+    a by_sentence line, whose sentences are cut from its written text."""
+    for line, texts in (script.get("say") or {}).items():
+        if line not in lines:
+            raise ValueError(f"say names {line}, which the script has no line for")
+        if line in (script.get("by_sentence") or []):
+            raise ValueError(
+                f"say respells {line}, which is bought by_sentence; respell its "
+                "words with pronounce instead"
+            )
+        if not isinstance(texts, Mapping) or not all(isinstance(t, str) for t in texts.values()):
+            raise ValueError(f"say gives {line} a {type(texts).__name__}; give it a text per language")
+
+
 class Takes:
     """A script's takes. A line is read by the script's `voice` and `model`, or by the
     speaker `read_by` names for it (UR80): `"speakers": {"tuki": {"voice": ..., "model":
@@ -163,6 +178,7 @@ class Takes:
         for line in script.get("by_sentence") or []:
             if line not in self.lines:
                 raise ValueError(f"by_sentence names {line}, which the script has no line for")
+        _check_say(script, self.lines)
         for where, voice in [("the script", script), *((f"speaker {k}", v) for k, v in speakers.items())]:
             seed = voice.get("seed")
             if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int) or seed < 0):
@@ -257,24 +273,38 @@ class Takes:
         with open(file, "w", encoding="utf-8") as f:
             f.write(json.dumps(dict(sorted(seeds.items())), indent=2) + "\n")
 
-    def said(self, name: str, language: str | None, text: str) -> str:
-        """What the voice is given for a line: its text as it sounds, after the line's
+    def say_of(self, name: str, language: str | None) -> str | None:
+        """UR120: the text a line is read as, where the script's `say` gives one in this
+        language, apart from the written text it is heard and captioned against."""
+        return ((self.script.get("say") or {}).get(name) or {}).get(language)
+
+    def sent(self, name: str, language: str | None, text: str, say_in: str | None = None) -> str:
+        """What the voice reads for a take: its line's `say` text (UR120) where there is
+        one, else its written text, with each `pronounce` word spelled as it sounds.
+        `say_in` names the language `say` is read in when `language` is None."""
+        respelled = self.say_of(name, say_in or language)
+        return self.spoken(language, respelled if respelled is not None else text)
+
+    def said(self, name: str, language: str | None, text: str, say_in: str | None = None) -> str:
+        """What the voice is given for a line: what it reads (`sent`), after the line's
         `directions` entry as a bracketed voice direction (UR83), which the opening
         gate and the captions read as no words. A voice that takes an instruction is
         given the direction beside the text instead (UR113)."""
         from urdido.sentences import line_of
 
         direction = (self.script.get("directions") or {}).get(line_of(name))
-        spoken = self.spoken(language, text)
+        spoken = self.sent(name, language, text, say_in)
         if self.instructs(name):
             return spoken
         return f"[{direction}] {spoken}" if direction else spoken
 
     def spoken(self, language: str | None, text: str) -> str:
-        """What the voice says: each word of `pronounce` spelled as it sounds."""
+        """What the voice says: each word of `pronounce` spelled as it sounds. A key is
+        matched where no letter or digit touches it, so one ending in a symbol (`91%`)
+        is swapped too (UR120)."""
         said = text
         for word, sound in (self.script.get("pronounce", {}).get(language) or {}).items():
-            said = re.sub(rf"\b{re.escape(word)}\b", lambda _, sound=sound: sound, said)
+            said = re.sub(rf"(?<!\w){re.escape(word)}(?!\w)", lambda _, sound=sound: sound, said)
         return said
 
     def source_file(self, language: str, name: str) -> str:
@@ -329,7 +359,8 @@ class Takes:
         if self.instructs(name) and directed.get("instruct") != self.instruct(name, text):
             return False
         return (
-            str(prov.get("prompt", "")).strip() == self.said(name, language, text).strip()
+            str(prov.get("prompt", "")).strip()
+            == self.said(name, language, text, os.path.basename(os.path.dirname(file))).strip()
             and (prov.get("details") or {}).get("voice") == said_by["voice"]
             and (prov.get("engine") or {}).get("model") == said_by["model"]
         )

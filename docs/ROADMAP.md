@@ -8,7 +8,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 📋 **UR120** (deps: —) **pronounce swaps only whole words, so a line read unlike its text (91% spelled out) cannot be sent apart from it** — A respelling beyond a word swap (a number, a symbol) can only be sent as the line's text, so the hearing reports it as a mishearing. → §UR120
 - 📋 **UR121** (deps: UR126) **A narration script names lines only intro, chapter-N and outro, and prepare needs a shots file even for voice alone** — A voice-only program (Jogarei TV) has to rename its lines and fake a picture to be read, and refusals name lines nobody wrote. → §UR121
 - 📋 **UR122** (deps: —) **urdido's closing fall flags 52 of 676 TV sentence endings as level where Jogarei's own check flags 3** — Jogarei cannot retire its ending check (JO388) while urdido's would flood its review sheet with false findings. → §UR122
 - 📋 **UR123** (deps: —) (from: jogarei) **A rendered picture's footage plays silent and its timeline cannot place a sound effect** — Jogarei TV cannot move its programs to urdido build: its trailers would lose their own sound and the stinger hit. → §UR123

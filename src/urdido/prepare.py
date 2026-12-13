@@ -439,7 +439,7 @@ def prepare(args, retake=(), reason=None):
                 if report["estimated_spent"] + estimate > ceiling + 1e-9:
                     raise RecordingRefused("transcription estimate exceeds the remaining project/--max-cost ceiling; generated takes were kept")
                 heard_here = providers.Heard(root, audio.resolve().relative_to(root).as_posix(),
-                                             takes.spoken(args.language, takes.text_of(name, args.language))) \
+                                             takes.sent(name, args.language, takes.text_of(name, args.language))) \
                     if free else None
                 message = transcribe(audio, build.decl["video"]["languages"][args.language],
                                      transcriber=heard_here,

@@ -189,30 +189,6 @@ What urdido needs:
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
 
-### §UR120 What the voice reads apart from what is checked
-
-Found in Jogarei (JO388), 2026-12-04. Jogarei TV keeps a dictionary of how the voice
-must say a word it gets wrong ("Steam" -> "Stím") and, per line, a `say` spelling ("91%"
--> "noventa e um por cento"). It sent urdido the respelled text
-(site/src/lib/tv-urdido.js, `spokenWith`), so the first test program came back
-`needs_review` on all four takes for `missing ["noventa",...,"stím"]` / `extra
-["91","steam"]`, burying two real mishearings.
-
-Validated 2026-12-13: most of that is not urdido's. `pronounce` already respells what is
-sent (narration.py `spoken`, used by `said`), the hearing takes the sound as the written
-word (heard.py `compare`), and `canon` reads "91%" and "noventa e um por cento" alike.
-Sent the written text with its dictionary in `pronounce`, Jogarei loses those alarms
-with no change here.
-
-What is left: `spoken` swaps whole words with `\b...\b`, so a key ending in a symbol
-(`91%`) never matches, and a line whose spoken form is not a word swap has no way to be
-sent apart from its text.
-
-Do: match a `pronounce` key on whitespace or text edges rather than `\b`, and let a line
-carry `say` (`{"pt": "Tem 91% no Steam", "say": {"pt": "..."}}`), sent instead of its
-text while the hearing, captions and record keep the written one. Tests: a symbol key, a
-`say` line heard clean, a stale take when `say` changes.
-
 ### §UR121 Narration with its own line names and no picture
 
 Found in Jogarei (JO388), 2026-12-04, via `urdido prepare` on VoiceStudio. A TV program
