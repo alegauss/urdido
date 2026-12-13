@@ -8,10 +8,10 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 📋 **UR125** (deps: UR126 ✅) (from: FESPSP Institucional) **A silent video cannot be declared: chaptered and rendered require a narration script and takes folder** — A video meant to have no voice must fake an empty script and folder, and the checks cannot tell a deliberate silence from a missing take. → §UR125
 - 📋 **UR127** (deps: —) (from: FESPSP Institucional) **Card lengths are fixed in code: a 57 s cut spends 21 s on cards and 8.5 s on the closing card, none declarable** — Fitting a cut to a one-minute limit means re-recording the product until the plan total fits, instead of shortening a card. → §UR127
 - 📋 **UR128** (deps: —) (from: FESPSP Institucional) **The cards theme and a chaptered recording's chapters.json are documented only in the code and a test fixture** — The first chaptered video outside the demo cost an afternoon reading cards/html.py and tests/fonts.py to learn the theme and marks. → §UR128
 - 📋 **UR129** (deps: —) **An explainer's mix ignores its declared [audio] and bed settings, fixed at -14 LUFS by a mixer of its own** — The QA's advice to change [audio] does nothing on an explainer, and every fix to the shared mixer misses it. → §UR129
+- 📋 **UR130** (deps: —) **A narrated chaptered cut renders with a take missing and says nothing; only rendered refuses a missing take** — Now that silence is declared, a missing take is always a mistake, and it reaches the export unseen. → §UR130
 
 ## Block E — The site (urdido's front door for a product manager)
 

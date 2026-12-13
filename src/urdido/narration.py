@@ -161,6 +161,15 @@ def _check_given(script: Mapping, lines: Mapping) -> None:
             raise ValueError(f"given gives {line} a {type(files).__name__}; give it a file per language")
 
 
+class Silence:
+    """UR125: a silent video's takes: it has no line, so no take is placed."""
+
+    lines: dict = {}
+
+    def takes(self, name: str, languages: list[str], current_language=None) -> list:
+        return []
+
+
 #: UR121: the name a script gives a line in `lines`, which is its take file's stem.
 LINE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
 

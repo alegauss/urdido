@@ -88,6 +88,8 @@ SCHEMA = table(
                 "base": ANY,
                 "published": ANY,
                 "frame": ANY,
+                # UR125: a video with no narration, said so rather than faked.
+                "silent": FLAG,
             },
             required=("name", "languages"),
         ),
@@ -915,10 +917,32 @@ def a_kind(kind: str) -> str:
     return f"{'an' if kind[:1] in 'aeiou' else 'a'} {kind} source"
 
 
+#: UR125: the kinds a video with no narration can be (`[video] silent = true`).
+SILENT_KINDS = ("chaptered", "rendered")
+
+
+def silent_of(document: dict) -> bool:
+    return (document.get("video") or {}).get("silent") is True
+
+
 def kind_tables(document: dict, kind: str, file: str) -> list[str]:
-    """What a source kind's build reads that the declaration lacks (UR126)."""
+    """What a source kind's build reads that the declaration lacks (UR126); a silent
+    video (UR125) reads no [narration] and must not declare one."""
     found = []
+    silent = silent_of(document)
+    if silent and kind not in SILENT_KINDS:
+        found.append(
+            f"{file} [video]: {a_kind(kind)} is narrated; silent is for "
+            + " and ".join(SILENT_KINDS)
+        )
+    elif silent and "narration" in document:
+        found.append(
+            f"{file} [video]: a silent video declares no [narration]; "
+            "drop silent or the [narration] table"
+        )
     for name, keys in KIND_TABLES.get(kind, {}).items():
+        if silent and name == "narration":
+            continue
         value = document.get(name)
         if not isinstance(value, dict):
             found.append(f"{file}: {a_kind(kind)} needs a [{name}] table")

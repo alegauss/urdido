@@ -149,6 +149,9 @@ From Python the same steps are `urdido.check(path)`, `urdido.load(path, language
   JSON of takes, footage spans under the picture (silent unless `"sound": true` or a
   gain in dB), one-shot `sounds` (`file`, `at`, `gain`) and chapters; urdido mixes,
   masters, captions and checks it. Never copy urdido's mix into a renderer of your own.
+- A video with no voice (a chaptered or rendered one): `[video] silent = true` and no
+  `[narration]`; never fake an empty script and takes folder. Chapter titles come from
+  the recording, and with no footage sound, effect or bed it has no audio stream.
 - A product filmed scene by scene (`urdido record` runs the declared steps): `scenes`.
   A shell session shown in an explainer is declared as `[terminal.scenes.<name>]
   commands`, run for real by `urdido terminal` and filmed by `film-terminal.mjs`;

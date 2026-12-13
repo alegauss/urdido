@@ -271,19 +271,28 @@ class Rendered(Finishing):
     """UR98: the `rendered` source kind."""
 
     def rendered(self) -> int:
-        from urdido.narration import Takes
+        from urdido.declaration import silent_of
+        from urdido.narration import Silence, Takes
 
         source = self.decl["source"]
         picture = self.path(source["picture"])
         fps = source.get("fps") or FPS
         length = picture_length(picture, source.get("fps") if "%" in picture else fps)
-        script = self.load(self.decl["narration"]["script"])
-        takes = Takes(
-            script,
-            self.path(self.decl["narration"]["takes"]),
-            setting(self.decl, "narration", "tempo"),
-        )
         timeline = self.load(source["timeline"])
+        if silent_of(self.decl):  # UR125
+            if timeline.get("takes"):
+                raise DeclarationError(
+                    f"{source['timeline']}: a silent video places no take; drop the "
+                    "timeline's takes, or drop [video] silent and declare [narration]"
+                )
+            script, takes = {}, Silence()
+        else:
+            script = self.load(self.decl["narration"]["script"])
+            takes = Takes(
+                script,
+                self.path(self.decl["narration"]["takes"]),
+                setting(self.decl, "narration", "tempo"),
+            )
         made = plan(
             timeline,
             length,
@@ -308,27 +317,27 @@ class Rendered(Finishing):
         )
         srt = self.out / f"{self.name}.{self.language}.srt"
         srt.write_text(captions_srt(made), encoding="utf-8", newline="")
-        sound = self.mix(made, length, work)
         final = self.out / f"{self.name}.{self.language}.mp4"
         track = self.decl["video"]["languages"][self.language]
+        # UR125: a silent video with nothing else to hear has no audio stream.
+        audio = []
+        heard = any("sound" in shot for shot in made["shots"])
+        if made["segments"] or made["sounds"] or heard or self.bed_file():
+            sound = self.mix(made, length, work)
+            audio = ["-i", str(sound), "-map", "0:v", "-map", "1:a"]
+            audio_out = ["-c:a", "copy", "-metadata:s:a:0", f"language={track}"]
+        else:
+            audio_out = ["-an"]
         media.ffmpeg(
             [
                 "-i",
                 str(base),
-                "-i",
-                str(sound),
-                "-map",
-                "0:v",
-                "-map",
-                "1:a",
+                *audio,
                 "-t",
                 f"{length}",
                 "-c:v",
                 "copy",
-                "-c:a",
-                "copy",
-                "-metadata:s:a:0",
-                f"language={track}",
+                *audio_out,
                 "-movflags",
                 "+faststart",
                 str(final),
@@ -343,8 +352,7 @@ class Rendered(Finishing):
         """UR123: the takes, the footage's and the timeline's sounds and the ducked bed,
         through the mixer the scenes and chaptered kinds use, at the declared
         `[audio]` loudness."""
-        music = self.decl.get("music") or {}
-        bed = self.path(music["bed"]) if music.get("bed") else None
+        bed = self.bed_file()
         out = work / f"mix.{self.language}.m4a"
         mix.voice_track(
             [mix.Take(s["file"], s["voice_at"], s["voice"]) for s in made["segments"]],
@@ -353,7 +361,7 @@ class Rendered(Finishing):
             str(work),
             sounds=sounds_of(made, self.path),
             bed=mix.Bed(bed, 0.0, setting(self.decl, "music", "reference"))
-            if bed and Path(bed).exists()
+            if bed
             else None,
             duck=mix.Duck(
                 **{
@@ -365,6 +373,12 @@ class Rendered(Finishing):
             name=f"mix.{self.language}",
         )
         return out
+
+    def bed_file(self) -> str | None:
+        """The declared music bed, where its file is there."""
+        music = self.decl.get("music") or {}
+        bed = self.path(music["bed"]) if music.get("bed") else None
+        return bed if bed and Path(bed).exists() else None
 
     def describe_rendered(self, made: dict) -> Path:
         """The description: the summary and the timeline's chapters."""

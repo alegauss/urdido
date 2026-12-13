@@ -125,6 +125,7 @@
 - ✅ **UR124** (from: jogarei) **Only takes urdido bought can be placed, so a voice recorded by hand or by another engine cannot narrate** — A script's given names a take file per line and language; every kind places it like a bought take, and prepare never buys or overwrites it.
 - ✅ **UR126** (from: FESPSP Institucional) **check passes a declaration missing a table or key its kind's build reads (title_languages, [narration], [cards] words)** — check names a kind's missing [narration], [cards] or [video] folders; title_languages and cards words fall back.
 - ✅ **UR121** **A narration script names lines only intro, chapter-N and outro, and prepare needs a shots file even for voice alone** — A script names its own lines in lines, used by every take, refusal and review, and prepare plans a voice-only declaration.
+- ✅ **UR125** (from: FESPSP Institucional) **A silent video cannot be declared: chaptered and rendered require a narration script and takes folder** — [video] silent declares a chaptered or rendered video with no narration; check refuses it beside [narration], and a silent cut has no audio stream.
 
 ## Block E — The site (urdido's front door for a product manager)
 

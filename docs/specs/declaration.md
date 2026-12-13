@@ -35,6 +35,7 @@ The video's name, its languages and, for a variant, its base.
 - `base`: a string
 - `published`: a string
 - `frame`: a array, [1920, 1080] if absent
+- `silent`: a boolean
 
 ## [roots]
 

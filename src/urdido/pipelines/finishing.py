@@ -38,7 +38,9 @@ class Finishing(Project):
             assets = resolve(
                 self.load(self.decl["source"]["declaration"]), self.here, self.load
             ).get("media", {})
-        texts = [Path(self.path(self.decl["narration"]["script"]))]
+        # UR125: a silent video has no script to read the text of.
+        script = (self.decl.get("narration") or {}).get("script")
+        texts = [Path(self.path(script))] if script else []
         texts.extend(
             p
             for suffix in (".srt", ".vtt")

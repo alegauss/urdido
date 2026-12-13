@@ -11,10 +11,10 @@ from urdido import captions as cap
 from urdido import endscreen, media
 from urdido.audio import mix
 from urdido.cards import html
-from urdido.declaration import setting
+from urdido.declaration import setting, silent_of
 from urdido.errors import DeclarationError, Refused
 from urdido.jsnum import fixed
-from urdido.narration import Takes
+from urdido.narration import Silence, Takes
 from urdido.pipelines.finishing import Finishing
 from urdido.sources import RecordingRefused, chaptered_recording
 from urdido.timeline import plan as plan_of
@@ -60,12 +60,15 @@ class Chaptered(Finishing):
         except RecordingRefused as refused:
             raise Refused(f"urdido build: {refused}") from refused
         frame = html.Frame(1080, 1920) if vertical else html.Frame(1920, 1080)
-        script = self.load(self.decl["narration"]["script"])
-        takes = Takes(
-            script,
-            self.path(self.decl["narration"]["takes"]),
-            setting(self.decl, "narration", "tempo"),
-        )
+        if silent_of(self.decl):  # UR125: titles from the recording, no take placed
+            script, takes = {}, Silence()
+        else:
+            script = self.load(self.decl["narration"]["script"])
+            takes = Takes(
+                script,
+                self.path(self.decl["narration"]["takes"]),
+                setting(self.decl, "narration", "tempo"),
+            )
         cards = self.load(self.decl["cards"]["declaration"])
         theme = html.Theme.load(cards["theme"], self.roots)
         # UR126: `[cards] words` names a set of the words, or they are by language.

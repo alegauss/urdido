@@ -214,30 +214,6 @@ so matching needs numpy, which urdido does not depend on: the owner's call.
 Done when Jogarei's audit and urdido agree on Tuki's endings, so Jogarei can drop
 tv-endings.js.
 
-### §UR125 Silent videos
-
-Making fespsp-institucional's video/busca-ia (2026-12-08): a silent, one-minute walk
-through a site's search, recorded by Playwright and built as `chaptered`. The owner
-asked for no sound at all.
-
-`[narration] script` and `takes` are required by `chaptered` and `rendered` alike, and
-`Takes` reads `intro`, every `chapters.<n>.card` and `.result`, and `outro` from the
-script. A silent video therefore declares a roteiro.json whose lines are all empty
-strings and an empty `narracao/` folder, only so the build can find nothing in them. The
-build then worked: chapter cues became chapter-title captions, and the output has no
-audio stream. But nothing in the declaration says the video is meant to be silent, so a
-forgotten take and a deliberate silence look the same to the checks.
-
-What urdido should do: let a video declare itself silent (`[video] silent = true`, or
-`[narration]` omitted for `chaptered` and `rendered`), with chapter titles read from the
-recording's `chapters.json` or a small titles table. `check` then refuses a silent video
-that declares takes, and a narrated one whose takes are missing, instead of treating
-both as the same empty folder.
-
-Validated 2026-12-13: chaptered reads `[narration]` unconditionally (chaptered.py
-`Takes(...)`), and a silent rendered would die in the mix too: `explainer.mixed` builds
-`amix=inputs=0`, which ffmpeg refuses. Comes after UR126, which sets each kind's needs.
-
 ### §UR127 Declarable card lengths and a length budget
 
 video/busca-ia in fespsp-institucional (2026-12-08): a silent `chaptered` cut that had
@@ -306,6 +282,23 @@ voice. Rebuild one published explainer before and after and compare the bed's le
 between and under the lines; if the envelope reads lower or higher, set the explainer's
 `between`/`under` defaults so it matches. Tests: an explainer's mix honours a declared
 `[audio] target`, and `mixed` has no caller left.
+
+### §UR130 A missing take in a narrated cut
+
+Left over from UR125 (2026-12-13). A video can now declare itself silent with `[video]
+silent = true`, so an empty takes folder in a narrated video is a mistake, not an
+intent. A rendered build already refuses a missing take (`rendered.plan`: "missing take
+...: buy the narration first"). A chaptered, scenes or illustrated build does not:
+`Takes.takes(name, voices)` returns no take for a line whose file is missing or stale,
+and the assemblers (`assemble/video.py`, `assemble/clip.py`) place nothing for it, so
+the cut renders with the voice missing and no word about it.
+
+Do: in a narrated chaptered build, outside `--plan` and `--cards`, refuse a line whose
+take is missing in the build's language, naming the line and the `urdido prepare`
+command that buys it, and the `[video] silent` that declares no narration. Check what
+scenes and illustrated do with a missing take first (preflight already reads takes for
+illustrated) so the three kinds refuse with one sentence. Test: a chaptered declaration
+with a script and no takes is refused at render and planned under `--plan`.
 
 ## Block E — The site (urdido's front door for a product manager)
 

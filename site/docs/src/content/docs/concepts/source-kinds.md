@@ -123,6 +123,24 @@ ducks as `[music]` declares, and the whole is brought to the `[audio]` loudness.
 
 Stepping a page by a clock into frames stays with whatever draws it.
 
+## A silent video
+
+A chaptered or rendered video can have no narration at all. Say so in the declaration
+and leave `[narration]` out:
+
+```toml
+[video]
+name = "walkthrough"
+languages = { en = "eng" }
+silent = true
+```
+
+A silent chaptered video titles its chapters from the recording's `chapters.json`. A
+silent rendered video places no take: a timeline that names one is refused. Footage
+sound, effects and a `[music]` bed still play; with none of them, the video has no audio
+stream. `urdido check` refuses a silent video that declares `[narration]`, and a silent
+explainer, scenes or illustrated video, whose parts are narrated.
+
 ## A drawn host on screen
 
 In an explainer or a scenes video, `[presenter] sprites` names a folder of
