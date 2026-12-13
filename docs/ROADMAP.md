@@ -8,7 +8,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 📋 **UR121** (deps: UR126 ✅) **A narration script names lines only intro, chapter-N and outro, and prepare needs a shots file even for voice alone** — A voice-only program (Jogarei TV) has to rename its lines and fake a picture to be read, and refusals name lines nobody wrote. → §UR121
 - 📋 **UR125** (deps: UR126 ✅) (from: FESPSP Institucional) **A silent video cannot be declared: chaptered and rendered require a narration script and takes folder** — A video meant to have no voice must fake an empty script and folder, and the checks cannot tell a deliberate silence from a missing take. → §UR125
 - 📋 **UR127** (deps: —) (from: FESPSP Institucional) **Card lengths are fixed in code: a 57 s cut spends 21 s on cards and 8.5 s on the closing card, none declarable** — Fitting a cut to a one-minute limit means re-recording the product until the plan total fits, instead of shortening a card. → §UR127
 - 📋 **UR128** (deps: —) (from: FESPSP Institucional) **The cards theme and a chaptered recording's chapters.json are documented only in the code and a test fixture** — The first chaptered video outside the demo cost an afternoon reading cards/html.py and tests/fonts.py to learn the theme and marks. → §UR128

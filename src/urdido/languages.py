@@ -83,7 +83,10 @@ def script(
     title to the recording's, so neither is required."""
     found = []
     for key in ("intro", "outro"):
-        found += _said(file, key, lacking(document.get(key), languages))
+        if key in document:
+            found += _said(file, key, lacking(document.get(key), languages))
+    for name, table in (document.get("lines") or {}).items():  # UR121
+        found += _said(file, f"line {name}", lacking(table, languages))
     keys = (
         ("card", "result")
         if kind in TITLED_BY_RECORDING

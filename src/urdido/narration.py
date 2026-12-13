@@ -161,6 +161,10 @@ def _check_given(script: Mapping, lines: Mapping) -> None:
             raise ValueError(f"given gives {line} a {type(files).__name__}; give it a file per language")
 
 
+#: UR121: the name a script gives a line in `lines`, which is its take file's stem.
+LINE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
+
+
 class Takes:
     """A script's takes. A line is read by the script's `voice` and `model`, or by the
     speaker `read_by` names for it (UR80): `"speakers": {"tuki": {"voice": ..., "model":
@@ -173,11 +177,26 @@ class Takes:
         self.tempo = float(tempo)
         if not 0.5 <= self.tempo <= 2.0:
             raise ValueError(f"narration tempo {tempo} is outside 0.5-2.0")
-        self.lines: dict[str, Mapping[str, str]] = {"intro": script["intro"]}
-        for n, chapter in script["chapters"].items():
+        self.lines: dict[str, Mapping[str, str]] = {}
+        if "intro" in script:
+            self.lines["intro"] = script["intro"]
+        for n, chapter in (script.get("chapters") or {}).items():
             self.lines[f"chapter-{n}"] = chapter["card"]
             self.lines[f"chapter-{n}-result"] = chapter["result"]
-        self.lines["outro"] = script["outro"]
+        if "outro" in script:
+            self.lines["outro"] = script["outro"]
+        # UR121: lines the script names itself, in its order, after the named ones.
+        for name, text in (script.get("lines") or {}).items():
+            if not LINE_NAME.fullmatch(name):
+                raise ValueError(
+                    f"lines names {name!r}; a line's name is letters, digits, - and _, "
+                    "as its take file is named"
+                )
+            if name in self.lines:
+                raise ValueError(f"lines names {name}, which the script already reads as a line")
+            self.lines[name] = text
+        if not self.lines:
+            raise ValueError("the script has no line: give it lines, or intro, chapters and outro")
         speakers = script.get("speakers") or {}
         for line, who in (script.get("read_by") or {}).items():
             if line not in self.lines:

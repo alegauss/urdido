@@ -124,6 +124,7 @@
 - ✅ **UR123** (from: jogarei) **A rendered picture's footage plays silent and its timeline cannot place a sound effect** — A rendered timeline plays a footage span's own sound (true or a gain) and places one-shot sounds, mixed by the shared mixer at the declared [audio].
 - ✅ **UR124** (from: jogarei) **Only takes urdido bought can be placed, so a voice recorded by hand or by another engine cannot narrate** — A script's given names a take file per line and language; every kind places it like a bought take, and prepare never buys or overwrites it.
 - ✅ **UR126** (from: FESPSP Institucional) **check passes a declaration missing a table or key its kind's build reads (title_languages, [narration], [cards] words)** — check names a kind's missing [narration], [cards] or [video] folders; title_languages and cards words fall back.
+- ✅ **UR121** **A narration script names lines only intro, chapter-N and outro, and prepare needs a shots file even for voice alone** — A script names its own lines in lines, used by every take, refusal and review, and prepare plans a voice-only declaration.
 
 ## Block E — The site (urdido's front door for a product manager)
 

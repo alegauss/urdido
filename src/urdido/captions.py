@@ -84,7 +84,8 @@ def intro_title(script: Mapping, language: str) -> str:
 
 def languages_of(script: Mapping) -> list[str]:
     """The languages a script is written in, as its opening names them."""
-    return list(script.get("intro", {}).keys())
+    first = script.get("intro") or next(iter((script.get("lines") or {}).values()), {})
+    return list(first.keys())
 
 
 def caption_cues(placed: Mapping, width: int = CAPTION_WIDTH) -> list[Cue]:

@@ -45,6 +45,8 @@ def check(script: Mapping, locale: str | None = None) -> list[dict]:
     """Each checked language's words and seconds before the first proof; refuses a
     preamble, a missing declaration or a proof later than 20 s."""
     takes = Takes(script, ".")
+    if "intro" not in script:  # UR121: a script of its own lines has no opening line
+        return []
     languages = [locale] if locale else list(script["intro"])
     report = []
     for language in languages:

@@ -43,6 +43,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | The best of several takes (`best_of`, `<line>.takes.json`) | ✅ | [Narrate a video](./guides/narration.md#the-best-of-several-takes) |
 | A free voice on this machine (`--service`, no `prices`), its credit line and `[narration] commercial` | ✅ | [Narrate a video](./guides/narration.md#a-voice-on-this-machine) |
 | A voice's seed and instruction (`seed`, `direct`, `question`, `seeds.json`) | ✅ | [Narrate a video](./guides/narration.md#seed-and-instruction) |
+| A script's own line names (`lines`), a voice-only declaration with no `[source]` | ✅ | [Narrate a video](./guides/narration.md#name-your-own-lines) |
 | Two voices, delivery, directions | ✅ | [Narrate a video](./guides/narration.md#two-voices) |
 | Respelling for the voice (`pronounce`, a line's `say`) | ✅ | [Narrate a video](./guides/narration.md#respell-what-the-voice-reads) |
 | A take given by file, never bought (`given`) | ✅ | [Narrate a video](./guides/narration.md#a-take-you-did-not-buy) |

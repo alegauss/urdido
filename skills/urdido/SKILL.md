@@ -56,6 +56,10 @@ refuses.
    (`{ "intro": { "pt-BR": "../voz/abertura.mp3" } }`, from the takes folder): every
    kind places it, `prepare` never buys it (a `--take`/`--retake` of it is refused),
    `tempo` never stretches it, and `urdido words` gives it word times.
+   A voice-only program or a rendered video names its own lines in the script's `lines`
+   (`{ "opening": {...}, "pitch-1-1": {...} }`, read in order, each name a take's file
+   stem), instead of fitting them to intro/chapters/outro, which the other kinds need;
+   a declaration that only buys a voice holds `[video]` and `[narration]`, no `[source]`.
    After purchase, a word the `pronounce` map names that the take did not say
    refuses it: re-buy with `--retake <take> --retake-reason "<what was wrong>"`. The
    script's `lexicon` (`{ "Dolmen": { "heard": ["Dólmen"], "refused": ["Domem"] } }`)

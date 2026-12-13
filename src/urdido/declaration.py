@@ -489,6 +489,8 @@ SCRIPT = table(
         "model": ANY,
         "intro": LANGUAGES,
         "outro": LANGUAGES,
+        # UR121: lines named by the script, read in their order after the others.
+        "lines": mapping(LANGUAGES),
         "introTitle": LANGUAGES,
         "chapters": mapping(
             table({"title": LANGUAGES, "card": LANGUAGES, "result": LANGUAGES})
@@ -561,8 +563,44 @@ SCRIPT = table(
         # UR92: per language, the words that point at the picture.
         "pointing": mapping(LIST),
     },
-    required=("intro", "chapters", "outro"),
 )
+
+#: UR121: the kinds whose build reads the script's intro, chapters and outro by name;
+#: a rendered source or a declaration with no [source] reads any line the script names.
+NAMED_LINES = ("chaptered", "scenes", "illustrated", "explainer")
+
+
+def script_lines(decl: dict, document: dict, file: str) -> list[str]:
+    """The script's lines as the declaration's kind reads them (UR121)."""
+    from urdido.narration import LINE_NAME
+
+    kind = (decl.get("source") or {}).get("kind")
+    missing = [k for k in ("intro", "chapters", "outro") if k not in document]
+    own = document.get("lines") or {}
+    if kind in NAMED_LINES and missing:
+        return [f"{file}: {a_kind(kind)} needs the script's {', '.join(missing)}"]
+    if len(missing) == 3 and not own:
+        return [
+            f"{file}: the script has no line; "
+            "give it lines, or intro, chapters and outro"
+        ]
+    found = []
+    named = {k for k in ("intro", "outro") if k in document} | {
+        f"chapter-{n}{end}"
+        for n in (document.get("chapters") or {})
+        for end in ("", "-result")
+    }
+    for name in own:
+        if not LINE_NAME.fullmatch(name):
+            found.append(
+                f"{file} [lines.{name}]: a line's name is letters, digits, - and _, "
+                "as its take file is named"
+            )
+        elif name in named:
+            found.append(f"{file} [lines.{name}]: the script already reads {name}")
+    return found
+
+
 _MEDIA = table(
     {
         k: ANY
@@ -833,6 +871,8 @@ def check_side_files(decl: dict, resolve) -> list[str]:
             continue
         before = len(found)
         walk(document, shape, str(path), "", found)
+        if shape is SCRIPT and len(found) == before:
+            found += script_lines(decl, document, str(path))
         kind = {id(SCRIPT): "script", id(CARDS): "cards"}.get(id(shape))
         if kind and len(found) == before:
             from urdido import languages

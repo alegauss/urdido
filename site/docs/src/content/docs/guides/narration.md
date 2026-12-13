@@ -190,6 +190,24 @@ short, is read with the next seed. The seed of the take that passed is kept in
 declared `seed`. A service that takes no seed or instruction refuses them by name
 before anything is bought.
 
+## Name your own lines
+
+A script names its lines `intro`, `chapters` (each a `card` and a `result`) and `outro`,
+the parts an explainer, scenes, illustrated or chaptered video places. A program that is
+voice only, or a rendered video that places takes by name, can name its lines itself in
+`lines`, in the order they are read:
+
+```json
+{ "lines": { "opening": { "en": "Good evening." }, "pitch-1-1": { "en": "A ball, low." } } }
+```
+
+Each name is the take's file name (`narration/en/pitch-1-1.mp3`), so it holds letters,
+digits, `-` and `_`. `read_by`, `say`, `given` and a refusal all use the same names.
+Beside `intro`, `chapters` and `outro`, these lines come after them.
+
+A declaration that only buys a voice needs no `[source]`: `[video]` and `[narration]`
+are enough for `urdido prepare`, and `urdido check` reads only what the narration reads.
+
 ## Two voices
 
 The script declares `speakers` (`{ "tuki": { "voice": "..." } }`) and `read_by`

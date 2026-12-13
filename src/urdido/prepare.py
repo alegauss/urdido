@@ -268,7 +268,7 @@ def prepare(args, retake=(), reason=None):
     timed = [row.get("seconds") for row in pending.values()]
     aliases = keywords.aliases(script, args.language)
     keywords.normalizer(aliases)
-    document = build.load(build.decl["source"]["declaration"]) if build.decl["source"]["kind"] == "illustrated" else {}
+    document = build.load(build.decl["source"]["declaration"]) if (build.decl.get("source") or {}).get("kind") == "illustrated" else {}
     highlights = build.load(build.decl["highlights"]["declaration"]) if build.decl.get("highlights") else {"lines": {}}
     for file, sha in build.input_hashes.items():
         inputs[file] = sha
