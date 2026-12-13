@@ -47,6 +47,11 @@ names, with the closing words from `[source.closing.<language>]`. `[description]
 `[source] sources` writes the description with chapters and the credits of the clips the
 cut shows; a clip without a credit stops `--plan`.
 
+The takes are mixed over the `[music]` bed as every kind mixes them: the bed brought to
+its `reference` loudness, ducked to `under` beneath each line and `between` them, and the
+whole held to the `[audio]` target and peak. An explainer's bed sits lower by default
+(`between` 0.14, `under` 0.09), where the explainers made before this mixer sat.
+
 ## scenes
 
 A product filmed scene by scene. `[source] listing` names the scene list a recording

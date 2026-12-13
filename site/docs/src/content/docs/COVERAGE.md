@@ -30,6 +30,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | scenes | ✅ | [Source kinds](./concepts/source-kinds.md#scenes) |
 | illustrated | ✅ | [Source kinds](./concepts/source-kinds.md#illustrated) |
 | chaptered, one recording per language, its checked `chapters.json`, the starter example | ✅ | [Source kinds](./concepts/source-kinds.md#chaptered) |
+| An explainer's mix: the shared mixer, `[music]` and `[audio]` | ✅ | [Source kinds](./concepts/source-kinds.md#explainer) |
 | rendered, a picture drawn elsewhere over a timeline, its footage sound and effects | ✅ | [Source kinds](./concepts/source-kinds.md#rendered) |
 | A silent chaptered or rendered video (`[video] silent`) | ✅ | [Source kinds](./concepts/source-kinds.md#a-silent-video) |
 | A drawn presenter | ✅ | [Source kinds](./concepts/source-kinds.md#a-drawn-host-on-screen) |

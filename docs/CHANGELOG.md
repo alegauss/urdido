@@ -128,6 +128,7 @@
 - ✅ **UR125** (from: FESPSP Institucional) **A silent video cannot be declared: chaptered and rendered require a narration script and takes folder** — [video] silent declares a chaptered or rendered video with no narration; check refuses it beside [narration], and a silent cut has no audio stream.
 - ✅ **UR127** (from: FESPSP Institucional) **Card lengths are fixed in code: a 57 s cut spends 21 s on cards and 8.5 s on the closing card, none declarable** — [cards] seconds, title and closing set the card lengths, and [video] max_seconds refuses a longer plan with its longest pieces.
 - ✅ **UR128** (from: FESPSP Institucional) **The cards theme and a chaptered recording's chapters.json are documented only in the code and a test fixture** — check reads a recording's chapters.json against its schema, and examples/chaptered-video is a starter that checks, plans and builds.
+- ✅ **UR129** **An explainer's mix ignores its declared [audio] and bed settings, fixed at -14 LUFS by a mixer of its own** — An explainer mixes through the shared mixer at its [audio] loudness and [music] duck, with defaults that keep its old bed level.
 
 ## Block E — The site (urdido's front door for a product manager)
 

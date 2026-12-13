@@ -123,6 +123,39 @@ class Finishing(Project):
         )
         return Intro(self.path(opening["intro"]), meta.get("from", 0))
 
+    def bed_file(self) -> str | None:
+        """The declared music bed, where its file is there."""
+        music = self.decl.get("music") or {}
+        bed = self.path(music["bed"]) if music.get("bed") else None
+        return bed if bed and Path(bed).exists() else None
+
+    def voice_mix(self, made: dict, length: float, work: Path, sounds=()) -> Path:
+        """A plan's takes (`segments`) and `sounds` over the ducked bed, through the
+        mixer every kind uses, at the declared `[audio]` loudness (UR123, UR129)."""
+        from urdido.audio import mix
+
+        bed = self.bed_file()
+        out = work / f"mix.{self.language}.m4a"
+        mix.voice_track(
+            [mix.Take(s["file"], s["voice_at"], s["voice"]) for s in made["segments"]],
+            length,
+            str(out),
+            str(work),
+            sounds=sounds,
+            bed=mix.Bed(bed, 0.0, setting(self.decl, "music", "reference"))
+            if bed
+            else None,
+            duck=mix.Duck(
+                **{
+                    k: setting(self.decl, "music", k)
+                    for k in ("between", "under", "ramp")
+                }
+            ),
+            loudness=mix.Loudness(**self.decl.get("audio", {})),
+            name=f"mix.{self.language}",
+        )
+        return out
+
     def draw_cards(self, pages: Mapping[str, str], frame: html.Frame) -> None:
         """Each card's page and its pictures, beside the parts (`preview-` ones
         with --cards)."""

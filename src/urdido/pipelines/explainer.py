@@ -21,8 +21,9 @@ the frame (a film over a blurred copy of itself, panned slowly) and joined with 
 cuts; the title, the callouts and the closing card drawn in the styles `[source]
 styles` names (a file of ASS `Style:` lines, `[source] fonts` their folder) with the
 closing words from `[source.closing.<language>]`; the corner mark from `[mark]`; the
-takes mixed over `[music] bed` at `under`; the narration's captions beside it as the
-`.srt`; and the result measured as every build is.
+takes mixed over `[music] bed`, ducked as `[music]` says and at the `[audio]`
+loudness (UR129); the narration's captions beside it as the `.srt`; and the result
+measured as every build is.
 """
 
 from __future__ import annotations
@@ -448,10 +449,8 @@ class Explainer(Finishing):
         )
         srt = self.out / f"{self.name}.{self.language}.srt"
         srt.write_text(captions_srt(made), encoding="utf-8", newline="")
-        music = self.decl.get("music") or {}
-        bed = self.path(music["bed"]) if music.get("bed") else None
-        sound = work / "mix.wav"
-        mixed(made, bed, sound, setting(self.decl, "music", "under"))
+        # UR129: the shared mixer, so [audio] and the bed's settings reach it.
+        sound = self.voice_mix(made, made["length"], work)
         burn = f"subtitles='{filter_path(ass)}'"
         if source.get("fonts"):
             burn += f":fontsdir='{filter_path(Path(self.path(source['fonts'])))}'"
@@ -522,9 +521,7 @@ class Explainer(Finishing):
                 "-c:v",
                 "copy",
                 "-c:a",
-                "aac",
-                "-b:a",
-                "192k",
+                "copy",
                 "-metadata:s:a:0",
                 f"language={track}",
                 "-movflags",
@@ -762,51 +759,3 @@ def captions_srt(made: dict) -> str:
         script=made.get("script"),
     )
     return captions.srt(cues)
-
-
-def mixed(made: dict, bed: str | None, out: Path, under: float = 0.07) -> Path:
-    """The takes at their places over the bed, ducked under the voice, at -14 LUFS."""
-    takes = made["segments"]
-    inputs, parts = [], []
-    for seg in takes:
-        inputs += ["-i", seg["file"]]
-    n = len(takes)
-    for i, seg in enumerate(takes):
-        ms = int(round(seg["voice_at"] * 1000))
-        parts.append(
-            f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,"
-            f"adelay={ms}|{ms}[v{i}]"
-        )
-    parts.append(
-        "".join(f"[v{i}]" for i in range(n))
-        + f"amix=inputs={n}:normalize=0,apad,atrim=0:{made['length']}[voice]"
-    )
-    if bed and Path(bed).exists():
-        inputs += ["-stream_loop", "-1", "-i", bed]
-        fade = made["length"] - 3.5
-        parts += [
-            "[voice]asplit[vo][key]",
-            f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,"
-            f"atrim=0:{made['length']},volume={under},afade=t=in:d=1.5,"
-            f"afade=t=out:st={fade}:d=3.5[bed]",
-            "[bed][key]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=450:"
-            "makeup=1[ducked]",
-            "[vo][ducked]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[out]",
-        ]
-    else:
-        parts.append("[voice]loudnorm=I=-14:TP=-1.5:LRA=11[out]")
-    media.ffmpeg(
-        [
-            *inputs,
-            "-filter_complex",
-            ";".join(parts),
-            "-map",
-            "[out]",
-            "-ar",
-            "48000",
-            "-t",
-            str(made["length"]),
-            str(out),
-        ]
-    )
-    return out

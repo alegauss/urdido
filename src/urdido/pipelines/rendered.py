@@ -349,36 +349,8 @@ class Rendered(Finishing):
         return 0
 
     def mix(self, made: dict, length: float, work: Path) -> Path:
-        """UR123: the takes, the footage's and the timeline's sounds and the ducked bed,
-        through the mixer the scenes and chaptered kinds use, at the declared
-        `[audio]` loudness."""
-        bed = self.bed_file()
-        out = work / f"mix.{self.language}.m4a"
-        mix.voice_track(
-            [mix.Take(s["file"], s["voice_at"], s["voice"]) for s in made["segments"]],
-            length,
-            str(out),
-            str(work),
-            sounds=sounds_of(made, self.path),
-            bed=mix.Bed(bed, 0.0, setting(self.decl, "music", "reference"))
-            if bed
-            else None,
-            duck=mix.Duck(
-                **{
-                    k: setting(self.decl, "music", k)
-                    for k in ("between", "under", "ramp")
-                }
-            ),
-            loudness=mix.Loudness(**self.decl.get("audio", {})),
-            name=f"mix.{self.language}",
-        )
-        return out
-
-    def bed_file(self) -> str | None:
-        """The declared music bed, where its file is there."""
-        music = self.decl.get("music") or {}
-        bed = self.path(music["bed"]) if music.get("bed") else None
-        return bed if bed and Path(bed).exists() else None
+        """UR123: the takes, the footage and timeline sounds, and the ducked bed."""
+        return self.voice_mix(made, length, work, sounds_of(made, self.path))
 
     def describe_rendered(self, made: dict) -> Path:
         """The description: the summary and the timeline's chapters."""

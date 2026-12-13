@@ -8,7 +8,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 📋 **UR129** (deps: —) **An explainer's mix ignores its declared [audio] and bed settings, fixed at -14 LUFS by a mixer of its own** — The QA's advice to change [audio] does nothing on an explainer, and every fix to the shared mixer misses it. → §UR129
 - 📋 **UR130** (deps: —) **A narrated chaptered cut renders with a take missing and says nothing; only rendered refuses a missing take** — Now that silence is declared, a missing take is always a mistake, and it reaches the export unseen. → §UR130
 
 ## Block E — The site (urdido's front door for a product manager)

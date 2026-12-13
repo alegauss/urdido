@@ -464,8 +464,11 @@ for _table, _keys in DEFAULTS.items():
 
 
 #: Defaults that differ by source kind (UR59), over DEFAULTS: an explainer's bed sits
-#: lower under the voice, as the Japode videos were mixed.
-KIND_DEFAULTS = {"explainer": {"music": {"under": 0.07}}}
+#: lower under the voice, as the Japode videos were mixed. UR129 moved the explainer
+#: onto the shared mixer, which brings the bed to `reference` first; these gains put a
+#: bed mastered at -14 LUFS where the old mixer did, within 0.2 dB between the lines
+#: and under them.
+KIND_DEFAULTS = {"explainer": {"music": {"between": 0.14, "under": 0.09}}}
 for _kind, _tables in KIND_DEFAULTS.items():
     for _table, _keys in _tables.items():
         for _key, _value in _keys.items():
