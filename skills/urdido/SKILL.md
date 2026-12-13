@@ -9,7 +9,9 @@ A video is one `video.toml` and the side files it names. urdido reads it, refuse
 it can catch before spending time or money, builds, and measures the result. The
 manual is https://alegauss.com/urdido/docs/, and its pages are in the urdido repository
 (`D:\Git\alegauss\urdido\site\docs\src\content\docs`): start with
-`getting-started/first-video.md`, keep `docs\specs\declaration.md` open for every key,
+`getting-started/first-video.md`, keep `docs\specs\declaration.md` open for every key
+(its second half, "The side files", gives the script's, the cards' theme and words,
+the storyboard's, the shots', the highlights' and the claims' keys),
 `concepts/source-kinds.md` for the kinds of video and `concepts/checks.md` for what
 refuses.
 

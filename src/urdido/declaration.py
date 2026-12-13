@@ -730,6 +730,37 @@ STORYBOARD = table(
 
 
 #: The cards declaration (`[cards] declaration`): the theme and the words, UR47.
+#: UR128: the colours a cards theme declares, and what each one paints.
+CARD_COLORS = {
+    "text": "a card's words, a badge and a link's address",
+    "muted": "a card's kicker and line, and a link's label",
+    "accent": "an emphasised word in a title and a chapter card's pill",
+    "ink": "the words on the pill and on a badge",
+    "hot": "the main link's tile and a hot badge",
+    "hotText": "the words on a hot badge",
+    "mainLabel": "the main link's label",
+    "tile": "a link's tile",
+    "tileBorder": "a link tile's border",
+}
+
+#: UR128: the words a language's table in the cards holds, and the card that prints it.
+CARD_WORDS = {
+    "brand": "the opening card's title (unless openTitle) and a clip's first card",
+    "what": "the opening card's kicker (unless openKicker) and a clip's first card",
+    "line": "the opening card's line",
+    "openKicker": "the opening card's kicker, optional",
+    "openTitle": "the opening card's title, optional",
+    "badges": "badges under the opening card's line, each `[text, hot]`, optional",
+    "chapter": "the word before a chapter card's number",
+    "store": "the line under a chapter card's title",
+    "tryIt": "the closing card's kicker",
+    "tryTitle": "the closing card's title",
+    "tryLinks": "the closing card's links: `{icon, label, url}`, the icon one of "
+    "store, docs, code",
+    "fullIt": "a chapter clip's last card's kicker",
+    "fullTitle": "a chapter clip's last card's title",
+}
+
 CARDS = table(
     {
         "theme": table(
@@ -738,12 +769,35 @@ CARDS = table(
                 "source": ANY,
                 "palette": ANY,
                 "background": ANY,
-                "colors": mapping(ANY),
-                "fonts": table({"dir": ANY, "display": ANY, "text": ANY}),
-                "glow": table({"color": ANY, "landscape": ANY, "portrait": ANY}),
-                "ridges": table({"far": ANY, "near": ANY, "height": ANY, "drift": ANY}),
+                # UR128: the nine colours the cards paint, each a CSS colour.
+                "colors": table({name: TEXT for name in CARD_COLORS}),
+                "fonts": table(
+                    {
+                        "dir": TEXT,
+                        "display": table(
+                            {"family": TEXT, "files": mapping(TEXT)},
+                            required=("files",),
+                        ),
+                        "text": table(
+                            {"family": TEXT, "file": TEXT},
+                            required=("file",),
+                        ),
+                    },
+                    required=("dir", "display", "text"),
+                ),
+                "glow": table({"color": TEXT, "landscape": TEXT, "portrait": TEXT}),
+                "ridges": table(
+                    {
+                        "far": table({"fill": TEXT, "points": TEXT}),
+                        "near": table({"fill": TEXT, "points": TEXT}),
+                        "height": table({"landscape": NUMBER, "portrait": NUMBER}),
+                        "drift": table({"far": NUMBER, "near": NUMBER}),
+                    }
+                ),
             }
         ),
+        # By language, or by set and then language where `[cards] words` names a set;
+        # CARD_WORDS lists what a language's table holds.
         "words": mapping(ANY),
     },
     required=("theme",),
@@ -1139,7 +1193,81 @@ def reference() -> str:
             mark = " (required)" if key in shape["required"] else ""
             inner = keys_of(sub)
             out.append(f"- `{key}`{mark}" + (": " + ", ".join(inner) if inner else ""))
+    out += side_reference()
     return "\n".join(out).rstrip() + "\n"
+
+
+#: UR128: the side files the reference documents, each with the key that names it.
+SIDE_FILES = (
+    ("The narration script", "`[narration] script`", "SCRIPT"),
+    ("The cards", "`[cards] declaration`", "CARDS"),
+    ("The storyboard", "an illustrated video's `[source] declaration`", "STORYBOARD"),
+    ("The shots", "an explainer's `[source] shots`", "SHOTS"),
+    ("The highlights", "`[highlights] declaration`", "HIGHLIGHTS"),
+    ("The claims", "`[claims] declaration`", "CLAIMS"),
+)
+
+
+WORDED_TYPES = {
+    "number": "a number",
+    "string": "a text",
+    "boolean": "true or false",
+    "array": "a list",
+}
+
+
+def nested(shape, depth: int) -> list[str]:
+    """A side file's keys as nested bullets, as deep as the schema shapes them."""
+    pad = "  " * depth
+    if shape is ANY or "type" in shape:
+        return []
+    if "array" in shape:
+        return nested(shape["array"], depth)
+    if "map" in shape:
+        inner = shape["map"]
+        if inner is ANY or "type" in inner or not nested(inner, depth + 1):
+            return []
+        return [f"{pad}- *any name*:", *nested(inner, depth + 1)]
+    out = []
+    for key, sub in shape["keys"].items():
+        mark = " (required)" if key in shape["required"] else ""
+        kind = ""
+        if sub is LANGUAGES:
+            kind = ": a text per language"
+        elif sub is not ANY and "type" in sub:
+            kind = ": " + WORDED_TYPES[sub["type"]]
+        elif sub is not ANY and "array" in sub:
+            kind = ": a list"
+        elif sub is not ANY and "map" in sub:
+            kind = ": a table of names of your own"
+        out.append(f"{pad}- `{key}`{mark}{kind}")
+        out += nested(sub, depth + 1)
+    return out
+
+
+def side_reference() -> list[str]:
+    out = [
+        "",
+        "## The side files",
+        "",
+        "The JSON files a declaration names. `urdido check` follows the",
+        "declaration into each one and refuses a key its shape does not take, as it",
+        "does in `video.toml`.",
+    ]
+    for title, named_by, schema in SIDE_FILES:
+        out += ["", f"### {title}", "", f"Named by {named_by}.", ""]
+        out += nested(globals()[schema], 0)
+        if schema == "CARDS":
+            out += ["", "The colours, each a CSS colour:", ""]
+            out += [f"- `{k}`: {v}" for k, v in CARD_COLORS.items()]
+            out += [
+                "",
+                "`words` holds a table per language (or per set, then per language, "
+                "where `[cards] words` names the set), each with:",
+                "",
+            ]
+            out += [f"- `{k}`: {v}" for k, v in CARD_WORDS.items()]
+    return out
 
 
 def check_document(document: dict, path: Path) -> list[str]:

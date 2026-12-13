@@ -13,6 +13,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | Cluster | Verdict | Where |
 |---|---|---|
 | The declaration, its tables and keys | ✅ | [The declaration](./reference/declaration.md) |
+| The side files' keys, the cards' colours and words | ✅ | [The declaration](./reference/declaration.md#the-side-files) |
 | `urdido check`, unknown keys, languages, stale cuts | ✅ | [Declare and build](./guides/declare-and-build.md#2-check-it) |
 | The plan and the build, every cut | ✅ | [Declare and build](./guides/declare-and-build.md#5-build) |
 | Card lengths and a length budget (`[cards] seconds`, `title`, `closing`, `[video] max_seconds`) | ✅ | [Declare and build](./guides/declare-and-build.md#fit-a-cut-to-a-length) |

@@ -317,3 +317,296 @@ A page filmed by `urdido page`, each quoted sentence highlighted.
 Product instances a recording runs against, by name.
 
 Any key, each a name of your own.
+
+## The side files
+
+The JSON files a declaration names. `urdido check` follows the
+declaration into each one and refuses a key its shape does not take, as it
+does in `video.toml`.
+
+### The narration script
+
+Named by `[narration] script`.
+
+- `voice`
+- `voiceName`
+- `narrator`
+- `model`
+- `intro`: a text per language
+- `outro`: a text per language
+- `lines`: a table of names of your own
+- `introTitle`: a text per language
+- `chapters`: a table of names of your own
+  - *any name*:
+    - `title`: a text per language
+    - `card`: a text per language
+    - `result`: a text per language
+- `pronounce`
+- `alignment_aliases`
+- `opening`
+  - `words_per_minute`
+  - `proof`
+- `stability`
+- `similarity`
+- `style`
+- `speed`
+- `seed`: a number
+- `direct`: a text
+- `question`: a text
+- `speakers`: a table of names of your own
+  - *any name*:
+    - `voice` (required): a text
+    - `model`: a text
+    - `stability`: a number
+    - `similarity`: a number
+    - `style`: a number
+    - `speed`: a number
+    - `name`: a text
+    - `seed`: a number
+    - `direct`: a text
+    - `question`: a text
+- `read_by`: a table of names of your own
+- `delivery`: a table of names of your own
+  - *any name*:
+    - `stability`: a number
+    - `similarity`: a number
+    - `style`: a number
+    - `speed`: a number
+- `directions`: a table of names of your own
+- `say`: a table of names of your own
+- `given`: a table of names of your own
+- `by_sentence`: a list
+- `breath`: a number
+- `best_of`: a number
+- `lexicon`: a table of names of your own
+  - *any name*:
+    - `heard`: a list
+    - `refused`: a list
+- `prosody`
+  - `min_range`: a number
+  - `max_rate`: a number
+  - `min_pace`: a number
+  - `max_fall`: a number
+- `pointing`: a table of names of your own
+
+### The cards
+
+Named by `[cards] declaration`.
+
+- `theme` (required)
+  - `name`
+  - `source`
+  - `palette`
+  - `background`
+  - `colors`
+    - `text`: a text
+    - `muted`: a text
+    - `accent`: a text
+    - `ink`: a text
+    - `hot`: a text
+    - `hotText`: a text
+    - `mainLabel`: a text
+    - `tile`: a text
+    - `tileBorder`: a text
+  - `fonts`
+    - `dir` (required): a text
+    - `display` (required)
+      - `family`: a text
+      - `files` (required): a table of names of your own
+    - `text` (required)
+      - `family`: a text
+      - `file` (required): a text
+  - `glow`
+    - `color`: a text
+    - `landscape`: a text
+    - `portrait`: a text
+  - `ridges`
+    - `far`
+      - `fill`: a text
+      - `points`: a text
+    - `near`
+      - `fill`: a text
+      - `points`: a text
+    - `height`
+      - `landscape`: a number
+      - `portrait`: a number
+    - `drift`
+      - `far`: a number
+      - `near`: a number
+- `words`: a table of names of your own
+
+The colours, each a CSS colour:
+
+- `text`: a card's words, a badge and a link's address
+- `muted`: a card's kicker and line, and a link's label
+- `accent`: an emphasised word in a title and a chapter card's pill
+- `ink`: the words on the pill and on a badge
+- `hot`: the main link's tile and a hot badge
+- `hotText`: the words on a hot badge
+- `mainLabel`: the main link's label
+- `tile`: a link's tile
+- `tileBorder`: a link tile's border
+
+`words` holds a table per language (or per set, then per language, where `[cards] words` names the set), each with:
+
+- `brand`: the opening card's title (unless openTitle) and a clip's first card
+- `what`: the opening card's kicker (unless openKicker) and a clip's first card
+- `line`: the opening card's line
+- `openKicker`: the opening card's kicker, optional
+- `openTitle`: the opening card's title, optional
+- `badges`: badges under the opening card's line, each `[text, hot]`, optional
+- `chapter`: the word before a chapter card's number
+- `store`: the line under a chapter card's title
+- `tryIt`: the closing card's kicker
+- `tryTitle`: the closing card's title
+- `tryLinks`: the closing card's links: `{icon, label, url}`, the icon one of store, docs, code
+- `fullIt`: a chapter clip's last card's kicker
+- `fullTitle`: a chapter clip's last card's title
+
+### The storyboard
+
+Named by an illustrated video's `[source] declaration`.
+
+- `title`
+- `description`
+- `credits`
+- `generated`
+- `logo`
+- `brand`
+- `series`
+- `brand_mark`
+- `max_asset_uses`
+- `asset_use_limits`
+- `max_static_seconds`
+- `entities`
+- `pauses`
+- `repetition`
+- `sources`: a table of names of your own
+  - *any name*:
+    - `label`
+    - `url`
+    - `credit_label`
+- `media`: a table of names of your own
+  - *any name*:
+    - `file`
+    - `title`
+    - `author`
+    - `url`
+    - `license`
+    - `license_url`
+    - `license_label`
+    - `plain_background`
+    - `brand_mark`
+    - `fit`
+    - `people`
+    - `events`
+    - `categories`
+    - `topics`
+    - `section`
+    - `sha256`
+    - `retrieved`
+    - `download_url`
+    - `rejected`
+    - `library`
+    - `candidate`
+    - `range`
+    - `kind`
+    - `screen_recording`
+    - `source_id`
+    - `source_offset`
+    - `changes`
+    - `copyright`
+    - `notice`
+    - `disclaimer`
+    - `attribution`
+    - `attribution_required`
+    - `credit_label`
+- `scenes` (required): a table of names of your own
+  - *any name*:
+    - `id`
+    - `title`
+    - `caption`
+    - `text`
+    - `kicker`
+    - `source`
+    - `layout`: a text
+    - `asset`
+    - `at`: a number
+    - `weight`: a number
+    - `seconds`
+    - `static`: true or false
+    - `from_word`
+    - `sound`
+    - `overlay_seconds`
+    - `brand_mark`
+    - `presentation`: a text
+    - `big`
+    - `quote`
+    - `by`
+    - `items`
+    - `crop`
+    - `fit`
+    - `hero`
+    - `people`
+    - `events`
+    - `topics`
+    - `categories`
+    - `screen_recording`
+    - `mark_only`
+
+### The shots
+
+Named by an explainer's `[source] shots`.
+
+- `title` (required)
+- `about`
+- `callouts_about`
+- `segments` (required): a list
+  - `take` (required): a text
+  - `shots` (required): a list
+    - `src` (required): a text
+    - `at`
+    - `moment`
+    - `word`
+    - `dur`: a number
+    - `speed`: a number
+    - `box`: a list
+- `callouts`: a table of names of your own
+  - *any name*:
+    - `show` (required): a text
+    - `hear`: a text
+    - `def`: a text
+
+### The highlights
+
+Named by `[highlights] declaration`.
+
+- `style`
+  - `font`
+  - `color`
+  - `margin`: a number
+- `lines`: a table of names of your own
+  - *any name*:
+    - `show` (required)
+    - `hear`
+    - `duration`: a number
+    - `look`
+
+### The claims
+
+Named by `[claims] declaration`.
+
+- `version` (required)
+- `claims` (required): a list
+  - `id`
+  - `take`
+  - `language`
+  - `text`
+  - `anchor`
+  - `kind`
+  - `value`
+  - `card`
+  - `evidence`
+  - `illustrations`
+  - `review`
+  - `reviews`
