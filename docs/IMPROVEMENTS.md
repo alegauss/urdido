@@ -13,9 +13,10 @@
 built-ins.
 
 Port the opening gate to Python so the build needs no node. Publish the recording and
-narration helpers as one npm package (`urdido-record`, or a scope), versioned with the
-Python one, so consumers import it by name. The narration currency rules then exist
-once, in Python, with the JS reading the result.
+narration helpers as one npm package (`@alegauss/urdido-record (the owner's npm org,
+2026-12-14)`, or a scope), versioned with the Python one, so consumers import it by
+name. The narration currency rules then exist once, in Python, with the JS reading the
+result.
 
 **Done when** `urdido prepare` runs without node, and marketing's scripts can import the
 helpers from the npm package.
@@ -97,10 +98,10 @@ centre today and cut the console's left edge, and would follow the box instead.
 
 The plugin's specs reach it through `tests/e2e/marketing.mjs`, whose contract is that
 "only a recording needs it; the stories run as tests without it". Keep that contract:
-the driver is loaded by name, from the npm package `urdido-record` (UR30; the owner's
-call, 2026-12-14, never a `file:` path to one machine's checkout), only when recording,
-and without the marketing repository the specs fall back to plain steps with no pointer
-or pacing. This edits Turing's specs, so it ships with a commit there too.
+the driver is loaded by name, from the npm package `@alegauss/urdido-record` (UR30; the
+owner's call, 2026-12-14, never a `file:` path to one machine's checkout), only when
+recording, and without the marketing repository the specs fall back to plain steps with
+no pointer or pacing. This edits Turing's specs, so it ships with a commit there too.
 
 **Done when** the three recordings use the one driver, a re-recording produces the same
 `chapters.json` shape, and Turing's stories pass as tests with

@@ -37,7 +37,7 @@ def test_every_export_is_a_file_the_package_ships():
 
 
 def test_a_release_tag_publishes_the_package_to_npm_without_a_token():
-    """UR30: the tag that reaches PyPI publishes urdido-record by trusted publishing."""
+    """UR30: the tag that reaches PyPI publishes @alegauss/urdido-record by trusted publishing."""
     workflow = (ROOT / ".github" / "workflows" / "publish.yml").read_text("utf-8")
     job = workflow.split("\n  npm:\n", 1)[1].split("\n  release:\n", 1)[0]
     assert "needs: pypi" in job
@@ -54,8 +54,8 @@ def test_a_release_tag_publishes_the_package_to_npm_without_a_token():
 @pytest.mark.skipif(not shutil.which("node"), reason="node is not on PATH")
 def test_the_helpers_import_by_package_name():
     code = (
-        "const t = await import('urdido-record/terminal-replay');"
-        "const o = await import('urdido-record/narration/opening');"
+        "const t = await import('@alegauss/urdido-record/terminal-replay');"
+        "const o = await import('@alegauss/urdido-record/narration/opening');"
         "console.log(typeof t.sessionLines, typeof o.checkOpening);"
     )
     run = subprocess.run(

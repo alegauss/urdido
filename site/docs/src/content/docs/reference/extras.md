@@ -25,8 +25,8 @@ same extras install with `pip install -e .[<extra>]`.
 Every build needs **ffmpeg** and **ffprobe** on the PATH. Some steps need a program
 rather than a package, and say so by name when it is missing:
 
-- **Node.js** for the JavaScript recording helpers (`urdido-record`), which record and
-  replay sessions; the build itself does not need it.
+- **Node.js** for the JavaScript recording helpers (`@alegauss/urdido-record`), which
+  record and replay sessions; the build itself does not need it.
 - **Docker** for `urdido instance`, which starts the product instance a recording runs
   against.
 - **DaVinci Resolve** to open the project `urdido build --project` exports.

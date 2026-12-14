@@ -87,8 +87,8 @@ def test_the_film_types_each_command_and_shows_its_kept_lines():
         {"command": "true", "shown": []},
     ]
     code = (
-        "const t = await import('urdido-record/terminal-replay');"
-        "await import('urdido-record/film-terminal');"
+        "const t = await import('@alegauss/urdido-record/terminal-replay');"
+        "await import('@alegauss/urdido-record/film-terminal');"
         f"console.log(JSON.stringify(t.commandLines({json.dumps(steps)})));"
     )
     run = subprocess.run(

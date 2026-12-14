@@ -7,7 +7,7 @@
     python tools/release.py patch --dry-run
 
 The version lives in `src/urdido/__init__.py`, and `js/package.json` (the npm package
-`urdido-record`) carries the same number in npm's spelling. This writes both, commits,
+`@alegauss/urdido-record`) carries the same number in npm's spelling. This writes both, commits,
 tags
 the commit `v<version>` and pushes the branch and the tag together; the tag starts
 .github/workflows/publish.yml, which publishes to TestPyPI, then PyPI, then makes the

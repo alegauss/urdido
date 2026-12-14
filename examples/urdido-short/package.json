@@ -1,10 +1,10 @@
 {
   "name": "urdido-hero",
   "private": true,
-  "description": "The site hero's recording step: the terminal film, from urdido-record, with Playwright.",
+  "description": "The site hero's recording step: the terminal film, from @alegauss/urdido-record, with Playwright.",
   "license": "Apache-2.0",
   "devDependencies": {
     "playwright": "1.64.1",
-    "urdido-record": "file:../../js"
+    "@alegauss/urdido-record": "file:../../js"
   }
 }
