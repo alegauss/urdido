@@ -214,6 +214,42 @@ so matching needs numpy, which urdido does not depend on: the owner's call.
 Done when Jogarei's audit and urdido agree on Tuki's endings, so Jogarei can drop
 tv-endings.js.
 
+### §UR133 The words hint for a given take
+
+Where it showed up: Jogarei TV (JO389), whose `rendered` declaration gives every voice
+line as a take urdido did not buy (`given`), by absolute path into the TV's own clip
+folder (`.cache/tv/voz/<clip>.mp3`).
+
+`urdido build` and `urdido check` then print, for each given take, `pt-BR/a.mp3: no word
+times; run urdido words video.toml --language voz`. The language in the command is the
+take's parent folder (`voz`), not the declaration's language, so the command it suggests
+fails. `narration_words.py` builds it with `command(take, declaration)`, which reads the
+language from the folder, as is right for a bought take under `narration/<language>/`.
+
+A program has dozens of such lines, so the build log fills with a wrong command per
+line.
+
+What urdido should do: name the language it is checking (the loop already holds it), so
+the command runs, and, where a given take lies outside the takes folder, say where
+`urdido words` will write its record (beside the take, a folder the consumer owns).
+
+### §UR134 A flash refused as a refusal
+
+Where it showed up: Jogarei TV (JO389), `urdido build` on a `rendered` program whose
+footage is a game's trailer with lightning in it (9 Kings).
+
+The finished-cut flash check refused the program, rightly by its rule, but as an
+uncaught `RuntimeError` from `qa.py:136` with a Python traceback; the consumer had to
+dig the reason out of the stack. The message also says "trim the clip's blank frame",
+while the frame was the trailer's own lightning, not a blank one, and names no setting
+that lets a cut with flashes it cannot trim pass with a warning (`[qa] flashes =
+"warn"`).
+
+What urdido should do: refuse a strong flash the way every other check refuses (a
+`Refused` with its message and exit 1, no traceback), and end the message with both ways
+on: trim the frame, or declare `[qa] flashes = "warn"` when the flash is the footage's
+own content.
+
 ## Block E — The site (urdido's front door for a product manager)
 
 ### §UR100 The hero shows a real video and its declaration
