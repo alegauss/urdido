@@ -110,6 +110,97 @@ section {
   gap: 12px;
 }
 
+/* UR100: the short's declaration, the arrow, and the video built from it. */
+.showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) auto minmax(0, 1.4fr);
+  gap: 18px;
+  align-items: center;
+  margin-top: 56px;
+}
+.showcase figure {
+  margin: 0;
+  min-width: 0;
+}
+.showcase figcaption {
+  color: var(--vg-muted-foreground);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 0 0 8px;
+}
+.showcase-file pre {
+  overflow-x: auto;
+  border-radius: 12px;
+  background: #1a1411;
+  color: #f4eee9;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+.showcase-said {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.showcase-said li {
+  border-left: 3px solid var(--vg-brand);
+  padding-left: 12px;
+}
+.showcase-becomes {
+  color: var(--vg-brand);
+  font-weight: 800;
+  text-align: center;
+}
+.showcase-becomes span::after {
+  content: " →";
+}
+.showcase-video video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  background: #0b0f17;
+  border: 1px solid var(--vg-border);
+  margin-bottom: 10px;
+}
+.showcase-facts {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  color: var(--vg-muted-foreground);
+}
+.showcase-facts b {
+  color: var(--vg-foreground);
+  font-size: 1.3rem;
+}
+.showcase-source {
+  color: var(--vg-brand);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+@media (max-width: 900px) {
+  .showcase {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .showcase-video {
+    order: -1;
+  }
+  .showcase-becomes {
+    display: none;
+  }
+}
+
 /* A muted band, alternating with the page's ground. */
 .band {
   background: var(--vg-muted);

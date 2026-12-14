@@ -10,6 +10,8 @@ export const quickstartUrl = docsUrl("getting-started/first-video");
 export const skillUrl = `${repoUrl}/blob/main/skills/urdido/SKILL.md`;
 // UR104: every "Get started" lands on the page's last section, the two ways in.
 export const startUrl = `${BASE}#start`;
+// UR100: the short's declaration, to build it yourself.
+export const shortUrl = `${repoUrl}/tree/main/examples/urdido-short`;
 
 /** A file under public/, with the base. */
 export const asset = (path: string) => `${BASE}${path}`;
@@ -39,6 +41,20 @@ export const words = {
       "urdido turns one declaration (what is said, what plays under it, in which languages) into a finished video: the cuts, the voice-over mix, the title cards, the captions and the vertical Shorts. When the product changes, you change a line and run a build, and the video matches the product again. No editing project to reopen, no editor to wait for.",
     start: "Get started",
     source: "See the source",
+    // UR100: the short urdido built about itself, beside the file it was built from.
+    showcase: {
+      file: "video.toml",
+      says: "script.json says",
+      becomes: "becomes",
+      video: "The video urdido built from it",
+      label: "An 18-second short urdido built about itself, playing muted with captions",
+      facts: (seconds: number, takes: number, languages: number) => [
+        { value: `${Math.round(seconds)} s`, label: "long" },
+        { value: String(takes), label: takes === 1 ? "voiced line" : "voiced lines" },
+        { value: String(languages), label: languages === 1 ? "language" : "languages" },
+      ],
+      source: "Build it yourself: examples/urdido-short",
+    },
   },
   // UR101: the buyer's problem before any feature. Each row is a cost a product team already
   // pays, and what changes for the team with urdido; never which module does it.

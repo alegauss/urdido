@@ -161,22 +161,3 @@ Done when Jogarei's audit and urdido agree on Tuki's endings, so Jogarei can dro
 tv-endings.js.
 
 ## Block E — The site (urdido's front door for a product manager)
-
-### §UR100 The hero shows a real video and its declaration
-
-A product manager believes what they can watch. The hero puts two things side by side:
-on the left the `video.toml` (and a few lines of `script.json`), on the right the video
-urdido built from them, playing muted with its captions on, with a "becomes" arrow
-between them as modelado's photo-to-model hero has.
-
-The video is built by urdido itself, from `examples/first-video` grown into something
-worth watching or from a published marketing cut whose owner agrees, and it is never
-committed: media stays out of git, so the build fetches it from a release asset or
-embeds the published upload, with a poster frame for the prerendered page. Under it,
-three measured facts the build reports (length, takes, languages) replace adjectives.
-The owner's call (2026-12-14): a new short of about 20 seconds about urdido itself, its
-terminal filmed running `urdido check` and `urdido build` on a real declaration (the
-record steps, never a hand-typed session), narrated in English by the free local voice,
-shown to the owner before it goes up. Never `examples/first-video`, whose tone and test
-pattern are a mock-up. The "What you can make" cards (UR102) show no poster yet for the
-same reason; a published cut's poster goes on its kind's card too.
