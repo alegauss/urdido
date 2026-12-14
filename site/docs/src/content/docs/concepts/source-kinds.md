@@ -105,8 +105,23 @@ picture = "render/show.mov"         # or "render/frames/%05d.png" with fps = 30
 timeline = "render/timeline.json"
 ```
 
-A frame sequence needs `fps`: its rate is never guessed. The timeline places what the
-picture does not carry:
+A frame sequence needs `fps`: its rate is never guessed. The cut is composed at
+`[video] frame` (1920x1080 unless declared) and at the picture's rate, so a vertical
+video declares its frame:
+
+```toml
+[video]
+name = "show-vertical"
+languages = { pt-BR = "por" }
+frame = [1080, 1920]
+```
+
+A picture drawn smaller than the frame is scaled up to it, as long as it has the frame's
+shape: a 540x960 picture fills a 1080x1920 frame. A picture of another shape (a 16:9
+picture in a vertical frame) stops the build with both sizes named, rather than being
+stretched.
+
+The timeline places what the picture does not carry:
 
 ```json
 {

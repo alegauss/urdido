@@ -214,22 +214,6 @@ so matching needs numpy, which urdido does not depend on: the owner's call.
 Done when Jogarei's audit and urdido agree on Tuki's endings, so Jogarei can drop
 tv-endings.js.
 
-### §UR132 Rendered cuts at the declared frame
-
-Where it showed up: Jogarei TV (JO389). `tv-video.mjs --vertical` renders a program as
-one native vertical video, 1080x1920, for YouTube Shorts: the page drawn at 540x960 CSS
-px at 2x, each trailer a square from its centre over a blurred copy of itself.
-
-The `rendered` kind composes at the explainer's constants (`pipelines/explainer.py` `W,
-H, FPS = 1920, 1080, 30`): `composite` lays a black 1920x1080 canvas, scales the footage
-to fill it and scales the picture to 1920x1080, so a vertical picture comes out squashed
-into 16:9. `[video] frame` exists in the declaration but this kind does not read it, and
-nothing refuses a picture whose aspect differs from the canvas.
-
-What urdido should do: compose a rendered cut at `[video] frame` (and its declared fps),
-and refuse a picture whose size is not that frame, by name, rather than stretch it. The
-captions' safe area and the finished-cut checks then read the same frame.
-
 ## Block E — The site (urdido's front door for a product manager)
 
 ### §UR100 The hero shows a real video and its declaration

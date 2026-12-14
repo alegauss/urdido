@@ -7,6 +7,10 @@
     # fps = 30                             # ...with its rate, declared, never guessed
     timeline = "render/timeline.json"
 
+The cut is composed at `[video] frame` (1920x1080 unless declared, 1080x1920 for a
+vertical one) and at the picture's rate; a picture whose shape is not the frame's is
+refused rather than stretched (UR132).
+
 A page stepped by a clock, Remotion or Blender draws the picture; urdido does the rest:
 the narration mixed over the music and mastered, the captions, the chapters in the
 description, the checks and the stale-cut detection, then Shorts and upload as for any
@@ -59,6 +63,31 @@ def picture_length(picture: str, fps, seconds=None, frames=None) -> float:
     if not Path(picture).is_file():
         raise Refused(f"[source] picture {picture} is not there; render it first")
     return (seconds or media.seconds)(picture)
+
+
+def picture_size(picture: str, size=None) -> tuple[int, int]:
+    """The picture's width and height: a video's own, or its first frame's."""
+    file = picture
+    if "%" in picture:
+        folder = Path(picture).parent
+        prefix, _, rest = Path(picture).name.partition("%")
+        suffix = rest.split("d", 1)[1] if "d" in rest else ""
+        first = sorted(folder.glob(f"{prefix}*{suffix}"))
+        if not first:
+            raise Refused(f"[source] picture {picture} names no frame")
+        file = str(first[0])
+    return (size or media.size)(file)
+
+
+def fits_frame(picture: str, got: tuple[int, int], frame: tuple[int, int]) -> None:
+    """UR132: a picture is scaled to the declared frame, never stretched: one whose
+    shape is not the frame's is refused by name."""
+    (w, h), (fw, fh) = got, frame
+    if abs(w / h - fw / fh) > 0.01 * (fw / fh):
+        raise Refused(
+            f"[source] picture {picture} is {w}x{h}, not the shape of [video] frame "
+            f"{fw}x{fh}; render it at that frame or declare the frame it was drawn at"
+        )
 
 
 def count_frames(pattern: str) -> int:
@@ -218,12 +247,26 @@ def sounds_of(made: dict, paths, audible=media.has_audio) -> list[mix.Sound]:
 
 
 def composite(
-    picture: str, fps, shots: list[dict], length: float, out: str, paths
+    picture: str,
+    fps,
+    shots: list[dict],
+    length: float,
+    out: str,
+    paths,
+    frame: tuple[int, int] = (W, H),
 ) -> list:
-    """ffmpeg's arguments for the picture over its footage, at the frame's size."""
+    """ffmpeg's arguments for the picture over its footage, at the declared frame and
+    the picture's rate (UR132)."""
     from urdido.footage import usable
 
-    inputs = ["-f", "lavfi", "-i", f"color=black:s={W}x{H}:r={FPS}:d={length:.3f}"]
+    width, height = frame
+    every = f"{fps:g}"
+    inputs = [
+        "-f",
+        "lavfi",
+        "-i",
+        f"color=black:s={width}x{height}:r={every}:d={length:.3f}",
+    ]
     graph, last = [], "[0:v]"
     for n, shot in enumerate(shots, 1):
         file = paths(shot["src"])
@@ -235,8 +278,8 @@ def composite(
             )
         inputs += ["-ss", f"{shot['at']:.3f}", "-t", f"{shot['dur']:.3f}", "-i", file]
         graph.append(
-            f"[{n}:v]scale={W}:{H}:force_original_aspect_ratio=increase,"
-            f"crop={W}:{H},fps={FPS},setpts=PTS-STARTPTS+{shot['start']:.3f}/TB[f{n}]"
+            f"[{n}:v]scale={width}:{height}:force_original_aspect_ratio=increase,"
+            f"crop={width}:{height},fps={every},setpts=PTS-STARTPTS+{shot['start']:.3f}/TB[f{n}]"
         )
         graph.append(
             f"{last}[f{n}]overlay=eof_action=pass:enable="
@@ -246,7 +289,7 @@ def composite(
     rate = ["-framerate", f"{fps:g}"] if "%" in picture else []
     inputs += [*rate, "-i", picture]
     p = len(shots) + 1
-    graph.append(f"[{p}:v]scale={W}:{H},fps={FPS},format=rgba[pic]")
+    graph.append(f"[{p}:v]scale={width}:{height},fps={every},format=rgba[pic]")
     graph.append(f"{last}[pic]overlay=format=auto:eof_action=pass,format=yuv420p[out]")
     return [
         *inputs,
@@ -322,11 +365,16 @@ class Rendered(Finishing):
         )
         if self.args.plan:
             return 0
+        frame = self.frame()
+        size = (frame.width, frame.height)
+        fits_frame(source["picture"], picture_size(picture), size)
         work = self.parts / "rendered"
         work.mkdir(parents=True, exist_ok=True)
         base = work / "picture.mp4"
         media.ffmpeg(
-            composite(picture, float(fps), made["shots"], length, str(base), self.path)
+            composite(
+                picture, float(fps), made["shots"], length, str(base), self.path, size
+            )
         )
         srt = self.out / f"{self.name}.{self.language}.srt"
         srt.write_text(captions_srt(made), encoding="utf-8", newline="")

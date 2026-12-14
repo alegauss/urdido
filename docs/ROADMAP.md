@@ -8,8 +8,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 📋 **UR132** (deps: —) (from: jogarei) **A rendered cut always composes at 1920x1080, so a vertical picture is squashed into 16:9** — A vertical program (Shorts) cannot be finished by urdido at all. → §UR132
-
 ## Block E — The site (urdido's front door for a product manager)
 
 ## Done when — UR19

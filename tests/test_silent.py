@@ -63,7 +63,7 @@ def test_silence_places_no_take():
 def declared(tmp_path, timeline):
     subprocess.run(
         ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
-         "testsrc=s=320x240:d=3:r=30", "-pix_fmt", "yuv420p", str(tmp_path / "p.mp4")],
+         "testsrc=s=320x180:d=3:r=30", "-pix_fmt", "yuv420p", str(tmp_path / "p.mp4")],
         check=True,
     )  # fmt: skip
     (tmp_path / "t.json").write_text(json.dumps(timeline), encoding="utf-8")

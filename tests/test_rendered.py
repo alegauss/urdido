@@ -212,3 +212,44 @@ def test_the_bed_is_gone_under_footage_that_sounds_in_the_mix(tmp_path):
         sounding=[mix.Take("trailer", 5.0, 3.0)],
     )  # fmt: skip
     assert _mean_db(out, 6.0, 1.0) < _mean_db(out, 2.5, 1.0) - 30
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg is not here")
+def test_a_vertical_picture_is_composed_at_its_declared_frame(tmp_path, monkeypatch):
+    """UR132: the cut takes `[video] frame`, not the explainer's 1920x1080."""
+
+    def run(*args):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", *args], check=True)
+
+    clip = tmp_path / "clip.mp4"
+    run("-f", "lavfi", "-i", "testsrc=s=320x240:r=30:d=4", str(clip))
+    picture = tmp_path / "picture.mov"
+    run("-f", "lavfi", "-i", "color=c=red@0.0:s=540x960:r=30:d=2,format=rgba",
+        "-c:v", "qtrle", str(picture))  # fmt: skip
+    monkeypatch.setattr("urdido.footage.usable", lambda f: 4.0)
+    out = tmp_path / "base.mp4"
+    shots = [{"src": "clip", "at": 0.0, "start": 0.0, "dur": 1.0}]
+    args = rendered.composite(
+        str(picture), 30.0, shots, 2.0, str(out), lambda s: str(clip), (1080, 1920)
+    )
+    media.ffmpeg(args)
+    assert media.size(str(out)) == (1080, 1920)
+    assert rendered.picture_size(str(picture)) == (540, 960)
+
+
+def test_a_picture_of_another_shape_than_the_frame_is_refused(tmp_path):
+    """UR132: scaled when it has the frame's shape, refused rather than stretched."""
+    rendered.fits_frame("p.mov", (1280, 720), (1920, 1080))
+    rendered.fits_frame("p.mov", (540, 960), (1080, 1920))
+    with pytest.raises(Refused, match="1080x1920, not the shape of \\[video\\] frame"):
+        rendered.fits_frame("p.mov", (1080, 1920), (1920, 1080))
+    (tmp_path / "f00001.png").write_bytes(b"png")
+    seen = []
+    pattern = str(tmp_path / "f%05d.png")
+    assert rendered.picture_size(pattern, lambda f: seen.append(f) or (10, 20)) == (
+        10,
+        20,
+    )
+    assert seen == [str(tmp_path / "f00001.png")]
+    with pytest.raises(Refused, match="names no frame"):
+        rendered.picture_size(str(tmp_path / "g%05d.png"), lambda f: (1, 1))
