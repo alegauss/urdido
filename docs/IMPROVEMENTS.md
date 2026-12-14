@@ -207,9 +207,10 @@ The video is built by urdido itself, from `examples/first-video` grown into some
 worth watching or from a published marketing cut whose owner agrees, and it is never
 committed: media stays out of git, so the build fetches it from a release asset or
 embeds the published upload, with a poster frame for the prerendered page. Under it,
-three measured facts the build reports (length, takes, languages) replace adjectives. If
-no real cut is ready, the task waits rather than show a mock-up. A candidate exists on
-the owner's disk: marketing's `turing/wordpress/video/story-30s.pt-BR.mp4`, a 30-second
-teaser built by urdido (8.6 MB); it needs the owner to agree and publish it (or an
-English cut) where the page can fetch it. The "What you can make" cards (UR102) show no
-poster yet for the same reason; a published cut's poster goes on its kind's card too.
+three measured facts the build reports (length, takes, languages) replace adjectives.
+The owner's call (2026-12-14): a new short of about 20 seconds about urdido itself, its
+terminal filmed running `urdido check` and `urdido build` on a real declaration (the
+record steps, never a hand-typed session), narrated in English by the free local voice,
+shown to the owner before it goes up. Never `examples/first-video`, whose tone and test
+pattern are a mock-up. The "What you can make" cards (UR102) show no poster yet for the
+same reason; a published cut's poster goes on its kind's card too.

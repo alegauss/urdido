@@ -15,6 +15,8 @@
 
 ## Block E — The site (urdido's front door for a product manager)
 
+- 📋 **UR100** (deps: UR99 ✅) **The site cannot show a video urdido built, so its one claim stays a claim** — A hero playing a short urdido made about itself, beside its video.toml, proves in seconds that a text file becomes a finished video. → §UR100
+
 ## Done when — UR30
 
 - **urdido-record installs from the npm registry by name** npm install urdido-record in
