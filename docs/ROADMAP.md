@@ -15,7 +15,7 @@
 
 ## Block E — The site (urdido's front door for a product manager)
 
-- 📋 **UR100** (deps: UR99 ✅) **The site cannot show a video urdido built, so its one claim stays a claim** — A hero playing a short urdido made about itself, beside its video.toml, proves in seconds that a text file becomes a finished video. → §UR100
+- ⏳ **UR100** (deps: UR99 ✅) **The site cannot show a video urdido built, so its one claim stays a claim** — Once the owner approves the cut, upload it as a release asset and wire the hero: video beside its video.toml, poster, three measured facts. → §UR100
 
 ## Done when — UR30
 
@@ -44,5 +44,12 @@
   tv-voice.mjs --audit and urdido's prosody.check over the same read lines (words from
   the manifest's cues): Tuki's level closes agree within one, so Jogarei can drop
   tv-endings.js.
+
+## Done when — UR100
+
+- **The hero plays the approved short beside its video.toml** The owner approved the
+  cut; it is a release asset, never in git; the site's hero plays it muted with captions
+  beside its declaration, with a poster frame for the prerendered page and three
+  measured facts (length, takes, languages) under it.
 
 ## Non-goals

@@ -1,0 +1,7 @@
+{
+  "title": "urdido: a text file becomes a video",
+  "segments": [
+    { "take": "intro", "shots": [ { "src": "terminal:declare", "at": 0 } ] },
+    { "take": "outro", "shots": [ { "src": "terminal:build", "at": 0 } ] }
+  ]
+}

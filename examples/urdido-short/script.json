@@ -1,0 +1,18 @@
+{
+  "voice": "demo0001",
+  "model": "voxcpm2",
+  "seed": 7,
+  "intro": {
+    "en": "This is urdido. One text file declares the whole video: its script, its shots, its voice and its captions."
+  },
+  "chapters": {},
+  "outro": {
+    "en": "urdido check reads the declaration, and urdido build turns it into the finished cut. This short was made the same way."
+  },
+  "pronounce": {
+    "en": { "urdido": "oor-JEE-doo" }
+  },
+  "alignment_aliases": {
+    "en": { "urdido": ["or GEDU", "Or G -Due", "or G -Due"] }
+  }
+}

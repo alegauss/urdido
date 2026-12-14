@@ -1,0 +1,131 @@
+{
+  "sha256": "d0049fd4cb9d333836ff29b580a1b0ef1e7f1977b33a1facbad5d0f93c0a9b53",
+  "service": "local speech",
+  "words": [
+    {
+      "text": "Or",
+      "start": 0.0,
+      "end": 0.42
+    },
+    {
+      "text": "G",
+      "start": 0.42,
+      "end": 0.64
+    },
+    {
+      "text": "-Due",
+      "start": 0.64,
+      "end": 0.84
+    },
+    {
+      "text": "check",
+      "start": 0.84,
+      "end": 1.08
+    },
+    {
+      "text": "reads",
+      "start": 1.08,
+      "end": 1.36
+    },
+    {
+      "text": "the",
+      "start": 1.36,
+      "end": 1.6
+    },
+    {
+      "text": "declaration",
+      "start": 1.6,
+      "end": 2.08
+    },
+    {
+      "text": "and",
+      "start": 2.08,
+      "end": 2.66
+    },
+    {
+      "text": "or",
+      "start": 2.66,
+      "end": 2.9
+    },
+    {
+      "text": "G",
+      "start": 2.9,
+      "end": 3.1
+    },
+    {
+      "text": "-Due",
+      "start": 3.1,
+      "end": 3.3
+    },
+    {
+      "text": "build",
+      "start": 3.3,
+      "end": 3.5
+    },
+    {
+      "text": "turns",
+      "start": 3.5,
+      "end": 3.82
+    },
+    {
+      "text": "it",
+      "start": 3.82,
+      "end": 3.94
+    },
+    {
+      "text": "into",
+      "start": 3.94,
+      "end": 4.12
+    },
+    {
+      "text": "the",
+      "start": 4.12,
+      "end": 4.26
+    },
+    {
+      "text": "finished",
+      "start": 4.26,
+      "end": 4.52
+    },
+    {
+      "text": "cut.",
+      "start": 4.52,
+      "end": 4.76
+    },
+    {
+      "text": "This",
+      "start": 5.3,
+      "end": 5.5
+    },
+    {
+      "text": "short",
+      "start": 5.5,
+      "end": 5.72
+    },
+    {
+      "text": "was",
+      "start": 5.72,
+      "end": 5.9
+    },
+    {
+      "text": "made",
+      "start": 5.9,
+      "end": 6.06
+    },
+    {
+      "text": "the",
+      "start": 6.06,
+      "end": 6.22
+    },
+    {
+      "text": "same",
+      "start": 6.22,
+      "end": 6.4
+    },
+    {
+      "text": "way.",
+      "start": 6.4,
+      "end": 6.6
+    }
+  ]
+}

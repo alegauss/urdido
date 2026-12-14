@@ -115,3 +115,13 @@ def test_the_explainer_is_a_declared_kind_that_needs_its_shots():
         "video.toml [source]: an explainer source needs shots",
         "video.toml: an explainer source needs a [narration] table",  # UR126
     ]
+
+
+def test_a_segment_for_a_take_the_explainer_never_reads_is_refused(tmp_path):
+    """A shots segment naming a line from `lines` was dropped without a word (UR100)."""
+    shots = {
+        **SHOTS,
+        "segments": [*SHOTS["segments"], {"take": "build", "shots": [{"src": "a"}]}],
+    }
+    with pytest.raises(DeclarationError, match="segment build names a take"):
+        planned(tmp_path, shots)

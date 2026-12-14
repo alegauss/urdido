@@ -18,7 +18,8 @@ urdido record video.toml
 ```
 
 It runs them in order, stops at the first failure, and leaves the last complete
-recording untouched. `--list` shows the steps and what a failed run left, and
+recording untouched. A step's program is found on `PATH` as a shell would find it, so
+`npx` runs `npx.cmd` on Windows, and a program found nowhere stops the run by name. `--list` shows the steps and what a failed run left, and
 `--from <step>` resumes a failed run at that step.
 
 ## Start a clean product instance
@@ -45,6 +46,10 @@ Declare what to type under `[terminal.scenes.<scene>] commands`. Then:
 Declare both as `[[record.step]]` entries and `urdido record` makes them in order. A
 command that fails refuses the session, and the shot under a line is
 `terminal:<scene>`.
+
+`examples/urdido-short` in the repository declares a whole short this way: a terminal
+that checks and builds the first example, narrated by a voice on your machine. Its
+`video.toml` lists the commands that record, voice and build it.
 
 ## Film a quoted page
 

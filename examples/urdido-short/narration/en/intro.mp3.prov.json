@@ -1,0 +1,60 @@
+{
+  "artefact": {
+    "bytes": 58221,
+    "path": "narration/en/intro.mp3",
+    "sha256": "aac29c05e0b78fe4b3692bd853b998fb7dc64a53a015233a56a0bb0de6342406"
+  },
+  "balance_after": null,
+  "balance_before": null,
+  "bought": "sound",
+  "credits": 0.0,
+  "details": {
+    "audio_seconds": 7.23,
+    "delivery": {},
+    "format": "mp3",
+    "gen_seconds": 162.65,
+    "line": {
+      "key": "intro",
+      "locale": "en",
+      "script": ".polyweave/prepare/0e2233fe36d2a45b/authorized-lines.json",
+      "sha256": "7599f1e66cd28eca19c39439b30114c6476acb77364666515c0c8c9d747549e7"
+    },
+    "seed": 7,
+    "spoken": true,
+    "take": {
+      "seed": 7
+    },
+    "voice": "demo0001"
+  },
+  "elapsed_s": null,
+  "engine": {
+    "commercial": true,
+    "licence": "apache-2.0",
+    "licence_category": "commercial",
+    "model": "voxcpm2",
+    "name": "voicestudio",
+    "plan": "apache-2.0"
+  },
+  "expected_credits": 0.0,
+  "inputs": [
+    {
+      "path": ".polyweave/prepare/0e2233fe36d2a45b/authorized-lines.json",
+      "role": "words",
+      "sha256": "41647b8c4324be608f2a11ac0c5021fff30707786b08580ebe825a5ec02f3512"
+    }
+  ],
+  "kind": "fetch",
+  "measurements": {
+    "bytes": 58221,
+    "sha256": "aac29c05e0b78fe4b3692bd853b998fb7dc64a53a015233a56a0bb0de6342406"
+  },
+  "params": {},
+  "produced_at": "2026-12-14T14:42:24Z",
+  "producer": {
+    "tool": "polyweave",
+    "version": "0.1.0"
+  },
+  "prompt": "This is oor-JEE-doo. One text file declares the whole video: its script, its shots, its voice and its captions.",
+  "service": "voicestudio",
+  "task_id": "voicestudio:ba6d8fb2"
+}

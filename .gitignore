@@ -13,8 +13,14 @@ dist/
 .venv/
 
 # media is never versioned: the example makes its own and builds into video/
-examples/*/narration/
+# (a take's .prov.json and word times stay: only its audio is media)
+examples/*/narration/**/*.mp3
+examples/*/narration/**/*.wav
 examples/*/footage/
+examples/*/terminal/
+examples/*/review/
+examples/*/node_modules/
+examples/*/.polyweave/
 examples/*/video/
 examples/*/recording/
 examples/*/fonts/

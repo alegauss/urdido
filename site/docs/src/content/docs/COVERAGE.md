@@ -26,7 +26,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 
 | Cluster | Verdict | Where |
 |---|---|---|
-| explainer: shots, `"auto"` starts, moments, `find` pins, callouts, credits | ✅ | [Source kinds](./concepts/source-kinds.md#explainer) |
+| explainer: shots, `"auto"` starts, moments, `find` pins, callouts, credits, the takes it reads | ✅ | [Source kinds](./concepts/source-kinds.md#explainer) |
 | scenes | ✅ | [Source kinds](./concepts/source-kinds.md#scenes) |
 | illustrated | ✅ | [Source kinds](./concepts/source-kinds.md#illustrated) |
 | chaptered, one recording per language, its checked `chapters.json`, the starter example | ✅ | [Source kinds](./concepts/source-kinds.md#chaptered) |
@@ -60,7 +60,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 
 | Cluster | Verdict | Where |
 |---|---|---|
-| Declared record steps (`urdido record`) | ✅ | [Record scenes](./guides/record-scenes.md#run-the-declared-steps) |
+| Declared record steps (`urdido record`), a step's program found on `PATH` | ✅ | [Record scenes](./guides/record-scenes.md#run-the-declared-steps) |
 | Product instances (`urdido instance`) | ✅ | [Record scenes](./guides/record-scenes.md#start-a-clean-product-instance) |
 | Terminal sessions | ✅ | [Record scenes](./guides/record-scenes.md#film-a-terminal-session) |
 | Quoted pages (`urdido page`) | ✅ | [Record scenes](./guides/record-scenes.md#film-a-quoted-page) |

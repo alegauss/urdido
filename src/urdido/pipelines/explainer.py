@@ -184,6 +184,15 @@ def plan(
     by_take = {s["take"]: s["shots"] for s in shots_doc["segments"]}
     t, segments, shots = lead, [], []
     script_lines = lines(script, language)
+    read = {take for take, _, _ in script_lines}
+    unread = [take for take in by_take if take not in read]
+    if unread:
+        raise DeclarationError(
+            f"shots: segment {', '.join(unread)} names a take the explainer "
+            "never reads; "
+            f"it reads {', '.join(take for take, _, _ in script_lines)} "
+            "(intro, each chapter's card and result, outro)"
+        )
     for i, (take, text, chapter) in enumerate(script_lines):
         file = take_file(take)
         if not Path(file).exists():

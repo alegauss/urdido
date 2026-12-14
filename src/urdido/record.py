@@ -35,6 +35,8 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+from urdido.errors import MissingTool
+
 STATE = Path(".urdido") / "record"
 
 
@@ -89,6 +91,18 @@ def remove(path: Path) -> None:
         path.unlink()
 
 
+def program(step: Step) -> list[str]:
+    """The step's command with its program found on PATH, so a Windows shim such as
+    `npx.cmd` runs when the step names `npx`; one found nowhere refuses by name."""
+    found = shutil.which(step.command[0])
+    if not found:
+        raise MissingTool(
+            f"record: step {step.name} runs {step.command[0]}, which is not found",
+            f"install {step.command[0]} or put it on PATH, then record again",
+        )
+    return [found, *step.command[1:]]
+
+
 class Recorder:
     def __init__(self, here: Path, steps: list[Step], run=None):
         self.here = here
@@ -97,8 +111,9 @@ class Recorder:
         self.run = run or self._run
 
     def _run(self, step: Step) -> int:
-        shell = isinstance(step.command, str)
-        return subprocess.run(step.command, cwd=self.here, shell=shell).returncode
+        if isinstance(step.command, str):
+            return subprocess.run(step.command, cwd=self.here, shell=True).returncode
+        return subprocess.run(program(step), cwd=self.here).returncode
 
     @property
     def record(self) -> Path:

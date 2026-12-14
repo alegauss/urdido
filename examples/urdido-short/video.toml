@@ -1,0 +1,55 @@
+# The short on urdido's site (UR100), made by urdido about itself, to try urdido on. Its
+# one scene is a terminal that really copies the first example, then checks and builds it;
+# its narration is read by VoiceStudio on this machine (free). Media stays out of git:
+# record, voice and build it yourself, from this folder.
+#
+#   npm install --install-links                                the terminal film's Playwright
+#   npx playwright install chromium
+#   urdido record video.toml                                   the terminal, run and filmed
+#   urdido prepare video.toml --language en --service voicestudio --execute
+#   urdido words video.toml --language en
+#   urdido build video.toml --language en
+
+[video]
+name = "urdido-short"
+languages = { en = "eng" }
+
+[source]
+kind = "explainer"
+shots = "shots.json"
+end = 3.0
+
+[source.closing.en]
+title = "urdido"
+sub = "alegauss.com/urdido"
+
+[narration]
+script = "script.json"
+takes = "narration"
+
+[audio]
+margin = 3.0
+
+[terminal]
+title = "bash"
+keep = { "urdido check" = 'passes$', "urdido build" = '\] (mix|verification) finished' }
+
+# Not filmed: it puts the first example and its media in the folder the scenes run in.
+[terminal.scenes.setup]
+commands = ["cp -r ../../../first-video/. .", "python make_media.py ."]
+
+[terminal.scenes.declare]
+commands = ["cat video.toml"]
+
+[terminal.scenes.build]
+commands = ["urdido check video.toml", "urdido build video.toml --language en", "ls video/*.mp4"]
+
+[[record.step]]
+name = "terminal"
+command = ["urdido", "terminal", "video.toml"]
+makes = ["terminal/session.json"]
+
+[[record.step]]
+name = "film"
+command = ["npx", "urdido-film-terminal", "terminal/session.json", "footage/terminal", "--title", "bash"]
+makes = ["footage/terminal/declare.webm", "footage/terminal/build.webm"]

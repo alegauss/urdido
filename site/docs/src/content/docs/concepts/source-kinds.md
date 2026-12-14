@@ -28,6 +28,10 @@ Footage is read from `<footage>/src/<id>.mp4` (`footage` defaults to `footage`),
 a film of your own named `<kind>:<scene>`, read from `<footage>/<kind>/<scene>.webm`: a
 `terminal:<scene>` or a `page:<scene>` (see [Record scenes](/urdido/docs/guides/record-scenes/)).
 
+An explainer reads the script's `intro`, each chapter's `card` and `result`
+(`chapter-<n>`, `chapter-<n>-result`) and `outro`, in that order. A segment that names
+any other take, such as a line from the script's `lines`, stops the plan and names it.
+
 A shot's start can be `"auto"`: the first stretch it needs past the clip's black lead-in,
 logos and still cards, read from the clip's index (`urdido footage`). A shot's `moment`
 (a second of the source) and `word` land that frame on the word, solved from the take

@@ -1,0 +1,60 @@
+{
+  "artefact": {
+    "bytes": 55917,
+    "path": "narration/en/outro.mp3",
+    "sha256": "d0049fd4cb9d333836ff29b580a1b0ef1e7f1977b33a1facbad5d0f93c0a9b53"
+  },
+  "balance_after": null,
+  "balance_before": null,
+  "bought": "sound",
+  "credits": 0.0,
+  "details": {
+    "audio_seconds": 6.96,
+    "delivery": {},
+    "format": "mp3",
+    "gen_seconds": 174.21,
+    "line": {
+      "key": "outro",
+      "locale": "en",
+      "script": ".polyweave/prepare/0e2233fe36d2a45b/authorized-lines.json",
+      "sha256": "4b7a7e3548381f3edfb39b3adddf257b01f97e8a24a4977ca0b9125da254005d"
+    },
+    "seed": 7,
+    "spoken": true,
+    "take": {
+      "seed": 7
+    },
+    "voice": "demo0001"
+  },
+  "elapsed_s": null,
+  "engine": {
+    "commercial": true,
+    "licence": "apache-2.0",
+    "licence_category": "commercial",
+    "model": "voxcpm2",
+    "name": "voicestudio",
+    "plan": "apache-2.0"
+  },
+  "expected_credits": 0.0,
+  "inputs": [
+    {
+      "path": ".polyweave/prepare/0e2233fe36d2a45b/authorized-lines.json",
+      "role": "words",
+      "sha256": "41647b8c4324be608f2a11ac0c5021fff30707786b08580ebe825a5ec02f3512"
+    }
+  ],
+  "kind": "fetch",
+  "measurements": {
+    "bytes": 55917,
+    "sha256": "d0049fd4cb9d333836ff29b580a1b0ef1e7f1977b33a1facbad5d0f93c0a9b53"
+  },
+  "params": {},
+  "produced_at": "2026-12-14T14:45:20Z",
+  "producer": {
+    "tool": "polyweave",
+    "version": "0.1.0"
+  },
+  "prompt": "oor-JEE-doo check reads the declaration, and oor-JEE-doo build turns it into the finished cut. This short was made the same way.",
+  "service": "voicestudio",
+  "task_id": "voicestudio:43ab4791"
+}

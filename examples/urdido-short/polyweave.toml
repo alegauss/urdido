@@ -1,0 +1,4 @@
+# The voice that reads the hero short: VoiceStudio on this machine, free, VoxCPM2 (Apache-2.0).
+[service.voicestudio]
+base    = "http://127.0.0.1:3900"
+adapter = "voicestudio"

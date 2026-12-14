@@ -152,3 +152,24 @@ command = ["{py}", "-c", "raise SystemExit(3)"]
     assert (tmp_path / "made.txt").read_text(encoding="utf-8") == "old"
     assert main([str(toml), "--list"]) == 0
     assert "write  done\nbreak  failed" in capsys.readouterr().out
+
+
+def test_a_step_runs_its_program_as_path_finds_it(monkeypatch):
+    """A step naming `npx` runs `npx.cmd` on Windows: its program is found on PATH."""
+    from urdido import record
+
+    monkeypatch.setattr(record.shutil, "which", lambda name: f"/bin/{name}.cmd")
+    assert record.program(Step("film", ["npx", "film", "a"], ())) == [
+        "/bin/npx.cmd",
+        "film",
+        "a",
+    ]
+
+
+def test_a_step_whose_program_is_missing_refuses_by_name(monkeypatch):
+    from urdido import record
+    from urdido.errors import MissingTool
+
+    monkeypatch.setattr(record.shutil, "which", lambda name: None)
+    with pytest.raises(MissingTool, match="step film runs npx, which is not found"):
+        record.program(Step("film", ["npx", "film"], ()))

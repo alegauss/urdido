@@ -1,0 +1,159 @@
+{
+ "take": "narration/en/outro.mp3",
+ "sha256": "d0049fd4cb9d333836ff29b580a1b0ef1e7f1977b33a1facbad5d0f93c0a9b53",
+ "language": "en",
+ "vocabulary": [],
+ "text": "Or G-Due check reads the declaration and or G-Due build turns it into the finished cut.  This short was made the same way.",
+ "words": [
+  {
+   "word": "Or",
+   "start": 0.0,
+   "end": 0.42,
+   "probability": 0.546
+  },
+  {
+   "word": "G",
+   "start": 0.42,
+   "end": 0.64,
+   "probability": 0.548
+  },
+  {
+   "word": "-Due",
+   "start": 0.64,
+   "end": 0.84,
+   "probability": 0.462
+  },
+  {
+   "word": "check",
+   "start": 0.84,
+   "end": 1.08,
+   "probability": 0.946
+  },
+  {
+   "word": "reads",
+   "start": 1.08,
+   "end": 1.36,
+   "probability": 0.975
+  },
+  {
+   "word": "the",
+   "start": 1.36,
+   "end": 1.6,
+   "probability": 0.992
+  },
+  {
+   "word": "declaration",
+   "start": 1.6,
+   "end": 2.08,
+   "probability": 0.9
+  },
+  {
+   "word": "and",
+   "start": 2.08,
+   "end": 2.66,
+   "probability": 0.468
+  },
+  {
+   "word": "or",
+   "start": 2.66,
+   "end": 2.9,
+   "probability": 0.553
+  },
+  {
+   "word": "G",
+   "start": 2.9,
+   "end": 3.1,
+   "probability": 0.957
+  },
+  {
+   "word": "-Due",
+   "start": 3.1,
+   "end": 3.3,
+   "probability": 0.964
+  },
+  {
+   "word": "build",
+   "start": 3.3,
+   "end": 3.5,
+   "probability": 0.946
+  },
+  {
+   "word": "turns",
+   "start": 3.5,
+   "end": 3.82,
+   "probability": 0.993
+  },
+  {
+   "word": "it",
+   "start": 3.82,
+   "end": 3.94,
+   "probability": 0.982
+  },
+  {
+   "word": "into",
+   "start": 3.94,
+   "end": 4.12,
+   "probability": 0.989
+  },
+  {
+   "word": "the",
+   "start": 4.12,
+   "end": 4.26,
+   "probability": 0.977
+  },
+  {
+   "word": "finished",
+   "start": 4.26,
+   "end": 4.52,
+   "probability": 0.972
+  },
+  {
+   "word": "cut.",
+   "start": 4.52,
+   "end": 4.76,
+   "probability": 0.987
+  },
+  {
+   "word": "This",
+   "start": 5.3,
+   "end": 5.5,
+   "probability": 0.988
+  },
+  {
+   "word": "short",
+   "start": 5.5,
+   "end": 5.72,
+   "probability": 0.982
+  },
+  {
+   "word": "was",
+   "start": 5.72,
+   "end": 5.9,
+   "probability": 0.994
+  },
+  {
+   "word": "made",
+   "start": 5.9,
+   "end": 6.06,
+   "probability": 0.997
+  },
+  {
+   "word": "the",
+   "start": 6.06,
+   "end": 6.22,
+   "probability": 0.999
+  },
+  {
+   "word": "same",
+   "start": 6.22,
+   "end": 6.4,
+   "probability": 0.997
+  },
+  {
+   "word": "way.",
+   "start": 6.4,
+   "end": 6.6,
+   "probability": 0.995
+  }
+ ]
+}
