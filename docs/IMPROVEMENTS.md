@@ -2,20 +2,6 @@
 
 ## Block A — Package foundation (urdido installable from PyPI)
 
-### §UR19 Releases through trusted publishing
-
-Copy polyweave's `publish.yml` and `tools/release.py`. A `v*` tag builds the sdist and
-wheel, runs `twine check --strict`, refuses a tag that differs from `__version__`,
-publishes to TestPyPI and then PyPI through trusted publishing (no token, environments
-`testpypi` and `pypi`), and opens a GitHub release with notes from the changelog.
-`tools/release.py patch|minor|major` bumps, commits and tags on a clean `main`.
-
-The wheel must carry the package data the build needs at run time: `export/finish.lua`,
-card templates, and the JavaScript helpers if they ship inside it (Block B decides).
-
-**Done when** `0.1.0` installs from PyPI into a fresh virtualenv and `urdido build
---help` answers.
-
 ## Block B — The engine extracted (videomaker without marketing)
 
 ### §UR30 The JavaScript side packaged

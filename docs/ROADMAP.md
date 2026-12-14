@@ -13,12 +13,6 @@
 
 ## Block E — The site (urdido's front door for a product manager)
 
-## Done when — UR19
-
-- **0.1.0 installs from PyPI and urdido build --help answers** In a fresh virtualenv,
-  pip install urdido==0.1.0 succeeds and urdido build --help prints its usage, which
-  needs the trusted publishers registered and the build command in the wheel.
-
 ## Done when — UR30
 
 - **urdido-record installs from the npm registry by name** npm install urdido-record in
