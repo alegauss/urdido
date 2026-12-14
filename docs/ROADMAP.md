@@ -10,8 +10,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 📋 **UR122** (deps: —) **urdido's closing fall flags 52 of 676 TV sentence endings as level where Jogarei's own check flags 3** — Left: a 16 kHz, 10 ms pitch track through a numpy extra, the 8 kHz track kept without it, so urdido and Jogarei agree on Tuki's endings. → §UR122
-
 ## Block E — The site (urdido's front door for a product manager)
 
 ## Done when — UR30
@@ -24,12 +22,5 @@
 
 - **No baseline is left in pyproject.toml** pyproject.toml has neither per-file ignores
   nor format exclusions, and ruff check and ruff format --check pass on the whole tree.
-
-## Done when — UR122
-
-- **Tuki's TV endings flagged by urdido match tv-endings' audit** Run Jogarei's
-  tv-voice.mjs --audit and urdido's prosody.check over the same read lines (words from
-  the manifest's cues): Tuki's level closes agree within one, so Jogarei can drop
-  tv-endings.js.
 
 ## Non-goals

@@ -106,30 +106,4 @@ or pacing. This edits Turing's specs, so it ships with a commit there too.
 `chapters.json` shape, and Turing's stories pass as tests with
 `VIGLET_MARKETING_WORDPRESS` pointing nowhere.
 
-### §UR122 The close measured where the voice stops
-
-Found in Jogarei (JO388), 2026-12-04, trying to retire Jogarei's own ending check
-(site/src/lib/tv-endings.js) for urdido's (UR95).
-
-Landed 2026-12-13: the close is the last `CLOSE` seconds before `voice_end`, not before
-the last word's time; a close under `CLOSING_FRAMES` voiced frames reports no fall
-instead of 0; a sentence ending in "!" is never held to the fall (the owner's ruling),
-nor learned from in a profile.
-
-Measured on Jogarei's TV that day (507 read lines, `prosody.check` with `max_fall` -2.5,
-words timed by the manifest's cues, from a scratch dump kept in neither repo): 1309
-sentence endings. Tuki's level closes went from 66 to 15. Of those 15, 8 fall where
-tv-endings measures at all (a calm line's sentences, or a line's last one); the other 7
-are inner sentences of a line read whole, which tv-endings never reads. Jogarei's
-`tv-voice.mjs --audit` flags 3 of its 659; urdido shares 2 of them.
-
-Left, 8 against 3 on the same sentences: the pitch track. tv-endings reads 40 ms frames
-every 10 ms at 16 kHz, mean removed; urdido reads them end to end at 8 kHz. A 10 ms hop
-at 8 kHz gave 17. Pure Python costs tens of seconds a sentence at 16 kHz, so the owner
-chose (2026-12-14) an extra, `urdido[prosody]`, bringing numpy and that track; without
-it the 8 kHz track stays, and the check names the install.
-
-Done when Jogarei's audit and urdido agree on Tuki's endings, so Jogarei can drop
-tv-endings.js.
-
 ## Block E — The site (urdido's front door for a product manager)

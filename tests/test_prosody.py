@@ -122,3 +122,46 @@ def test_a_take_file_is_read_as_samples(tmp_path):
     )
     pcm = prosody.samples(str(take))
     assert len(pcm) == pytest.approx(0.5 * prosody.RATE, rel=0.05)
+
+
+def fine_tone(seconds, hz_at):
+    """16 kHz samples, as `fine_samples` reads a take with the prosody extra."""
+    numpy = pytest.importorskip("numpy")
+    out, phase = [], 0.0
+    for n in range(int(seconds * prosody.FINE_RATE)):
+        phase += 2 * math.pi * hz_at(n / prosody.FINE_RATE) / prosody.FINE_RATE
+        out.append(8000 * math.sin(phase))
+    return numpy.array(out)
+
+
+def test_the_fine_track_reads_a_frame_every_10_ms_at_16_khz():
+    """UR122: 40 ms frames every 10 ms, so a second of voice gives some 96 frames."""
+    voiced = prosody.fine_track(fine_tone(1.0, lambda t: 200.0), 0.0, 1.0)
+    assert len(voiced) >= 90
+    assert voiced[1][0] - voiced[0][0] == pytest.approx(prosody.HOP)
+    assert all(hz == pytest.approx(200, rel=0.03) for _, hz in voiced)
+
+
+def test_a_sentence_measured_on_the_fine_track_falls_where_its_voice_falls():
+    falling = lambda t: 240 - 300 * max(0.0, t - 0.6)  # noqa: E731
+    pcm8 = tone(1.0, falling)
+    measured = prosody.measure(
+        pcm8, words(("ah.", 0.0, 1.0)), "Ah.", 1.0, fine=fine_tone(1.0, falling)
+    )
+    assert measured["fall"] < -2.5
+
+
+def test_without_numpy_the_8_khz_track_stays_and_names_the_install(
+    tmp_path, monkeypatch, capsys
+):
+    import importlib.util
+
+    real = importlib.util.find_spec
+    monkeypatch.setattr(
+        importlib.util,
+        "find_spec",
+        lambda name: None if name == "numpy" else real(name),
+    )
+    monkeypatch.setattr(prosody, "_warned", False)
+    assert prosody.fine_samples(str(tmp_path / "t.wav")) is None
+    assert "pip install urdido[prosody]" in capsys.readouterr().err

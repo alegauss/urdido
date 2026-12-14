@@ -13,6 +13,8 @@ EXTRAS: dict[str, tuple[str, ...]] = {
     "cards": ("playwright", "fontTools"),
     "narration": ("requests",),
     "polyweave": ("polyweave",),
+    # UR122: the 16 kHz pitch track; without it the prosody check reads 8 kHz.
+    "prosody": ("numpy",),
     "shorts": ("PIL",),
     # UR79: `urdido upload`'s client for the YouTube Data API and its OAuth flow.
     "youtube": (

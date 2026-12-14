@@ -92,6 +92,12 @@ Two endings are caught on every take, whether or not `prosody` is declared:
   that closes level is never held to a fall, a question may rise, and an exclamation may
   close level or up.
 
+The pitch these measures read is sharper with the `prosody` extra
+(`pip install urdido[prosody]`, which brings numpy): it is read at 16 kHz, from a frame
+every 10 ms. Without it, urdido reads a coarser 8 kHz track, frame after frame, and says
+so once when it checks a take. A close measured on the coarser track reads level more
+often than it is.
+
 ## 5. Review the voice on one page
 
 ```sh

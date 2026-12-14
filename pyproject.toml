@@ -32,6 +32,9 @@ dependencies = ["opentimelineio>=0.17"]
 cards = ["playwright>=1.40", "fonttools>=4"]
 narration = ["requests>=2.32"]
 polyweave = ["polyweave-gamekit"]
+# UR122: the prosody check reads the pitch at 16 kHz every 10 ms with numpy; without it,
+# the 8 kHz track it reads in pure Python.
+prosody = ["numpy>=1.26"]
 # A Short's background is drawn with Pillow.
 shorts = ["pillow>=10"]
 # `urdido upload` sends a cut to YouTube through its Data API, with an OAuth flow.

@@ -44,7 +44,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 |---|---|---|
 | Plan and buy takes (`urdido prepare`) | ✅ | [Narrate a video](./guides/narration.md#1-plan-the-takes) |
 | Takes heard back, pronounce, lexicon, retakes, word times | ✅ | [Narrate a video](./guides/narration.md#3-hear-them-back) |
-| Prosody, approved voices, cut last words and level closes | ✅ | [Narrate a video](./guides/narration.md#4-hold-how-it-sounds) |
+| Prosody, approved voices, cut last words and level closes, the `prosody` extra's 16 kHz track | ✅ | [Narrate a video](./guides/narration.md#4-hold-how-it-sounds) |
 | A voice review page (`urdido voice`) | ✅ | [Narrate a video](./guides/narration.md#5-review-the-voice-on-one-page) |
 | The best of several takes (`best_of`, `<line>.takes.json`) | ✅ | [Narrate a video](./guides/narration.md#the-best-of-several-takes) |
 | A free voice on this machine (`--service`, no `prices`), its credit line and `[narration] commercial` | ✅ | [Narrate a video](./guides/narration.md#a-voice-on-this-machine) |

@@ -88,6 +88,63 @@ def track(pcm, start: float, end: float) -> list[tuple[float, float]]:
     return out
 
 
+#: UR122: with the prosody extra (numpy), the pitch is read at 16 kHz from 40 ms frames
+#: every 10 ms, mean removed, as a closing fall needs; without it the 8 kHz track stays.
+FINE_RATE = 16000
+HOP = 0.01
+_warned = False
+
+
+def fine_samples(file: str):
+    """The take at `FINE_RATE` as a numpy array, or None without the prosody extra."""
+    import importlib.util
+
+    if importlib.util.find_spec("numpy") is None:
+        global _warned
+        if not _warned:
+            import sys
+
+            print(
+                "prosody: the pitch is read at 8 kHz; pip install urdido[prosody] "
+                "reads it at 16 kHz every 10 ms",
+                file=sys.stderr,
+            )
+            _warned = True
+        return None
+    import numpy
+
+    raw = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", file, "-ac", "1", "-ar", str(FINE_RATE)]
+        + ["-f", "s16le", "-"],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        check=True,
+    ).stdout
+    return numpy.frombuffer(raw[: len(raw) // 2 * 2], dtype="<i2").astype("float64")
+
+
+def fine_track(pcm, start: float, end: float) -> list[tuple[float, float]]:
+    """Voiced pitch frames between two seconds from a `fine_samples` array: 40 ms
+    frames every `HOP`, mean removed, autocorrelation from 80 to 400 Hz."""
+    import numpy
+
+    size, hop = int(FRAME * FINE_RATE), int(HOP * FINE_RATE)
+    low, high = int(FINE_RATE / HIGH), int(FINE_RATE / LOW)
+    out = []
+    for at in range(int(start * FINE_RATE), int(end * FINE_RATE) - size, hop):
+        frame = pcm[at : at + size]
+        if len(frame) < size or float(numpy.mean(frame * frame)) < 100**2:
+            continue
+        frame = frame - frame.mean()
+        energy = float(numpy.dot(frame, frame))
+        lags = numpy.correlate(frame, frame, "full")[size - 1 + low : size + high]
+        best = int(numpy.argmax(lags))
+        if energy <= 0 or lags[best] / energy < 0.3:
+            continue
+        out.append((at / FINE_RATE, FINE_RATE / (low + best)))
+    return out
+
+
 def semitones(a: float, b: float) -> float:
     return 12 * math.log2(b / a)
 
@@ -177,10 +234,13 @@ def free_close(sentence: str) -> bool:
     return sentence.rstrip().endswith(("?", "!"))
 
 
-def measure(pcm, words: list[dict], sentence: str = "", until=None, pitched=True):
+def measure(
+    pcm, words: list[dict], sentence: str = "", until=None, pitched=True, fine=None
+):
     """A sentence's range, rate, ending and closing fall, from its words' span of the
     take, and its last word's pace (UR95). `pitched=False` measures the pace alone,
-    which needs no pitch track."""
+    which needs no pitch track; `fine`, the take's `fine_samples`, reads the pitch
+    from them (UR122)."""
     start, end = words[0]["start"], words[-1]["end"]
     until = until or end + 0.5
     out = {"pace": pace(pcm, sentence, words, until)}
@@ -189,7 +249,11 @@ def measure(pcm, words: list[dict], sentence: str = "", until=None, pitched=True
     # UR122: the voice runs past its last word's time; the close is read where it stops.
     stops = voice_end(pcm, words[-1]["start"], until)
     close_at = stops if stops and stops > end else end
-    voiced = track(pcm, start, close_at)
+    voiced = (
+        fine_track(fine, start, close_at)
+        if fine is not None
+        else track(pcm, start, close_at)
+    )
     hz = sorted(f for _, f in voiced)
     spread = (
         semitones(hz[int(len(hz) * 0.1)], hz[int(len(hz) * 0.9) - 1])
@@ -256,6 +320,12 @@ def each(line: str, words: list[dict], file: str, pcm=None, pitched=True) -> lis
     if not spoken or not words:
         return []
     pcm = samples(file) if pcm is None else pcm
+    fine = None
+    if pitched and Path(file).is_file():
+        try:
+            fine = fine_samples(file)
+        except (OSError, subprocess.CalledProcessError):
+            fine = None  # a take ffmpeg cannot read at 16 kHz keeps the 8 kHz track
     ends = sentence_ends(spoken, words, words[-1]["end"])
     out, first = [], 0
     for sentence, last in zip(spoken, ends, strict=False):
@@ -268,7 +338,7 @@ def each(line: str, words: list[dict], file: str, pcm=None, pitched=True) -> lis
                 {
                     "sentence": sentence,
                     "at": own[0]["start"],
-                    **measure(pcm, own, sentence, until, pitched),
+                    **measure(pcm, own, sentence, until, pitched, fine),
                 }
             )
     return out
