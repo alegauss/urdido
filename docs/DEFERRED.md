@@ -13,6 +13,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- ⏸ **UR15** (deps: marketing VM3) **The recording driver and the pointer exist in three copies, and the copies already differ** — set aside (Needs the demo stacks up and a commit in Turing.): The story, the walkthrough and Viglet Shio's scenes each carry their own pointer. → §UR15
+- ⏸ **UR15** (deps: UR30 ✅) **The recording driver and the pointer exist in three copies, and the copies already differ** — set aside (Waits on UR30's npm package.): The story, the walkthrough and Viglet Shio's scenes each carry their own pointer. → §UR15
 
 ## Block E — The site (urdido's front door for a product manager)
