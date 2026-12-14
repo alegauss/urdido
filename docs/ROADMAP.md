@@ -23,12 +23,6 @@
   a fresh folder brings the helpers at the Python package's version, and an import of
   urdido-record/terminal-replay resolves.
 
-## Done when — UR4
-
-- **The Japode videos build with urdido and drop their bin scripts** japode/scion and
-  japode/docker each build from a video.toml with urdido build, their bin/build.py and
-  short.py are gone, and the published cuts come out the same.
-
 ## Done when — UR43
 
 - **No baseline is left in pyproject.toml** pyproject.toml has neither per-file ignores

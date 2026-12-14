@@ -96,28 +96,6 @@ japode/docker and japode/scion stay on their copied scripts until UR4.
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-### §UR4 The explainer video on video-maker (was marketing VM34)
-
-video-maker was grown from the recorded product demo (Viglet Turing for WordPress,
-Viglet Shio), and the first video of another kind went around it. The Japode Docker and
-Scion videos each carry their own build.py, narration.mjs, check-takes.py, capture and
-film scripts, thumbnail.py and short.py, and the two copies already differ (the Scion
-one has the brand and the new Shorts rules, the Docker one does not).
-
-What an explainer needs from the framework, all of it already working in japode/scion:
-
-- shots from Creative Commons footage, each a source, a start second, a duration, a speed and a box that keeps an author's own text out, panned slowly;
-- the page and terminal films, declared since UR53 as `[page.scenes]` and `[terminal.scenes]`, so `film-page.py` and the terminal scripts go;
-- callouts timed to the words said, with a one-line definition for a new term;
-- a channel theme (japode/brand: fonts, colours, logo, thumbnail layout) as the cards theme is for the product videos;
-- the description with chapters and the CC BY credits of the clips actually used;
-- the Shorts, through `urdido shorts` (UR2), each video declaring `[shorts]`.
-
-Done when the Docker and Scion videos are each a video.toml built by `python -m
-videomaker build`, their copied bin/ scripts are removed, and the published cuts are
-reproduced (the golden-check rule of Block B). This is also the condition for giving
-video-maker a repository of its own: two owners, Viglet and Japode, using it.
-
 ### §UR15 One recording driver (was marketing VM16)
 
 `tests/e2e/story/shopper.story.mjs` and `developer/install.developer.mjs` in the Turing
