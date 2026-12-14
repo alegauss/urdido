@@ -105,17 +105,6 @@ japode/docker and japode/scion stay on their copied scripts until UR4.
 
 **Done when** each video's comparison is recorded with no unexplained difference.
 
-### §UR42 The in-repo framework removed
-
-Delete `video-maker/` from marketing, with its `.gitignore` lines (`*.egg-info/`,
-`video-maker/spikes/out/`), the untracked `.polyweave/*.py` scratch scripts that import
-it, and the remaining mentions in marketing's README and in visibility's `CLAUDE.md`.
-Marketing's remaining Block B (channel analytics, VM28 and VM32) stays there under a new
-title.
-
-**Done when** marketing has no `video-maker/` folder, every video builds from the pinned
-urdido, and `roadkeep lint` passes in both repositories.
-
 ## Block D — Inherited from video-maker (marketing Block B)
 
 ### §UR4 The explainer video on video-maker (was marketing VM34)
@@ -183,8 +172,9 @@ What urdido needs:
 
 - explainer shots that name a library asset, so the credit, licence and range checks
   apply to them, and a credit refused at `--plan`, not only at description time;
-- `library fetch` from a plain URL (MP4, HLS or DASH), recorded with origin and date;
-  where polyweave's fetch cannot take a URL, that is a polyweave line;
+- a trailer the consumer downloaded, added to the library from its local file with its
+  origin URL, credit and retrieval date (the owner's call, 2026-12-14: urdido never
+  fetches a store trailer, which carries no reuse licence);
 - an automatic window: skip black frames, still cards and logo intros, keep a stretch
   of the asked length, reported in `--plan` so a person can override it. It sets the
   same `at` UR84 solves from a word, so the two must agree on which wins.
@@ -208,8 +198,9 @@ are inner sentences of a line read whole, which tv-endings never reads. Jogarei'
 
 Left, 8 against 3 on the same sentences: the pitch track. tv-endings reads 40 ms frames
 every 10 ms at 16 kHz, mean removed; urdido reads them end to end at 8 kHz. A 10 ms hop
-at 8 kHz gave 17. A 16 kHz, 10 ms track in pure Python costs tens of seconds a sentence,
-so matching needs numpy, which urdido does not depend on: the owner's call.
+at 8 kHz gave 17. Pure Python costs tens of seconds a sentence at 16 kHz, so the owner
+chose (2026-12-14) an extra, `urdido[prosody]`, bringing numpy and that track; without
+it the 8 kHz track stays, and the check names the install.
 
 Done when Jogarei's audit and urdido agree on Tuki's endings, so Jogarei can drop
 tv-endings.js.

@@ -8,6 +8,9 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
+- 📋 **UR77** (deps: —) **A third-party trailer must be downloaded and trimmed by hand, and nothing finds where its real footage starts** — Left: explainer shots naming a library asset, a local trailer recorded with its origin URL, credit and date; urdido never downloads one. → §UR77
+- 📋 **UR122** (deps: —) **urdido's closing fall flags 52 of 676 TV sentence endings as level where Jogarei's own check flags 3** — Left: a 16 kHz, 10 ms pitch track through a numpy extra, the 8 kHz track kept without it, so urdido and Jogarei agree on Tuki's endings. → §UR122
+
 ## Block E — The site (urdido's front door for a product manager)
 
 ## Done when — UR19
