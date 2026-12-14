@@ -4,6 +4,8 @@
 
 ## Block B — The engine extracted (videomaker without marketing)
 
+- 📋 **UR34** (deps: polyweave: PW741) **Polyweave shipped PW712 to PW716 whole, so it composes cuts beside urdido and no check says which primitive it uses** — Two products keep the same preflight, catalogue and claims, so a fix lands in one and the other drifts. → §UR34
+
 ## Block C — Adoption in marketing (video-maker replaced by urdido)
 
 ## Block D — Inherited from video-maker (marketing Block B)

@@ -30,8 +30,11 @@ authored cut, beats and narration anchors. That is urdido.
 Agree the boundary: polyweave keeps the media primitives (stock, capture, voice and word
 times, HTML to still, measuring a finished file, frames and contact sheets, provenance,
 budgets); urdido keeps the declaration, timeline, cuts, cards, mix, checks over a cut,
-review and publishing. Then move or narrow those PW lines, leaving polyweave the
-primitive each one needs, and file urdido's remaining side here.
+review and publishing. The owner settled it that way on 2026-12-14, after PW712 to PW716
+had shipped whole in polyweave (`video.check`, `video.cut`'s review, `video.library`,
+`video.claims`) with no caller; PW741 deprecates them there. urdido's side: each check
+names the polyweave primitive it uses, and any measure only `video.check` held is taken
+in before PW741 drops it.
 
 **Done when** no open PW line plans composition, and each urdido check names the
 polyweave primitive it uses.
