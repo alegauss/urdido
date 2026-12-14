@@ -34,11 +34,13 @@ def _ms(seconds: float) -> int:
 
 @dataclass(frozen=True)
 class Duck:
-    """The bed's level: `between` lines, `under` each, with a `ramp` either side (gains, s)."""
+    """The bed's level: `between` lines, `under` each, with a `ramp` either side (gains, s);
+    and `footage` under a piece of footage that plays its own sound, where set (UR131)."""
 
     between: float = DEFAULTS["music"]["between"]
     under: float = DEFAULTS["music"]["under"]  # an explainer's is lower (KIND_DEFAULTS)
     ramp: float = DEFAULTS["music"]["ramp"]
+    footage: float | None = None
 
 
 @dataclass(frozen=True)
@@ -86,7 +88,7 @@ def takes_of(placed: Sequence[Mapping]) -> list[Take]:
 
 
 def ducked(placed: Sequence[Take], t: float, duck: Duck = Duck()) -> float:
-    """How far the music is pulled down at a moment, 0 to 1: a take's span with its ramps."""
+    """How far the music is pulled down at a moment, 0 to 1: a span's with its ramps."""
     return max(
         [0.0]
         + [
@@ -105,14 +107,20 @@ def ducked(placed: Sequence[Take], t: float, duck: Duck = Duck()) -> float:
     )
 
 
-def music_gain(placed: Sequence[Take], t: float, duck: Duck = Duck()) -> float:
-    """The music's gain at a moment, as `ducked()` sets it."""
-    return duck.between - (duck.between - duck.under) * ducked(placed, t, duck)
+def music_gain(
+    placed: Sequence[Take], t: float, duck: Duck = Duck(), sounding: Sequence[Take] = ()
+) -> float:
+    """The music's gain at a moment, as `ducked()` sets it: under the takes, and down to
+    `duck.footage` under `sounding`, the footage spans that play their own sound (UR131),
+    whichever is lower."""
+    gain = duck.between - (duck.between - duck.under) * ducked(placed, t, duck)
+    if duck.footage is None or not sounding:
+        return gain
+    under = duck.between - (duck.between - duck.footage) * ducked(sounding, t, duck)
+    return min(gain, under)
 
 
-def duck_expression(placed: Sequence[Take], duck: Duck = Duck()) -> str:
-    """`music_gain()` as an ffmpeg expression in `t`, for the volume filter (single-quoted in the
-    filtergraph, so its commas need no escaping)."""
+def _dip(placed: Sequence[Take], duck: Duck) -> str:
     ramp = _num(duck.ramp)
     dips = [
         f"clip(min((t-{p.at - duck.ramp:.3f})/{ramp},({p.at + p.length + duck.ramp:.3f}-t)/{ramp}),0,1)"
@@ -121,7 +129,19 @@ def duck_expression(placed: Sequence[Take], duck: Duck = Duck()) -> str:
     dip = dips[0] if dips else "0"
     for d in dips[1:]:
         dip = f"max({dip},{d})"
-    return f"{_num(duck.between)}-{duck.between - duck.under:.3f}*({dip})"
+    return dip
+
+
+def duck_expression(
+    placed: Sequence[Take], duck: Duck = Duck(), sounding: Sequence[Take] = ()
+) -> str:
+    """`music_gain()` as an ffmpeg expression in `t`, for the volume filter (single-quoted in the
+    filtergraph, so its commas need no escaping)."""
+    gain = f"{_num(duck.between)}-{duck.between - duck.under:.3f}*({_dip(placed, duck)})"
+    if duck.footage is None or not sounding:
+        return gain
+    under = f"{_num(duck.between)}-{duck.between - duck.footage:.3f}*({_dip(sounding, duck)})"
+    return f"min({gain},{under})"
 
 
 def on_bed(placed: Sequence[Take], bed: Bed) -> list[Take]:
@@ -216,9 +236,11 @@ def mix_graph(
     bed: Bed | None = None,
     trim_db: float = 0.0,
     duck: Duck = Duck(),
+    sounding: Sequence[Take] = (),
 ) -> Graph:
     """The takes delayed to where they play, the sounds, and the ducked, faded, looped bed,
-    mixed without normalising and padded to the video's length."""
+    mixed without normalising and padded to the video's length. `sounding` are the footage
+    spans that play their own sound, which the bed ducks under to `duck.footage` (UR131)."""
     inputs = [arg for p in placed for arg in ("-i", p.file)]
     graph = [f"[{i}:a]adelay={_ms(p.at)}:all=1[d{i}]" for i, p in enumerate(placed)]
     labels = "".join(f"[d{i}]" for i in range(len(placed)))
@@ -246,7 +268,7 @@ def mix_graph(
         graph.append(
             f"[{count}:a]atrim=0:{length:.3f},"
             f"volume={_num(trim_db)}dB,"
-            f"volume='{duck_expression(on_bed(placed, bed), duck)}':eval=frame,afade=t=in:d=2,"
+            f"volume='{duck_expression(on_bed(placed, bed), duck, on_bed(sounding, bed))}':eval=frame,afade=t=in:d=2,"
             f"afade=t=out:st={fade_out:.3f}:d=3,"
             f"adelay={_ms(bed.start)}:all=1[m]"
         )
@@ -278,6 +300,7 @@ def _voice_track(
     duck: Duck = Duck(),
     loudness: Loudness = Loudness(),
     name: str = "mix",
+    sounding: Sequence[Take] = (),
 ) -> float:
     """Mix one language to `out_file` (AAC) at the loudness target, and return what it measures.
 
@@ -289,7 +312,7 @@ def _voice_track(
         trim_db = bed_trim(bed)
     if bed is not None:
         bed = seamless_bed(bed, total, work_dir)
-    built = mix_graph(placed, total, sounds, bed, trim_db or 0.0, duck)
+    built = mix_graph(placed, total, sounds, bed, trim_db or 0.0, duck, sounding)
     mixed = os.path.join(work_dir, f"{name}.wav")
     media.ffmpeg(
         [
@@ -344,6 +367,7 @@ def voice_track(
     duck: Duck = Duck(),
     loudness: Loudness = Loudness(),
     name: str = "mix",
+    sounding: Sequence[Take] = (),
 ) -> float:
     """VM55: reuse only the independently verified mix for these audio/timing inputs."""
     from urdido import cache
@@ -354,9 +378,12 @@ def voice_track(
         [asdict(s) for s in sounds],
         asdict(bed) if bed else None,
         trim_db,
-        asdict(duck),
+        # UR131's footage level and spans join the key only where used, so a mix made
+        # before them is still found
+        {k: v for k, v in asdict(duck).items() if k != "footage" or v is not None},
         asdict(loudness),
         name,
+        *([[asdict(t) for t in sounding]] if sounding else []),
     ]
     inputs = [
         __file__,
@@ -381,6 +408,7 @@ def voice_track(
             duck,
             loudness,
             name,
+            sounding,
         ),
         inputs=inputs,
         tools=["ffmpeg"],

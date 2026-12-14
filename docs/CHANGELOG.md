@@ -130,6 +130,7 @@
 - ✅ **UR128** (from: FESPSP Institucional) **The cards theme and a chaptered recording's chapters.json are documented only in the code and a test fixture** — check reads a recording's chapters.json against its schema, and examples/chaptered-video is a starter that checks, plans and builds.
 - ✅ **UR129** **An explainer's mix ignores its declared [audio] and bed settings, fixed at -14 LUFS by a mixer of its own** — An explainer mixes through the shared mixer at its [audio] loudness and [music] duck, with defaults that keep its old bed level.
 - ✅ **UR130** **A narrated chaptered cut renders with a take missing and says nothing; only rendered refuses a missing take** — A narrated chaptered or scenes cut is refused while a line has no current take, in the words illustrated now uses too.
+- ✅ **UR131** (from: jogarei) **A rendered cut's music bed ducks only under takes, so it plays at full level under footage that sounds** — A rendered cut's bed ducks to [music] footage under footage that plays its own sound, so a trailer's song plays alone.
 
 ## Block E — The site (urdido's front door for a product manager)
 

@@ -25,7 +25,9 @@ the picture is transparent, and never past the clip's closing card (UR96); a spa
 its clip's own sound where `sound` says so (true, or a gain in dB; silent when absent
 or false), and `sounds` places one-shot effects (`from`, `length` and `gain` optional,
 UR123). Both mix under the narration with the bed's ducking and the declared `[audio]`
-loudness. `length`, where given, must agree with the picture's own within a frame.
+loudness; `[music] footage` sets the bed's level under a span that sounds (0 silences it
+there, with the same `ramp`), and absent the bed ducks only under the takes (UR131).
+`length`, where given, must agree with the picture's own within a frame.
 Stepping a page by a clock stays with whoever draws it.
 """
 
@@ -173,6 +175,17 @@ def plan(
         "sounds": placed_sounds(timeline, length, lambda f: seconds(f)),
         "chapters": timeline.get("chapters") or [],
     }
+
+
+def sounding_spans(made: dict) -> list:
+    """UR131: where footage plays its own sound, as spans the bed ducks under."""
+    from urdido.audio.mix import Take
+
+    return [
+        Take(shot["src"], shot["start"], shot["dur"])
+        for shot in made["shots"]
+        if "sound" in shot
+    ]
 
 
 def sounds_of(made: dict, paths, audible=media.has_audio) -> list[mix.Sound]:
@@ -349,8 +362,11 @@ class Rendered(Finishing):
         return 0
 
     def mix(self, made: dict, length: float, work: Path) -> Path:
-        """UR123: the takes, the footage and timeline sounds, and the ducked bed."""
-        return self.voice_mix(made, length, work, sounds_of(made, self.path))
+        """UR123: the takes, the footage and timeline sounds, and the ducked bed,
+        which ducks under the footage that sounds as well (UR131)."""
+        return self.voice_mix(
+            made, length, work, sounds_of(made, self.path), sounding_spans(made)
+        )
 
     def describe_rendered(self, made: dict) -> Path:
         """The description: the summary and the timeline's chapters."""

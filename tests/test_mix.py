@@ -64,3 +64,21 @@ def test_a_bed_ending_in_silence_loops_from_where_its_music_stops():
 def test_a_bed_without_a_silent_tail_keeps_its_whole_length():
     log = "[silencedetect] silence_start: 40.2\n[silencedetect] silence_end: 41.0 | silence_duration: 0.8\n"
     assert m.audible_end(log, 220.0) == 220.0
+
+
+def test_the_bed_ducks_under_footage_that_sounds_where_declared():
+    """UR131: a span of footage with its own sound pulls the bed to `footage`."""
+    takes = [m.Take("a", 10.0, 2.0)]
+    trailer = [m.Take("t", 20.0, 5.0)]
+    gone = m.Duck(0.4, 0.2, 0.4, footage=0.0)
+    assert m.music_gain(takes, 22.0, gone, trailer) == pytest.approx(0.0)
+    assert m.music_gain(takes, 19.8, gone, trailer) == pytest.approx(0.2)  # its ramp
+    assert m.music_gain(takes, 11.0, gone, trailer) == pytest.approx(0.2)  # a take
+    assert m.music_gain(takes, 30.0, gone, trailer) == pytest.approx(0.4)
+    # undeclared, footage leaves the bed alone, and the expression is as it was
+    assert m.music_gain(takes, 22.0, m.Duck(0.4, 0.2, 0.4), trailer) == 0.4
+    assert m.duck_expression([], m.Duck(0.4, 0.2, 0.4), trailer) == "0.4-0.200*(0)"
+    expr = m.duck_expression(takes, gone, trailer)
+    assert expr.startswith("min(0.4-0.200*(") and ",0.4-0.400*(clip(" in expr
+    graph = m.mix_graph(takes, 30.0, bed=m.Bed("bed.wav"), duck=gone, sounding=trailer)
+    assert "min(" in graph.filter_complex

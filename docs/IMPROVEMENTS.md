@@ -214,26 +214,6 @@ so matching needs numpy, which urdido does not depend on: the owner's call.
 Done when Jogarei's audit and urdido agree on Tuki's endings, so Jogarei can drop
 tv-endings.js.
 
-### §UR131 Bed level under sounding footage
-
-Where it showed up: Jogarei TV (JO389), moving `site/scripts/tv-video.mjs` onto the
-`rendered` kind. The TV's music bed follows the page's own mix: full (0.5) under a
-silent card, 0.25 under a voice, 0.1 under the stinger hit, and gone under a trailer
-that plays its own sound, rising back to 0.3 over its last 1.4 s. tv-video.mjs writes
-that envelope as a 1 kHz level WAV and multiplies it into the music with ffmpeg
-(`tv-video.mjs:583-620`).
-
-`[music]` offers `between` and `under` only, ducked by the takes (`audio/mix.py`
-`ducked`). A footage span with `sound` plays its trailer over the bed at `between`, so a
-trailer's song and the bed play at once. The only way through is to shape the bed in
-Jogarei and pass it as a full-length timeline `sounds` entry, which keeps the mix that
-JO389 means to retire.
-
-What urdido should do: let the bed duck under footage that sounds as it does under a
-take (a `[music] footage` level, 0 for gone, with the same `ramp`), or let the timeline
-carry bed levels by span (`"bed": [{"at", "length", "level"}]`). Either way the plan
-lists the bed's level per stretch, so `--plan` shows where it drops.
-
 ### §UR132 Rendered cuts at the declared frame
 
 Where it showed up: Jogarei TV (JO389). `tv-video.mjs --vertical` renders a program as

@@ -155,7 +155,8 @@ From Python the same steps are `urdido.check(path)`, `urdido.load(path, language
   `rendered`, with `[source] picture` (a video, or frames with `fps`) and a `timeline`
   JSON of takes, footage spans under the picture (silent unless `"sound": true` or a
   gain in dB), one-shot `sounds` (`file`, `at`, `gain`) and chapters; urdido mixes,
-  masters, captions and checks it. Never copy urdido's mix into a renderer of your own.
+  masters, captions and checks it. `[music] footage = 0` takes the bed away under a span
+  that sounds (a trailer's own song). Never copy urdido's mix into a renderer of your own.
 - A video with no voice (a chaptered or rendered one): `[video] silent = true` and no
   `[narration]`; never fake an empty script and takes folder. Chapter titles come from
   the recording, and with no footage sound, effect or bed it has no audio stream.

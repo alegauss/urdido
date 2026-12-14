@@ -143,9 +143,13 @@ class Finishing(Project):
         bed = self.path(music["bed"]) if music.get("bed") else None
         return bed if bed and Path(bed).exists() else None
 
-    def voice_mix(self, made: dict, length: float, work: Path, sounds=()) -> Path:
+    def voice_mix(
+        self, made: dict, length: float, work: Path, sounds=(), sounding=()
+    ) -> Path:
         """A plan's takes (`segments`) and `sounds` over the ducked bed, through the
-        mixer every kind uses, at the declared `[audio]` loudness (UR123, UR129)."""
+        mixer every kind uses, at the declared `[audio]` loudness (UR123, UR129); the
+        bed ducks to `[music] footage` under `sounding`, the spans of footage that
+        play their own sound, where that level is declared (UR131)."""
         from urdido.audio import mix
 
         bed = self.bed_file()
@@ -162,11 +166,12 @@ class Finishing(Project):
             duck=mix.Duck(
                 **{
                     k: setting(self.decl, "music", k)
-                    for k in ("between", "under", "ramp")
+                    for k in ("between", "under", "ramp", "footage")
                 }
             ),
             loudness=mix.Loudness(**self.decl.get("audio", {})),
             name=f"mix.{self.language}",
+            sounding=sounding,
         )
         return out
 

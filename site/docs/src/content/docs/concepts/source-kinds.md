@@ -136,6 +136,22 @@ picture does not carry:
 The footage's sound and the effects are mixed with the narration, under which the bed
 ducks as `[music]` declares, and the whole is brought to the `[audio]` loudness.
 
+### The bed under footage that sounds
+
+By default the bed ducks only under the takes, so it keeps playing under a span whose
+clip plays its own sound, and a trailer's song and the bed are heard together. Give the
+bed a level for those spans with `[music] footage`:
+
+```toml
+[music]
+bed = "music/bed.mp3"
+footage = 0      # gone under footage that sounds; 0.1 keeps a trace of it
+```
+
+The bed eases to that level over the same `ramp` as under a take and comes back after
+the span. Where a take and a sounding span meet, the lower of the two levels holds.
+Spans without `sound`, and the one-shot `sounds`, leave the bed as it is.
+
 Stepping a page by a clock into frames stays with whatever draws it.
 
 ## A silent video

@@ -151,7 +151,14 @@ SCHEMA = table(
             }
         ),
         "music": table(
-            {"bed": ANY, "reference": ANY, "between": ANY, "under": ANY, "ramp": ANY}
+            {
+                "bed": ANY,
+                "reference": ANY,
+                "between": ANY,
+                "under": ANY,
+                "ramp": ANY,
+                "footage": ANY,
+            }
         ),
         "audio": table({"target": ANY, "peak": ANY, "tolerance": ANY, "margin": ANY}),
         "opening": table(
@@ -416,6 +423,9 @@ TYPES = {
         "between": NUMBER,
         "under": NUMBER,
         "ramp": NUMBER,
+        # UR131: the bed's level under footage that plays its own sound (0: gone);
+        # absent, the bed ducks only under the takes.
+        "footage": NUMBER,
     },
     "audio": {"target": NUMBER, "peak": NUMBER, "tolerance": NUMBER, "margin": NUMBER},
     "cuts": {"teaser": FLAG},

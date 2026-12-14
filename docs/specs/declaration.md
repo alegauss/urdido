@@ -108,6 +108,7 @@ The bed under the narration and how far it ducks.
 - `between`: a number, 0.4 if absent, 0.14 for explainer
 - `under`: a number, 0.2 if absent, 0.09 for explainer
 - `ramp`: a number, 0.4 if absent
+- `footage`: a number
 
 ## [audio]
 

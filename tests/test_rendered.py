@@ -174,3 +174,41 @@ def test_the_clip_sound_plays_under_its_span_in_the_mix(tmp_path):
     sounds = rendered.sounds_of(made, lambda p: str(clip))
     mix._voice_track([], 6.0, str(out), str(tmp_path), sounds=sounds)
     assert _mean_db(out, 2.3, 1.2) > _mean_db(out, 0.2, 1.2) + 30  # silent before it
+
+
+def test_the_bed_knows_where_footage_sounds(tmp_path):
+    """UR131: the spans with their clip's sound are where the bed ducks to footage."""
+    timeline = {
+        "footage": [
+            {"src": "a.mp4", "at": 0.0, "length": 2.0},
+            {"src": "b.mp4", "at": 2.0, "length": 3.0, "sound": True},
+        ]
+    }
+    made = rendered.plan(timeline, 10.0, 30.0, takes(tmp_path), "pt-BR", lambda f: 1.5)
+    assert [(t.at, t.length) for t in rendered.sounding_spans(made)] == [(2.0, 3.0)]
+    decl = {
+        "video": {"name": "v", "languages": {"en": "eng"}},
+        "source": {"kind": "rendered", "picture": "p.mov", "timeline": "t.json"},
+    }
+    assert not any("footage" in p for p in check({**decl, "music": {"footage": 0}}))
+    assert any("footage" in p for p in check({**decl, "music": {"footage": "off"}}))
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg is not here")
+def test_the_bed_is_gone_under_footage_that_sounds_in_the_mix(tmp_path):
+    """UR131: `[music] footage = 0` silences the bed under a sounding span."""
+    from urdido.audio import mix
+
+    bed = tmp_path / "bed.wav"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=220:d=12",
+         str(bed)],
+        check=True,
+    )  # fmt: skip
+    out = tmp_path / "mix.m4a"
+    mix._voice_track(
+        [], 12.0, str(out), str(tmp_path), bed=mix.Bed(str(bed)),
+        duck=mix.Duck(0.4, 0.2, 0.4, footage=0.0), trim_db=0.0,
+        sounding=[mix.Take("trailer", 5.0, 3.0)],
+    )  # fmt: skip
+    assert _mean_db(out, 6.0, 1.0) < _mean_db(out, 2.5, 1.0) - 30
