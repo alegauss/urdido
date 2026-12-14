@@ -106,34 +106,6 @@ or pacing. This edits Turing's specs, so it ships with a commit there too.
 `chapters.json` shape, and Turing's stories pass as tests with
 `VIGLET_MARKETING_WORDPRESS` pointing nowhere.
 
-### §UR77 Shots from a trailer URL, with an automatic window and a credit
-
-Jogarei TV airs third-party game trailers: each program shows eight to ten Steam
-trailers, read from the catalogue's store URLs. site/scripts/tv-cuts.mjs measures every
-trailer and chooses the stretch that airs (283 measured on 2026-11-26), and the page
-credits each clip to its game and studio.
-
-urdido's explainer reads footage only from `<footage>/src/<id>.mp4` with a start second
-`at` typed in the shots file (`pipelines/explainer.py`). A clip without a credit is
-refused only when the description is written, and only where `[description]` is
-declared, so `--plan` never checks it.
-
-Half of this exists elsewhere. `urdido library` (`library.py`, the illustrated source's)
-records url, title, author, licence and retrieval date per asset, refuses to approve one
-without them, ties reviewed ranges to the file's hash, and fetches through polyweave
-`stock.fetch`, from pixabay and pexels only.
-
-What urdido needs:
-
-- explainer shots that name a library asset, so the credit, licence and range checks
-  apply to them, and a credit refused at `--plan`, not only at description time;
-- a trailer the consumer downloaded, added to the library from its local file with its
-  origin URL, credit and retrieval date (the owner's call, 2026-12-14: urdido never
-  fetches a store trailer, which carries no reuse licence);
-- an automatic window: skip black frames, still cards and logo intros, keep a stretch
-  of the asked length, reported in `--plan` so a person can override it. It sets the
-  same `at` UR84 solves from a word, so the two must agree on which wins.
-
 ### §UR122 The close measured where the voice stops
 
 Found in Jogarei (JO388), 2026-12-04, trying to retire Jogarei's own ending check

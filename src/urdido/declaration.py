@@ -118,6 +118,9 @@ SCHEMA = table(
                 "closing": LANGUAGES,
                 "fonts": ANY,
                 "sources": ANY,
+                # UR77: an explainer's media library (`urdido library`), whose approved
+                # candidates a shot names as `library:<candidate>` with its `range`.
+                "library": TEXT,
                 # UR98: a rendered source's picture, its frame rate and its timeline.
                 "picture": ANY,
                 "fps": NUMBER,
@@ -854,6 +857,8 @@ SHOT = table(
         "dur": NUMBER,
         "speed": {**NUMBER, "default": 1.0},
         "box": LIST,
+        # UR77: the accepted range of a `library:<candidate>` shot, by its id.
+        "range": TEXT,
     },
     required=("src",),
 )

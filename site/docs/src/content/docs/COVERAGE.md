@@ -65,7 +65,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | Terminal sessions | ✅ | [Record scenes](./guides/record-scenes.md#film-a-terminal-session) |
 | Quoted pages (`urdido page`) | ✅ | [Record scenes](./guides/record-scenes.md#film-a-quoted-page) |
 | Footage index, shot descriptions and closing card (`urdido footage`, `--describe`, `--end`) | ✅ | [Record scenes](./guides/record-scenes.md#index-a-footage-clip) |
-| Footage candidates and rights (`urdido library`) | 🧩 | [Commands](./reference/cli.md#footage-and-scenes) |
+| Footage candidates and rights (`urdido library`), an explainer's library shots | ✅ | [Source kinds](./concepts/source-kinds.md#shots-from-the-media-library) |
 
 ## Publish and measure
 

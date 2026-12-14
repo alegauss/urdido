@@ -153,6 +153,40 @@ def met(
     return begin
 
 
+LIBRARY = "library:"
+
+
+def located(s: dict, take: str, source_file, library) -> tuple[dict, Path, dict | None]:
+    """The shot, the file it plays and, for a `library:<candidate>` shot, what the
+    library bound it to (UR77): its approved candidate's accepted `range`, whose start
+    is the shot's `at` where it names none."""
+    if not s["src"].startswith(LIBRARY):
+        return s, source_file(s["src"]), None
+    if library is None:
+        raise DeclarationError(
+            f"{take}: shot {s['src']} names a library candidate, and [source] "
+            "library names no library"
+        )
+    if not s.get("range"):
+        raise DeclarationError(
+            f"{take}: shot {s['src']} names no range; a library shot plays one of "
+            "its candidate's accepted ranges"
+        )
+    bound = library(s["src"][len(LIBRARY) :], s["range"])
+    if "at" not in s and "moment" not in s:
+        s = {**s, "at": bound["start"]}
+    return s, Path(bound["file"]), bound
+
+
+def within(bound: dict | None, s: dict, take: str, begin: float, need: float) -> None:
+    """A library shot plays inside the range its review accepted, or stops the plan."""
+    if bound and (begin < bound["start"] - 1e-4 or begin + need > bound["end"] + 1e-4):
+        raise DeclarationError(
+            f"{take}: shot {s['src']} plays {begin:g}-{begin + need:g} s, outside "
+            f"the accepted range {s['range']} ({bound['start']:g}-{bound['end']:g} s)"
+        )
+
+
 def plan(
     script: dict,
     shots_doc: dict,
@@ -167,12 +201,14 @@ def plan(
     end=END,
     window=None,
     find=None,
+    library=None,
 ) -> dict:
     """The explainer's timeline: when each line is said, the shots under it, the
     callouts. `take_file(name)`, `seconds(path)`, `source_file(src)`,
     `words_of(segment)`, `window(path, need, length)` (where a shot's `at` is
-    `"auto"`, UR77) and `find(path, phrase)` (where its `at` or `moment` is
-    `{"find": ...}`, UR93) are the build's, so this is a pure function of them."""
+    `"auto"`, UR77), `find(path, phrase)` (where its `at` or `moment` is
+    `{"find": ...}`, UR93) and `library(candidate, range)` (where its `src` is
+    `library:<candidate>`, UR77) are the build's, so this is a pure function of them."""
     if window is None:
         from urdido.window import window
     if find is None:
@@ -225,7 +261,7 @@ def plan(
         at = start
         for s in declared:
             dur = s.get("dur", share)
-            path = source_file(s["src"])
+            s, path, bound = located(s, take, source_file, library)
             speed = held(s, SHOT, "speed")
             measured = s.get("at") == "auto"
             found = None
@@ -248,6 +284,7 @@ def plan(
             if "moment" in s:
                 # UR84: a moment of the footage lands on a word of this line's take.
                 begin = met(s, segments[-1], words_of, at, dur, speed, seconds(path))
+                within(bound, s, take, begin, dur * speed)
                 shots.append(
                     {
                         "src": s["src"],
@@ -255,12 +292,13 @@ def plan(
                         "at": round(begin, 3),
                         "dur": round(dur, 3),
                         "speed": speed,
-                        "still": ":" in s["src"],
+                        "still": ":" in s["src"] and not bound,
                         "start": round(at, 3),
                         "moment": s["moment"],
                         "word": s["word"],
                         **({"box": s["box"]} if "box" in s else {}),
                         **({"found": found} if found else {}),
+                        **({"library": bound["binding"]} if bound else {}),
                     }
                 )
                 at += dur
@@ -278,6 +316,7 @@ def plan(
                     f"not {s.get('at')!r}"
                 )
             begin = min(asked, max(0.0, seconds(path) - dur * speed - 0.05))
+            within(bound, s, take, begin, dur * speed)
             shots.append(
                 {
                     "src": s["src"],
@@ -286,10 +325,11 @@ def plan(
                     **({"window": "auto"} if measured else {}),
                     "dur": round(dur, 3),
                     "speed": speed,
-                    "still": ":" in s["src"],
+                    "still": ":" in s["src"] and not bound,
                     "start": round(at, 3),
                     **({"box": s["box"]} if "box" in s else {}),
                     **({"found": found} if found else {}),
+                    **({"library": bound["binding"]} if bound else {}),
                 }
             )
             at += dur
@@ -375,6 +415,7 @@ class Explainer(Finishing):
             gap=setting(self.decl, "source", "gap"),
             end=setting(self.decl, "source", "end"),
             find=lambda path, phrase: described(path, phrase, self.here),
+            library=self.library_shot if source.get("library") else None,
         )
         from urdido import endscreen
 
@@ -399,6 +440,54 @@ class Explainer(Finishing):
         if self.args.plan:
             return 0
         return self.render_explainer(made, source)
+
+    def library_shot(self, candidate: str, range_id: str) -> dict:
+        """UR77: a `library:<candidate>` shot, bound through `urdido library`: rights
+        approved, its range accepted and its bytes the ones reviewed, or the plan stops.
+        The credit comes with it, so a library shot is never uncredited."""
+        from urdido import library
+
+        catalogue = self.decl["source"]["library"]
+        try:
+            data = library.read(self.path(catalogue))
+        except FileNotFoundError:
+            raise DeclarationError(
+                f"[source] library {catalogue} is not found"
+            ) from None
+        if candidate not in data["candidates"]:
+            raise DeclarationError(
+                f"library {catalogue} has no candidate {candidate}; it has "
+                f"{', '.join(data['candidates']) or 'none'}"
+            )
+        if data["candidates"][candidate].get("kind") != "video":
+            raise DeclarationError(
+                f"library candidate {candidate} is a picture; "
+                "an explainer shot plays video"
+            )
+        asset = library.resolve_asset(
+            {
+                "library": str(self.path(catalogue)),
+                "candidate": candidate,
+                "range": range_id,
+            },
+            self.here,
+            load=lambda _: data,
+        )
+        chosen = asset["library_binding"]["range"]
+        return {
+            "file": asset["file"],
+            "start": chosen["start"],
+            "end": chosen["end"],
+            "binding": {
+                "candidate": candidate,
+                "range": range_id,
+                **{
+                    key: asset[key]
+                    for key in ("title", "author", "url", "license", "license_url")
+                    if asset.get(key)
+                },
+            },
+        }
 
     def refuse_uncredited(self, made: dict, source: dict) -> None:
         """UR77: footage the cut shows without a credit in `[source] sources` is refused
@@ -585,6 +674,22 @@ class Explainer(Finishing):
                 "changes": options.get("changes", ""),
             }
             for key in used
+        ]
+        # UR77: a library shot carries the credit its approval required.
+        bound = {}
+        for shot in made["shots"]:
+            if shot.get("library"):
+                bound.setdefault(shot["library"]["candidate"], shot["library"])
+        credits += [
+            {
+                "title": item["title"],
+                "author": item["author"],
+                "url": item["url"],
+                "license": item["license"],
+                "license_url": item.get("license_url", ""),
+                "changes": options.get("changes", ""),
+            }
+            for item in bound.values()
         ]
         text = format_description(
             options["summary"],

@@ -152,6 +152,10 @@ From Python the same steps are `urdido.check(path)`, `urdido.load(path, language
   starts, and `--end <s|none>` confirms a guess (`scene`) by eye. A
   sentence that points at the picture ("olha", "look") is refused until a shot pins a
   `moment` to one of its words; the script's `pointing` changes a language's words.
+  Someone else's clip (a trailer) is never downloaded by urdido: download it yourself,
+  `urdido library import` it with its origin, have a person `review` its rights and
+  ranges, declare `[source] library` and play it as `{"src": "library:<id>", "range":
+  "<range>"}`; the plan refuses unapproved rights, an unaccepted range or changed bytes.
 - A picture another tool draws (a page stepped by a clock, Remotion, Blender):
   `rendered`, with `[source] picture` (a video, or frames with `fps`) and a `timeline`
   JSON of takes, footage spans under the picture (silent unless `"sound": true` or a

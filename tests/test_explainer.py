@@ -28,7 +28,7 @@ SHOTS = {
 }
 
 
-def planned(tmp_path, shots=SHOTS):
+def planned(tmp_path, shots=SHOTS, **options):
     for take in VOICE:
         (tmp_path / f"{take}.mp3").write_bytes(b"take")
     lengths = {
@@ -36,6 +36,7 @@ def planned(tmp_path, shots=SHOTS):
         "a.mp4": 10.0,
         "b.mp4": 30.0,
         "git.webm": 20.0,
+        "trailer.mp4": 60.0,
     }
     return explainer.plan(
         SCRIPT,
@@ -52,6 +53,7 @@ def planned(tmp_path, shots=SHOTS):
             {"text": "O", "start": 0.2},
             {"text": "Git", "start": 0.6},
         ],
+        **options,
     )
 
 
@@ -125,3 +127,94 @@ def test_a_segment_for_a_take_the_explainer_never_reads_is_refused(tmp_path):
     }
     with pytest.raises(DeclarationError, match="segment build names a take"):
         planned(tmp_path, shots)
+
+
+def bound_library(candidate, range_id):
+    """A library that approved `trailer`'s range `gameplay`, 20-40 s of a 60 s file."""
+    assert (candidate, range_id) == ("trailer", "gameplay")
+    return {
+        "file": "trailer.mp4",
+        "start": 20.0,
+        "end": 40.0,
+        "binding": {"candidate": "trailer", "range": "gameplay", "title": "T"},
+    }
+
+
+def library_shots(shot):
+    segments = [dict(s) for s in SHOTS["segments"]]
+    segments[0] = {"take": "intro", "shots": [shot]}
+    return {**SHOTS, "segments": segments}
+
+
+def test_a_library_shot_starts_on_its_accepted_range_and_carries_its_credit(tmp_path):
+    shots = library_shots({"src": "library:trailer", "range": "gameplay"})
+    made = planned(tmp_path, shots, library=bound_library)
+    first = made["shots"][0]
+    assert (first["file"], first["at"]) == ("trailer.mp4", 20.0)
+    assert first["library"]["title"] == "T"
+    assert first["still"] is False
+
+
+def test_a_library_shot_outside_its_accepted_range_stops_the_plan(tmp_path):
+    shots = library_shots({"src": "library:trailer", "range": "gameplay", "at": 38})
+    with pytest.raises(DeclarationError, match="outside the accepted range gameplay"):
+        planned(tmp_path, shots, library=bound_library)
+
+
+def test_a_library_shot_needs_a_declared_library_and_a_range(tmp_path):
+    with pytest.raises(DeclarationError, match="library names no library"):
+        planned(tmp_path, library_shots({"src": "library:trailer", "range": "g"}))
+    with pytest.raises(DeclarationError, match="names no range"):
+        planned(
+            tmp_path, library_shots({"src": "library:trailer"}), library=bound_library
+        )
+
+
+def catalogue(tmp_path, rights="approved"):
+    """A library holding `trailer`, a local file recorded with its origin and credit."""
+    import json
+    from types import SimpleNamespace
+
+    from urdido.cache import file_hash
+
+    clip = tmp_path / "trailer.mp4"
+    clip.write_bytes(b"trailer bytes")
+    review = {"reviewer": "owner", "date": "2026-12-14", "reason": "seen"}
+    candidate = {
+        "kind": "video",
+        "file": "trailer.mp4",
+        "sha256": file_hash(clip),
+        "measurements": {"duration": 60.0},
+        "url": "https://example.org/trailer",
+        "title": "A trailer",
+        "author": "A studio",
+        "license": "with the studio's leave",
+        "retrieved_at": "2026-12-14",
+        "rights": {"status": rights, **(review if rights == "approved" else {})},
+        "ranges": [
+            {"id": "gameplay", "status": "accepted", "start": 20, "end": 40, **review}
+        ],
+    }
+    (tmp_path / "library.json").write_text(
+        json.dumps({"version": 1, "candidates": {"trailer": candidate}}), "utf-8"
+    )
+    return SimpleNamespace(
+        decl={"source": {"library": "library.json"}},
+        here=tmp_path,
+        path=lambda p: tmp_path / p,
+    )
+
+
+def test_the_build_binds_a_library_shot_with_the_credit_its_approval_holds(tmp_path):
+    bound = explainer.Explainer.library_shot(catalogue(tmp_path), "trailer", "gameplay")
+    assert (bound["start"], bound["end"]) == (20, 40)
+    assert bound["binding"]["author"] == "A studio"
+    assert bound["binding"]["url"] == "https://example.org/trailer"
+
+
+def test_a_library_shot_whose_rights_are_not_approved_is_refused(tmp_path):
+    build = catalogue(tmp_path, rights="unknown")
+    with pytest.raises(Refused, match="library rights are unknown"):
+        explainer.Explainer.library_shot(build, "trailer", "gameplay")
+    with pytest.raises(DeclarationError, match="has no candidate other"):
+        explainer.Explainer.library_shot(build, "other", "gameplay")

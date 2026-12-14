@@ -56,6 +56,46 @@ its `reference` loudness, ducked to `under` beneath each line and `between` them
 whole held to the `[audio]` target and peak. An explainer's bed sits lower by default
 (`between` 0.14, `under` 0.09), where the explainers made before this mixer sat.
 
+### Shots from the media library
+
+A clip someone else made, such as a game's trailer, is played from the media library,
+which keeps where it came from and who reviewed it. urdido never downloads one: you do,
+and the library records the local file with its origin. Describe the origin in a JSON
+file (`url`, `title`, `author`, `license`, `retrieved_at`) and import the clip:
+
+```sh
+urdido library import library.json --id trailer --expected-sha256 new \
+  --file footage/trailer.mp4 --metadata trailer.json
+```
+
+The clip's rights stay `unknown` until a review approves them and accepts the stretches
+the cut may play. Write the review as a record and pass it, with the catalogue's SHA-256
+that `urdido library inspect library.json` prints:
+
+```json
+{
+  "reviewer": "you", "date": "2026-12-14", "reason": "the studio allows this use",
+  "rights": { "status": "approved" },
+  "ranges": [{ "id": "gameplay", "status": "accepted", "start": 20, "end": 40 }]
+}
+```
+
+```sh
+urdido library review library.json --id trailer --expected-sha256 <sha256> --record review.json
+```
+
+Declare the catalogue as `[source] library = "library.json"`, and a shot names the
+candidate and one of its accepted ranges:
+
+```json
+{ "src": "library:trailer", "range": "gameplay" }
+```
+
+The shot starts where the range starts unless it gives its own `at`, and it carries the
+clip's credit into the description. The plan stops when the candidate's rights are not
+approved, when the range was not accepted, when the shot plays outside it, or when the
+file's bytes are no longer the ones reviewed.
+
 ## scenes
 
 A product filmed scene by scene. `[source] listing` names the scene list a recording

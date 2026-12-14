@@ -74,6 +74,7 @@ What the video is made of: its `kind` and what that kind reads.
 - `closing`: *any name*
 - `fonts`: a string
 - `sources`: a string
+- `library`: a string
 - `picture`
 - `fps`: a number
 - `timeline`
@@ -572,6 +573,7 @@ Named by an explainer's `[source] shots`.
     - `dur`: a number
     - `speed`: a number
     - `box`: a list
+    - `range`: a text
 - `callouts`: a table of names of your own
   - *any name*:
     - `show` (required): a text
