@@ -4,23 +4,6 @@
 
 ## Block B — The engine extracted (videomaker without marketing)
 
-### §UR30 The JavaScript side packaged
-
-`prepare.py:30-38` runs `node` on `narration/takes.mjs` and `opening.mjs` found at
-`Path(__file__).parents[1]`, which a wheel does not have. `takes.mjs` duplicates
-`narration.py`; `buy.mjs` buys through polyweave; `story-moves.mjs`,
-`terminal-replay.mjs` and `recording/seconds.mjs` are recording helpers using only Node
-built-ins.
-
-Port the opening gate to Python so the build needs no node. Publish the recording and
-narration helpers as one npm package (`@alegauss/urdido-record (the owner's npm org,
-2026-12-14)`, or a scope), versioned with the Python one, so consumers import it by
-name. The narration currency rules then exist once, in Python, with the JS reading the
-result.
-
-**Done when** `urdido prepare` runs without node, and marketing's scripts can import the
-helpers from the npm package.
-
 ### §UR34 Where polyweave ends and urdido begins
 
 polyweave PW712 (preflight and repetition), PW713 (interval preview), PW714 (media

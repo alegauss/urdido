@@ -12,12 +12,6 @@
 
 ## Block E — The site (urdido's front door for a product manager)
 
-## Done when — UR30
-
-- **urdido-record installs from the npm registry by name** npm install urdido-record in
-  a fresh folder brings the helpers at the Python package's version, and an import of
-  urdido-record/terminal-replay resolves.
-
 ## Done when — UR43
 
 - **No baseline is left in pyproject.toml** pyproject.toml has neither per-file ignores
