@@ -195,7 +195,8 @@ From Python the same steps are `urdido.check(path)`, `urdido.load(path, language
 - Nothing on screen is staged: a scene is the product working, an agent appears through
   its real session's record.
 - A product's brand, words and URLs live in the declaration, never in urdido's code.
-- Media is never versioned; scripts, declarations, `.prov.json` and ledgers are.
+- Media is never versioned; scripts, declarations, `.prov.json`, a clip's `.index.json`
+  and ledgers are.
 - A path starts at the declaration's folder or a root it declares under `[roots]`.
 
 ## When urdido gets in the way

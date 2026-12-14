@@ -70,7 +70,9 @@ urdido footage footage/src/clip.mp4
 
 It measures the clip's shot cuts, black and still stretches in one pass and keeps them
 beside it as `clip.mp4.index.json`, keyed by the file's hash. A shot whose start is
-`"auto"` reads that index, so a clip is measured again only when it changes.
+`"auto"` reads that index, so a clip is measured again only when it changes. Commit the
+index with the declaration, as you commit a take's `.prov.json`: the clip stays out of
+git, and the index (with what `--describe` saw, which a model run produced) is kept.
 
 ```sh
 urdido footage footage/src/clip.mp4 --describe
