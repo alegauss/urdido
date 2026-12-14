@@ -90,11 +90,12 @@ docs/specs/declaration.md names each key's default.
 repository copy the driver (`speak`, `tell`, `until`, `focus`, `release`, `skipping`,
 `highlight`, `chapter`), the developer copy without `skip` or `tell`;
 `video-maker/story-moves.mjs` copies the pointer and has drifted (`__storyCursor`, no
-deadline pacing). Make `video-maker/recording/`: `moves.mjs` (pointer, reach, glide with
-a deadline, scrollBy, layoutAt) and `storyClock`, which writes `chapters.json`
-byte-compatible. The driver also records each clicked element's box as a `focus` mark,
-in `cenas.json` for a scene: Viglet Shio's 9:16 shorts (VM12) crop its scenes at the
-centre today and cut the console's left edge, and would follow the box instead.
+deadline pacing). Built in urdido's `js/recording/` (part one), awaiting the switch:
+`moves.mjs` (pointer, reach, glide with a deadline, scrollBy, layoutAt) and
+`storyClock`, which writes `chapters.json` byte-compatible. The driver also records each
+clicked element's box as a `focus` mark, in `cenas.json` for a scene: Viglet Shio's 9:16
+shorts (VM12) crop its scenes at the centre today and cut the console's left edge, and
+would follow the box instead.
 
 The plugin's specs reach it through `tests/e2e/marketing.mjs`, whose contract is that
 "only a recording needs it; the stories run as tests without it". Keep that contract:

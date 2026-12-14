@@ -11,4 +11,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
+- ⏸ **UR15** (deps: UR30 ✅) **The recording driver and the pointer exist in three copies, and the copies already differ** — set aside (Waits on a urdido release that puts the driver on npm.): Turing's story and walkthrough and Shio's scenes import the driver from npm once a release publishes it. → §UR15
+
 ## Block E — The site (urdido's front door for a product manager)

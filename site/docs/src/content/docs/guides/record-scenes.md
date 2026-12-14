@@ -52,6 +52,23 @@ command that fails refuses the session, and the shot under a line is
 that checks and builds the first example, narrated by a voice on your machine. Its
 `video.toml` lists the commands that record, voice and build it.
 
+## Pace a product recording to its narration
+
+A product scene is your own Playwright script against the clean instance. Two modules of
+`@alegauss/urdido-record` give it the moves and the timing every recording shares:
+
+- `recording/moves`: `storyMoves(page, { record, mark })` draws a visible pointer, moves
+  it to a control before a click, types at a hand's pace and scrolls slowly
+  (`glide`, `scrollBy`). With `record: false` the same steps run as a test, at once.
+- `recording/clock`: `storyClock(page, { record, takeLength })` runs each `chapter`,
+  starts a line where `speak` is called and returns when its take ends, so the action
+  waits for it with `until`. `focus` and `release` mark what the frame follows,
+  `skipping` marks a wait the video cuts, and `write` saves `chapters.json`.
+
+Pass the clock's `mark` to the moves, and every element clicked or typed into is kept as
+a focus mark. `takeLength(narration, language, name)` reads a take's length, and gives 0
+for a take that no longer speaks its line.
+
 ## Film a quoted page
 
 Declare the page under `[page.scenes.<name>]`, with its `url` and the sentences to `find`:

@@ -190,7 +190,10 @@ From Python the same steps are `urdido.check(path)`, `urdido.load(path, language
 - One recording cut into chapters: `chaptered`. Narrated in two languages, give each
   its own recording: `folder = { en = "<recordings>/story-en", "pt-BR" =
   "<recordings>/story-pt-BR" }` (and `record_command`, `newer_than` the same way), so
-  recording one never overwrites the other.
+  recording one never overwrites the other. The recording script imports the shared
+  driver from `@alegauss/urdido-record` (`recording/moves` for the pointer and slow
+  scrolls, `recording/clock` for chapters paced to the takes and `chapters.json`), never
+  a copy of it.
 - A second opening of a published video: keep the kind and add `[video] base =
   "../published"`; the variant carries only what changes.
 

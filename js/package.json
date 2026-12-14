@@ -33,7 +33,9 @@
     "./narration/takes": "./narration/takes.mjs",
     "./narration/opening": "./narration/opening.mjs",
     "./narration/buy": "./narration/buy.mjs",
-    "./recording/seconds": "./recording/seconds.mjs"
+    "./recording/seconds": "./recording/seconds.mjs",
+    "./recording/moves": "./recording/moves.mjs",
+    "./recording/clock": "./recording/clock.mjs"
   },
   "files": [
     "*.mjs",

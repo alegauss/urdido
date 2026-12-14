@@ -63,6 +63,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | Declared record steps (`urdido record`), a step's program found on `PATH` | ✅ | [Record scenes](./guides/record-scenes.md#run-the-declared-steps) |
 | Product instances (`urdido instance`) | ✅ | [Record scenes](./guides/record-scenes.md#start-a-clean-product-instance) |
 | Terminal sessions | ✅ | [Record scenes](./guides/record-scenes.md#film-a-terminal-session) |
+| Product recordings paced to the narration (`recording/moves`, `recording/clock`) | ✅ | [Record scenes](./guides/record-scenes.md#pace-a-product-recording-to-its-narration) |
 | Quoted pages (`urdido page`) | ✅ | [Record scenes](./guides/record-scenes.md#film-a-quoted-page) |
 | Footage index, shot descriptions and closing card (`urdido footage`, `--describe`, `--end`) | ✅ | [Record scenes](./guides/record-scenes.md#index-a-footage-clip) |
 | Footage candidates and rights (`urdido library`), an explainer's library shots | ✅ | [Source kinds](./concepts/source-kinds.md#shots-from-the-media-library) |

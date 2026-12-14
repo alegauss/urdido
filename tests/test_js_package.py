@@ -37,7 +37,8 @@ def test_every_export_is_a_file_the_package_ships():
 
 
 def test_a_release_tag_publishes_the_package_to_npm_without_a_token():
-    """UR30: the tag that reaches PyPI publishes @alegauss/urdido-record by trusted publishing."""
+    """UR30: the tag that reaches PyPI publishes @alegauss/urdido-record by trusted
+    publishing."""
     workflow = (ROOT / ".github" / "workflows" / "publish.yml").read_text("utf-8")
     job = workflow.split("\n  npm:\n", 1)[1].split("\n  release:\n", 1)[0]
     assert "needs: pypi" in job

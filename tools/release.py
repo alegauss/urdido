@@ -6,10 +6,10 @@
     python tools/release.py 0.1.0        exactly that (0.1.0.dev0 -> 0.1.0 included)
     python tools/release.py patch --dry-run
 
-The version lives in `src/urdido/__init__.py`, and `js/package.json` (the npm package
-`@alegauss/urdido-record`) carries the same number in npm's spelling. This writes both, commits,
-tags
-the commit `v<version>` and pushes the branch and the tag together; the tag starts
+The version lives in `src/urdido/__init__.py`, and `js/package.json` (the npm
+package `@alegauss/urdido-record`) carries the same number in npm's spelling. This
+writes both, commits, tags the commit `v<version>` and pushes the branch and the tag
+together; the tag starts
 .github/workflows/publish.yml, which publishes to TestPyPI, then PyPI, then makes the
 GitHub release. PyPI takes a number once, so everything is checked first: on main, a
 clean tree, nothing on origin that main lacks, and a tag that exists nowhere yet.
