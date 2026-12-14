@@ -81,19 +81,6 @@ docs/specs/declaration.md names each key's default.
 
 ## Block C — Adoption in marketing (video-maker replaced by urdido)
 
-### §UR41 Every video rebuilt and compared
-
-Rebuild every declared video with urdido and compare with the last video-maker build:
-turing/wordpress (story and developer, both languages), shio/promo (long cut and
-shorts), japode/wordpress, japode/primeiro-bug. Compare plans, captions, descriptions,
-credits and QA (duration, streams, loudness); the frames come from the review sheets.
-Expect one full rebuild per video unless the cache keys survive the install.
-
-Differences are either explained by a deliberate change in the extraction or fixed.
-japode/docker and japode/scion stay on their copied scripts until UR4.
-
-**Done when** each video's comparison is recorded with no unexplained difference.
-
 ## Block D — Inherited from video-maker (marketing Block B)
 
 ### §UR15 One recording driver (was marketing VM16)
