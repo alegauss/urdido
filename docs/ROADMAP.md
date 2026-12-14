@@ -9,7 +9,7 @@
 ## Block D — Inherited from video-maker (marketing Block B)
 
 - 📋 **UR133** (deps: —) (from: jogarei) **urdido words' hint for a given take outside the takes folder names its folder as the language, so the command fails** — A program of dozens of given lines fills the build log with a wrong command each. → §UR133
-- 📋 **UR134** (deps: —) (from: jogarei) **A strong flash in a finished cut stops the build with a Python traceback and names no way to let it pass** — The consumer digs the reason out of a stack, and never learns of [qa] flashes. → §UR134
+- 📋 **UR134** (deps: —) (from: jogarei) **A QA refusal with a known remedy (strong flash, true peak) stops the build with a traceback and names no setting** — The consumer digs the reason out of a stack, and never learns of the [qa] settings. → §UR134
 
 ## Block E — The site (urdido's front door for a product manager)
 

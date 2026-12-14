@@ -229,9 +229,15 @@ language from the folder, as is right for a bought take under `narration/<langua
 A program has dozens of such lines, so the build log fills with a wrong command per
 line.
 
-What urdido should do: name the language it is checking (the loop already holds it), so
-the command runs, and, where a given take lies outside the takes folder, say where
-`urdido words` will write its record (beside the take, a folder the consumer owns).
+The same seam fails in `pipelines/explainer.py`, whose refusal calls `command(take)`
+with no language at all. Given takes arrived with UR124, after UR66 wrote the hint.
+
+What urdido should do: `command()` takes the language as a required argument and never
+reads it off the folder; `unheard()` and the explainer pass the one they are checking.
+Where a given take lies outside the takes folder, the hint says where `urdido words`
+writes its record (beside the take, a folder the consumer owns). Tests: a given take
+outside the takes folder, from `unheard()` and from the explainer's refusal, and a
+bought take whose command is unchanged.
 
 ### §UR134 A flash refused as a refusal
 
@@ -245,10 +251,15 @@ while the frame was the trailer's own lightning, not a blank one, and names no s
 that lets a cut with flashes it cannot trim pass with a warning (`[qa] flashes =
 "warn"`).
 
-What urdido should do: refuse a strong flash the way every other check refuses (a
-`Refused` with its message and exit 1, no traceback), and end the message with both ways
-on: trim the frame, or declare `[qa] flashes = "warn"` when the flash is the footage's
-own content.
+The true-peak check (`qa.py:229`) has the same shape: a declared limit with a known
+remedy, raised as `RuntimeError`, which `cli.py` does not catch.
+
+What urdido should do: both QA checks refuse with `Refused` and its `remedy`, so the CLI
+exits 1 without a traceback; the internal failures (no video stream, output changed)
+stay `RuntimeError`. The flash remedy names every way on: trim the frame, raise `[qa]
+flash_refuse`, or declare `[qa] flashes = "warn"` when the flash is the footage's own
+content. Tests: a strong flash and a peak breach each exit 1 without a traceback; `warn`
+still finishes with a warning.
 
 ## Block E — The site (urdido's front door for a product manager)
 
