@@ -8,6 +8,9 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
+- 📋 **UR131** (deps: —) (from: jogarei) **A rendered cut's music bed ducks only under takes, so it plays at full level under footage that sounds** — A trailer's own song and the bed play together, so the TV must shape its bed by hand. → §UR131
+- 📋 **UR132** (deps: —) (from: jogarei) **A rendered cut always composes at 1920x1080, so a vertical picture is squashed into 16:9** — A vertical program (Shorts) cannot be finished by urdido at all. → §UR132
+
 ## Block E — The site (urdido's front door for a product manager)
 
 ## Done when — UR19
