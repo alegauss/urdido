@@ -8,8 +8,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 📋 **UR134** (deps: —) (from: jogarei) **A QA refusal with a known remedy (strong flash, true peak) stops the build with a traceback and names no setting** — The consumer digs the reason out of a stack, and never learns of the [qa] settings. → §UR134
-
 ## Block E — The site (urdido's front door for a product manager)
 
 ## Done when — UR19

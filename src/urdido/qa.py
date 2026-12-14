@@ -11,6 +11,20 @@ from fractions import Fraction
 from pathlib import Path
 
 from urdido import media
+from urdido.errors import Refused
+
+
+class QARefused(Refused, RuntimeError):
+    """UR134: a finished cut over a limit the declaration sets (a strong flash, the true
+    peak), refused as every other check refuses, with the setting that moves the limit.
+    Still a `RuntimeError`, for a caller that caught the QA's refusals as one."""
+
+
+#: UR134: every way past a strong flash; footage can carry its own (a trailer's lightning).
+FLASH_REMEDY = (
+    "trim the frame and rebuild; raise [qa] flash_refuse to let a jump this size pass; "
+    'or declare [qa] flashes = "warn" when the flash is the footage\'s own content'
+)
 
 
 def sha256(file: Path) -> str:
@@ -130,10 +144,9 @@ def check_flashes(found: list[dict], clips: list[dict], action: str,
         warnings.warn("QA: look at these frames, which change for a frame or two and come "
                       "back: " + described(faint), UserWarning, stacklevel=2)
     if strong:
-        message = ("QA: the cut flashes: " + described(strong)
-                   + "; trim the clip's blank frame and rebuild")
+        message = "QA: the cut flashes: " + described(strong)
         if action == "error":
-            raise RuntimeError(message)
+            raise QARefused(message, FLASH_REMEDY)
         warnings.warn(message, UserWarning, stacklevel=2)
 
 
@@ -226,5 +239,5 @@ def check_true_peak(levels: list[dict], ceiling: float) -> None:
         if peak > ceiling:
             breaches.append(f"stream {level['stream']} ({level.get('language') or 'und'}): {peak:.2f} dBTP > {ceiling:.2f} dBTP")
     if breaches:
-        raise RuntimeError("QA: encoded true peak exceeds the declared ceiling: " + "; ".join(breaches)
-                           + "; increase [audio].margin and rebuild")
+        raise QARefused("QA: encoded true peak exceeds the declared ceiling: " + "; ".join(breaches),
+                        "increase [audio].margin and rebuild")

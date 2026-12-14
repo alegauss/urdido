@@ -92,7 +92,8 @@ media, so it builds before the product is recorded.
    (the long one, then each chapter or Short, an explainer's `urdido shorts` too) and
    skips one built from today's inputs. The final verification measures
    loudness, true peak and flashes on the finished file; a refusal names the second and
-   the clip.
+   the clip, and its `remedy:` line the setting that moves the limit (`[audio] margin`,
+   `[qa] flash_refuse`, or `[qa] flashes = "warn"` for a flash the footage carries).
 5. **Publish.** `urdido thumbnail video.toml --language <l> --check` checks the title
    and thumbnail as a pair; `urdido shorts video.toml --language <l>` cuts the Shorts,
    and `urdido shorts --measure <file.mp4>` holds a Short any tool made to the same

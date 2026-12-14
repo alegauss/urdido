@@ -6,6 +6,7 @@ import subprocess
 import pytest
 
 from urdido import qa
+from urdido.errors import Refused
 
 
 def test_opening_reports_cadence_and_repeats_separately_vm39():
@@ -120,7 +121,7 @@ def test_encoded_true_peak_is_enforced_and_failed_report_is_removed_vm47(movie):
     data = json.loads(qa.report(movie, peak_ceiling=0).read_text(encoding="utf-8"))
     measured = float(data["loudness"][0]["measurement"]["input_tp"])
     assert measured <= data["peak_ceiling"] == 0
-    with pytest.raises(RuntimeError, match="encoded true peak.*increase.*margin"):
+    with pytest.raises(Refused, match="(?s)encoded true peak.*remedy: increase.*margin"):
         qa.report(movie, peak_ceiling=measured - 0.5)
     assert not movie.with_suffix(".qa.json").exists()
     assert not movie.with_suffix(".first.png").exists()
@@ -129,8 +130,9 @@ def test_encoded_true_peak_is_enforced_and_failed_report_is_removed_vm47(movie):
 def test_every_audio_stream_is_checked_and_silence_is_valid_vm47():
     levels = [{"stream": 1, "language": "por", "measurement": {"input_tp": "-3.00"}},
               {"stream": 2, "language": "eng", "measurement": {"input_tp": "-0.87"}}]
-    with pytest.raises(RuntimeError, match=r"stream 2 \(eng\).*-0.87.*-2.00"):
+    with pytest.raises(Refused, match=r"stream 2 \(eng\).*-0.87.*-2.00") as refused:
         qa.check_true_peak(levels, -2)
+    assert refused.value.remedy == "increase [audio].margin and rebuild"  # UR134
     qa.check_true_peak([{"stream": 1, "measurement": {"input_tp": "-inf"}}], -2)
     with pytest.raises(RuntimeError, match="valid encoded true-peak"):
         qa.check_true_peak([{"stream": 1, "measurement": {"input_tp": "NaN"}}], -2)

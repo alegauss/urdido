@@ -214,28 +214,6 @@ so matching needs numpy, which urdido does not depend on: the owner's call.
 Done when Jogarei's audit and urdido agree on Tuki's endings, so Jogarei can drop
 tv-endings.js.
 
-### §UR134 A flash refused as a refusal
-
-Where it showed up: Jogarei TV (JO389), `urdido build` on a `rendered` program whose
-footage is a game's trailer with lightning in it (9 Kings).
-
-The finished-cut flash check refused the program, rightly by its rule, but as an
-uncaught `RuntimeError` from `qa.py:136` with a Python traceback; the consumer had to
-dig the reason out of the stack. The message also says "trim the clip's blank frame",
-while the frame was the trailer's own lightning, not a blank one, and names no setting
-that lets a cut with flashes it cannot trim pass with a warning (`[qa] flashes =
-"warn"`).
-
-The true-peak check (`qa.py:229`) has the same shape: a declared limit with a known
-remedy, raised as `RuntimeError`, which `cli.py` does not catch.
-
-What urdido should do: both QA checks refuse with `Refused` and its `remedy`, so the CLI
-exits 1 without a traceback; the internal failures (no video stream, output changed)
-stay `RuntimeError`. The flash remedy names every way on: trim the frame, raise `[qa]
-flash_refuse`, or declare `[qa] flashes = "warn"` when the flash is the footage's own
-content. Tests: a strong flash and a peak breach each exit 1 without a traceback; `warn`
-still finishes with a warning.
-
 ## Block E — The site (urdido's front door for a product manager)
 
 ### §UR100 The hero shows a real video and its declaration

@@ -67,11 +67,14 @@ made before it says it is done. Each check below names what it refuses and what 
 - **Safe areas.** `[captions.safe_area]` holds captions out of the band a player covers;
   Shorts are held to the platform's controls where the provider runs.
 - **Loudness and peaks.** The mix is held to `[audio]`'s target and true-peak ceiling,
-  read off the finished file.
+  read off the finished file. A peak over the ceiling is refused with the fix: raise
+  `[audio] margin` and rebuild.
 - **Flashes.** The final check looks for a picture change that lasts one or two frames and
   comes back. A strong one (a white page between dark frames) is refused, naming its second
   and the clip; a faint one (a clip's own light leak) is reported for you to look at.
-  `[qa] flash_refuse` and `flash_threshold` move the two levels.
+  `[qa] flash_refuse` and `flash_threshold` move the two levels. When the flash belongs
+  to the footage (lightning in a trailer you cannot trim), `[qa] flashes = "warn"`
+  reports it and lets the cut through.
 - **Shorts.** A Short over a minute, a title over 60 characters, or the wrong number of
   hashtags is refused; one outside 20 to 55 seconds is advised. On-screen text the Short's crop
   would cut in half is advised with its second, where polyweave runs.
