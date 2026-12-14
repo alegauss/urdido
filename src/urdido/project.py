@@ -152,10 +152,12 @@ class Project:
         from urdido.declaration import check as check_declaration
 
         self.here = toml.parent.resolve()
-        from urdido.narration_words import DECLARATION
+        from urdido.narration_words import DECLARATION, LANGUAGE
 
-        # UR66: a refusal over a take's word times names this declaration's command.
+        # UR66: a refusal over a take's word times names this declaration's command,
+        # and UR133 its language, never the take's folder.
         DECLARATION.set(str(toml))
+        LANGUAGE.set(getattr(args, "language", None))
         self.variant = None
         raw = toml.read_bytes()
         self.decl = tomllib.loads(raw.decode("utf-8-sig"))

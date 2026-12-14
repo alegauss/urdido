@@ -336,7 +336,8 @@ class Explainer(Finishing):
             record = take.with_suffix(".words.json")
             if not record.exists():
                 raise Refused(
-                    f"no word times for {segment['take']}: run {command(take)}"
+                    f"no word times for {segment['take']}: "
+                    f"run {command(take, language=self.language)}"
                 )
             words = json.loads(record.read_text(encoding="utf-8"))
             if words["sha256"] != hashlib.sha256(take.read_bytes()).hexdigest():

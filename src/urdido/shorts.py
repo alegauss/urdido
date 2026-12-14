@@ -1131,9 +1131,10 @@ def main(argv: list[str]) -> int:
         return measure(args.measure, named)
     if not args.declaration or not args.language:
         p.error("name a video.toml and --language, or --measure <file.mp4>")
-    from urdido.narration_words import DECLARATION
+    from urdido.narration_words import DECLARATION, LANGUAGE
 
     DECLARATION.set(args.declaration)
+    LANGUAGE.set(args.language)
     try:
         d = declared(Path(args.declaration).resolve())
         known = {cut.n: cut for cut in d.cuts}

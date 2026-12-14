@@ -25,13 +25,20 @@ from urdido.narration import Takes
 #: UR66: the declaration a build or a check is reading, so a refusal over a take's word
 #: times spells the command that fixes it for that declaration.
 DECLARATION: ContextVar[str | None] = ContextVar("urdido_declaration", default=None)
+#: UR133: the language that build or command is working in. A given take (UR124) can
+#: lie in any folder, so its folder's name is not a language.
+LANGUAGE: ContextVar[str | None] = ContextVar("urdido_language", default=None)
 
 
-def command(take: Path, declaration: str | None = None) -> str:
+def command(take: Path, declaration: str | None = None, language: str | None = None) -> str:
     """The command that writes a take's word times: `urdido words <video.toml>
-    --language <l>`, the language read off the take's folder (`<takes>/<l>/<name>`)."""
+    --language <l>`. The language is the one passed, else the one the running build
+    works in; only a caller with neither (a library call outside a build) falls back
+    to the take's folder, which is the language for a bought take
+    (`<takes>/<l>/<name>`)."""
     declared = declaration or DECLARATION.get() or "<video.toml>"
-    return f"urdido words {declared} --language {Path(take).parent.name}"
+    spoken = language or LANGUAGE.get() or Path(take).parent.name
+    return f"urdido words {declared} --language {spoken}"
 
 
 def unheard(decl: dict, resolve, declaration: str) -> list[str]:
@@ -69,7 +76,11 @@ def unheard(decl: dict, resolve, declaration: str) -> list[str]:
                 if bound == file_hash(take):
                     continue
                 why = "word times of an earlier take"
-            found.append(f"{language}/{take.name}: {why}; run {command(take, declaration)}")
+            hint = f"{language}/{take.name}: {why}; run {command(take, declaration, language)}"
+            if takes.is_given(str(take)):
+                # UR133: a given take may lie in a folder the consumer owns; say so.
+                hint += f" (it writes {record} beside the given take)"
+            found.append(hint)
     return found
 
 

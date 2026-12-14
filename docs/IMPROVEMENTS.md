@@ -214,31 +214,6 @@ so matching needs numpy, which urdido does not depend on: the owner's call.
 Done when Jogarei's audit and urdido agree on Tuki's endings, so Jogarei can drop
 tv-endings.js.
 
-### §UR133 The words hint for a given take
-
-Where it showed up: Jogarei TV (JO389), whose `rendered` declaration gives every voice
-line as a take urdido did not buy (`given`), by absolute path into the TV's own clip
-folder (`.cache/tv/voz/<clip>.mp3`).
-
-`urdido build` and `urdido check` then print, for each given take, `pt-BR/a.mp3: no word
-times; run urdido words video.toml --language voz`. The language in the command is the
-take's parent folder (`voz`), not the declaration's language, so the command it suggests
-fails. `narration_words.py` builds it with `command(take, declaration)`, which reads the
-language from the folder, as is right for a bought take under `narration/<language>/`.
-
-A program has dozens of such lines, so the build log fills with a wrong command per
-line.
-
-The same seam fails in `pipelines/explainer.py`, whose refusal calls `command(take)`
-with no language at all. Given takes arrived with UR124, after UR66 wrote the hint.
-
-What urdido should do: `command()` takes the language as a required argument and never
-reads it off the folder; `unheard()` and the explainer pass the one they are checking.
-Where a given take lies outside the takes folder, the hint says where `urdido words`
-writes its record (beside the take, a folder the consumer owns). Tests: a given take
-outside the takes folder, from `unheard()` and from the explainer's refusal, and a
-bought take whose command is unchanged.
-
 ### §UR134 A flash refused as a refusal
 
 Where it showed up: Jogarei TV (JO389), `urdido build` on a `rendered` program whose

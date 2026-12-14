@@ -34,6 +34,18 @@ def _browser_for_this_desk() -> None:
 _browser_for_this_desk()
 
 
+@pytest.fixture(autouse=True)
+def _no_running_build():
+    """A build sets the declaration and language its refusals name (UR66, UR133); each
+    test starts with neither, so one test's build never speaks in another's."""
+    from urdido.narration_words import DECLARATION, LANGUAGE
+
+    tokens = DECLARATION.set(None), LANGUAGE.set(None)
+    yield
+    DECLARATION.reset(tokens[0])
+    LANGUAGE.reset(tokens[1])
+
+
 def pytest_collection_modifyitems(config, items):
     if FULL:
         return

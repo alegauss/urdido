@@ -261,7 +261,10 @@ is never written over. It is never sped up by `tempo`. A line given in one langu
 still bought in the others. A line named in `by_sentence` cannot be given.
 
 A given take has no word times until you ask for them: `urdido words video.toml
---language pt-BR` writes them, as for a bought take.
+--language pt-BR` writes them, as for a bought take. The record is written beside the
+given file (`abertura.words.json` here), so it lands in that file's folder, wherever
+it is. `urdido check` names the language you declared and the record's path, whatever
+the given file's folder is called.
 
 ## Sentence by sentence
 

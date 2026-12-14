@@ -132,6 +132,7 @@
 - ✅ **UR130** **A narrated chaptered cut renders with a take missing and says nothing; only rendered refuses a missing take** — A narrated chaptered or scenes cut is refused while a line has no current take, in the words illustrated now uses too.
 - ✅ **UR131** (from: jogarei) **A rendered cut's music bed ducks only under takes, so it plays at full level under footage that sounds** — A rendered cut's bed ducks to [music] footage under footage that plays its own sound, so a trailer's song plays alone.
 - ✅ **UR132** (from: jogarei) **A rendered cut always composes at 1920x1080, so a vertical picture is squashed into 16:9** — A rendered cut composes at [video] frame and its picture's rate, and a picture of another shape is refused, not stretched.
+- ✅ **UR133** (from: jogarei) **urdido words' hint for a given take outside the takes folder names its folder as the language, so the command fails** — The words hint names the language the build or check works in, never a given take's folder, and says where the record of a given take is written.
 
 ## Block E — The site (urdido's front door for a product manager)
 

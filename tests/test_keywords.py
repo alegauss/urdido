@@ -72,5 +72,5 @@ def test_word_anchor_resolves_context_and_occurrence_without_guessing_vm42(tmp_p
 def test_word_anchor_rejects_stale_transcript_vm42(tmp_path):
     take, _ = fixture(tmp_path)
     take.write_bytes(b"retake")
-    with pytest.raises(RecordingRefused, match="stale"):
+    with pytest.raises(RecordingRefused, match="word times of an earlier take"):
         anchor(take, "Mike Little")
