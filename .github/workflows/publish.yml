@@ -80,6 +80,37 @@ jobs:
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
 
+  # UR30: js/ is the npm package urdido-record, at the same number in npm's spelling
+  # (tools/release.py writes both). No token is stored: npm's trusted publishing trusts
+  # this workflow by name (owner alegauss, repository urdido, workflow publish.yml,
+  # environment npm), registered once on npmjs.com after the first hand-run publish
+  # created the package. A pre-release number goes out under the `next` tag, so
+  # `npm install urdido-record` keeps the last release.
+  npm:
+    name: publish urdido-record to npm
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: pypi
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+      - name: publish
+        working-directory: js
+        run: |
+          npm install -g npm@latest
+          # tests/test_js_package.py holds this number to the Python one, which the
+          # build job holds to the tag.
+          version=$(node -p "require('./package.json').version")
+          case "$version" in *-*) tag=next ;; *) tag=latest ;; esac
+          npm publish --access public --tag "$tag"
+
   release:
     name: a GitHub release beside the PyPI one
     if: startsWith(github.ref, 'refs/tags/v')

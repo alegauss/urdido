@@ -36,6 +36,21 @@ def test_every_export_is_a_file_the_package_ships():
         assert (ROOT / "js" / target).is_file(), name
 
 
+def test_a_release_tag_publishes_the_package_to_npm_without_a_token():
+    """UR30: the tag that reaches PyPI publishes urdido-record by trusted publishing."""
+    workflow = (ROOT / ".github" / "workflows" / "publish.yml").read_text("utf-8")
+    job = workflow.split("\n  npm:\n", 1)[1].split("\n  release:\n", 1)[0]
+    assert "needs: pypi" in job
+    assert "id-token: write" in job
+    assert "working-directory: js" in job
+    assert "npm publish --access public" in job
+    assert "NODE_AUTH_TOKEN" not in job
+    assert "secrets." not in job
+    # npm's provenance holds the package's repository to the workflow's.
+    assert PACKAGE["repository"]["url"] == "git+https://github.com/alegauss/urdido.git"
+    assert PACKAGE["repository"]["directory"] == "js"
+
+
 @pytest.mark.skipif(not shutil.which("node"), reason="node is not on PATH")
 def test_the_helpers_import_by_package_name():
     code = (

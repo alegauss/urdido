@@ -4,8 +4,8 @@
 
 ## Block B — The engine extracted (videomaker without marketing)
 
-- ⏸ **UR30** (deps: UR21 ✅) **The Python build shells out to node for the opening gate, and the JavaScript helpers have no install path** — set aside (Needs npm publish.): urdido-record is published to the npm registry, so marketing's scripts and the e2e specs install it by name rather than from the checkout. → §UR30
 - ⏸ **UR43** (deps: UR21 ✅) **The imported modules pass ruff only through a per-file baseline of ignored rules and unformatted files** — set aside (Paid as modules move): The E501 entries and the 87 format exclusions still need paying down module by module, ideally with the change that next touches each module. → §UR43
+- ⏸ **UR30** (deps: UR21 ✅) **The Python build shells out to node for the opening gate, and the JavaScript helpers have no install path** — set aside (First npm publish.): publish.yml now publishes js/ by npm trusted publishing; left: the first npm publish, the trusted publisher, and docs naming npm install. → §UR30
 
 ## Block C — Adoption in marketing (video-maker replaced by urdido)
 

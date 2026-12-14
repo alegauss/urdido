@@ -2,6 +2,12 @@
   "name": "urdido-record",
   "version": "0.1.0",
   "description": "urdido's recording and narration helpers: the terminal replay, the story moves, take reading, the opening gate and the take buyer.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alegauss/urdido.git",
+    "directory": "js"
+  },
   "type": "module",
   "engines": {
     "node": ">=20"
