@@ -10,6 +10,8 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
+- 📋 **UR15** (deps: UR30 ✅) **The recording driver and the pointer exist in three copies, and the copies already differ** — The story, the walkthrough and Viglet Shio's scenes each carry their own pointer. → §UR15
+
 ## Block E — The site (urdido's front door for a product manager)
 
 ## Done when — UR30

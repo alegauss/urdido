@@ -41,7 +41,8 @@ Declare what to type under `[terminal.scenes.<scene>] commands`. Then:
    what it printed. `[terminal] keep` trims a long output to the lines worth reading.
 2. `npx urdido-film-terminal terminal/session.json footage/terminal`, from the
    `@alegauss/urdido-record` npm package, types each command and shows its output in the
-   terminal replay's window.
+   terminal replay's window. Install it in the project with
+   `npm install --save-dev @alegauss/urdido-record playwright`.
 
 Declare both as `[[record.step]]` entries and `urdido record` makes them in order. A
 command that fails refuses the session, and the shot under a line is

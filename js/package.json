@@ -1,7 +1,18 @@
 {
   "name": "@alegauss/urdido-record",
   "version": "0.1.0",
-  "description": "urdido's recording and narration helpers: the terminal replay, the story moves, take reading, the opening gate and the take buyer.",
+  "description": "Recording and narration helpers for urdido, the narrated-video builder: film terminal sessions, give Playwright recordings a visible hand-paced pointer, and check and buy narration takes.",
+  "keywords": [
+    "urdido",
+    "video",
+    "screencast",
+    "narration",
+    "playwright",
+    "terminal",
+    "recording"
+  ],
+  "homepage": "https://alegauss.com/urdido/",
+  "bugs": "https://github.com/alegauss/urdido/issues",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
