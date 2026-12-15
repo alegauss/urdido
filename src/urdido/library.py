@@ -502,7 +502,10 @@ def preview(file, key, root, out, rate):
 def sheet(file, output):
     file, output = Path(file).resolve(), Path(output).resolve()
     data = read(file)
-    esc = lambda value: html.escape(str(value), quote=True)
+
+    def esc(value):
+        return html.escape(str(value), quote=True)
+
     rows = []
     for key, candidate in data["candidates"].items():
         source = (file.parent / candidate["file"]).resolve()

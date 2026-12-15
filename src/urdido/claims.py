@@ -356,7 +356,10 @@ def publish(report, output):
     output.with_suffix(".json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    esc = lambda value: html.escape(str(value))
+
+    def esc(value):
+        return html.escape(str(value))
+
     rows = []
     for row in report["claims"]:
         evidence = "".join(

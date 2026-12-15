@@ -9,7 +9,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from test_preflight import cut  # noqa: F401  (the preflight fixture)
 from urdido import library
 from urdido.cache import file_hash
 from urdido.sources.model import RecordingRefused

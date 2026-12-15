@@ -8,7 +8,6 @@ from pathlib import Path
 import pytest
 
 import urdido
-from test_preflight import cut  # noqa: F401
 from urdido.preflight import PreflightRefused
 
 

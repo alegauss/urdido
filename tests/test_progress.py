@@ -7,7 +7,6 @@ import time
 
 import pytest
 
-from test_preflight import cut  # noqa: F401  (the preflight fixture)
 from urdido import cache, media, progress
 
 
@@ -48,12 +47,11 @@ def test_failure_retains_last_success_and_pending_counts_without_exception_secre
     tmp_path,
 ):
     file = tmp_path / "progress.jsonl"
-    with pytest.raises(RuntimeError):
-        with progress.configured(file, mode="off"):
-            progress.plan("source clips", 3)
-            progress.run("source clips", "intro-0", lambda: None)
-            with progress.unit("source clips", "intro-1"):
-                raise RuntimeError("credential=secret encoder-command " * 1000)
+    with pytest.raises(RuntimeError), progress.configured(file, mode="off"):
+        progress.plan("source clips", 3)
+        progress.run("source clips", "intro-0", lambda: None)
+        with progress.unit("source clips", "intro-1"):
+            raise RuntimeError("credential=secret encoder-command " * 1000)
     events = rows(file)
     assert events[-1]["event"] == "failed"
     assert events[-1]["last_success"] == {"stage": "source clips", "subject": "intro-0"}

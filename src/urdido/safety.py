@@ -21,7 +21,9 @@ class Policy:
     action: str = "off"
 
 
-CURRENT = ContextVar("caption_safe_area", default=Policy())
+#: The policy outside any declaration: frozen, so one instance is shared safely.
+OFF = Policy()
+CURRENT = ContextVar("caption_safe_area", default=OFF)
 
 
 @contextmanager

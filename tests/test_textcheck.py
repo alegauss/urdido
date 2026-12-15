@@ -6,7 +6,6 @@ from pathlib import Path
 
 import pytest
 
-from test_preflight import cut  # noqa: F401  (the preflight fixture)
 from urdido import cache, textcheck
 from urdido.cards.html import Frame, Theme
 from urdido.cards.render import render
@@ -78,9 +77,11 @@ def test_wordpress_wrap_fails_with_exact_field_and_preview_before_production_png
 ):
     pytest.importorskip("playwright.sync_api")
     page = "<style>h1{font:48px/1.3 Arial;width:100px;overflow-wrap:anywhere}</style><h1>WordPress</h1>"
-    with textcheck.configured({"protected_tokens": ["WordPress"]}):
-        with pytest.raises(RecordingRefused, match="protected token"):
-            render({"card": page}, Frame(400, 300), str(tmp_path))
+    with (
+        textcheck.configured({"protected_tokens": ["WordPress"]}),
+        pytest.raises(RecordingRefused, match="protected token"),
+    ):
+        render({"card": page}, Frame(400, 300), str(tmp_path))
     report = json.loads((tmp_path / "text-checks.json").read_text("utf-8"))
     issue = next(f for f in report["findings"] if f["rule"] == "protected_break")
     assert issue["field"] == "h1" and issue["token"] == "WordPress"
@@ -122,9 +123,11 @@ def test_warned_layout_report_survives_cache_hits_and_keeps_a_real_preview(
 
     content = "<style>h1{font:48px/1.3 Arial;width:100px;overflow-wrap:anywhere}</style><h1>WordPress</h1>"
     with textcheck.configured({"action": "warn", "protected_tokens": ["WordPress"]}):
-        with pytest.warns(UserWarning, match="text checks"):
-            with cache.configured(tmp_path / "cache.json"):
-                render({"card": content}, Frame(400, 300), str(tmp_path))
+        with (
+            pytest.warns(UserWarning, match="text checks"),
+            cache.configured(tmp_path / "cache.json"),
+        ):
+            render({"card": content}, Frame(400, 300), str(tmp_path))
         for preview in (tmp_path / "text-check").glob("*.png"):
             preview.write_bytes(b"tampered diagnostic")
         with monkeypatch.context() as cached:
@@ -133,9 +136,11 @@ def test_warned_layout_report_survives_cache_hits_and_keeps_a_real_preview(
                 "launch",
                 lambda *a, **k: pytest.fail("unchanged layout launched a browser"),
             )
-            with pytest.warns(UserWarning, match="text checks"):
-                with cache.configured(tmp_path / "cache.json") as session:
-                    render({"card": content}, Frame(400, 300), str(tmp_path))
+            with (
+                pytest.warns(UserWarning, match="text checks"),
+                cache.configured(tmp_path / "cache.json") as session,
+            ):
+                render({"card": content}, Frame(400, 300), str(tmp_path))
         assert all(e["hit"] for e in session.events)
     report = json.loads((tmp_path / "text-checks.json").read_text("utf-8"))
     assert all(Path(f["preview"]).is_file() for f in report["findings"])

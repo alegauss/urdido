@@ -5,7 +5,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from test_preflight import cut  # noqa: F401  (the preflight fixture)
 from urdido.repetition import enforce, inspect
 from urdido.sources.illustrated import validate
 from urdido.sources.model import RecordingRefused

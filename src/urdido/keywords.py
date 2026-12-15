@@ -95,9 +95,10 @@ def normalizer(declared):
         if forms
         else None
     )
-    normalize = lambda text: (
-        pattern.sub(lambda match: forms[match[0]], text) if pattern else text
-    )
+
+    def normalize(text):
+        return pattern.sub(lambda match: forms[match[0]], text) if pattern else text
+
     ratio = max([1, *[len(form) / len(canonical) for form, canonical in forms.items()]])
     return normalize, ratio
 
@@ -338,7 +339,10 @@ def overlay(
     (parts / "keywords.json").write_text(
         json.dumps(timed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    path = lambda p: str(p).replace("\\", "/").replace(":", r"\:").replace("'", r"\'")
+
+    def path(p):
+        return str(p).replace("\\", "/").replace(":", r"\:").replace("'", r"\'")
+
     output = str(parts / "highlighted.mp4")
     effect = f"subtitles='{path(ass)}':fontsdir='{path(fonts)}'"
     if window:

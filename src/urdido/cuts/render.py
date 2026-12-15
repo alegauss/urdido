@@ -283,13 +283,13 @@ class Renderer:
                 "mov_text",
                 *[
                     a
-                    for i, (l, _) in enumerate(voices)
-                    for a in (f"-metadata:s:a:{i}", f"language={lang[l]}")
+                    for i, (code, _) in enumerate(voices)
+                    for a in (f"-metadata:s:a:{i}", f"language={lang[code]}")
                 ],
                 *[
                     a
-                    for i, (l, _) in enumerate(subtitles)
-                    for a in (f"-metadata:s:s:{i}", f"language={lang[l]}")
+                    for i, (code, _) in enumerate(subtitles)
+                    for a in (f"-metadata:s:s:{i}", f"language={lang[code]}")
                 ],
                 file,
             ]
@@ -311,12 +311,12 @@ class Renderer:
     def _subtitles(
         self, name: str, data: Mapping, files: Mapping[str, str]
     ) -> list[tuple[str, str]]:
-        narrated = [l for l, placed in data["spoken"].items() if placed]
+        narrated = [lang for lang, placed in data["spoken"].items() if placed]
         languages = narrated or list(self.title_languages)
         return [
-            (l, os.path.join(self.out, f"{name}.{l}.srt"))
-            for l in languages
-            if f"{name}.{l}.srt" in files
+            (code, os.path.join(self.out, f"{name}.{code}.srt"))
+            for code in languages
+            if f"{name}.{code}.srt" in files
         ]
 
     # -- the cuts --------------------------------------------------------------------------------
@@ -374,7 +374,7 @@ class Renderer:
         video = self.finish(joined, base, voices, self._subtitles(base, data, files))
         if not teaser:
             return [video]
-        teaser_data = {**data, "spoken": {l: [] for l in data["spoken"]}}
+        teaser_data = {**data, "spoken": {lang: [] for lang in data["spoken"]}}
         teaser = self.finish(
             self.m.concat(short, "joined-30s.mp4"),
             f"{base}-30s",
@@ -424,7 +424,7 @@ class Renderer:
         if not self.video.vertical:
             return self.finish(joined, name, voices, self._subtitles(name, data, files))
         picture = joined
-        narrated = [l for l, placed in data["spoken"].items() if placed]
+        narrated = [lang for lang, placed in data["spoken"].items() if placed]
         if narrated:
             picture = self.part(f"{name}-captioned.mp4")
             # Run from the captions' folder: a Windows path inside a filter needs escaping that a
@@ -464,10 +464,10 @@ class Renderer:
                 "160k",
                 *[
                     a
-                    for i, (l, _) in enumerate(voices)
+                    for i, (code, _) in enumerate(voices)
                     for a in (
                         f"-metadata:s:a:{i}",
-                        f"language={self.track_languages[l]}",
+                        f"language={self.track_languages[code]}",
                     )
                 ],
                 file,

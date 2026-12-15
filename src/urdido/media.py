@@ -52,7 +52,7 @@ def ffmpeg(args: Sequence[str]) -> None:
 PARALLEL = max(1, min(6, (os.cpu_count() or 1) // 4))
 
 
-def pool(tasks: Sequence[Callable[[], T]], limit: int = PARALLEL) -> list[T]:
+def pool[T](tasks: Sequence[Callable[[], T]], limit: int = PARALLEL) -> list[T]:
     """Run tasks with at most `limit` of them at once, keeping their results in order.
 
     ffmpeg runs in its own process, so threads are enough to keep `limit` encodes busy.

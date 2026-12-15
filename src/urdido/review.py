@@ -51,7 +51,10 @@ def rows(
         beat = beats[shot["beat"]]
         start, end = shot["at"] + opening, shot["at"] + opening + shot["seconds"]
         asset = document.get("media", {}).get(beat.get("asset"), {})
-        overlap = lambda at, until, start=start, end=end: at < end and until > start
+
+        def overlap(at, until, start=start, end=end):
+            return at < end and until > start
+
         result.append(
             {
                 "beat": shot["beat"],
@@ -180,7 +183,10 @@ def scene_sheet(
                 ["-i", str(thumbnail), "-vf", f"scale={width}:{height}", str(image)]
             )
             feeds.append(image.name)
-    esc = lambda value: html.escape(str(value), quote=True)
+
+    def esc(value):
+        return html.escape(str(value), quote=True)
+
     cards = [
         f"<article><h2>{esc(row['label'])} {row['at']:.2f}s</h2>"
         f'<img src="{esc(row["image"])}" alt="{esc(row["label"])}">'
@@ -266,7 +272,10 @@ def sheet(
         if not image.is_file():
             raise RecordingRefused(f"{row['beat']}: review frame was not produced")
         row["image"] = image.name
-    esc = lambda value: html.escape(str(value), quote=True)
+
+    def esc(value):
+        return html.escape(str(value), quote=True)
+
     cards = []
     for row in data:
         label = (

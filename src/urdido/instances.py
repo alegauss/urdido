@@ -376,12 +376,13 @@ class Instance:
 
     def status(self) -> dict:
         data = self.owned()
+
         # The same containers, by id, service and state. Not by `Image`: compose prints the tag while it
         # still names the running image and its digest once the tag moves on (a release published
         # mid-recording, 2026-11-17), though the container and what it runs are unchanged.
-        same = lambda rows: [
-            {k: row.get(k) for k in ("ID", "Service", "State")} for row in rows
-        ]
+        def same(rows):
+            return [{k: row.get(k) for k in ("ID", "Service", "State")} for row in rows]
+
         if (
             not data
             or not data.get("ready")
@@ -398,7 +399,10 @@ class Instance:
         source = raw.decode("utf-8")
         original = tomllib.loads(source)
         web = original["web"]
-        origin = lambda url: (urlsplit(url).scheme, urlsplit(url).netloc)
+
+        def origin(url):
+            return (urlsplit(url).scheme, urlsplit(url).netloc)
+
         if web.get("instance") != self.name or origin(web["url"]) != origin(
             self.spec["url"]
         ):

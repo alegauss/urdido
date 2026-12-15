@@ -1,0 +1,5 @@
+# Commits that only reformat, which git blame skips:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: ruff format the modules and tests imported from video-maker (UR43)
+394955d1e94e2f4c58203d53f95145c0ba91aa8f

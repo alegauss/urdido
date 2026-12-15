@@ -4,7 +4,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from test_preflight import cut  # noqa: F401  (the preflight fixture)
 from urdido import library
 from urdido.build import Build
 from urdido.preflight import PreflightRefused, illustrated

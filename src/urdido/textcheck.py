@@ -25,7 +25,9 @@ class Policy:
     glyphs: bool = True
 
 
-CURRENT = ContextVar("text_checks", default=Policy())
+#: The policy outside any declaration: frozen, so one instance is shared safely.
+OFF = Policy()
+CURRENT = ContextVar("text_checks", default=OFF)
 
 
 def policy(spec, language, *, enabled=True):

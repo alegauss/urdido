@@ -255,7 +255,9 @@ def page(
     *,
     field_prefix="scene",
 ) -> str:
-    esc = lambda s: html.escape(str(s), quote=True)
+    def esc(s):
+        return html.escape(str(s), quote=True)
+
     source = document["sources"][beat["source"]]
     layout = held(beat, BEAT, "layout")
     full = (
@@ -652,7 +654,7 @@ def description(
     ]
     placed = plan["spoken"][language]
     # takes.lines uses a stable order; one spoken placement per take was validated above.
-    for i, (key, chapter) in enumerate(script["chapters"].items()):
+    for i, chapter in enumerate(script["chapters"].values()):
         at = int(max(0, placed[1 + i * 2]["at"] - 0.4))
         lines.append(f"{at // 60}:{at % 60:02} {chapter['title'][language]}")
     from urdido.narration import recorded

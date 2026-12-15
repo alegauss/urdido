@@ -4,7 +4,6 @@ import subprocess
 
 import pytest
 
-from test_preflight import cut  # noqa: F401  (the preflight fixture)
 from urdido import cache, pauses
 from urdido.sources.illustrated import beat_frames
 from urdido.sources.model import RecordingRefused

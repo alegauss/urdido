@@ -45,7 +45,6 @@ def assert_every_line_over_its_scene(video: ScenesVideo, tolerance: float = 0.0)
     for scene, kind, start, length, takes in video.placed:
         assert kind == ("scene" if scene.filmed else "card"), scene.name
         assert takes, f"{scene.name}: no current take"
-        first, last = takes[0], takes[-1]
         heard_from = start + video.voice_lead
         heard_until = (
             heard_from

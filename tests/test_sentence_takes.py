@@ -4,7 +4,6 @@ import json
 
 import pytest
 
-from test_preflight import cut  # noqa: F401  (the preflight fixture)
 from test_prepare import prepared  # noqa: F401  (the prepare fixture)
 from urdido import prepare, sentences
 from urdido.cache import file_hash

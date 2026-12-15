@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pytest
 
-from test_preflight import cut  # noqa: F401  (the preflight fixture)
 from test_prepare import prepared  # noqa: F401  (the prepare fixture)
 from urdido import prepare
 from urdido.declaration import SCRIPT, walk
