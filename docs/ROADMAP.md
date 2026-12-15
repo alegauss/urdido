@@ -8,6 +8,8 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
+- 📋 **UR136** (deps: —) **A killed prepare leaves EXECUTING.lock behind and every later prepare fails with a raw FileExistsError traceback** — A stopped narration run blocks all later reads until someone finds and deletes an empty lock file by hand. → §UR136
+
 ## Block E — The site (urdido's front door for a product manager)
 
 ## Non-goals
