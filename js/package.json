@@ -1,6 +1,6 @@
 {
   "name": "@alegauss/urdido-record",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Recording and narration helpers for urdido, the narrated-video builder: film terminal sessions, give Playwright recordings a visible hand-paced pointer, and check and buy narration takes.",
   "keywords": [
     "urdido",
