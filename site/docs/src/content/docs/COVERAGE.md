@@ -28,6 +28,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 |---|---|---|
 | explainer: shots, `"auto"` starts, moments, `find` pins, callouts, credits, the takes it reads | ✅ | [Source kinds](./concepts/source-kinds.md#explainer) |
 | scenes | ✅ | [Source kinds](./concepts/source-kinds.md#scenes) |
+| A scene's vertical cut following its `focus` marks | ✅ | [Source kinds](./concepts/source-kinds.md#scenes) |
 | illustrated | ✅ | [Source kinds](./concepts/source-kinds.md#illustrated) |
 | chaptered, one recording per language, its checked `chapters.json`, the starter example | ✅ | [Source kinds](./concepts/source-kinds.md#chaptered) |
 | An explainer's mix: the shared mixer, `[music]` and `[audio]` | ✅ | [Source kinds](./concepts/source-kinds.md#explainer) |

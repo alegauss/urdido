@@ -48,23 +48,4 @@ docs/specs/declaration.md names each key's default.
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-### §UR135 A scene's vertical cut follows what was clicked
-
-`assemble/scenes.py:223-226` cuts a 9:16 version of a 16:9 scene at its centre, full
-height ("a scene carries no focus box to follow"). The Viglet Shio promo's console
-scenes keep their working area on the left, so the vertical cut loses the control the
-narration is about. A chaptered recording already carries `focus` marks
-(`sources/recording.py`), and the push-in follows them; a scene listing does not.
-
-The recording driver can now hear each clicked or typed-into element's box:
-`storyMoves(page, { mark })` in `js/recording/moves.mjs` (UR15). Have a scene recording
-keep those marks in its `cenas.json` entry (`focus: [{at, box}]`, seconds from the
-clip's start, boxes in recording pixels), read them in the scenes source as a chaptered
-recording's are, and centre the 9:16 window on the current mark, eased between marks and
-held inside the frame. With no marks, the centre stays.
-
-**Done when** a vertical cut of a scene with focus marks keeps the clicked control in
-frame, a scene without marks is cut as today, and marketing's Shio scene recorder passes
-`mark` to the driver.
-
 ## Block E — The site (urdido's front door for a product manager)

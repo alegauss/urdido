@@ -178,7 +178,6 @@ extend-immutable-calls = [
 # The same imported files, unformatted on arrival (UR43).
 exclude = [
     "src/urdido/assemble/clip.py",
-    "src/urdido/assemble/scenes.py",
     "src/urdido/assemble/video.py",
     "src/urdido/audio/mix.py",
     "src/urdido/build.py",
@@ -217,7 +216,6 @@ exclude = [
     "src/urdido/sources/__init__.py",
     "src/urdido/sources/illustrated.py",
     "src/urdido/sources/recording.py",
-    "src/urdido/sources/scenes.py",
     "src/urdido/storyboard.py",
     "src/urdido/textcheck.py",
     "src/urdido/thumbnail.py",

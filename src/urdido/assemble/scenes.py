@@ -46,6 +46,37 @@ def anchor_word(spec: str | Mapping, language: str, scene: str = "") -> str | Ma
     return spec
 
 
+#: How long the vertical window takes to move onto a newly clicked control, in seconds.
+EASE = 0.6
+
+
+def follow_x(focus) -> str | None:
+    """UR135: the left edge of a vertical window over a scene, as an ffmpeg expression of the
+    clip's second `t`, or None when the scene has no box to follow (it is cut at its centre).
+
+    The window sits at the centre until the first click, then moves onto each clicked box,
+    eased over `EASE` seconds (smoothstep), and is held inside the picture. A mark with no box
+    brings it back to the centre."""
+    marks = [
+        (f.at, None if f.box is None else f.box.x + f.box.width / 2) for f in focus
+    ]
+    if all(c is None for _, c in marks):
+        return None
+    segments, before = [], "iw/2"
+    for at, c in marks:
+        to = "iw/2" if c is None else fixed(c, 1)
+        u = f"min(1,(t-{fixed(at, 3)})/{EASE})"
+        segments.append((at, f"{before}+({to}-({before}))*{u}*{u}*(3-2*{u})"))
+        before = to
+    centre = segments[-1][1]
+    for (_, here), (at, _) in zip(
+        reversed(segments[:-1]), reversed(segments[1:]), strict=True
+    ):
+        centre = f"if(lt(t,{fixed(at, 3)}),{here},{centre})"
+    centre = f"if(lt(t,{fixed(segments[0][0], 3)}),iw/2,{centre})"
+    return f"clip({centre}-ow/2,0,iw-ow)"
+
+
 @dataclass
 class ScenesVideo:
     name: str
@@ -75,7 +106,9 @@ class ScenesVideo:
     endscreen: float = 0.0
 
     def __post_init__(self):
-        self.media = mediamod.media(self.frame.width, self.frame.height, self.parts, encoder=self.encoder)
+        self.media = mediamod.media(
+            self.frame.width, self.frame.height, self.parts, encoder=self.encoder
+        )
 
     def lines_of(self, scene: Scene) -> list[str]:
         """The takes spoken over a scene."""
@@ -97,27 +130,50 @@ class ScenesVideo:
         found = re.match(r"^chapter-(\d+)", scene.name)
         if found:
             n = found.group(1)
-            title = ((self.script["chapters"].get(n) or {}).get("title") or {}).get(self.language, n)
-            return cardhtml.card(css, f"{w['chapter']} {n}", title, w["store"], pill=True)
+            title = ((self.script["chapters"].get(n) or {}).get("title") or {}).get(
+                self.language, n
+            )
+            return cardhtml.card(
+                css, f"{w['chapter']} {n}", title, w["store"], pill=True
+            )
         if scene.name == "outro" and w.get("tryLinks"):
             # The closing card the WordPress demo ends on: where to try it, the address big.
-            return cardhtml.links_card(self.theme, css, self.frame, w["tryIt"], w["tryTitle"], w["tryLinks"])
+            return cardhtml.links_card(
+                self.theme, css, self.frame, w["tryIt"], w["tryTitle"], w["tryLinks"]
+            )
         return cardhtml.card(css, w["brand"], w["what"], w["line"])
 
     def compose(self, render: bool = False) -> Builder:
         """The video on a timeline. With `render`, every piece is encoded and placed at its encoded
         length; without, at the length its fit gives, nothing encoded."""
-        b = Builder(f"{self.name}.{self.language}", self.language, self.frame.width, self.frame.height)
+        b = Builder(
+            f"{self.name}.{self.language}",
+            self.language,
+            self.frame.width,
+            self.frame.height,
+        )
         b.speaks(self.language)
         # First what each scene is: its lines, how long they need, its fit or its card.
         planned = []
         pages = {}
         for n, scene in enumerate(self.scenes):
-            takes = [t for name in self.lines_of(scene)
-                     for t in self.takes.takes(name, [self.language], current_language=self.language)]
+            takes = [
+                t
+                for name in self.lines_of(scene)
+                for t in self.takes.takes(
+                    name, [self.language], current_language=self.language
+                )
+            ]
             need = self.need(takes)
             file = self.part(f"scene-{n}-{scene.name}.mp4")
-            fit = fit_to_line(scene.seconds, scene.seconds if scene.source == "illustrated" else need) if scene.filmed else None
+            fit = (
+                fit_to_line(
+                    scene.seconds,
+                    scene.seconds if scene.source == "illustrated" else need,
+                )
+                if scene.filmed
+                else None
+            )
             if scene.filmed and self.anchors.get(scene.name):
                 self.warps[scene.name] = self.anchored(scene, takes, need)
                 fit = Fit(scene.seconds / need, 0.0)
@@ -128,7 +184,9 @@ class ScenesVideo:
         tail = None
         if self.endscreen > 0:
             tail = (self.part("endscreen.png"), self.part("endscreen.mp4"))
-            pages["endscreen"] = cardhtml.backdrop(cardhtml.style(self.theme, self.frame))
+            pages["endscreen"] = cardhtml.backdrop(
+                cardhtml.style(self.theme, self.frame)
+            )
         if render:
             # Every card drawn in one browser session, then every piece encoded side by side: they
             # depend on nothing but their own scene or card.
@@ -139,21 +197,52 @@ class ScenesVideo:
             from urdido import progress
 
             progress.plan("source clips", len(planned))
-            mediamod.pool([
-                (lambda s=scene, f=fit, o=file: progress.run("source clips", s.name, lambda: self.encode_fit(s, f, o))) if fit else
-                (lambda p=still, k=need, o=file: progress.run("source clips", os.path.basename(o), lambda: self.encode_still(p, k, o)))
-                for scene, takes, need, file, fit, still in planned
-            ] + ([lambda: self.encode_still(tail[0], self.endscreen, tail[1])] if tail else []))
+            mediamod.pool(
+                [
+                    (
+                        lambda s=scene, f=fit, o=file: progress.run(
+                            "source clips", s.name, lambda: self.encode_fit(s, f, o)
+                        )
+                    )
+                    if fit
+                    else (
+                        lambda p=still, k=need, o=file: progress.run(
+                            "source clips",
+                            os.path.basename(o),
+                            lambda: self.encode_still(p, k, o),
+                        )
+                    )
+                    for scene, takes, need, file, fit, still in planned
+                ]
+                + (
+                    [lambda: self.encode_still(tail[0], self.endscreen, tail[1])]
+                    if tail
+                    else []
+                )
+            )
         clock = 0.0
         if self.intro is not None:
             opening = self.part("opening.mp4")
             if render or not os.path.exists(opening):
                 from urdido import cache
 
-                cache.run("opening", [opening], [self.intro.start, self.frame.width, self.frame.height,
-                                                self.media.fps, self.media.encoder],
-                          lambda: self.media.cut("opening.mp4", ["-ss", fixed(self.intro.start, 3), "-i", self.intro.file]),
-                          inputs=[__file__, mediamod.__file__, self.intro.file], tools=["ffmpeg"])
+                cache.run(
+                    "opening",
+                    [opening],
+                    [
+                        self.intro.start,
+                        self.frame.width,
+                        self.frame.height,
+                        self.media.fps,
+                        self.media.encoder,
+                    ],
+                    lambda: self.media.cut(
+                        "opening.mp4",
+                        ["-ss", fixed(self.intro.start, 3), "-i", self.intro.file],
+                    ),
+                    inputs=[__file__, mediamod.__file__, self.intro.file],
+                    tools=["ffmpeg"],
+                )
             length = mediamod.seconds(opening)
             b.shots([(opening, length)])
             b.sound(self.intro.file, self.intro.start, 0.0, length)
@@ -178,7 +267,9 @@ class ScenesVideo:
             b.card(still, file, mediamod.seconds(file) if render else self.endscreen)
         return b.finish()
 
-    def anchored(self, scene: Scene, takes: Sequence[Take], need: float) -> list[tuple[float, float]]:
+    def anchored(
+        self, scene: Scene, takes: Sequence[Take], need: float
+    ) -> list[tuple[float, float]]:
         """The scene's warp: each declared mark at the second its word is said over the scene."""
         from pathlib import Path
 
@@ -194,14 +285,22 @@ class ScenesVideo:
         for anchor in self.anchors[scene.name]:
             mark, name = anchor["mark"], anchor["take"]
             if mark not in marks:
-                raise RecordingRefused(f"{scene.name}: [anchors] names mark {mark!r}, which cenas.json does "
-                                       f"not record ({', '.join(marks) or 'none'}); film the scene again")
+                raise RecordingRefused(
+                    f"{scene.name}: [anchors] names mark {mark!r}, which cenas.json does "
+                    f"not record ({', '.join(marks) or 'none'}); film the scene again"
+                )
             if name not in starts:
-                raise RecordingRefused(f"{scene.name}: [anchors] names take {name!r}, not spoken over this "
-                                       f"scene ({', '.join(starts)})")
+                raise RecordingRefused(
+                    f"{scene.name}: [anchors] names take {name!r}, not spoken over this "
+                    f"scene ({', '.join(starts)})"
+                )
             take, start = starts[name]
             spoken = anchor_word(anchor["word"], self.language, scene.name)
-            word = keywords.anchor(Path(take.file), spoken, aliases=keywords.aliases(self.script, self.language))
+            word = keywords.anchor(
+                Path(take.file),
+                spoken,
+                aliases=keywords.aliases(self.script, self.language),
+            )
             pins.append((float(marks[mark]), start + word, mark))
         try:
             return warp(scene.seconds, need, pins)
@@ -220,18 +319,38 @@ class ScenesVideo:
             return
         encode = list(self.media.encode)
         k = encode.index("-vf") + 1
+        follow = None
         if self.frame.height > self.frame.width:
-            # A 9:16 cut of a 16:9 scene (VM12): its centre, full height; a scene carries no focus
-            # box to follow.
-            encode[k] = f"crop=ih*{self.frame.width}/{self.frame.height}:ih,{encode[k]}"
+            follow = follow_x(scene.focus)
+            if follow is None:
+                # A 9:16 cut of a 16:9 scene (VM12): its centre, full height.
+                encode[k] = (
+                    f"crop=ih*{self.frame.width}/{self.frame.height}:ih,{encode[k]}"
+                )
         timing = f"setpts=PTS/{fixed(fit.speed, 4)}"
         if scene.name in self.warps:
             timing = warp_setpts(self.warps[scene.name])
         if fit.hold > 0:
             timing += f",tpad=stop_mode=clone:stop_duration={fixed(fit.hold, 3)}"
         encode[k] = f"{timing},{encode[k]}"
+        if follow is not None:
+            # UR135: the window follows what the recording clicked, so it is cut before the
+            # timing, while `t` is still the clip's own second, which the marks count.
+            crop = f"crop=ih*{self.frame.width}/{self.frame.height}:ih:x='{follow}':y=0"
+            encode[k] = f"{crop},{encode[k]}"
         mediamod.ffmpeg(["-i", scene.file, *encode, file])
 
     def encode_still(self, still: str, length: float, file: str) -> None:
         """A drawn card held for `length` seconds, encoded like every piece."""
-        mediamod.ffmpeg(["-loop", "1", "-t", fixed(length, 3), "-i", still, *self.media.encode, file])
+        mediamod.ffmpeg(
+            [
+                "-loop",
+                "1",
+                "-t",
+                fixed(length, 3),
+                "-i",
+                still,
+                *self.media.encode,
+                file,
+            ]
+        )

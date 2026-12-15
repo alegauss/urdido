@@ -8,8 +8,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 📋 **UR135** (deps: —) **A vertical cut of a scenes video crops each scene at its centre, not at the control the recording clicked** — Viglet Shio's console keeps its working area on the left, so its 9:16 Shorts lose what the line is about. → §UR135
-
 ## Block E — The site (urdido's front door for a product manager)
 
 ## Done when — UR43

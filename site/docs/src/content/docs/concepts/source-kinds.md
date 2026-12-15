@@ -103,6 +103,14 @@ leaves; each line plays over its own scene, held on its last frame when the scen
 short or played faster when it is long. `[[record.step]]` declares the commands that
 record the scenes, and `urdido record` runs them in order.
 
+A vertical cut of a scenes video keeps a 9:16 window of each 16:9 scene, centred by
+default. Where a scene's entry in the list carries `focus` (`[{"at": 3.2, "box": {"x",
+"y", "width", "height"}}]`, in the clip's seconds and pixels), the window moves onto each
+box from its second, eased over 0.6 s and held inside the picture; a mark with no box
+brings it back to the centre. The recording driver writes these marks: pass
+`storyMoves(page, { mark })` a function that keeps each box it hears (see
+[Record scenes](/urdido/docs/guides/record-scenes/#pace-a-product-recording-to-its-narration)).
+
 ## illustrated
 
 Editorial illustrations: `[source] declaration` names a storyboard of beats per take,

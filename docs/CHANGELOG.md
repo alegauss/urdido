@@ -137,6 +137,7 @@
 - ✅ **UR133** (from: jogarei) **urdido words' hint for a given take outside the takes folder names its folder as the language, so the command fails** — The words hint names the language the build or check works in, never a given take's folder, and says where the record of a given take is written.
 - ✅ **UR134** (from: jogarei) **A QA refusal with a known remedy (strong flash, true peak) stops the build with a traceback and names no setting** — A strong flash or a true-peak breach refuses as a Refused with exit 1 and no traceback, its remedy naming [qa] flash_refuse, [qa] flashes = "warn" or [audio] margin.
 - ✅ **UR15** **The recording driver and the pointer exist in three copies, and the copies already differ** — Turing's story and walkthrough and Shio's scenes import 0.1.1's driver from npm; wiring smoke-tested, the demo stack recording not yet rerun.
+- ✅ **UR135** **A vertical cut of a scenes video crops each scene at its centre, not at the control the recording clicked** — A scene's cenas.json focus marks steer its 9:16 window onto each clicked box, eased and held in frame; no marks keeps the centre, and Shio's recorder writes them.
 
 ## Block E — The site (urdido's front door for a product manager)
 
