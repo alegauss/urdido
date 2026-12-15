@@ -647,7 +647,7 @@ def cropped_text(
     if ask is None:
         if not providers.available():
             print(
-                f"short {cut.n}: text under the crop is unchecked; "
+                f"short {cut.n}: text under the crop (picture.shows) is unchecked; "
                 + providers.unavailable(),
                 file=sys.stderr,
             )
@@ -657,8 +657,8 @@ def cropped_text(
         video = picture.resolve().relative_to(root.resolve()).as_posix()
     except ValueError:
         print(
-            f"short {cut.n}: text under the crop is unchecked; {picture} is outside "
-            f"{root}",
+            f"short {cut.n}: text under the crop (picture.shows) is unchecked; "
+            f"{picture} is outside {root}",
             file=sys.stderr,
         )
         return []
@@ -669,7 +669,8 @@ def cropped_text(
         # UR111: the check is advice, so a provider that cannot look (no vision model
         # declared, no ollama running) leaves it unchecked and the Short is still cut.
         print(
-            f"short {cut.n}: text under the crop is unchecked; {refused}",
+            f"short {cut.n}: text under the crop (picture.shows) is unchecked; "
+            f"{refused}",
             file=sys.stderr,
         )
         return []
@@ -779,7 +780,10 @@ def safe_area(ass: Path, root: Path, fonts: Path | None) -> None:
 
     if not providers.available():
         why = providers.unavailable()
-        print(f"shorts: the safe area is unchecked: {why}", file=sys.stderr)
+        print(
+            f"shorts: the safe area (video.safe_area) is unchecked: {why}",
+            file=sys.stderr,
+        )
         return
     answer = providers.safe_area(
         root, given(ass, root), given(fonts, root) if fonts else None
@@ -828,7 +832,10 @@ def measures(video: Path, root: Path, rules: Rules) -> dict | None:
 
     if not providers.available():
         why = providers.unavailable()
-        print(f"shorts: {video.name} is unmeasured: {why}", file=sys.stderr)
+        print(
+            f"shorts: {video.name} is unmeasured (accept.check): {why}",
+            file=sys.stderr,
+        )
         return None
     spec = video.parent / "work" / f"{video.stem}.spec.toml"
     spec.parent.mkdir(parents=True, exist_ok=True)

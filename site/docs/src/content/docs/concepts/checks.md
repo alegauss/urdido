@@ -100,6 +100,27 @@ A check it cannot run for lack of an input is listed as not checked. It writes
 `show.mp4.review.html` and `.json` beside the file, with a frame at each piece's start
 and at each finding, and exits 1 when it found anything.
 
+## Which checks run through polyweave
+
+urdido keeps the declaration, the timeline, the cuts, the cards, the mix and every check
+over a cut. [polyweave](/urdido/docs/reference/extras/) keeps the media primitives
+(`pip install urdido[polyweave]`), and only these steps ask it for one:
+
+| Step | The polyweave primitive |
+|---|---|
+| Buying and pricing takes (`urdido prepare`) | `voice.lines` |
+| The takes heard back, for a voice on your machine | `sound.speech` |
+| Shorts held to the platform's controls | `video.safe_area` |
+| A Short's length, loudness, peak and end | `accept.check` |
+| On-screen text a Short's crop would cut, and footage descriptions (`urdido footage --describe`) | `picture.shows` |
+| A quoted page and a recording against an instance | `capture.web` |
+| Importing stock into the library, with its credits | `stock.fetch`, `provenance.credits` |
+| A library candidate's preview frames | `reference.register`, `reference.frames` |
+
+Every other check on this page is urdido's own, read with ffmpeg. A step whose primitive
+cannot run says so with the primitive's name, and the cut goes on unchecked where the
+check is advice.
+
 ## What goes out with the video
 
 - **The thumbnail and its title.** Checked as a pair: a title over 60 characters, with no

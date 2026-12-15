@@ -1,4 +1,4 @@
-"""VM56 / PW712: read-only validation of an illustrated cut before any render."""
+"""VM56, urdido's own (UR34): read-only validation of an illustrated cut before any render."""
 from __future__ import annotations
 
 import json

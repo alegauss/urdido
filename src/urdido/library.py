@@ -1,4 +1,4 @@
-"""VM58 / PW714: reviewed candidates, explicit rights and hash-bound source ranges."""
+"""VM58, urdido's own (UR34): reviewed candidates, explicit rights and hash-bound source ranges."""
 from __future__ import annotations
 
 import argparse

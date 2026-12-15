@@ -44,6 +44,7 @@
 - ✅ **UR62** **A take that says a mapped word as its parts (b2/cafelog as B2 CafeLog) is refused as mispronounced** — A mapped word heard as its own parts joined counts as heard, and a wrong word is still refused.
 - ✅ **UR46** **Four environment variables still fill undeclared roots, the last root names left in a module** — No environment variable fills a root any more: roots are declared, or replaced for one run with --root.
 - ✅ **UR63** **A card layer's screenshot now and then fails with Unable to capture screenshot, and the whole build stops** — A card layer the browser could not capture is drawn again in a fresh page; a second failure is refused by name.
+- ✅ **UR34** **Polyweave shipped PW712 to PW716 whole, so it composes cuts beside urdido and no check says which primitive it uses** — urdido asks polyweave for ten media primitives, each named on the checks page and its messages; a test holds that (design recorded in `site/docs/src/content/docs/concepts/checks.md`).
 
 ## Block C — Adoption in marketing (video-maker replaced by urdido)
 

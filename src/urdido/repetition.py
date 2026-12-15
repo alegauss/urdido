@@ -1,4 +1,4 @@
-"""VM59 / PW712: declared visual repetition budgets, measured before encoding."""
+"""VM59, urdido's own (UR34): declared visual repetition budgets, measured before encoding."""
 from __future__ import annotations
 
 import json

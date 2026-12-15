@@ -89,6 +89,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | A narrated cut refused with a take missing | ✅ | [What urdido checks](./concepts/checks.md#while-and-after-it-builds) |
 | Flash and true-peak refusals, their remedies, `[qa] flashes = "warn"` | ✅ | [What urdido checks](./concepts/checks.md#while-and-after-it-builds) |
 | Finished-cut checks on an outside MP4 (`urdido review`) | ✅ | [What urdido checks](./concepts/checks.md#a-cut-rendered-elsewhere) |
+| The polyweave primitive each step uses | ✅ | [What urdido checks](./concepts/checks.md#which-checks-run-through-polyweave) |
 | Install, extras and programs | ✅ | [Install urdido](./getting-started/install.md), [Extras and tools](./reference/extras.md) |
 | The Python API | ✅ | [From Python](./reference/python.md) |
 | The Claude Code skill | ✅ | [Install urdido](./getting-started/install.md#use-it-from-a-coding-agent) |

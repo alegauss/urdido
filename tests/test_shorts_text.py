@@ -56,7 +56,8 @@ def test_without_the_provider_it_says_it_did_not_check(tmp_path, monkeypatch, ca
 
     monkeypatch.setattr(providers, "available", lambda: False)
     found = shorts.cropped_text(CUT, PLAN, SPAN, RULES, tmp_path / "p.mp4", tmp_path)
-    assert found == [] and "text under the crop is unchecked" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert found == [] and "text under the crop (picture.shows) is unchecked" in err
 
 
 def test_a_provider_that_cannot_look_leaves_it_unchecked_ur111(tmp_path, capsys):
@@ -71,7 +72,7 @@ def test_a_provider_that_cannot_look_leaves_it_unchecked_ur111(tmp_path, capsys)
     found = shorts.cropped_text(CUT, PLAN, SPAN, RULES, picture, tmp_path, refusing)
     err = capsys.readouterr().err
     assert found == []
-    assert "short 1: text under the crop is unchecked" in err
+    assert "short 1: text under the crop (picture.shows) is unchecked" in err
     assert "names no model to ask" in err
 
 

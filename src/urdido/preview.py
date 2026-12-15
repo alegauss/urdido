@@ -1,4 +1,4 @@
-"""VM57 / PW713: motion review from production beat clips and the full production mix."""
+"""VM57, urdido's own (UR34): motion review from production beat clips and the full production mix."""
 from __future__ import annotations
 
 import hashlib

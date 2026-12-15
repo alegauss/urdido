@@ -4,26 +4,6 @@
 
 ## Block B — The engine extracted (videomaker without marketing)
 
-### §UR34 Where polyweave ends and urdido begins
-
-polyweave PW712 (preflight and repetition), PW713 (interval preview), PW714 (media
-catalogue), PW715 (build progress) and PW716 (claims) were filed from marketing; each
-names a videomaker module as the temporary adapter, and each assumes polyweave owns an
-authored cut, beats and narration anchors. That is urdido.
-
-Agree the boundary: polyweave keeps the media primitives (stock, capture, voice and word
-times, HTML to still, measuring a finished file, frames and contact sheets, provenance,
-budgets); urdido keeps the declaration, timeline, cuts, cards, mix, checks over a cut,
-review and publishing. The owner settled it that way on 2026-12-14, after PW712 to PW716
-had shipped whole in polyweave with no caller. PW741 deprecates the two that duplicate
-urdido, `video.library` and `video.claims`; `video.check` and the interval review stay,
-since they are `video.cut`'s own over `*.cut.toml` (a game teaser from replays), not a
-narrated cut. urdido's side: each check names the polyweave primitive it uses, and any
-licence or hash read only polyweave's library held is taken in before PW741 drops it.
-
-**Done when** no open PW line plans composition, and each urdido check names the
-polyweave primitive it uses.
-
 ### §UR43 The lint baseline the import left
 
 Where it happened: UR21 merged marketing's `video-maker/` history into `src/urdido/` and

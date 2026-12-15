@@ -1,4 +1,4 @@
-"""VM64 / PW716: narrated claims, declared evidence and human review freshness."""
+"""VM64, urdido's own (UR34): narrated claims, declared evidence and human review freshness."""
 from __future__ import annotations
 
 import argparse

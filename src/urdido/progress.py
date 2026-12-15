@@ -1,4 +1,4 @@
-"""VM63 / PW715: live build stages, cache outcomes and bounded JSON events."""
+"""VM63, urdido's own (UR34): live build stages, cache outcomes and bounded JSON events."""
 from __future__ import annotations
 
 import json
