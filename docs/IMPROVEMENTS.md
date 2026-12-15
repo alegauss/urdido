@@ -48,28 +48,23 @@ docs/specs/declaration.md names each key's default.
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-### §UR15 One recording driver (was marketing VM16)
+### §UR135 A scene's vertical cut follows what was clicked
 
-`tests/e2e/story/shopper.story.mjs` and `developer/install.developer.mjs` in the Turing
-repository copy the driver (`speak`, `tell`, `until`, `focus`, `release`, `skipping`,
-`highlight`, `chapter`), the developer copy without `skip` or `tell`;
-`video-maker/story-moves.mjs` copies the pointer and has drifted (`__storyCursor`, no
-deadline pacing). Built in urdido's `js/recording/` (part one), awaiting the switch:
-`moves.mjs` (pointer, reach, glide with a deadline, scrollBy, layoutAt) and
-`storyClock`, which writes `chapters.json` byte-compatible. The driver also records each
-clicked element's box as a `focus` mark, in `cenas.json` for a scene: Viglet Shio's 9:16
-shorts (VM12) crop its scenes at the centre today and cut the console's left edge, and
-would follow the box instead.
+`assemble/scenes.py:223-226` cuts a 9:16 version of a 16:9 scene at its centre, full
+height ("a scene carries no focus box to follow"). The Viglet Shio promo's console
+scenes keep their working area on the left, so the vertical cut loses the control the
+narration is about. A chaptered recording already carries `focus` marks
+(`sources/recording.py`), and the push-in follows them; a scene listing does not.
 
-The plugin's specs reach it through `tests/e2e/marketing.mjs`, whose contract is that
-"only a recording needs it; the stories run as tests without it". Keep that contract:
-the driver is loaded by name, from the npm package `@alegauss/urdido-record` (UR30; the
-owner's call, 2026-12-14, never a `file:` path to one machine's checkout), only when
-recording, and without the marketing repository the specs fall back to plain steps with
-no pointer or pacing. This edits Turing's specs, so it ships with a commit there too.
+The recording driver can now hear each clicked or typed-into element's box:
+`storyMoves(page, { mark })` in `js/recording/moves.mjs` (UR15). Have a scene recording
+keep those marks in its `cenas.json` entry (`focus: [{at, box}]`, seconds from the
+clip's start, boxes in recording pixels), read them in the scenes source as a chaptered
+recording's are, and centre the 9:16 window on the current mark, eased between marks and
+held inside the frame. With no marks, the centre stays.
 
-**Done when** the three recordings use the one driver, a re-recording produces the same
-`chapters.json` shape, and Turing's stories pass as tests with
-`VIGLET_MARKETING_WORDPRESS` pointing nowhere.
+**Done when** a vertical cut of a scene with focus marks keeps the clicked control in
+frame, a scene without marks is cut as today, and marketing's Shio scene recorder passes
+`mark` to the driver.
 
 ## Block E — The site (urdido's front door for a product manager)
