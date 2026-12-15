@@ -148,7 +148,7 @@ def changed(prepared):
     )
 
 
-def test_dry_plan_lists_changes_cost_and_impacts_without_paid_calls_or_overwriting_inputs(
+def test_dry_plan_lists_changes_cost_and_impacts_without_paying_or_overwriting_inputs(
     prepared,
 ):
     changed(prepared)
@@ -169,7 +169,7 @@ def test_dry_plan_lists_changes_cost_and_impacts_without_paid_calls_or_overwriti
     assert not report["selected_takes_ready"]
 
 
-def test_execute_generates_only_authorized_take_transcribes_it_once_and_reuses_current_transcript(
+def test_execute_buys_only_the_authorized_take_and_transcribes_it_once(
     prepared,
 ):
     changed(prepared)
@@ -237,7 +237,7 @@ def test_missing_authorization_rate_or_budget_refuses_before_generation(prepared
     assert not (prepared.cut.folder / ".polyweave/prepare/EXECUTING.lock").exists()
 
 
-def test_transcription_budget_stop_keeps_generated_take_and_resume_does_not_buy_it_again(
+def test_transcription_budget_stop_keeps_the_take_and_resume_does_not_buy_it_again(
     prepared,
 ):
     changed(prepared)
@@ -276,7 +276,7 @@ def test_changed_inputs_after_quote_stop_before_any_paid_stage(prepared, monkeyp
     assert prepared.calls == []
 
 
-def test_declared_aliases_use_real_times_but_uncertain_asr_spelling_is_only_a_suggestion(
+def test_declared_aliases_use_real_times_and_an_uncertain_asr_spelling_only_suggests(
     tmp_path,
 ):
     audio = tmp_path / "intro.mp3"
@@ -406,7 +406,11 @@ def test_transcription_uploads_hash_bound_bytes_and_rejects_concurrent_audio_cha
 
 def test_literal_pronunciation_mapping_agrees_with_the_existing_node_reader(cut):
     module = Path(__file__).resolve().parents[1] / "js/narration/takes.mjs"
-    code = "const {pathToFileURL}=await import('node:url');const {takes}=await import(pathToFileURL(process.argv[1]));console.log(takes({script:JSON.parse(process.argv[2]),dir:'.'}).spoken('en','WordPressXcom WordPress.com'));"
+    code = (
+        "const {pathToFileURL}=await import('node:url');const {takes}=await "
+        "import(pathToFileURL(process.argv[1]));console.log(takes({script:JSON.pars"
+        "e(process.argv[2]),dir:'.'}).spoken('en','WordPressXcom WordPress.com'));"
+    )
     script = {**cut.script, "pronounce": {"en": {"WordPress.com": "site"}}}
     run = subprocess.run(
         ["node", "--input-type=module", "-e", code, str(module), json.dumps(script)],

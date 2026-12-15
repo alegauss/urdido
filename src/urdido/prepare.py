@@ -107,8 +107,8 @@ def bought_as(takes, selected, language) -> list[str]:
 
 
 def join_lines(takes, selected, language) -> list[str]:
-    """UR83: join each selected by_sentence line whose sentence takes are all current and
-    heard, where its take is not already their join; the lines joined."""
+    """UR83: join each selected by_sentence line whose sentence takes are all current
+    and heard, where its take is not already their join; the lines joined."""
     from urdido import sentences
 
     done = []
@@ -228,7 +228,8 @@ def transcription_rate(profile, unit):
         or price.get("unit", unit) != unit
     ):
         raise ValueError(
-            "Scribe price needs a finite rate per second/minute/hour in the voice quote's unit"
+            "Scribe price needs a finite rate per second/minute/hour in the "
+            "voice quote's unit"
         )
     return rate / divisors[price["per"]]
 
@@ -302,7 +303,8 @@ def prepare(args, retake=(), reason=None):
         for name in bought_as(takes, retake, args.language)
         if line_of(name) in selected and name in units
     ]
-    # UR113: a retake under a declared seed is read with the next one, or it reads the same.
+    # UR113: a retake under a declared seed is read with the next one, or it reads the
+    # same.
     payloads = grouped(
         takes,
         selected,
@@ -377,7 +379,8 @@ def prepare(args, retake=(), reason=None):
         raise RuntimeError("voice plan included an unselected take")
 
     def voice_left(name):
-        """Whether a line still waits on a take of its own or of one of its sentences."""
+        """Whether a line still waits on a take of its own or of one of its
+        sentences."""
         return any(line_of(unit) == name for unit in remaining_voice)
 
     unit = quote.get("unit")
@@ -518,7 +521,8 @@ def prepare(args, retake=(), reason=None):
                 for row in report["takes"]
             ):
                 raise RecordingRefused(
-                    "no changed takes authorized; add --authorize-take NAME to execute their preparation"
+                    "no changed takes authorized; add --authorize-take NAME to "
+                    "execute their preparation"
                 )
             paid = [
                 row
@@ -532,7 +536,8 @@ def prepare(args, retake=(), reason=None):
                 )
             if paid and not free and rate is None:
                 raise RecordingRefused(
-                    f"declare prices.scribe_v1 in {config_file} with a rate per second/minute/hour before authorizing transcription"
+                    f"declare prices.scribe_v1 in {config_file} with a rate "
+                    "per second/minute/hour before authorizing transcription"
                 )
             keys = [
                 name
@@ -724,7 +729,8 @@ def prepare(args, retake=(), reason=None):
                 estimate = media.seconds(str(audio)) * rate
                 if report["estimated_spent"] + estimate > ceiling + 1e-9:
                     raise RecordingRefused(
-                        "transcription estimate exceeds the remaining project/--max-cost ceiling; generated takes were kept"
+                        "transcription estimate exceeds the remaining "
+                        "project/--max-cost ceiling; generated takes were kept"
                     )
                 heard_here = (
                     providers.Heard(
@@ -764,8 +770,8 @@ def prepare(args, retake=(), reason=None):
             ]
             for name in heard_units:
                 hear(name)
-            # UR90: each take bought this run is scored, and bought again while it is not
-            # clean, up to the script's best_of; the best is kept in place.
+            # UR90: each take bought this run is scored, and bought again while it is
+            # not clean, up to the script's best_of; the best is kept in place.
             best_of = int(script.get("best_of") or 1)
             for name in heard_units if best_of > 1 else []:
                 if name not in bought_now:
@@ -891,11 +897,11 @@ def retaken(args):
 
     voice.lines counts a take current while its words, voice and model are unchanged, so
     each `--retake` take is passed as its `retake` list with `--retake-reason`: the plan
-    prices it, and an authorized run buys it, voice.lines keeping the old take beside the
-    new one as `<name>.retake-<time>` with its record, and putting it back when the
-    purchase fails (PW720). urdido moves no take; it moves only its own word
-    times beside the old one. A bought retake is recorded with its reason in the
-    narration's `retakes.json`, beside the voice and model that drifted.
+    prices it, and an authorized run buys it, voice.lines keeping the old take beside
+    the new one as `<name>.retake-<time>` with its record, and putting it back when the
+    purchase fails (PW720). urdido moves no take; it moves only its own word times
+    beside the old one. A bought retake is recorded with its reason in the narration's
+    `retakes.json`, beside the voice and model that drifted.
     """
     names = list(dict.fromkeys(getattr(args, "retake", None) or []))
     reason = (getattr(args, "retake_reason", None) or "").strip()
@@ -903,7 +909,8 @@ def retaken(args):
         return prepare(args)
     if not reason:
         raise ValueError(
-            "--retake needs --retake-reason: what was wrong with the take, so the ledger says why"
+            "--retake needs --retake-reason: what was wrong with the take, so "
+            "the ledger says why"
         )
     from urdido.sentences import line_of
 
@@ -912,7 +919,8 @@ def retaken(args):
         raise ValueError("retaken takes must be part of this plan's selection")
     if args.execute and lines - set(args.authorize_take or []):
         raise ValueError(
-            "an executed retake buys the take again: add --authorize-take for each --retake"
+            "an executed retake buys the take again: add --authorize-take for "
+            "each --retake"
         )
     build = Build(
         Path(args.declaration),
@@ -922,7 +930,8 @@ def retaken(args):
     takes = Takes(script, build.path(build.decl["narration"]["takes"]))
     if any(takes.text_of(name, args.language) is None for name in names):
         raise ValueError(
-            "retake known narration takes, or a sentence a by_sentence line has (chapter-2.s3)"
+            "retake known narration takes, or a sentence a by_sentence line "
+            "has (chapter-2.s3)"
         )
     # UR83: a by_sentence line is retaken as every sentence of it; a sentence, alone.
     names = bought_as(takes, names, args.language)
@@ -931,7 +940,8 @@ def retaken(args):
     for name, audio in audios.items():
         if not audio.exists():
             raise ValueError(
-                f"{name}: no take to buy again; a missing take is planned without --retake"
+                f"{name}: no take to buy again; a missing take is planned "
+                "without --retake"
             )
     before = {name: replaced_by(root, audio) for name, audio in audios.items()}
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
@@ -1008,7 +1018,8 @@ def approved(args):
         audio = Path(takes.source_file(args.language, name))
         if not takes.current(str(audio), args.language, line):
             raise ValueError(
-                f"{name}: the take is missing or no longer reads its line; buy it before approving it"
+                f"{name}: the take is missing or no longer reads its line; buy "
+                "it before approving it"
             )
         try:
             words = keywords.word_record(audio)
@@ -1024,7 +1035,8 @@ def approved(args):
         )
         if said.get("refused"):
             raise ValueError(
-                f"{name}: the take mishears {said['refused'][0].get('word')}; retake it rather than approve it"
+                f"{name}: the take mishears {said['refused'][0].get('word')}; "
+                "retake it rather than approve it"
             )
         entries.append(
             {
@@ -1050,9 +1062,11 @@ def approved(args):
             f"approved for {voice}: "
             + (
                 f"range from {learned['min_range']:g} semitones, rate up to "
-                f"{learned['max_rate']:g} syllables a second, from {learned['sentences']} sentences"
+                f"{learned['max_rate']:g} syllables a second, from "
+                f"{learned['sentences']} sentences"
                 if learned
-                else f"fewer than {prosody.ENOUGH} sentences; the script's bounds still hold"
+                else f"fewer than {prosody.ENOUGH} sentences; the script's bounds "
+                "still hold"
             )
         )
     return entries
@@ -1089,7 +1103,8 @@ def main(argv=None):
     parser.add_argument(
         "--retake",
         action="append",
-        help="buy this take again although its text is unchanged (a wrong accent, say); "
+        help="buy this take again although its text is unchanged (a wrong accent, "
+        "say); "
         "<line>.s<k> buys one sentence of a by_sentence line",
     )
     parser.add_argument(
@@ -1099,7 +1114,8 @@ def main(argv=None):
     parser.add_argument(
         "--approve",
         action="append",
-        help="record this take as one the owner heard and approved; its voice's prosody profile learns from it",
+        help="record this take as one the owner heard and approved; its voice's "
+        "prosody profile learns from it",
     )
     args = parser.parse_args(argv)
     if args.approve:

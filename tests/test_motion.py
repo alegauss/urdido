@@ -1,8 +1,10 @@
-"""The push-in and the time maps equal what the JS computed, for every chapter of the fixtures (VM13).
+"""The push-in and the time maps equal what the JS computed, for every chapter of the
+fixtures (VM13).
 
-`tests/oracles/motion.json` holds the JS results (motion/pushin.mjs and edit/stretch.mjs, frozen when
-the JS assembly was removed, VM17); the Python ports are compared with them: the windows and stretches to
-the last bit, the zoompan filter and the FCPXML keyframe values as the same strings.
+`tests/oracles/motion.json` holds the JS results (motion/pushin.mjs and
+edit/stretch.mjs, frozen when the JS assembly was removed, VM17); the Python ports are
+compared with them: the windows and stretches to the last bit, the zoompan filter and
+the FCPXML keyframe values as the same strings.
 """
 
 import json
@@ -24,8 +26,8 @@ FRAMES = {
 
 
 def js() -> dict:
-    """What motion/pushin.mjs and edit/stretch.mjs computed, frozen before the JS assembly was
-    removed (VM17): the oracle these ports were proved against."""
+    """What motion/pushin.mjs and edit/stretch.mjs computed, frozen before the JS
+    assembly was removed (VM17): the oracle these ports were proved against."""
     return json.loads((HERE / "oracles" / "motion.json").read_text(encoding="utf-8"))
 
 

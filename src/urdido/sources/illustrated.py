@@ -1,7 +1,9 @@
-"""Original editorial illustrations, declared per take and assembled as scene clips (VM35).
+"""Original editorial illustrations, declared per take and assembled as scene clips
+(VM35).
 
-These are illustrations, never replicas of a historical screen. PW700 tracks the HTML-to-still
-step not yet offered by the provider; cards.render is the framework's existing implementation.
+These are illustrations, never replicas of a historical screen. PW700 tracks the
+HTML-to-still step not yet offered by the provider; cards.render is the framework's
+existing implementation.
 """
 
 from __future__ import annotations
@@ -56,7 +58,8 @@ def validate(
         voiced = takes.takes(name, [language], current_language=language)
         if len(voiced) != 1:
             raise RecordingRefused(
-                f"{name}: missing or stale narration; buy the current take before building"
+                f"{name}: missing or stale narration; buy the current take "
+                "before building"
             )
         if not beats:
             raise RecordingRefused(f"{name}: no illustrated beats")
@@ -103,8 +106,9 @@ def brand_mark(beat: dict, document: dict) -> str:
 
 
 def picture_crop(beat: dict) -> str:
-    """A picture beat's `crop = [left, top, right, bottom]` (fractions of the image) as the ffmpeg
-    filter that precedes its fitting to the frame, or nothing without one (VM76)."""
+    """A picture beat's `crop = [left, top, right, bottom]` (fractions of the image) as
+    the ffmpeg filter that precedes its fitting to the frame, or nothing without one
+    (VM76)."""
     box = beat.get("crop")
     if box is None:
         return ""
@@ -121,7 +125,8 @@ def picture_crop(beat: dict) -> str:
     left, top, right, bottom = box
     if not (0 <= left < right <= 1 and 0 <= top < bottom <= 1):
         raise RecordingRefused(
-            f"a picture crop is fractions with left < right and top < bottom, got {box!r}"
+            "a picture crop is fractions with left < right and top < bottom, "
+            f"got {box!r}"
         )
     return (
         f"crop=iw*{right - left:.4f}:ih*{bottom - top:.4f}:iw*{left:.4f}:ih*{top:.4f},"
@@ -161,8 +166,8 @@ def sound_gain(beat: dict) -> float:
 
 
 def scene_frames(document: dict, name: str, length: float) -> int:
-    """A take's scene in frames: its 0.4 s lead, the take, its 0.5 s tail, and any pause the
-    storyboard opens after it for a clip to play on its own (VM78)."""
+    """A take's scene in frames: its 0.4 s lead, the take, its 0.5 s tail, and any pause
+    the storyboard opens after it for a clip to play on its own (VM78)."""
     pause = (document.get("pauses") or {}).get(name, 0)
     if isinstance(pause, bool) or not isinstance(pause, (int, float)) or pause < 0:
         raise RecordingRefused(
@@ -220,7 +225,8 @@ def anchored_frames(
             continue
         if i == 0:
             raise RecordingRefused(
-                "the first beat starts at the take origin; put a beat before a word anchor"
+                "the first beat starts at the take origin; put a beat before a "
+                "word anchor"
             )
         boundaries[i] = round(
             (
@@ -276,7 +282,10 @@ def page(
         size = ' style="font-size:110px;letter-spacing:-4px"' if len(big) > 6 else ""
         graphic = f'<div class="date"{size}>{esc(big)}</div>'
     if layout == "quote":
-        graphic = f'<blockquote>“{esc(beat.get("quote", ""))}”</blockquote><p class="attribution">{esc(beat.get("by", ""))}</p>'
+        graphic = (
+            f"<blockquote>“{esc(beat.get('quote', ''))}”</blockquote><p "
+            f'class="attribution">{esc(beat.get("by", ""))}</p>'
+        )
     if layout in {"footage", "picture"}:
         graphic = (
             ""  # Composited from the real source file, without changing its contents.
@@ -297,7 +306,9 @@ def page(
         ""
         if mark == "none"
         else (
-            f'<header><img src="{logo}"><b>{esc(document["brand"])}</b><small>{esc(document["series"])}</small></header>'
+            "<header><img "
+            f'src="{logo}"><b>{esc(document["brand"])}</b><small>'
+            f"{esc(document['series'])}</small></header>"
         )
     )
     fields = {
@@ -323,7 +334,7 @@ def page(
 .full .text{font-size:26px;line-height:1.4;margin:0;max-width:1400px;text-shadow:0 2px 12px #000}
 .full footer{display:none}.full:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 55%,#000b)}
 .full.hero h1{font-size:78px;max-width:1500px}.full.hero main{bottom:160px}
-"""
+"""  # noqa: E501 (the page's CSS)
         if full
         else ""
     )
@@ -363,7 +374,7 @@ footer span{{font:21px Text;color:#9bbba7;max-width:1460px}}footer b{{margin-lef
 {mark_css}
 </style><body data-text-fields="{esc(json.dumps(fields))}" class="{"full" if full else ""} {"hero" if beat.get("hero") else ""}"><div class="glow"></div>{header}
 <main{' data-text-box="fixed"' if not full else ""}><section><div class="rule"></div><div class="kicker">{esc(beat["kicker"])}</div><h1>{esc(beat.get("caption", beat["title"]))}</h1><p class="text">{esc(beat.get("text", ""))}</p></section><section class="graphic">{graphic}</section></main>
-<footer><span>Fonte: {esc(source["label"])}<br>{esc(source["url"])}</span><b>{number:02}</b></footer>'''
+<footer><span>Fonte: {esc(source["label"])}<br>{esc(source["url"])}</span><b>{number:02}</b></footer>'''  # noqa: E501 (the page's CSS and markup)
 
 
 def scenes(
@@ -385,7 +396,8 @@ def scenes(
 
     document = resolve(document, folder)
     rows = validate(document, takes, language)
-    # The video's frame, 1920x1080 unless the declaration sets another, e.g. a 9:16 Short (VM74).
+    # The video's frame, 1920x1080 unless the declaration sets another, e.g. a 9:16
+    # Short (VM74).
     frame = frame or Frame(1920, 1080)
     W, H = frame.width, frame.height
     out = Path(parts) / "illustrated"
@@ -416,7 +428,8 @@ def scenes(
             pages[key] = content
             (out / f"{key}.html").write_text(content, encoding="utf-8")
             if beat.get("overlay_seconds"):
-                # The caption leaves after overlay_seconds; the brand mark stays the whole beat.
+                # The caption leaves after overlay_seconds; the brand mark stays the
+                # whole beat.
                 mark = page(
                     {**beat, "caption": "", "title": "", "text": "", "mark_only": True},
                     document,
@@ -493,7 +506,8 @@ def scenes(
     )
     if not render:
         return result
-    # Existing cards renderer waits for local fonts; no website is restaged or recorded here.
+    # Existing cards renderer waits for local fonts; no website is restaged or recorded
+    # here.
     if beat_keys is not None:
         jobs = [job for job in jobs if job[0] in beat_keys]
         pages = {
@@ -523,15 +537,30 @@ def scenes(
                 if beat["layout"] == "picture":
                     cut = picture_crop(beat)
                     if asset.get("plain_background"):
-                        graph = f"[1:v]setpts=PTS-STARTPTS,{cut}scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=0x0b1410,setsar=1[asset];"
+                        graph = (
+                            f"[1:v]setpts=PTS-STARTPTS,{cut}scale={W}:{H}:force_ori"
+                            f"ginal_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh"
+                            "-ih)/2:color=0x0b1410,setsar=1[asset];"
+                        )
                     else:
-                        graph = f"[1:v]setpts=PTS-STARTPTS,{cut}split[bg][fg];[bg]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=30:2,eq=brightness=-0.2[back];[fg]scale={W}:{H}:force_original_aspect_ratio=decrease[front];[back][front]overlay=(W-w)/2:(H-h)/2,setsar=1[asset];"
+                        graph = (
+                            f"[1:v]setpts=PTS-STARTPTS,{cut}split[bg][fg];[bg]scale"
+                            f"={W}:{H}:force_original_aspect_ratio=increase,crop="
+                            f"{W}:{H},boxblur=30:2,eq=brightness=-0.2[back];[fg]sca"
+                            f"le={W}:{H}:force_original_aspect_ratio=decrease[front"
+                            "];[back][front]overlay=(W-w)/2:(H-h)/2,setsar=1[asset"
+                            "];"
+                        )
                 elif asset.get("fit") == "blur":
-                    # The whole clip over a blurred, darkened fill of itself: a 16:9 or low-resolution
-                    # clip on a 9:16 frame without bars or a blown-up crop (VM74).
+                    # The whole clip over a blurred, darkened fill of itself: a 16:9 or
+                    # low-resolution clip on a 9:16 frame without bars or a blown-up
+                    # crop (VM74).
                     graph = (
-                        f"[1:v]setpts=PTS-STARTPTS,fps=30,split[bg][fg];[bg]scale={W}:{H}:force_original_aspect_ratio=increase,"
-                        f"crop={W}:{H},boxblur=30:2,eq=brightness=-0.2[back];[fg]scale={W}:{H}:force_original_aspect_ratio=decrease[front];"
+                        "[1:v]setpts=PTS-STARTPTS,fps=30,split[bg][fg];[bg]sca"
+                        f"le={W}:{H}:force_original_aspect_ratio=increase,"
+                        f"crop={W}:{H},boxblur=30:2,eq=brightness=-0.2[back];[f"
+                        f"g]scale={W}:{H}:force_original_aspect_ratio=decrease["
+                        "front];"
                         "[back][front]overlay=(W-w)/2:(H-h)/2,setsar=1[asset];"
                     )
                 else:
@@ -541,11 +570,13 @@ def scenes(
                             f"pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=0x0b1410"
                         )
                         if asset.get("fit") == "contain"
-                        else f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}"
+                        else f"scale={W}:{H}:force_original_aspect_ratio=increase,cr"
+                        f"op={W}:{H}"
                     )
                     graph = f"[1:v]setpts=PTS-STARTPTS,fps=30,{sizing},setsar=1[asset];"
                 if beat.get("overlay_seconds"):
-                    # The mark layer (input 2) stays; only the caption layer leaves on time.
+                    # The mark layer (input 2) stays; only the caption layer leaves on
+                    # time.
                     inputs += [
                         "-loop",
                         "1",
@@ -556,7 +587,8 @@ def scenes(
                     ]
                     graph += (
                         "[asset][2:v]overlay=0:0:shortest=1[marked];"
-                        f"[marked][0:v]overlay=0:0:shortest=1:enable='lt(t,{beat['overlay_seconds']})',"
+                        "[marked][0:v]overlay=0:0:shortest=1:enable='lt(t,"
+                        f"{beat['overlay_seconds']})',"
                         "format=yuv420p[v]"
                     )
                 else:
@@ -564,15 +596,22 @@ def scenes(
             else:
                 fit = "decrease" if beat["layout"] == "picture" else "increase"
                 graph = (
-                    f"[1:v]setpts=PTS-STARTPTS,scale=800:590:force_original_aspect_ratio={fit},pad=800:590:(ow-iw)/2:(oh-ih)/2:color=0x0b1410"
+                    "[1:v]setpts=PTS-STARTPTS,scale=800:590:force_original_asp"
+                    f"ect_ratio={fit},pad=800:590:(ow-iw)/2:(oh-ih)/2:color=0x0"
+                    "b1410"
                     if fit == "decrease"
-                    else "[1:v]setpts=PTS-STARTPTS,scale=800:590:force_original_aspect_ratio=increase,crop=800:590"
+                    else "[1:v]setpts=PTS-STARTPTS,scale=800:590:force_original_aspe"
+                    "ct_ratio=increase,crop=800:590"
                 )
-                graph += ",setsar=1[asset];[0:v][asset]overlay=1000:245:shortest=1,format=yuv420p[v]"
+                graph += (
+                    ",setsar=1[asset];[0:v][asset]overlay=1000:245:shortest=1,forma"
+                    "t=yuv420p[v]"
+                )
             filters = ["-filter_complex", graph, "-map", "[v]"]
         else:
-            # Native-resolution zoompan quantises the crop to pixels and makes type jitter.
-            # Editorial cards stay locked; only the source footage supplies camera movement.
+            # Native-resolution zoompan quantises the crop to pixels and makes type
+            # jitter. Editorial cards stay locked; only the source footage supplies
+            # camera movement.
             inputs = ["-loop", "1", "-framerate", "30", *inputs]
             filters = ["-vf", "setsar=1"]
         args = [
@@ -603,7 +642,8 @@ def scenes(
     progress.plan("source clips", len(jobs))
     media.pool([lambda job=job: encode(job) for job in jobs])
     if beat_keys is not None:
-        return result  # VM57: previews reuse the exact production beat clips, without full-take joins.
+        # VM57: previews reuse the exact production beat clips, without full-take joins.
+        return result
     progress.plan("join", len(result))
     for scene, (_, beats, _) in zip(result, rows, strict=True):
         listing = out / f"{scene.name}.concat.txt"
@@ -645,7 +685,8 @@ def description(
     name: str,
     options: dict | None = None,
 ):
-    """Chapter times come from the composed voice placements, never estimated reading times."""
+    """Chapter times come from the composed voice placements, never estimated reading
+    times."""
     from urdido.publish.description import illustrated, intro_line, write
     from urdido.publish.strings import strings
 
@@ -653,7 +694,8 @@ def description(
         intro_line(script, language, strings(language, (options or {}).get("strings")))
     ]
     placed = plan["spoken"][language]
-    # takes.lines uses a stable order; one spoken placement per take was validated above.
+    # takes.lines uses a stable order; one spoken placement per take was validated
+    # above.
     for i, chapter in enumerate(script["chapters"].values()):
         at = int(max(0, placed[1 + i * 2]["at"] - 0.4))
         lines.append(f"{at // 60}:{at % 60:02} {chapter['title'][language]}")

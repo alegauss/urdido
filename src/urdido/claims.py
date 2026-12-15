@@ -1,4 +1,5 @@
-"""VM64, urdido's own (UR34): narrated claims, declared evidence and human review freshness."""
+"""VM64, urdido's own (UR34): narrated claims, declared evidence and human review
+freshness."""
 
 from __future__ import annotations
 
@@ -95,10 +96,11 @@ def _ass_text(text) -> str:
 
 def card_ass(report: dict, placed: list[dict], width: int, height: int) -> str | None:
     """UR82: each claim that declares a `card` drawn at its anchor word, as an .ass the
-    build burns in: the card's `title`, the claim's `value` large, its `old` value struck
-    through beside its `change`, and its `note` (the checked date, say), every word the
-    declaration's. It stands in the frame's lower left, inside the safe area, for
-    `seconds`; a claim whose anchor was not heard draws nothing (the review holds it)."""
+    build burns in: the card's `title`, the claim's `value` large, its `old` value
+    struck through beside its `change`, and its `note` (the checked date, say), every
+    word the declaration's. It stands in the frame's lower left, inside the safe area,
+    for `seconds`; a claim whose anchor was not heard draws nothing (the review holds
+    it)."""
     starts = {Path(str(p["file"])).stem: p["at"] for p in placed}
     events = []
     unit = height / 1080
@@ -137,9 +139,11 @@ def card_ass(report: dict, placed: list[dict], width: int, height: int) -> str |
         return None
     size = lambda px: round(px * unit)  # noqa: E731
     styles = [
-        f"Style: CardTitle,Arial,{size(44)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,"
+        f"Style: CardTitle,Arial,{size(44)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H"
+        "90000000,"
         "1,0,0,0,100,100,0,0,3,10,0,1,0,0,0,1",
-        f"Style: CardValue,Arial,{size(88)},&H0040E0FF,&H00FFFFFF,&H00000000,&H90000000,"
+        f"Style: CardValue,Arial,{size(88)},&H0040E0FF,&H00FFFFFF,&H00000000,&H"
+        "90000000,"
         "1,0,0,0,100,100,0,0,3,12,0,1,0,0,0,1",
         f"Style: CardNote,Arial,{size(38)},&H00DDDDDD,&H00FFFFFF,&H00000000,&H90000000,"
         "0,0,0,0,100,100,0,0,3,8,0,1,0,0,0,1",
@@ -154,13 +158,17 @@ def card_ass(report: dict, placed: list[dict], width: int, height: int) -> str |
                 "ScaledBorderAndShadow: yes",
                 "",
                 "[V4+ Styles]",
-                "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, "
-                "BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, "
-                "BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+                "Format: Name, Fontname, Fontsize, PrimaryColour, "
+                "SecondaryColour, OutlineColour, "
+                "BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, "
+                "ScaleY, Spacing, Angle, "
+                "BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, "
+                "MarginV, Encoding",
                 *styles,
                 "",
                 "[Events]",
-                "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+                "Format: Layer, Start, End, Style, Name, MarginL, MarginR, "
+                "MarginV, Effect, Text",
                 *events,
             ]
         )
@@ -191,7 +199,8 @@ def inspect(data, takes, language, document, folder, *, action="warn", today=Non
             or claim.get("kind") not in KINDS
         ):
             raise ValueError(
-                "claim needs a unique nonempty id and kind historical/statistic/editorial/footage"
+                "claim needs a unique nonempty id and kind "
+                "historical/statistic/editorial/footage"
             )
         seen.add(key)
         if claim.get("language") != language:
@@ -301,7 +310,8 @@ def inspect(data, takes, language, document, folder, *, action="warn", today=Non
                 reasons.append("claim, narration or evidence changed since review")
         if not evidence:
             reasons.append(
-                "no supporting evidence declared; an editorial conclusion still needs its rationale"
+                "no supporting evidence declared; an editorial conclusion "
+                "still needs its rationale"
             )
         if any(not item.get("retrieved_at") for item in evidence):
             reasons.append("evidence retrieval date is unknown")
@@ -363,7 +373,8 @@ def publish(report, output):
     rows = []
     for row in report["claims"]:
         evidence = "".join(
-            f'<p><a href="{esc(item["url"])}">{esc(item["label"])}</a><br>{esc(item["note"])}<br>'
+            f'<p><a href="{esc(item["url"])}">{esc(item["label"])}</a><br>'
+            f"{esc(item['note'])}<br>"
             + " · ".join(
                 f"{field}: {esc(item.get(field) or 'unknown')}" for field in DATES
             )
@@ -371,29 +382,45 @@ def publish(report, output):
             for item in row["evidence"]
         )
         illustrations = "".join(
-            f"<p>{esc(item['asset'])}: event {esc(item.get('event_date') or 'unknown')}; "
-            f"publication {esc(item.get('published_at') or 'unknown')}<br>{esc(item.get('note', ''))}</p>"
+            f"<p>{esc(item['asset'])}: event "
+            f"{esc(item.get('event_date') or 'unknown')}; "
+            "publication "
+            f"{esc(item.get('published_at') or 'unknown')}<br>"
+            f"{esc(item.get('note', ''))}</p>"
             for item in row["illustrations"]
         )
         review = row.get("review", {})
         rows.append(
-            f"<tr><td><b>{esc(row['id'])}</b><br>{esc(row['kind'])}<br>{esc(row['take'])} + {esc(row['take_seconds'])}s</td>"
-            f"<td>{esc(row['text'])}<details><summary>Full narration</summary>{esc(row['narration'])}</details></td>"
-            f"<td>{evidence}{illustrations}</td><td><b>{esc(row['effective_status'])}</b><br>"
+            f"<tr><td><b>{esc(row['id'])}</b><br>{esc(row['kind'])}<br>"
+            f"{esc(row['take'])} + {esc(row['take_seconds'])}s</td>"
+            f"<td>{esc(row['text'])}<details><summary>Full "
+            f"narration</summary>{esc(row['narration'])}</details></td>"
+            f"<td>{evidence}{illustrations}</td><td><b>"
+            f"{esc(row['effective_status'])}</b><br>"
             f"Recorded: {esc(review.get('status', 'unreviewed'))}<br>"
-            f"{esc(review.get('reviewer', ''))} {esc(review.get('date', ''))}<br>{esc(review.get('reason', ''))}<br>"
+            f"{esc(review.get('reviewer', ''))} "
+            f"{esc(review.get('date', ''))}<br>{esc(review.get('reason', ''))}<"
+            "br>"
             f"Valid until: {esc(review.get('valid_until') or 'not declared')}<br>"
-            f"{esc('; '.join(row['review_reasons']))}<details><summary>Review fingerprint</summary>{row['fingerprint']}</details></td></tr>"
+            f"{esc('; '.join(row['review_reasons']))}<details><summary>Review "
+            f"fingerprint</summary>{row['fingerprint']}</details></td></tr>"
         )
     output.write_text(
         '<!doctype html><meta charset="utf-8"><title>Claim review</title><style>'
-        "body{font:16px/1.5 system-ui;margin:32px;color:#18251f}table{border-collapse:collapse;width:100%;table-layout:fixed}"
-        "td,th{border:1px solid #bdcbc2;padding:14px;vertical-align:top;overflow-wrap:anywhere}th{text-align:left;background:#edf4ef}"
-        "p{margin:0 0 14px}details{margin-top:12px}h1{margin-bottom:4px}</style><h1>Narrative claim review</h1>"
-        f"<p>As of {esc(report['as_of'])}. Declared claims only. A URL is not proof; footage publication is separate from event date.</p>"
-        "<table><tr><th>Claim / anchor</th><th>Narrated statement</th><th>Evidence / illustrative footage</th><th>Human review</th></tr>"
-        + "".join(rows)
-        + "</table>",
+        "body{font:16px/1.5 "
+        "system-ui;margin:32px;color:#18251f}table{border-collapse:collapse;wid"
+        "th:100%;table-layout:fixed}"
+        "td,th{border:1px solid "
+        "#bdcbc2;padding:14px;vertical-align:top;overflow-wrap:anywhere}th{text"
+        "-align:left;background:#edf4ef}"
+        "p{margin:0 0 "
+        "14px}details{margin-top:12px}h1{margin-bottom:4px}</style><h1>Narrativ"
+        "e claim review</h1>"
+        f"<p>As of {esc(report['as_of'])}. Declared claims only. A URL is not "
+        "proof; footage publication is separate from event date.</p>"
+        "<table><tr><th>Claim / anchor</th><th>Narrated "
+        "statement</th><th>Evidence / illustrative footage</th><th>Human "
+        "review</th></tr>" + "".join(rows) + "</table>",
         encoding="utf-8",
     )
     return output
@@ -431,7 +458,8 @@ def record_review(file, expected, key, report, review):
         for k in ("reviewer", "date", "reason", "fingerprint")
     ):
         raise ValueError(
-            "review needs approved/rejected, reviewer, date, reason and current fingerprint"
+            "review needs approved/rejected, reviewer, date, reason and "
+            "current fingerprint"
         )
     reviewed = iso(review["date"])
     deadline = iso(review.get("valid_until"))
@@ -455,7 +483,8 @@ def record_review(file, expected, key, report, review):
         or (row["kind"] == "statistic" and deadline is None)
     ):
         raise ValueError(
-            "approval needs resolved narration, dated evidence and a statistic review deadline"
+            "approval needs resolved narration, dated evidence and a statistic "
+            "review deadline"
         )
     file = Path(file)
     lock = file.with_name(file.name + ".review.lock")

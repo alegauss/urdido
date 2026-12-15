@@ -1,13 +1,15 @@
 """Short 9:16 cuts made of chosen chapters of the 16:9 scenes (VM12).
 
-A selection takes the long cut's scenes for the chapters it names (a chapter's result scene comes
-with it), fits each to its lines as the long cut does, reframes it to 9:16 (`ScenesVideo` crops a
-landscape scene to its centre; cards are drawn upright), burns the narration's captions in above
-the bottom fifth where vertical players draw their controls, and mixes the voice over the cut's
-own music bed. It is an OTIO timeline like every cut, so it opens in Resolve too.
+A selection takes the long cut's scenes for the chapters it names (a chapter's result
+scene comes with it), fits each to its lines as the long cut does, reframes it to 9:16
+(`ScenesVideo` crops a landscape scene to its centre; cards are drawn upright), burns
+the narration's captions in above the bottom fifth where vertical players draw their
+controls, and mixes the voice over the cut's own music bed. It is an OTIO timeline like
+every cut, so it opens in Resolve too.
 
-A selection over its limit first tightens the breaths around its lines; one still over is built
-all the same and says by how much, since only shorter lines or fewer chapters can fix it.
+A selection over its limit first tightens the breaths around its lines; one still over
+is built all the same and says by how much, since only shorter lines or fewer chapters
+can fix it.
 """
 
 from __future__ import annotations
@@ -92,8 +94,8 @@ def selection(
     with open(os.path.join(out, srt), "w", encoding="utf-8", newline="") as f:
         f.write(cap.srt(cues))
     picture = os.path.join(parts, f"{name}-captioned.mp4")
-    # Run from the captions' folder: a Windows path inside a filter needs escaping that a bare
-    # file name does not.
+    # Run from the captions' folder: a Windows path inside a filter needs escaping that
+    # a bare file name does not.
     subprocess.run(
         [
             "ffmpeg",

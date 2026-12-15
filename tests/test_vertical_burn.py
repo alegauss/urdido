@@ -1,4 +1,5 @@
-"""VM74: an illustrated video in a declared frame; VM75: its narration burned into the picture."""
+"""VM74: an illustrated video in a declared frame; VM75: its narration burned into the
+picture."""
 
 import pytest
 
@@ -29,7 +30,7 @@ TAKE = {
 }
 
 
-def test_burned_captions_use_the_written_words_in_short_groups_that_never_cross_a_sentence():
+def test_burned_captions_use_the_written_words_in_short_groups_within_a_sentence():
     cues = burned_cues(TAKE, WORDS, 3)
     assert [c.text for c in cues] == [
         "Esse é o",

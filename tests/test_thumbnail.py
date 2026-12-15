@@ -1,4 +1,5 @@
-"""A thumbnail's pictures are crops of the video's own sources, declared by box (VM51)."""
+"""A thumbnail's pictures are crops of the video's own sources, declared by box
+(VM51)."""
 
 import pytest
 
@@ -90,14 +91,16 @@ def test_the_cli_check_refuses_before_drawing_and_says_an_undeclared_title_is_un
 
     toml = tmp_path / "video.toml"
     toml.write_text(
-        '[thumbnail]\nlayout = "missing.py"\n[thumbnail.words.pt-BR]\ntop = "O Git parou"\n'
+        '[thumbnail]\nlayout = "missing.py"\n[thumbnail.words.pt-BR]\ntop = "O '
+        'Git parou"\n'
         '[thumbnail.title]\npt-BR = "O Git parou em 2026"\n',
         encoding="utf-8",
     )
     assert main([str(toml), "--language", "pt-BR", "--check"]) == 1
     assert "pair.repeats" in capsys.readouterr().err
     toml.write_text(
-        '[thumbnail]\nlayout = "missing.py"\n[thumbnail.words.pt-BR]\ntop = "30 mil por dia"\n',
+        '[thumbnail]\nlayout = "missing.py"\n[thumbnail.words.pt-BR]\ntop = '
+        '"30 mil por dia"\n',
         encoding="utf-8",
     )
     assert main([str(toml), "--language", "pt-BR", "--check"]) == 0
@@ -209,8 +212,10 @@ def test_translated_title_fits_both_lines_away_from_subject_vm54():
         try:
             page = browser.new_page(viewport={"width": 1280, "height": 720})
             page.set_content(
-                "<style>h1{position:absolute;right:44px;top:34px;font: bold 104px/.98 Arial;white-space:nowrap}"
-                "em{display:block;font-style:normal}</style><h1>1 COMMENT<em>39% OF THE WEB</em></h1>"
+                "<style>h1{position:absolute;right:44px;top:34px;font: bold "
+                "104px/.98 Arial;white-space:nowrap}"
+                "em{display:block;font-style:normal}</style><h1>1 "
+                "COMMENT<em>39% OF THE WEB</em></h1>"
             )
             report = fit_title(page, (520, 0, 1236, 280), max_size=104)
             assert 64 <= report["font_size"] < 104

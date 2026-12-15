@@ -1,20 +1,22 @@
 """The brand mark in a corner through the whole video (VM, `[mark]` in video.toml).
 
-An illustrated video draws its header (logo, brand) into every page; a video made of filmed
-scenes had no way to carry one. `[mark]` declares it once, for any source:
+An illustrated video draws its header (logo, brand) into every page; a video made of
+filmed scenes had no way to carry one. `[mark]` declares it once, for any source:
 
     [mark]
-    logo = "<shio>/shio-react/public/favicon.svg"   # svg or png
-    text = "Viglet Shio"                            # beside the logo; "" for the logo alone
-    corner = "top-left"                             # top-left, top-right, bottom-left, bottom-right
-    size = 44                                       # the logo's height at 1080 lines
-    margin = [70, 50]                               # from the corner's sides, at 1080 lines
+    logo = "<shio>/shio-react/public/favicon.svg"  # svg or png
+    text = "Viglet Shio"         # beside the logo; "" for the logo alone
+    corner = "top-left"          # top-left, top-right, bottom-left, bottom-right
+    size = 44                    # the logo's height at 1080 lines
+    margin = [70, 50]            # from the corner's sides, at 1080 lines
     opacity = 0.9
-    font = "<shio>/marketplace/quilhara/assets/fonts/inter-400.woff2"   # optional
-    background = "rgba(0,0,0,.55)"   # optional: a rounded plate behind it, so it reads on a light page
+    font = "<shio>/marketplace/quilhara/assets/fonts/inter-400.woff2"  # optional
+    # optional: a rounded plate behind it, so it reads on a light page
+    background = "rgba(0,0,0,.55)"
 
-The defaults put it where the Japode videos' header sits (70 px from the left, 50 from the top).
-The mark is drawn once as a transparent picture and laid over the joined video.
+The defaults put it where the Japode videos' header sits (70 px from the left, 50 from
+the top). The mark is drawn once as a transparent picture and laid over the joined
+video.
 """
 
 from __future__ import annotations
@@ -43,7 +45,8 @@ class Mark:
 
 
 def declared(decl: dict, resolve) -> Mark:
-    """The `[mark]` table, checked: a value the build cannot honour refuses before anything renders."""
+    """The `[mark]` table, checked: a value the build cannot honour refuses before
+    anything renders."""
     unknown = set(decl) - {
         "logo",
         "text",
@@ -68,7 +71,8 @@ def declared(decl: dict, resolve) -> Mark:
     corner = setting({"mark": decl}, "mark", "corner")
     if corner not in CORNERS:
         raise DeclarationError(
-            f"urdido build: [mark] corner must be one of {', '.join(CORNERS)}, got {corner!r}"
+            f"urdido build: [mark] corner must be one of {', '.join(CORNERS)}, "
+            f"got {corner!r}"
         )
     margin = setting({"mark": decl}, "mark", "margin")
     if not (
@@ -95,7 +99,8 @@ def declared(decl: dict, resolve) -> Mark:
     background = decl.get("background", "")
     if not isinstance(background, str) or any(c in background for c in ";{}<>"):
         raise DeclarationError(
-            f"urdido build: [mark] background must be one CSS colour, got {background!r}"
+            "urdido build: [mark] background must be one CSS colour, got "
+            f"{background!r}"
         )
     return Mark(
         logo,
@@ -110,7 +115,8 @@ def declared(decl: dict, resolve) -> Mark:
 
 
 def page(mark: Mark, scale: float) -> str:
-    """The mark as a page whose only visible element is `#mark`, on a transparent body."""
+    """The mark as a page whose only visible element is `#mark`, on a transparent
+    body."""
     mime = "image/svg+xml" if mark.logo.suffix.lower() == ".svg" else "image/png"
     logo = f"data:{mime};base64," + base64.b64encode(mark.logo.read_bytes()).decode()
     size = round(mark.size * scale)
@@ -123,7 +129,10 @@ def page(mark: Mark, scale: float) -> str:
             ".otf": "opentype",
         }.get(mark.font.suffix.lower(), "woff2")
         data = base64.b64encode(mark.font.read_bytes()).decode()
-        face = f"@font-face{{font-family:MarkFont;src:url(data:font/{fmt};base64,{data}) format('{fmt}');font-weight:100 900}}"
+        face = (
+            f"@font-face{{font-family:MarkFont;src:url(data:font/{fmt};base64,"
+            f"{data}) format('{fmt}');font-weight:100 900}}"
+        )
         family = "MarkFont,"
     text = f"<b>{escape(mark.text)}</b>" if mark.text else ""
     plate = (
@@ -139,7 +148,7 @@ def page(mark: Mark, scale: float) -> str:
   #mark img {{ height: {size}px; width: auto; filter: drop-shadow(0 2px {round(6 * scale)}px rgba(0,0,0,.6)); }}
   #mark b {{ color: #fff; font-size: {round(size * 0.62)}px; font-weight: 700; letter-spacing: {max(1, round(size * 0.07))}px;
     text-transform: uppercase; text-shadow: 0 2px {round(8 * scale)}px rgba(0,0,0,.75); }}
-</style></head><body><div id="mark"><img src="{logo}">{text}</div></body></html>"""
+</style></head><body><div id="mark"><img src="{logo}">{text}</div></body></html>"""  # noqa: E501 (the page's CSS)
 
 
 def render(mark: Mark, parts: Path, height: int) -> Path:
@@ -165,8 +174,9 @@ def render(mark: Mark, parts: Path, height: int) -> Path:
 
 
 def position(mark: Mark, height: int) -> tuple[str, str]:
-    """ffmpeg overlay x and y for the corner. The margin counts from the drawn mark's padding,
-    which `page` adds around the logo for its shadow, so the logo itself lands on the margin."""
+    """ffmpeg overlay x and y for the corner. The margin counts from the drawn mark's
+    padding, which `page` adds around the logo for its shadow, so the logo itself lands
+    on the margin."""
     scale = height / 1080
     pad = round(round(mark.size * scale) * 0.3)
     mx, my = round(mark.margin[0] * scale) - pad, round(mark.margin[1] * scale) - pad
@@ -183,7 +193,10 @@ def overlay(joined: str, mark: Mark, parts: Path, encoder: str, height: int) -> 
     picture = render(mark, parts, height)
     x, y = position(mark, height)
     output = str(parts / "marked.mp4")
-    graph = f"[1]format=rgba,colorchannelmixer=aa={mark.opacity:g}[m];[0][m]overlay={x}:{y}:format=auto"
+    graph = (
+        f"[1]format=rgba,colorchannelmixer=aa={mark.opacity:g}[m];[0][m]overlay={x}"
+        f":{y}:format=auto"
+    )
     args = [
         "-i",
         joined,

@@ -1,10 +1,12 @@
-"""VM56, urdido's own (UR34): read-only validation of an illustrated cut before any render."""
+"""VM56, urdido's own (UR34): read-only validation of an illustrated cut before any
+render."""
 
 from __future__ import annotations
 
 import json
 import math
 import subprocess
+from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -28,14 +30,16 @@ class PreflightRefused(RecordingRefused):
         super().__init__(
             "preflight failed:\n"
             + "\n".join(
-                f"{f['file']} [{f['field']}] take={f['take'] or '-'} beat={f['beat'] or '-'}: {f['message']}"
+                f"{f['file']} [{f['field']}] take={f['take'] or '-'} "
+                f"beat={f['beat'] or '-'}: {f['message']}"
                 for f in findings
             )
         )
 
 
 def illustrated(build):
-    """Return loaded declarations, or all independent findings. Never writes or purchases."""
+    """Return loaded declarations, or all independent findings. Never writes or
+    purchases."""
     findings = []
     errors = (
         RecordingRefused,
@@ -244,12 +248,11 @@ def illustrated(build):
                     check(
                         build.path(spec["file"]),
                         language,
-                        lambda table=table, name=name, take=take, transcript=transcript: (
-                            captions.translated_cues(
-                                {"at": 0, "length": take.length, "text": take.text},
-                                transcript,
-                                table[name],
-                            )
+                        partial(
+                            captions.translated_cues,
+                            {"at": 0, "length": take.length, "text": take.text},
+                            transcript,
+                            table[name],
                         ),
                         name,
                     )
@@ -291,7 +294,9 @@ def illustrated(build):
                             issue(
                                 build.path(highlight_spec["declaration"]),
                                 f"lines.{name}.{i}.hear",
-                                f"keyword anchor {item.get('hear', item.get('show'))!r} not heard; review the transcript",
+                                "keyword anchor "
+                                f"{item.get('hear', item.get('show'))!r} not "
+                                "heard; review the transcript",
                                 name,
                             )
         if highlights is not None:
@@ -632,9 +637,10 @@ def illustrated(build):
                         if isinstance(sentences, list):
                             for i, text in enumerate(sentences):
                                 if isinstance(text, str):
+                                    where = f"{language}.{name}.{i}"
                                     text_findings.extend(
                                         {
-                                            "field": f"captions.translations.{language}.{name}.{i}",
+                                            "field": f"captions.translations.{where}",
                                             "rule": "encoding",
                                             "message": message,
                                             "file": build.path(spec["file"]),

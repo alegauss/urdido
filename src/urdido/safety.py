@@ -64,7 +64,7 @@ def page_boxes(page, name: str) -> list[dict]:
             || !rect.width || !rect.height) return [];
         return [{label: el.tagName.toLowerCase(), text, x: rect.x, y: rect.y,
                  width: rect.width, height: rect.height}];
-    })""")
+    })""")  # noqa: E501 (the page's JavaScript)
 
 
 def publish(findings: list[dict], path: Path) -> None:
@@ -84,8 +84,10 @@ def publish(findings: list[dict], path: Path) -> None:
     if findings:
         first = findings[0]
         message = (
-            f"caption safe area: {len(findings)} overlap(s); {first.get('page', 'highlights')} "
-            f"{first['label']} {first['text']!r} crosses by {first['crossing']:.1f}px; see {path}"
+            f"caption safe area: {len(findings)} overlap(s); "
+            f"{first.get('page', 'highlights')} "
+            f"{first['label']} {first['text']!r} crosses by "
+            f"{first['crossing']:.1f}px; see {path}"
         )
         if policy.action == "error":
             raise RecordingRefused(message)

@@ -1,10 +1,11 @@
 """One language's narration mixed over the music bed, to a loudness target (VM5).
 
 Ported from the first demo's `story-video.mjs` (`ducked`, `musicGain`, `duckExpression`,
-`musicTrim`, `voiceTrack`). Nothing here is the WordPress demo's: the duck, the bed (its file,
-where it starts, the level it is trimmed to), the sounds that come with pieces of picture and the
-loudness target are arguments, so the Viglet Shio long cut and each short cut bring their own.
-The defaults are the levels the WordPress demo was tuned to (D291).
+`musicTrim`, `voiceTrack`). Nothing here is the WordPress demo's: the duck, the bed (its
+file, where it starts, the level it is trimmed to), the sounds that come with pieces of
+picture and the loudness target are arguments, so the Viglet Shio long cut and each
+short cut bring their own. The defaults are the levels the WordPress demo was tuned to
+(D291).
 
 The render keeps ffmpeg's filters; whether MLT's replace them is VM24's question.
 """
@@ -34,8 +35,9 @@ def _ms(seconds: float) -> int:
 
 @dataclass(frozen=True)
 class Duck:
-    """The bed's level: `between` lines, `under` each, with a `ramp` either side (gains, s);
-    and `footage` under a piece of footage that plays its own sound, where set (UR131)."""
+    """The bed's level: `between` lines, `under` each, with a `ramp` either side (gains,
+    s); and `footage` under a piece of footage that plays its own sound, where set
+    (UR131)."""
 
     between: float = DEFAULTS["music"]["between"]
     under: float = DEFAULTS["music"]["under"]  # an explainer's is lower (KIND_DEFAULTS)
@@ -45,8 +47,9 @@ class Duck:
 
 @dataclass(frozen=True)
 class Bed:
-    """The music under the voice: looped from `start` (where the opening's own sound ends) to the
-    end, brought to `reference` LUFS before the duck, so a louder master sits no louder."""
+    """The music under the voice: looped from `start` (where the opening's own sound
+    ends) to the end, brought to `reference` LUFS before the duck, so a louder master
+    sits no louder."""
 
     file: str
     start: float = 0.0
@@ -55,7 +58,8 @@ class Bed:
 
 @dataclass(frozen=True)
 class Sound:
-    """Sound that comes with a piece of picture: `length` s of `file` from `source_at`, at `at`."""
+    """Sound that comes with a piece of picture: `length` s of `file` from `source_at`,
+    at `at`."""
 
     file: str
     source_at: float
@@ -71,7 +75,8 @@ class Loudness:
     target: float = DEFAULTS["audio"]["target"]
     peak: float = DEFAULTS["audio"]["peak"]
     tolerance: float = DEFAULTS["audio"]["tolerance"]
-    # AAC overshoots the limiter's sample peaks (a limit at -2.5 dBFS encoded to -1.1 dBTP).
+    # AAC overshoots the limiter's sample peaks (a limit at -2.5 dBFS encoded to -1.1
+    # dBTP).
     margin: float = DEFAULTS["audio"]["margin"]
 
 
@@ -111,8 +116,8 @@ def music_gain(
     placed: Sequence[Take], t: float, duck: Duck = Duck(), sounding: Sequence[Take] = ()
 ) -> float:
     """The music's gain at a moment, as `ducked()` sets it: under the takes, and down to
-    `duck.footage` under `sounding`, the footage spans that play their own sound (UR131),
-    whichever is lower."""
+    `duck.footage` under `sounding`, the footage spans that play their own sound
+    (UR131), whichever is lower."""
     gain = duck.between - (duck.between - duck.under) * ducked(placed, t, duck)
     if duck.footage is None or not sounding:
         return gain
@@ -123,7 +128,8 @@ def music_gain(
 def _dip(placed: Sequence[Take], duck: Duck) -> str:
     ramp = _num(duck.ramp)
     dips = [
-        f"clip(min((t-{p.at - duck.ramp:.3f})/{ramp},({p.at + p.length + duck.ramp:.3f}-t)/{ramp}),0,1)"
+        f"clip(min((t-{p.at - duck.ramp:.3f})/{ramp},("
+        f"{p.at + p.length + duck.ramp:.3f}-t)/{ramp}),0,1)"
         for p in placed
     ]
     dip = dips[0] if dips else "0"
@@ -135,14 +141,17 @@ def _dip(placed: Sequence[Take], duck: Duck) -> str:
 def duck_expression(
     placed: Sequence[Take], duck: Duck = Duck(), sounding: Sequence[Take] = ()
 ) -> str:
-    """`music_gain()` as an ffmpeg expression in `t`, for the volume filter (single-quoted in the
-    filtergraph, so its commas need no escaping)."""
+    """`music_gain()` as an ffmpeg expression in `t`, for the volume filter
+    (single-quoted in the filtergraph, so its commas need no escaping)."""
     gain = (
         f"{_num(duck.between)}-{duck.between - duck.under:.3f}*({_dip(placed, duck)})"
     )
     if duck.footage is None or not sounding:
         return gain
-    under = f"{_num(duck.between)}-{duck.between - duck.footage:.3f}*({_dip(sounding, duck)})"
+    under = (
+        f"{_num(duck.between)}-{duck.between - duck.footage:.3f}*("
+        f"{_dip(sounding, duck)})"
+    )
     return f"min({gain},{under})"
 
 
@@ -155,8 +164,9 @@ _SILENCE = re.compile(r"silence_(start|end): (-?[\d.]+)")
 
 
 def audible_end(log: str, duration: float, tail: float = 0.25) -> float:
-    """Where a track's music stops: the start of a silence that runs to the file's end (a fade
-    and the empty seconds a licensed track ends on), else the file's whole length (VM49)."""
+    """Where a track's music stops: the start of a silence that runs to the file's end
+    (a fade and the empty seconds a licensed track ends on), else the file's whole
+    length (VM49)."""
     start = None
     for kind, value in _SILENCE.findall(log):
         if kind == "start":
@@ -167,8 +177,9 @@ def audible_end(log: str, duration: float, tail: float = 0.25) -> float:
 
 
 def seamless_bed(bed: Bed, total: float, work_dir: str, crossfade: float = 3.0) -> Bed:
-    """The bed as one gapless track at least the video's length: its trailing silence cut and its
-    repeats joined by a crossfade, so looping never drops the music out (VM49)."""
+    """The bed as one gapless track at least the video's length: its trailing silence
+    cut and its repeats joined by a crossfade, so looping never drops the music out
+    (VM49)."""
     duration = media.seconds(bed.file)
     log = subprocess.run(
         [
@@ -208,7 +219,8 @@ def seamless_bed(bed: Bed, total: float, work_dir: str, crossfade: float = 3.0) 
 
 
 def bed_trim(bed: Bed) -> float:
-    """The gain, in dB, that brings the bed to its reference level; 0 when it cannot be read."""
+    """The gain, in dB, that brings the bed to its reference level; 0 when it cannot be
+    read."""
     measured = media.measure_loudness(
         ["-i", bed.file, "-af", "loudnorm=print_format=json"]
     )
@@ -240,9 +252,10 @@ def mix_graph(
     duck: Duck = Duck(),
     sounding: Sequence[Take] = (),
 ) -> Graph:
-    """The takes delayed to where they play, the sounds, and the ducked, faded, looped bed,
-    mixed without normalising and padded to the video's length. `sounding` are the footage
-    spans that play their own sound, which the bed ducks under to `duck.footage` (UR131)."""
+    """The takes delayed to where they play, the sounds, and the ducked, faded, looped
+    bed, mixed without normalising and padded to the video's length. `sounding` are the
+    footage spans that play their own sound, which the bed ducks under to `duck.footage`
+    (UR131)."""
     inputs = [arg for p in placed for arg in ("-i", p.file)]
     graph = [f"[{i}:a]adelay={_ms(p.at)}:all=1[d{i}]" for i, p in enumerate(placed)]
     labels = "".join(f"[d{i}]" for i in range(len(placed)))
@@ -267,10 +280,11 @@ def mix_graph(
         length = total - bed.start
         fade_out = max(0, length - 3)
         inputs += ["-stream_loop", "-1", "-i", bed.file]
+        level = duck_expression(on_bed(placed, bed), duck, on_bed(sounding, bed))
         graph.append(
             f"[{count}:a]atrim=0:{length:.3f},"
             f"volume={_num(trim_db)}dB,"
-            f"volume='{duck_expression(on_bed(placed, bed), duck, on_bed(sounding, bed))}':eval=frame,afade=t=in:d=2,"
+            f"volume='{level}':eval=frame,afade=t=in:d=2,"
             f"afade=t=out:st={fade_out:.3f}:d=3,"
             f"adelay={_ms(bed.start)}:all=1[m]"
         )
@@ -304,11 +318,12 @@ def _voice_track(
     name: str = "mix",
     sounding: Sequence[Take] = (),
 ) -> float:
-    """Mix one language to `out_file` (AAC) at the loudness target, and return what it measures.
+    """Mix one language to `out_file` (AAC) at the loudness target, and return what it
+    measures.
 
-    loudnorm alone stopped short of the target, its linear mode refusing a gain that crosses the
-    ceiling, so the gain is applied by hand under a limiter and corrected by what the limiter
-    took, a few times at most.
+    loudnorm alone stopped short of the target, its linear mode refusing a gain that
+    crosses the ceiling, so the gain is applied by hand under a limiter and corrected by
+    what the limiter took, a few times at most.
     """
     if bed is not None and trim_db is None:
         trim_db = bed_trim(bed)
@@ -336,7 +351,8 @@ def _voice_track(
                 "-i",
                 mixed,
                 "-af",
-                f"volume={gain:.2f}dB,alimiter=limit={ceiling:.3f}:level=false:attack=5:release=80,"
+                f"volume={gain:.2f}dB,alimiter=limit={ceiling:.3f}:level=false:"
+                "attack=5:release=80,"
                 "aresample=48000",
                 "-c:a",
                 "aac",

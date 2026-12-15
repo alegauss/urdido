@@ -1,4 +1,5 @@
-"""Word-timed callouts over footage, matched against hash-checked narration transcripts."""
+"""Word-timed callouts over footage, matched against hash-checked narration
+transcripts."""
 
 from __future__ import annotations
 
@@ -147,7 +148,8 @@ def anchor(file: Path, spec: str | dict, *, aliases=None) -> float:
         found = found[occurrence - 1 : occurrence]
     if len(found) != 1:
         raise RecordingRefused(
-            f"{file.stem}: word anchor {text!r} has {len(found)} matches; specify occurrence or context"
+            f"{file.stem}: word anchor {text!r} has {len(found)} matches; "
+            "specify occurrence or context"
         )
     return words[found[0][0]]["start"]
 
@@ -170,15 +172,18 @@ def cues(placed: list[dict], lines: dict, *, aliases=None) -> list[dict]:
             match = candidates[0] if candidates else None
             if match is None:
                 raise RecordingRefused(
-                    f"{name}: keyword anchor {item.get('hear', item['show'])!r} not heard"
+                    f"{name}: keyword anchor "
+                    f"{item.get('hear', item['show'])!r} not heard"
                 )
             i, cursor = match
             look = item.get("look")
             if look not in (None, *LOOKS):
                 raise RecordingRefused(
-                    f"{name}: highlight look {look!r} is unknown; use one of {sorted(LOOKS)}"
+                    f"{name}: highlight look {look!r} is unknown; use one of "
+                    f"{sorted(LOOKS)}"
                 )
-            # A fact callout stays at most 2.8 s; a meme may hold its punchline longer (VM77).
+            # A fact callout stays at most 2.8 s; a meme may hold its punchline longer
+            # (VM77).
             longest = 5.0 if look == "meme" else 2.8
             found.append(
                 {
@@ -190,7 +195,8 @@ def cues(placed: list[dict], lines: dict, *, aliases=None) -> list[dict]:
                 }
             )
         for i, cue in enumerate(found):
-            # A reaction meme lands after the line, so it may hold into the take's 0.5 s tail (VM77).
+            # A reaction meme lands after the line, so it may hold into the take's 0.5 s
+            # tail (VM77).
             tail = 0.5 if cue.get("look") == "meme" else 0
             end = min(cue["at"] + cue["duration"], take["at"] + take["length"] + tail)
             if i + 1 < len(found):
@@ -204,8 +210,9 @@ def stamp(t: float) -> str:
     return f"{cs // 360000}:{cs // 6000 % 60:02}:{cs // 100 % 60:02}.{cs % 100:02}"
 
 
-#: Burned captions on a vertical frame sit in the Shorts safe area (VM75): clear of the buttons on
-#: the right (x 60 to 940 of 1080) and above the title at the bottom (y 1500 of 1920).
+#: Burned captions on a vertical frame sit in the Shorts safe area (VM75): clear of the
+#: buttons on the right (x 60 to 940 of 1080) and above the title at the bottom (y 1500
+#: of 1920).
 SHORTS_BURN = {"size": 84, "margin": 520, "left": 60, "right": 140}
 WIDE_BURN = {"size": 58, "margin": 70, "left": 160, "right": 160}
 
@@ -214,8 +221,8 @@ class _Wide:
     width, height = 1920, 1080
 
 
-#: Highlight looks besides the channel's callout (VM77): a meme is white display type with a heavy
-#: black outline near the top of the frame, below the brand mark.
+#: Highlight looks besides the channel's callout (VM77): a meme is white display type
+#: with a heavy black outline near the top of the frame, below the brand mark.
 LOOKS = {"meme"}
 
 
@@ -223,7 +230,8 @@ def meme_style(font: str, frame) -> str:
     size, top = (124, 300) if frame.height > frame.width else (110, 90)
     side = 60 if frame.height > frame.width else 160
     return (
-        f"Style: Meme,{font},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,10,0,8,"
+        f"Style: Meme,{font},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000"
+        ",-1,0,0,0,100,100,0,0,1,10,0,8,"
         f"{side},{side},{top},1"
     )
 
@@ -234,7 +242,8 @@ def ass_color(hex_color: str) -> str:
 
 
 def burn_style(burn: dict, frame) -> dict:
-    """The burned captions' look: the frame's default, any key the declaration sets over it."""
+    """The burned captions' look: the frame's default, any key the declaration sets over
+    it."""
     base = SHORTS_BURN if frame.height > frame.width else WIDE_BURN
     known = {"words", "font", "size", "margin", "left", "right", "color", "outline"}
     unknown = set(burn) - known
@@ -256,19 +265,22 @@ def write_ass(
 ):
     box = ass_color(style["color"])
     frame = frame or _Wide()
-    # A player draws the optional captions at the bottom; `margin` (its default in the schema)
-    # lifts the highlights clear of them (VM48).
+    # A player draws the optional captions at the bottom; `margin` (its default in the
+    # schema) lifts the highlights clear of them (VM48).
     margin = int(held(style, HIGHLIGHTS["keys"]["style"], "margin"))
     side = 130 if frame.width >= frame.height else 60
     styles = [
-        f"Style: Key,{style['font']},{HIGHLIGHT_FONT_SIZE},&H00111111,&H00111111,{box},&H00000000,0,0,0,0,100,100,0,0,3,{HIGHLIGHT_OUTLINE},0,2,{side},{side},{margin},1"
+        f"Style: Key,{style['font']},{HIGHLIGHT_FONT_SIZE},&H00111111,&H0011111"
+        f"1,{box},&H00000000,0,0,0,0,100,100,0,0,3,{HIGHLIGHT_OUTLINE},0,2,"
+        f"{side},{side},{margin},1"
     ]
     if any(cue.get("look") == "meme" for cue in timed):
         styles.append(meme_style(style["font"], frame))
     if burned:
         b = burn_style(burn or {}, frame)
         styles.append(
-            f"Style: Cap,{b.get('font', style['font'])},{int(b['size'])},{ass_color(b['color'])},{ass_color(b['color'])},"
+            f"Style: Cap,{b.get('font', style['font'])},{int(b['size'])},"
+            f"{ass_color(b['color'])},{ass_color(b['color'])},"
             f"&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,{int(b['outline'])},0,2,"
             f"{int(b['left'])},{int(b['right'])},{int(b['margin'])},1"
         )
@@ -286,22 +298,25 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-"""
+"""  # noqa: E501 (the ASS format line)
     clean = lambda text: text.replace("{", "").replace("}", "").replace("\n", r"\N")  # noqa: E731
     # A caption group may wrap (\q0); the highlights keep the file's no-wrap style.
     events = [
-        f"Dialogue: 0,{stamp(c.start)},{stamp(c.end)},Cap,,0,0,0,,{{\\q0}}{clean(c.text)}"
+        f"Dialogue: 0,{stamp(c.start)},{stamp(c.end)},Cap,,0,0,0,,{{\\q0}}"
+        f"{clean(c.text)}"
         for c in burned or []
     ]
     for cue in timed:
         if cue.get("look") == "meme":
             # A meme may wrap to two lines (\q0) and pops in rather than fading.
             events.append(
-                f"Dialogue: 2,{stamp(cue['at'])},{stamp(cue['end'])},Meme,,0,0,0,,{{\\q0}}{clean(cue['show'])}"
+                f"Dialogue: 2,{stamp(cue['at'])},{stamp(cue['end'])},Meme,,0,0,"
+                f"0,,{{\\q0}}{clean(cue['show'])}"
             )
         else:
             events.append(
-                f"Dialogue: 1,{stamp(cue['at'])},{stamp(cue['end'])},Key,,0,0,0,,{{\\fad(100,150)}}{clean(cue['show'])}"
+                f"Dialogue: 1,{stamp(cue['at'])},{stamp(cue['end'])},Key,,0,0,0"
+                f",,{{\\fad(100,150)}}{clean(cue['show'])}"
             )
     file.write_text(head + "\n".join(events) + "\n", encoding="utf-8")
 

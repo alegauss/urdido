@@ -1,4 +1,5 @@
-"""mix.py builds the ducking the goldens record, and mixes to the loudness target (VM5)."""
+"""mix.py builds the ducking the goldens record, and mixes to the loudness target
+(VM5)."""
 
 import json
 from pathlib import Path
@@ -43,14 +44,19 @@ def test_sounds_come_before_the_bed():
 
 def test_a_bed_ending_in_silence_loops_from_where_its_music_stops():
     log = (
-        "[silencedetect] silence_start: 40.2\n[silencedetect] silence_end: 41.0 | silence_duration: 0.8\n"
-        "[silencedetect] silence_start: 211.978\n[silencedetect] silence_end: 220.055 | silence_duration: 8.08\n"
+        "[silencedetect] silence_start: 40.2\n[silencedetect] silence_end: "
+        "41.0 | silence_duration: 0.8\n"
+        "[silencedetect] silence_start: 211.978\n[silencedetect] silence_end: "
+        "220.055 | silence_duration: 8.08\n"
     )
     assert m.audible_end(log, 220.055) == pytest.approx(211.978)
 
 
 def test_a_bed_without_a_silent_tail_keeps_its_whole_length():
-    log = "[silencedetect] silence_start: 40.2\n[silencedetect] silence_end: 41.0 | silence_duration: 0.8\n"
+    log = (
+        "[silencedetect] silence_start: 40.2\n[silencedetect] silence_end: 41.0 | "
+        "silence_duration: 0.8\n"
+    )
     assert m.audible_end(log, 220.0) == 220.0
 
 

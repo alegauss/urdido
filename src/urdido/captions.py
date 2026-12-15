@@ -1,11 +1,12 @@
 """Captions, the YouTube chapter list and chapter titles (VM4).
 
 Ported from the caption and chapter-list writers of the first demo's `story-video.mjs`
-(`stamp`, `subtitles`, `captionCues`, `narrationCaptions`, `chapterList`). A narrated video's
-captions are its narration, cut into cues of two short lines; a silent cut is captioned with its
-chapter titles. Titles come from the narration script (`chapters[n].title` by language, and
-`introTitle` for the opening's line in the chapter list) and otherwise from the recording's own
-step titles. Languages are whichever the plan and the script name, never a fixed pair.
+(`stamp`, `subtitles`, `captionCues`, `narrationCaptions`, `chapterList`). A narrated
+video's captions are its narration, cut into cues of two short lines; a silent cut is
+captioned with its chapter titles. Titles come from the narration script
+(`chapters[n].title` by language, and `introTitle` for the opening's line in the chapter
+list) and otherwise from the recording's own step titles. Languages are whichever the
+plan and the script name, never a fixed pair.
 
 Everything here returns text; writing it is the caller's.
 """
@@ -18,8 +19,8 @@ import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
-# A caption's lines: at most two of about this many characters, so a cue reads at a glance.
-# Narrower on a vertical cut, whose frame is a little over half as wide.
+# A caption's lines: at most two of about this many characters, so a cue reads at a
+# glance. Narrower on a vertical cut, whose frame is a little over half as wide.
 CAPTION_WIDTH = 42
 VERTICAL_CAPTION_WIDTH = 26
 
@@ -41,7 +42,10 @@ def _units(text: str) -> int:
 def stamp(t: float) -> str:
     """An SRT time, `hh:mm:ss,mmm`."""
     ms = _js_round(t * 1000)
-    return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+    return (
+        f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},"
+        f"{ms % 1000:03d}"
+    )
 
 
 @dataclass(frozen=True)
@@ -53,7 +57,8 @@ class Cue:
 
 @dataclass(frozen=True)
 class Chapter:
-    """A chapter as the recording names it: `3. Asks the Site assistant…` is 3 and the rest."""
+    """A chapter as the recording names it: `3. Asks the Site assistant…` is 3 and the
+    rest."""
 
     number: str
     name: str
@@ -89,8 +94,8 @@ def languages_of(script: Mapping) -> list[str]:
 
 
 def caption_cues(placed: Mapping, width: int = CAPTION_WIDTH) -> list[Cue]:
-    """A narrated line as cues: its stage directions out, its words in cues of two short lines,
-    each on screen for its share of the take, by its characters."""
+    """A narrated line as cues: its stage directions out, its words in cues of two short
+    lines, each on screen for its share of the take, by its characters."""
     words = [w for w in _SPACE.split(_TAGS.sub("", str(placed.get("text") or ""))) if w]
     rows: list[str] = []
     for word in words:
@@ -133,8 +138,8 @@ def _bare(word: str) -> str:
 
 
 def _balanced(text: str, width: int) -> list[str]:
-    """A sentence as cues of at most two rows, its words shared evenly between the cues, so no
-    cue is left with one stray word."""
+    """A sentence as cues of at most two rows, its words shared evenly between the cues,
+    so no cue is left with one stray word."""
     rows = _rows(text, width)
     count = math.ceil(len(rows) / 2)
     if count <= 1:
@@ -161,10 +166,11 @@ def sentence_ends(
 ) -> list[int]:
     """The index of the transcript word that ends each spoken sentence.
 
-    Each end is looked for in time: the sentence's share of the line's characters says about when
-    it ends, and the word chosen is, in order of preference, one that closes a sentence and is the
-    sentence's own last word, one that closes a sentence, or the word nearest that moment. The
-    transcript writes numbers its own way ("27" for "vinte e sete"), so counting words drifts."""
+    Each end is looked for in time: the sentence's share of the line's characters says
+    about when it ends, and the word chosen is, in order of preference, one that closes
+    a sentence and is the sentence's own last word, one that closes a sentence, or the
+    word nearest that moment. The transcript writes numbers its own way ("27" for "vinte
+    e sete"), so counting words drifts."""
     total = sum(_units(s) for s in spoken) or 1
     ends, seen, last = [], 0, -1
     for n, sentence in enumerate(spoken):
@@ -178,7 +184,8 @@ def sentence_ends(
         own = _bare(sentence.split()[-1])
         window = [i for i in pool if abs(words[i]["end"] - guess) < 3.0]
         closing = [i for i in window if _CLOSES.search(words[i]["text"])]
-        # The transcript may punctuate differently ("bloco," where the script ends a sentence).
+        # The transcript may punctuate differently ("bloco," where the script ends a
+        # sentence).
         own_word = [i for i in window if _bare(words[i]["text"]) == own]
         matching = [i for i in own_word if i in closing]
         near = lambda i, guess=guess: abs(words[i]["end"] - guess)  # noqa: E731
@@ -194,10 +201,10 @@ def translated_cues(
     translation: Sequence[str],
     width: int = CAPTION_WIDTH,
 ) -> list[Cue]:
-    """Captions in a language the take is not spoken in (VM53): one translated sentence per spoken
-    sentence, on screen from when its spoken sentence starts until the next one does, so a short
-    sentence ("Sério!") stays long enough to read. Inside a sentence, its cues share the time by
-    length."""
+    """Captions in a language the take is not spoken in (VM53): one translated sentence
+    per spoken sentence, on screen from when its spoken sentence starts until the next
+    one does, so a short sentence ("Sério!") stays long enough to read. Inside a
+    sentence, its cues share the time by length."""
     spoken = sentences(str(placed.get("text") or ""))
     if len(spoken) != len(translation):
         raise ValueError(
@@ -227,10 +234,11 @@ def translated_cues(
 
 
 def burned_cues(placed: Mapping, words: Sequence[Mapping], size: int = 3) -> list[Cue]:
-    """The narration as it is burned into a Short (VM75): the script's written words, never the
-    transcript's spelling, in groups of at most `size` words that never cross a sentence. Each
-    sentence is placed by the transcript's word times, as the translated captions are, and its
-    groups share that time by length. A lone last word joins the group before it."""
+    """The narration as it is burned into a Short (VM75): the script's written words,
+    never the transcript's spelling, in groups of at most `size` words that never cross
+    a sentence. Each sentence is placed by the transcript's word times, as the
+    translated captions are, and its groups share that time by length. A lone last word
+    joins the group before it."""
     if size < 1:
         raise ValueError("captions.burn.words must be at least 1")
     spoken = sentences(str(placed.get("text") or ""))
@@ -266,8 +274,8 @@ def burned_cues(placed: Mapping, words: Sequence[Mapping], size: int = 3) -> lis
 
 
 def speaker_name(script: Mapping | None, placed: Mapping) -> str | None:
-    """UR80: the declared `name` of the speaker who reads a placed take, by its line (the
-    take's file name), or None for the script's own voice or an unnamed speaker."""
+    """UR80: the declared `name` of the speaker who reads a placed take, by its line
+    (the take's file name), or None for the script's own voice or an unnamed speaker."""
     if not script or not placed.get("file"):
         return None
     line = os.path.splitext(os.path.basename(str(placed["file"])))[0]
@@ -300,7 +308,8 @@ def srt(cues: Sequence[Cue]) -> str:
 
 def vtt(cues: Sequence[Cue]) -> str:
     return "WEBVTT\n\n" + "\n".join(
-        f"{stamp(cue.start).replace(',', '.')} --> {stamp(cue.end).replace(',', '.')}\n{cue.text}\n"
+        f"{stamp(cue.start).replace(',', '.')} --> "
+        f"{stamp(cue.end).replace(',', '.')}\n{cue.text}\n"
         for cue in cues
     )
 
@@ -308,7 +317,8 @@ def vtt(cues: Sequence[Cue]) -> str:
 def chapter_cues(
     cues: Iterable[Mapping], chapters: Sequence[Chapter], script: Mapping, language: str
 ) -> list[Cue]:
-    """A silent cut's captions: one cue per chapter, `n. Title`, while the chapter shows."""
+    """A silent cut's captions: one cue per chapter, `n. Title`, while the chapter
+    shows."""
     out = []
     for cue in cues:
         chapter = chapters[cue["chapter"]]
@@ -329,7 +339,8 @@ def chapter_list(
     for cue in cues:
         chapter = chapters[cue["chapter"]]
         lines.append(
-            f"{at(cue['from'])} {chapter.number}. {chapter_title(script, chapter, language)}"
+            f"{at(cue['from'])} {chapter.number}. "
+            f"{chapter_title(script, chapter, language)}"
         )
     return "\n".join(lines) + "\n"
 
@@ -350,11 +361,15 @@ def caption_files(
     """Every caption file a build writes beside its video, by file name.
 
     - A narrated language: `<name>.<language>.srt` and `.vtt`, its narration.
-    - A cut with no voice: `<name>.<language>.srt` per title language, its chapter titles.
-    - A full video (not a chapter clip): `<name>.<language>.chapters.txt` per plan language.
-    - `short_cues`, the teaser's chapters: `<name>-30s.<language>.srt` per title language.
+    - A cut with no voice: `<name>.<language>.srt` per title language, its chapter
+      titles.
+    - A full video (not a chapter clip): `<name>.<language>.chapters.txt` per plan
+      language.
+    - `short_cues`, the teaser's chapters: `<name>-30s.<language>.srt` per title
+      language.
 
-    The title languages are the video's to declare; the script's languages when it does not.
+    The title languages are the video's to declare; the script's languages when it does
+    not.
     """
     name = base_name(plan)
     titled = (

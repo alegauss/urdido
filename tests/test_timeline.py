@@ -1,10 +1,10 @@
 """The timeline as OpenTimelineIO carries everything a plan says (VM7, first part).
 
-Each golden plan is composed into an OTIO timeline through the builder, written as `.otio`, read
-back, and `plan()` derives the plan from it, which must equal the golden one. The one field that
-cannot round-trip exactly is `total`: the JS sums the pieces' unrounded lengths and the plan keeps
-them rounded, so a timeline rebuilt from a plan sums rounded lengths. It is held to half a
-millisecond per piece.
+Each golden plan is composed into an OTIO timeline through the builder, written as
+`.otio`, read back, and `plan()` derives the plan from it, which must equal the golden
+one. The one field that cannot round-trip exactly is `total`: the JS sums the pieces'
+unrounded lengths and the plan keeps them rounded, so a timeline rebuilt from a plan
+sums rounded lengths. It is held to half a millisecond per piece.
 """
 
 import json

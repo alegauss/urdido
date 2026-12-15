@@ -1,8 +1,8 @@
-"""The cuts a video is rendered into (VM9), ported from the first demo's `story-video.mjs`:
-the full cut with its dissolves, the 30 s teaser, a chapter clip and its vertical cut. Each is a
-timeline (VM7) rendered by one path: its pieces joined, each narrated language mixed over the bed
-(VM5), and its captions (VM4) muxed in, or burned in on a vertical cut, whose player draws its
-controls over a caption track.
+"""The cuts a video is rendered into (VM9), ported from the first demo's
+`story-video.mjs`: the full cut with its dissolves, the 30 s teaser, a chapter clip and
+its vertical cut. Each is a timeline (VM7) rendered by one path: its pieces joined, each
+narrated language mixed over the bed (VM5), and its captions (VM4) muxed in, or burned
+in on a vertical cut, whose player draws its controls over a caption track.
 """
 
 from __future__ import annotations
@@ -27,11 +27,13 @@ from urdido.timeline import pieces as pieces_of
 
 TAB, NEWLINE = chr(9), chr(10)
 
-# Where a vertical cut's captions sit, in libass's units for an SRT (288 to the frame's height):
-# above the bottom fifth, where Shorts, Reels and TikTok draw the title, the buttons and the
-# progress bar (D280); on a box, since they sit over the page's own text.
+# Where a vertical cut's captions sit, in libass's units for an SRT (288 to the frame's
+# height): above the bottom fifth, where Shorts, Reels and TikTok draw the title, the
+# buttons and the progress bar (D280); on a box, since they sit over the page's own
+# text.
 VERTICAL_CAPTION_STYLE = (
-    "FontName=Arial,FontSize=11,Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H50000000,"
+    "FontName=Arial,FontSize=11,Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&"
+    "H50000000,"
     "BorderStyle=3,Outline=1.2,Shadow=0,Alignment=2,MarginL=14,MarginR=14,MarginV=64"
 )
 
@@ -51,8 +53,8 @@ class Renderer:
     dissolve_seconds: float = 0.5
     teaser_intro: float = 2
     teaser_seconds: float = 3
-    # Where the build keeps what it decided (VM17): `write_plan(name, plan)` for the teaser's plan,
-    # `portable(text)` for the paths a mix graph names.
+    # Where the build keeps what it decided (VM17): `write_plan(name, plan)` for the
+    # teaser's plan, `portable(text)` for the paths a mix graph names.
     write_plan: Callable[[str, dict], None] | None = None
     portable: Callable[[str], str] | None = None
 
@@ -63,7 +65,8 @@ class Renderer:
     def part(self, name: str) -> str:
         return self.video.part(name)
 
-    # -- dissolves -------------------------------------------------------------------------------
+    # -- dissolves
+    # -------------------------------------------------------------------------------
 
     def blend_span(
         self, file: str, start: float, length: float, image: str, end: str, name: str
@@ -91,7 +94,8 @@ class Renderer:
                 "-i",
                 image,
                 "-filter_complex",
-                f"[1:v]scale={w}:{h},fps=30,format=yuva420p,{fade}[still];[0:v][still]overlay=shortest=1,format=yuv420p[v]",
+                f"[1:v]scale={w}:{h},fps=30,format=yuva420p,{fade}[still];[0:v]"
+                "[still]overlay=shortest=1,format=yuv420p[v]",
                 "-map",
                 "[v]",
                 *self.m.video_codec(20),
@@ -123,8 +127,9 @@ class Renderer:
     def dissolve_piece(
         self, file: str, out_of: str | None, into: str | None, n: int
     ) -> list[str]:
-        """A piece with the still fading out over its first half second and in over its last; only
-        the half second blended is encoded again, the rest copied on the keyframes."""
+        """A piece with the still fading out over its first half second and in over its
+        last; only the half second blended is encoded again, the rest copied on the
+        keyframes."""
         step = mediamod.KEY_EVERY / 30
         pieces = [file]
         if out_of:
@@ -167,7 +172,8 @@ class Renderer:
                 )
         return pieces
 
-    # -- sound and captions ----------------------------------------------------------------------
+    # -- sound and captions
+    # ----------------------------------------------------------------------
 
     def voices(
         self, timeline: otio.schema.Timeline, total: float, music: Mapping | None
@@ -223,7 +229,8 @@ class Renderer:
         return out
 
     def write_graph(self, language, takes, total, sounds, bed, music) -> None:
-        """The mix as it runs, its paths portable: the oracle the golden check holds (VM25)."""
+        """The mix as it runs, its paths portable: the oracle the golden check holds
+        (VM25)."""
         built = mix.mix_graph(
             takes,
             total,
@@ -319,10 +326,12 @@ class Renderer:
             if f"{name}.{code}.srt" in files
         ]
 
-    # -- the cuts --------------------------------------------------------------------------------
+    # -- the cuts
+    # --------------------------------------------------------------------------------
 
     def full(self, builder: Builder, teaser: bool = True) -> list[str]:
-        """The full cut, with its dissolves, and the teaser when the video declares one."""
+        """The full cut, with its dissolves, and the teaser when the video declares
+        one."""
         assert isinstance(self.video, FullVideo)
         data = plan(builder.timeline)
         clips = sorted(
@@ -384,8 +393,8 @@ class Renderer:
         return [video, teaser]
 
     def teaser_pieces(self):
-        """Each chapter's last seconds, where its result shows, between a short opening and the
-        closing card, with no cards between."""
+        """Each chapter's last seconds, where its result shows, between a short opening
+        and the closing card, with no cards between."""
         v = self.video
         short = [
             self.m.cut(
@@ -413,7 +422,8 @@ class Renderer:
         return short, cues
 
     def clip(self, builder: Builder) -> str:
-        """A chapter clip: its pieces joined, its voice, its captions; burned in when vertical."""
+        """A chapter clip: its pieces joined, its voice, its captions; burned in when
+        vertical."""
         data = plan(builder.timeline)
         files_in_order = pieces_of(builder.timeline)
         name = data["video"][: -len(f".{self.video.language}")]
@@ -427,8 +437,8 @@ class Renderer:
         narrated = [lang for lang, placed in data["spoken"].items() if placed]
         if narrated:
             picture = self.part(f"{name}-captioned.mp4")
-            # Run from the captions' folder: a Windows path inside a filter needs escaping that a
-            # bare file name does not.
+            # Run from the captions' folder: a Windows path inside a filter needs
+            # escaping that a bare file name does not.
             subprocess.run(
                 [
                     "ffmpeg",
@@ -438,7 +448,8 @@ class Renderer:
                     "-i",
                     joined,
                     "-vf",
-                    f"subtitles={name}.{narrated[0]}.srt:force_style='{VERTICAL_CAPTION_STYLE}'",
+                    f"subtitles={name}.{narrated[0]}.srt:force_style='"
+                    f"{VERTICAL_CAPTION_STYLE}'",
                     *self.m.video_codec(20),
                     "-an",
                     picture,
@@ -485,7 +496,8 @@ def _placed(track):
 
 
 def outputs_line(file: str) -> str:
-    """A finished file as the golden runner's outputs.txt lists it: length and streams."""
+    """A finished file as the golden runner's outputs.txt lists it: length and
+    streams."""
     probe = json.loads(
         subprocess.run(
             [
@@ -509,4 +521,7 @@ def outputs_line(file: str) -> str:
         + (f" {s['tags']['language']}" if (s.get("tags") or {}).get("language") else "")
         for s in probe["streams"]
     )
-    return f"{os.path.basename(file)} {fixed(float(probe['format']['duration']), 3)}s {streams}"
+    return (
+        f"{os.path.basename(file)} {fixed(float(probe['format']['duration']), 3)}s "
+        f"{streams}"
+    )

@@ -1,10 +1,10 @@
 """VM44: declared Compose fixtures behind visits; PW710 tracks capture.web support.
 
 VM85: an instance can instead be one `docker run`, declared exactly as a person types it
-(`run = "docker run -p 2710:2710 ghcr.io/openviglet/shio"`), so a scene that shows the start shows
-the command that really ran. It runs in the foreground, as typed, from a detached process whose
-output is the instance's log; its container is the one that publishes the declared host port,
-which must be free before it starts.
+(`run = "docker run -p 2710:2710 ghcr.io/openviglet/shio"`), so a scene that shows the
+start shows the command that really ran. It runs in the foreground, as typed, from a
+detached process whose output is the instance's log; its container is the one that
+publishes the declared host port, which must be free before it starts.
 """
 
 from __future__ import annotations
@@ -135,7 +135,8 @@ class Instance:
     def run_up(self, data: dict) -> dict:
         if self.publishing():
             raise RuntimeError(
-                f"instance {self.name}: port {self.port} is already published by a container "
+                f"instance {self.name}: port {self.port} is already published "
+                "by a container "
                 "video-maker did not start; stop it first"
             )
         log = self.record.with_suffix(".log")
@@ -169,8 +170,8 @@ class Instance:
         data["starting"] = ids
         self.record.write_text(json.dumps(data), encoding="utf-8")
         self.wait()
-        # What the foreground run prints is the container's own output, which `docker logs` reads
-        # back whole (the detached client's file can stay empty on Windows).
+        # What the foreground run prints is the container's own output, which `docker
+        # logs` reads back whole (the detached client's file can stay empty on Windows).
         logs = subprocess.run(
             ["docker", "logs", *ids[:1]],
             capture_output=True,
@@ -290,7 +291,8 @@ class Instance:
             for item in config.get(kind, {}).values()
         ):
             raise RuntimeError(
-                "instance Compose files must use project-owned containers, volumes and networks"
+                "instance Compose files must use project-owned containers, "
+                "volumes and networks"
             )
         generation = previous.get("generation") if previous else uuid.uuid4().hex
         data = {"project": self.project, "generation": generation, "ready": False}
@@ -364,8 +366,8 @@ class Instance:
         if data is None:
             raise RuntimeError("instance has not been created by video-maker")
         if self.mode == "run":
-            # only those still there: a run interrupted mid-recording can leave a record whose
-            # container is already gone
+            # only those still there: a run interrupted mid-recording can leave a record
+            # whose container is already gone
             ids = [row["ID"] for row in self.containers()]
             if ids:
                 docker("rm", "--force", "--volumes", *ids)
@@ -377,9 +379,10 @@ class Instance:
     def status(self) -> dict:
         data = self.owned()
 
-        # The same containers, by id, service and state. Not by `Image`: compose prints the tag while it
-        # still names the running image and its digest once the tag moves on (a release published
-        # mid-recording, 2026-11-17), though the container and what it runs are unchanged.
+        # The same containers, by id, service and state. Not by `Image`: compose prints
+        # the tag while it still names the running image and its digest once the tag
+        # moves on (a release published mid-recording, 2026-11-17), though the container
+        # and what it runs are unchanged.
         def same(rows):
             return [{k: row.get(k) for k in ("ID", "Service", "State")} for row in rows]
 
@@ -468,8 +471,9 @@ def docker(*args: str) -> str:
 
 
 def run_command(text: str) -> list[str]:
-    """The declared `docker run`, split as a shell would. Detached or named runs are refused: the
-    point of `run` is the command a person types, which keeps the terminal and names nothing."""
+    """The declared `docker run`, split as a shell would. Detached or named runs are
+    refused: the point of `run` is the command a person types, which keeps the terminal
+    and names nothing."""
     words = shlex.split(text)
     if words[:2] != ["docker", "run"]:
         raise ValueError(
@@ -480,13 +484,15 @@ def run_command(text: str) -> list[str]:
         for w in words[2:]
     ):
         raise ValueError(
-            "an instance's run is the command as a person types it: no -d, --name or --rm"
+            "an instance's run is the command as a person types it: no -d, "
+            "--name or --rm"
         )
     return words
 
 
 def published_port(words: list[str]) -> int:
-    """The one host port the run publishes (`-p 2710:2710`, `-p 127.0.0.1:2710:2710`)."""
+    """The one host port the run publishes (`-p 2710:2710`, `-p
+    127.0.0.1:2710:2710`)."""
     ports = [words[i + 1] for i, w in enumerate(words[:-1]) if w in {"-p", "--publish"}]
     ports += [w.split("=", 1)[1] for w in words if w.startswith("--publish=")]
     if len(ports) != 1:

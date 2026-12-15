@@ -58,7 +58,8 @@ def settings(spec):
 
 
 def intervals(samples, duration, spec):
-    """Adjacent low-change samples delimit observed holds; no semantic cursor detection."""
+    """Adjacent low-change samples delimit observed holds; no semantic cursor
+    detection."""
     previous, start, last, rows, count = None, None, 0, [], 0
     for index, current in enumerate(samples):
         at = min(index / spec["sample_fps"], duration)
@@ -109,7 +110,8 @@ def measure(file, start, duration, spec):
         "-an",
         "-sn",
         "-vf",
-        f"fps={spec['sample_fps']}:start_time=0,scale={spec['width']}:{spec['height']},format=gray",
+        f"fps={spec['sample_fps']}:start_time=0,scale={spec['width']}:"
+        f"{spec['height']},format=gray",
         "-f",
         "rawvideo",
         "pipe:1",
@@ -176,7 +178,8 @@ def inspect(document, edit, folder, opening=0):
             for k in ("reviewer", "date", "reason", "sha256")
         ):
             raise ValueError(
-                "pause holds need an existing beat, reviewer, date, reason and source sha256"
+                "pause holds need an existing beat, reviewer, date, reason and "
+                "source sha256"
             )
         date.fromisoformat(exception["date"])
         start, end = exception.get("start"), exception.get("end")
@@ -248,8 +251,10 @@ def enforce(report):
     if not findings:
         return
     message = "screen recording pauses:\n" + "\n".join(
-        f"{r['beat']} ({r['file']}): source {r['source_start']:.3f}..{r['source_end']:.3f}s; "
-        f"timeline {r['timeline_start']:.3f}..{r['timeline_end']:.3f}s; {r['seconds']:.3f}s > {r['limit']:g}s"
+        f"{r['beat']} ({r['file']}): source "
+        f"{r['source_start']:.3f}..{r['source_end']:.3f}s; "
+        f"timeline {r['timeline_start']:.3f}..{r['timeline_end']:.3f}s; "
+        f"{r['seconds']:.3f}s > {r['limit']:g}s"
         for r in findings
     )
     if report["settings"]["action"] == "error":

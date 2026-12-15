@@ -36,7 +36,10 @@ def test_ass_outline_is_included_and_error_mode_preserves_diagnostics_vm48(tmp_p
 
 def test_browser_reports_actual_bottom_brand_and_refuses_before_png_vm48(tmp_path):
     pytest.importorskip("playwright.sync_api")
-    page = "<style>body{margin:0}header{position:absolute;bottom:10px;height:50px}</style><header>Viglet</header>"
+    page = (
+        "<style>body{margin:0}header{position:absolute;bottom:10px;height:50px}</st"
+        "yle><header>Viglet</header>"
+    )
     with (
         safety.configured({"action": "error"}),
         pytest.raises(RecordingRefused, match="Viglet"),
@@ -56,7 +59,8 @@ def test_browser_reports_actual_bottom_brand_and_refuses_before_png_vm48(tmp_pat
 def test_warn_mode_writes_images_and_ignores_hidden_labels_vm48(tmp_path):
     pytest.importorskip("playwright.sync_api")
     page = (
-        "<style>body{margin:0}h1{position:absolute;bottom:10px}header{display:none}</style>"
+        "<style>body{margin:0}h1{position:absolute;bottom:10px}header{display:n"
+        "one}</style>"
         "<header>Hidden</header><h1>Visible</h1>"
     )
     with (

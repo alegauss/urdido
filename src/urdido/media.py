@@ -1,11 +1,12 @@
 """The ffmpeg runtime the assembly sits on, ported from `media/ffmpeg.mjs` (VM2, VM23).
 
-Running ffmpeg quietly, a pool that bounds how many encodes run at once, the encoder (NVENC
-where the machine has one, x264 elsewhere), a file's length and a mix's loudness, and the
-cuts, held frames and joins a timeline is made of. Nothing here knows which video it serves:
-the frame size, the frame rate and the folder the pieces go to are a context's, from
-`media()`. Every argument list is built exactly as `ffmpeg.mjs` builds it, so the two
-produce the same pieces while `story-video.mjs` is still the production build.
+Running ffmpeg quietly, a pool that bounds how many encodes run at once, the encoder
+(NVENC where the machine has one, x264 elsewhere), a file's length and a mix's loudness,
+and the cuts, held frames and joins a timeline is made of. Nothing here knows which
+video it serves: the frame size, the frame rate and the folder the pieces go to are a
+context's, from `media()`. Every argument list is built exactly as `ffmpeg.mjs` builds
+it, so the two produce the same pieces while `story-video.mjs` is still the production
+build.
 """
 
 from __future__ import annotations
@@ -25,7 +26,8 @@ from typing import Literal, TypeVar
 Encoder = Literal["nvenc", "x264"]
 T = TypeVar("T")
 
-# STORY_TIMING=1 prints each encode that takes over two seconds, to see where a build goes.
+# STORY_TIMING=1 prints each encode that takes over two seconds, to see where a build
+# goes.
 _TIMING = bool(os.environ.get("STORY_TIMING"))
 
 
@@ -46,9 +48,9 @@ def ffmpeg(args: Sequence[str]) -> None:
     _timed(started, args)
 
 
-# How many encodes run at once. Most of a build is filters that use one core each (zoompan)
-# run one after another, which left the rest of the machine idle; six at a time also stays
-# under a consumer NVIDIA card's limit on concurrent encode sessions.
+# How many encodes run at once. Most of a build is filters that use one core each
+# (zoompan) run one after another, which left the rest of the machine idle; six at a
+# time also stays under a consumer NVIDIA card's limit on concurrent encode sessions.
 PARALLEL = max(1, min(6, (os.cpu_count() or 1) // 4))
 
 
@@ -66,7 +68,8 @@ def pool[T](tasks: Sequence[Callable[[], T]], limit: int = PARALLEL) -> list[T]:
 
 
 def detect_encoder() -> Encoder:
-    """NVIDIA's NVENC where this machine has one, x264 elsewhere; STORY_ENCODER forces one."""
+    """NVIDIA's NVENC where this machine has one, x264 elsewhere; STORY_ENCODER forces
+    one."""
     forced = os.environ.get("STORY_ENCODER")
     if forced:
         return "nvenc" if forced == "nvenc" else "x264"
@@ -215,7 +218,8 @@ def parse_loudness(log: str) -> dict:
 
 
 def measure_loudness(args: Sequence[str]) -> dict:
-    """Run ffmpeg to measure, and read loudnorm's report (input_i, input_tp, input_lra, ...)."""
+    """Run ffmpeg to measure, and read loudnorm's report (input_i, input_tp, input_lra,
+    ...)."""
     log = subprocess.run(
         ["ffmpeg", "-hide_banner", *args, "-f", "null", "-"],
         stdin=subprocess.DEVNULL,
@@ -242,7 +246,8 @@ class Job:
 
 @dataclass
 class Media:
-    """One video's media context: its frame, its encoder and the folder its pieces go to."""
+    """One video's media context: its frame, its encoder and the folder its pieces go
+    to."""
 
     width: int
     height: int
@@ -277,7 +282,8 @@ class Media:
         return job.file
 
     def freeze_jobs(self, clip: str, at: float, length: float, name: str) -> list[Job]:
-        """The two runs of a held frame: the frame taken, then held for `length` seconds."""
+        """The two runs of a held frame: the frame taken, then held for `length`
+        seconds."""
         frame = _join(self.work_dir, f"{name}.png")
         file = _join(self.work_dir, f"{name}.mp4")
         return [
@@ -296,7 +302,8 @@ class Media:
         return jobs[-1].file
 
     def concat_list(self, segments: Sequence[str]) -> str:
-        """The concat demuxer's list, forward slashes as ffmpeg wants them on Windows."""
+        """The concat demuxer's list, forward slashes as ffmpeg wants them on
+        Windows."""
         return "\n".join("file '" + file.replace("\\", "/") + "'" for file in segments)
 
     def concat_job(self, segments: Sequence[str], name: str) -> tuple[str, Job]:

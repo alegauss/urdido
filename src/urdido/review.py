@@ -96,11 +96,11 @@ def scene_moments(
 ) -> list[dict]:
     """UR12: where to look in a finished scene video, from its own takes.
 
-    The cold open (before the first chapter's take), each chapter's start, middle and end
-    (from its `chapter-<n>` take to the next chapter's, or to the closing), and the closing
-    card in the last second before the `free` seconds an end screen covers (UR3), then
-    that end screen. Each moment carries the chapter's title and the line spoken over it,
-    so no second is picked by hand."""
+    The cold open (before the first chapter's take), each chapter's start, middle and
+    end (from its `chapter-<n>` take to the next chapter's, or to the closing), and the
+    closing card in the last second before the `free` seconds an end screen covers
+    (UR3), then that end screen. Each moment carries the chapter's title and the line
+    spoken over it, so no second is picked by hand."""
     heard = {}
     for take in placed:
         heard.setdefault(Path(take["file"]).stem, take["at"])
@@ -149,8 +149,8 @@ def scene_sheet(
     thumbnail: Path | None = None,
     free: float = 0.0,
 ) -> Path:
-    """UR12: a contact sheet of a finished scene video, beside it under `review/`; `free`
-    is the end screen's tail (UR3)."""
+    """UR12: a contact sheet of a finished scene video, beside it under `review/`;
+    `free` is the end screen's tail (UR3)."""
     total = media.seconds(str(video))
     data = scene_moments(placed, script, language, total, free=free)
     review = out / "review"
@@ -190,7 +190,8 @@ def scene_sheet(
     cards = [
         f"<article><h2>{esc(row['label'])} {row['at']:.2f}s</h2>"
         f'<img src="{esc(row["image"])}" alt="{esc(row["label"])}">'
-        f"<p><b>Chapter:</b> {esc(row['title'])}</p><p><b>Narration:</b> {esc(row['spoken'])}</p></article>"
+        f"<p><b>Chapter:</b> {esc(row['title'])}</p><p><b>Narration:</b> "
+        f"{esc(row['spoken'])}</p></article>"
         for row in data
     ]
     if feeds:
@@ -302,7 +303,8 @@ def sheet(
             f'<img src="{esc(row["image"])}" alt="{esc(row["beat"])}">'
             + "".join(f"<p><b>{esc(k)}:</b> {esc(v)}</p>" for k, v in details.items())
             + "<p>Human review: confirm person, event and topic against the source. "
-            f"Motion review: <code>build VIDEO.toml --language LANGUAGE --preview beat:{esc(row['beat'])}</code>.</p></article>"
+            "Motion review: <code>build VIDEO.toml --language LANGUAGE "
+            f"--preview beat:{esc(row['beat'])}</code>.</p></article>"
         )
     (review / "review.json").write_text(
         json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -312,10 +314,10 @@ def sheet(
         '<!doctype html><meta charset="utf-8"><title>Shot review</title>'
         "<style>body{font:16px system-ui;margin:2rem;background:#eee}main{display:grid;"
         "grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:1rem}"
-        "article{background:white;padding:1rem;overflow-wrap:anywhere}img{width:100%}</style>"
-        "<h1>Shot review</h1><p>Source stills do not prove identity or motion quality.</p><main>"
-        + "".join(cards)
-        + "</main>",
+        "article{background:white;padding:1rem;overflow-wrap:anywhere}img{width"
+        ":100%}</style>"
+        "<h1>Shot review</h1><p>Source stills do not prove identity or motion "
+        "quality.</p><main>" + "".join(cards) + "</main>",
         encoding="utf-8",
     )
     return file

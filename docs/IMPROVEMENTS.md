@@ -4,28 +4,6 @@
 
 ## Block B — The engine extracted (videomaker without marketing)
 
-### §UR43 The lint baseline the import left
-
-Where it happened: UR21 merged marketing's `video-maker/` history into `src/urdido/` and
-`tests/`. That code was written without ruff, and on arrival `ruff check` reported about
-2,100 findings (1,916 of them E501 at 88 columns, then I001, B023, F811, B905, UP035,
-F401) and `ruff format --check` wanted to rewrite 87 files.
-
-What was done: reformatting would have buried every module's history under one commit,
-which is what the history import exists to keep. So `pyproject.toml` carries a generated
-baseline: `[tool.ruff.lint.per-file-ignores]` lists each imported file with exactly the
-codes it broke, and `[tool.ruff.format] exclude` lists the 87 unformatted files. New
-files are held to the full rules.
-
-What to do: pay the list down module by module, preferably with the change that next
-touches the module, so blame moves with real work. Safe fixes (`ruff check --fix` for
-I001, F401, UP035, UP037, UP017) can go in one pass. B023 (a closure over a loop
-variable) and B905 (`zip` without `strict`) are possible bugs and need reading, not
-suppressing. A file leaves both lists once it is clean, and nothing is ever added.
-
-**Done when** both lists in `pyproject.toml` are gone and `ruff check` and `ruff format
---check` pass on the whole tree.
-
 ### Â§UR47 The side files and values checked
 
 UR23 gave video.toml a key schema (`urdido.declaration.SCHEMA`). UR56 typed its values

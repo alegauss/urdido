@@ -1,4 +1,5 @@
-"""VM58: review declarations cannot silently approve stale, rejected or uncertain media."""
+"""VM58: review declarations cannot silently approve stale, rejected or uncertain
+media."""
 
 import copy
 import json

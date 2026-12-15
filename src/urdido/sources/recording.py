@@ -1,9 +1,10 @@
 """One long recording with chapter marks, read into the chapter model (VM8).
 
-`chapters.json` is read as the product's e2e specs write it, unchanged: `record` (a recording, not a test
-run), `language` (the store it played in, D298) and `chapters`, each with its `title`
-(`3. Asks…`), `start`, `end` and the marks (`voice`, `result`, `highlight`, `focus`, `skip`).
-It is refused as `story-video.mjs` refuses it, with the command to run.
+`chapters.json` is read as the product's e2e specs write it, unchanged: `record` (a
+recording, not a test run), `language` (the store it played in, D298) and `chapters`,
+each with its `title` (`3. Asks…`), `start`, `end` and the marks (`voice`, `result`,
+`highlight`, `focus`, `skip`). It is refused as `story-video.mjs` refuses it, with the
+command to run.
 """
 
 from __future__ import annotations
@@ -70,8 +71,8 @@ def chaptered_recording(
     - `language`: the video's; a recording made in another store's language is refused.
     - `chapters`: how many the story has; fewer means the story failed part way.
     - `record_command`: what a person runs to record again, quoted in every refusal.
-    - `sources`: the story and specs it was recorded from; one newer than the recording means a
-      re-record was skipped.
+    - `sources`: the story and specs it was recorded from; one newer than the recording
+      means a re-record was skipped.
     """
     if not (os.path.exists(chapters_json) and os.path.exists(webm)):
         raise RecordingRefused(f"no recording yet: run `{record_command}` first.")
@@ -80,13 +81,16 @@ def chaptered_recording(
     recorded = data.get("language")
     if data.get("record") and recorded != language:
         raise RecordingRefused(
-            f"the recording is in {recorded}, not {language}: run `{record_command}` again."
+            f"the recording is in {recorded}, not {language}: run "
+            f"`{record_command}` again."
             if recorded
-            else f"the recording does not say its language: run `{record_command}` again."
+            else f"the recording does not say its language: run `{record_command}` "
+            "again."
         )
     if not data.get("record"):
         raise RecordingRefused(
-            f"the last story run was the test, not the recording: run `{record_command}`."
+            "the last story run was the test, not the recording: run "
+            f"`{record_command}`."
         )
     if len(data["chapters"]) != chapters:
         raise RecordingRefused(

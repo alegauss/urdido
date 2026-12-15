@@ -9,15 +9,15 @@
     ... --cards    draw the cards alone, as previews, and stop
 
 The declaration names the video's sources (one chaptered recording, or scene clips), its
-narration, its cards' theme and words, its music, its cuts and where it publishes. Paths in it are
-relative to its folder or start at a root it declares (UR22):
+narration, its cards' theme and words, its music, its cuts and where it publishes. Paths
+in it are relative to its folder or start at a root it declares (UR22):
 
     [roots]
     plugin = "../../product/plugin"   # relative to the declaration
     shio = "$SHIO_HOME"                            # or an environment variable it names
 
     [output]
-    folder = "video"                               # the default; `parts` defaults to "parts" in it
+    folder = "video"           # the default; `parts` defaults to "parts" in it
 
 `<root>` is the declaration's folder, `<video>` the output folder and `<recordings>` the
 folder's recordings/ unless declared; no other root exists unless declared. `--root
@@ -57,7 +57,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument(
         "--cut",
         default="full",
-        help="full, chapter:<n>, short:<c>, or all (every cut, the current ones skipped)",
+        help="full, chapter:<n>, short:<c>, or all (every cut, the current ones "
+        "skipped)",
     )
     p.add_argument(
         "--vertical",
@@ -84,7 +85,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     p.add_argument(
         "--preview",
-        help="illustrated motion review: take:NAME, beat:ID, cue:TAKE:PHRASE or time:START:END",
+        help="illustrated motion review: take:NAME, beat:ID, cue:TAKE:PHRASE or "
+        "time:START:END",
     )
     p.add_argument(
         "--context-before",
@@ -108,13 +110,15 @@ def main(argv: list[str] | None = None) -> int:
         dest="roots",
         action="append",
         metavar="NAME=PATH",
-        help="replace a root for this run (video, recordings, a declared one); repeatable",
+        help="replace a root for this run (video, recordings, a declared one); "
+        "repeatable",
     )
     p.add_argument(
         "--progress",
         choices=["human", "json", "off"],
         default="human",
-        help="live stage events: human on stderr or JSONL on stdout; also saved beside the build parts",
+        help="live stage events: human on stderr or JSONL on stdout; also saved "
+        "beside the build parts",
     )
     a = p.parse_args(argv)
     return run(Build(Path(a.declaration), a), a)
@@ -147,7 +151,8 @@ def make(declaration: str | Path, language: str, **options) -> int:
     unknown = sorted(set(options) - set(OPTIONS))
     if unknown:
         raise TypeError(
-            f"urdido.make: no option {', '.join(unknown)}; it takes {', '.join(OPTIONS)}"
+            f"urdido.make: no option {', '.join(unknown)}; it takes "
+            f"{', '.join(OPTIONS)}"
         )
     args = argparse.Namespace(
         declaration=str(declaration), language=language, **{**OPTIONS, **options}

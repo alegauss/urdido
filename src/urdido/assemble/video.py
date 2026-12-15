@@ -1,11 +1,12 @@
 """A full video composed on the timeline (VM7), ported from the main build of
 the first demo's `story-video.mjs`.
 
-The opening animation with its own sound; the opening card, held while the narrator's first
-line runs, its shots cut at her pauses; each chapter's card and its clip, the waits cut, her line
-placed where the recording marked it, the result held still while she talks about it (or played
-on, where she spoke over the action); the closing card with its shots, then alone. Dissolves
-join a card to what is beside it. Every length is read from its encode.
+The opening animation with its own sound; the opening card, held while the narrator's
+first line runs, its shots cut at her pauses; each chapter's card and its clip, the
+waits cut, her line placed where the recording marked it, the result held still while
+she talks about it (or played on, where she spoke over the action); the closing card
+with its shots, then alone. Dissolves join a card to what is beside it. Every length is
+read from its encode.
 """
 
 from __future__ import annotations
@@ -59,7 +60,8 @@ class Intro:
 
 @dataclass
 class FullVideo(ClipVideo):
-    """A whole video: ClipVideo's sources, plus the opening and the footage around the cards."""
+    """A whole video: ClipVideo's sources, plus the opening and the footage around the
+    cards."""
 
     intro: Intro | None = None
     broll: Sequence[str] = field(
@@ -78,7 +80,8 @@ class FullVideo(ClipVideo):
     # backdrop with no words, so Studio's elements sit on a frame free of text.
     endscreen: float = 0.0
 
-    # -- shots -----------------------------------------------------------------------------------
+    # -- shots
+    # ----------------------------------------------------------------------------------
 
     def ken_burns(self, image: str, length: float, n: int, name: str) -> str:
         """A still with slow motion: a zoom in and a drift sideways."""
@@ -93,7 +96,8 @@ class FullVideo(ClipVideo):
                 "-i",
                 image,
                 "-vf",
-                f"scale={w * 4}:{h * 4}:force_original_aspect_ratio=increase:flags=lanczos,"
+                f"scale={w * 4}:{h * 4}:force_original_aspect_ratio=increase:fl"
+                "ags=lanczos,"
                 f"crop={w * 4}:{h * 4},"
                 f"zoompan=z='1+0.12*on/{frames}':x='(iw-iw/zoom)*{number(side)}':"
                 f"y='(ih-ih/zoom)/2':d={frames}:s={w}x{h}:fps=30,format=yuv420p",
@@ -109,8 +113,9 @@ class FullVideo(ClipVideo):
     def footage_shot(
         self, video: str, length: float, name: str, skip: float = 2
     ) -> str:
-        """Footage from a few seconds in, where a clip has settled, looped if it is too short,
-        and never into its closing card (UR96): the loop plays only what comes before it."""
+        """Footage from a few seconds in, where a clip has settled, looped if it is too
+        short, and never into its closing card (UR96): the loop plays only what comes
+        before it."""
         file = self.part(name)
         w, h = self.frame.width, self.frame.height
         from urdido.footage import end_of
@@ -120,7 +125,10 @@ class FullVideo(ClipVideo):
             # each pass of the loop is the clip from `skip` up to the card
             listing = Path(file).with_suffix(".loop.txt")
             passes = int(length // (card - skip)) + 1
-            entry = f"file '{Path(video).resolve().as_posix()}'\ninpoint {fixed(skip, 3)}\noutpoint {fixed(card, 3)}\n"
+            entry = (
+                f"file '{Path(video).resolve().as_posix()}'\ninpoint "
+                f"{fixed(skip, 3)}\noutpoint {fixed(card, 3)}\n"
+            )
             listing.write_text(entry * passes, encoding="utf-8")
             source = ["-f", "concat", "-safe", "0", "-i", str(listing)]
         else:
@@ -131,7 +139,8 @@ class FullVideo(ClipVideo):
                 "-t",
                 fixed(length, 3),
                 "-vf",
-                f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps=30,format=yuv420p",
+                f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:"
+                f"{h},fps=30,format=yuv420p",
                 *self.media.video_codec(20),
                 "-an",
                 file,
@@ -149,10 +158,12 @@ class FullVideo(ClipVideo):
         )
 
     def cold_moments(self) -> list[tuple[int, float, float]]:
-        """UR70: each declared cold-open moment as (chapter, start, end) in the recording.
+        """UR70: each declared cold-open moment as (chapter, start, end) in the
+        recording.
 
-        A moment ends just past the chapter's best moment (its highlight, else its end), so
-        the result is on screen, and starts `seconds` before that, never before the chapter."""
+        A moment ends just past the chapter's best moment (its highlight, else its end),
+        so the result is on screen, and starts `seconds` before that, never before the
+        chapter."""
         moments = []
         for entry in self.cold_open:
             n, seconds = entry.get("chapter"), entry.get("seconds", self.shot_seconds)
@@ -162,7 +173,8 @@ class FullVideo(ClipVideo):
                 or not 1 <= n <= len(self.chapters)
             ):
                 raise ValueError(
-                    f"[opening] cold_open: chapter {n!r} is not one of 1 to {len(self.chapters)}"
+                    f"[opening] cold_open: chapter {n!r} is not one of 1 to "
+                    f"{len(self.chapters)}"
                 )
             if (
                 isinstance(seconds, bool)
@@ -177,7 +189,8 @@ class FullVideo(ClipVideo):
             moments.append((n, max(chapter.clip.start, end - seconds), end))
         return moments
 
-    # -- the video -------------------------------------------------------------------------------
+    # -- the video
+    # -------------------------------------------------------------------------------
 
     def compose(self) -> Builder:
         """The whole video on a timeline, and its dissolves."""
@@ -256,8 +269,9 @@ class FullVideo(ClipVideo):
             self._clock += length
             music_from = self._clock
 
-        # Each chapter's clip and its push-ins, the build's heaviest encodes, made side by side
-        # before the timeline: they depend on nothing but the recording (as story-video.mjs did).
+        # Each chapter's clip and its push-ins, the build's heaviest encodes, made side
+        # by side before the timeline: they depend on nothing but the recording (as
+        # story-video.mjs did).
         def chapter_clip(n: int, chapter) -> str:
             raw = self.media.cut(
                 f"chapter-{n}.mp4",
@@ -400,8 +414,9 @@ class FullVideo(ClipVideo):
         return frame
 
     def _dissolve(self, b: Builder) -> None:
-        """Where a card meets the recording or a shot, and between shots: the still crossfades over
-        the first or last half second of the piece beside it. Inside a chapter the cuts stay hard."""
+        """Where a card meets the recording or a shot, and between shots: the still
+        crossfades over the first or last half second of the piece beside it. Inside a
+        chapter the cuts stay hard."""
         marks = [{"out": None, "in": None} for _ in self._clips]
         for n in range(len(self._clips) - 1):
             (

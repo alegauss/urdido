@@ -44,12 +44,15 @@ def compact(value: str) -> str:
 def refuse_for(text: str, target: Target) -> None:
     if units(text) > target.limit:
         raise ValueError(
-            f"description is {units(text)} characters, limit {target.limit}; shorten the declared summary, notes or citation labels without removing required credits"
+            f"description is {units(text)} characters, limit {target.limit}; "
+            "shorten the declared summary, notes or citation labels without "
+            "removing required credits"
         )
     refused = [c for c in target.refused if c in text]
     if refused:
         raise ValueError(
-            f"description contains {' '.join(refused)}, which {target.name} does not accept"
+            f"description contains {' '.join(refused)}, which {target.name} "
+            "does not accept"
         )
 
 
@@ -82,7 +85,8 @@ def format_description(
         for field in ("title", "author", "url", "license"):
             if not credit.get(field):
                 raise ValueError(
-                    f"attribution missing {field}: {credit.get('title', 'unnamed work')}"
+                    f"attribution missing {field}: "
+                    f"{credit.get('title', 'unnamed work')}"
                 )
         url = short_url(credit["url"], target)
         protected = credit.get("attribution_required") or any(
@@ -279,7 +283,8 @@ def chapter_lines(
         take = f"chapter-{key}"
         if take not in heard:
             raise ValueError(
-                f"description: {take} is not heard in the cut, so chapter {key} has no time"
+                f"description: {take} is not heard in the cut, so chapter "
+                f"{key} has no time"
             )
         at = int(max(0, heard[take] - lead))
         lines.append(f"{at // 60}:{at % 60:02} {chapter['title'][language]}")
@@ -297,7 +302,8 @@ def in_language(value, language: str, field: str, table: str = "description"):
 
 def scenes(script: dict, plan: dict, language: str, options: dict) -> tuple[str, dict]:
     """UR9: a filmed-scenes video's description, its chapters measured off the cut. Its
-    `summary`, `notes`, `generated` and each source's `label` may be keyed by language (UR68)."""
+    `summary`, `notes`, `generated` and each source's `label` may be keyed by language
+    (UR68)."""
     summary = in_language(options.get("summary"), language, "summary")
     if not summary:
         raise ValueError("description: a scenes video declares [description] summary")

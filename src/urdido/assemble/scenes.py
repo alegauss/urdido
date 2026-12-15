@@ -1,9 +1,10 @@
 """A video filmed scene by scene, assembled with every line over its own scene (VM10).
 
-Each scene of `cenas.json` carries the lines spoken over it: `intro`, a chapter's line (and its
-result line, when the chapter has no result scene of its own), a result scene's line, `outro`.
-A filmed scene is fitted to its lines (`edit.pacing`); a scene not yet filmed is a card held for
-them, in the video's theme, so the video assembles while filming is unfinished.
+Each scene of `cenas.json` carries the lines spoken over it: `intro`, a chapter's line
+(and its result line, when the chapter has no result scene of its own), a result scene's
+line, `outro`. A filmed scene is fitted to its lines (`edit.pacing`); a scene not yet
+filmed is a card held for them, in the video's theme, so the video assembles while
+filming is unfinished.
 """
 
 from __future__ import annotations
@@ -29,10 +30,11 @@ _CHAPTER = re.compile(r"^chapter-(\d+)$")
 def anchor_word(spec: str | Mapping, language: str, scene: str = "") -> str | Mapping:
     """An [anchors] word in the narration's language (UR67).
 
-    `word` is what the take says at the mark: a word (`"console"`), a table naming one occurrence
-    (`{text, occurrence, context}`), or, for a video narrated in more than one language, a table
-    keyed by language whose values are either of those (`{ "pt-BR" = "Aí", en = "Then" }`). A
-    language the table does not name is refused by name, never matched against another's words.
+    `word` is what the take says at the mark: a word (`"console"`), a table naming one
+    occurrence (`{text, occurrence, context}`), or, for a video narrated in more than
+    one language, a table keyed by language whose values are either of those (`{ "pt-BR"
+    = "Aí", en = "Then" }`). A language the table does not name is refused by name,
+    never matched against another's words.
     """
     if isinstance(spec, Mapping) and "text" not in spec:
         from urdido.languages import LanguageMissing, in_language
@@ -51,12 +53,13 @@ EASE = 0.6
 
 
 def follow_x(focus) -> str | None:
-    """UR135: the left edge of a vertical window over a scene, as an ffmpeg expression of the
-    clip's second `t`, or None when the scene has no box to follow (it is cut at its centre).
+    """UR135: the left edge of a vertical window over a scene, as an ffmpeg expression
+    of the clip's second `t`, or None when the scene has no box to follow (it is cut at
+    its centre).
 
-    The window sits at the centre until the first click, then moves onto each clicked box,
-    eased over `EASE` seconds (smoothstep), and is held inside the picture. A mark with no box
-    brings it back to the centre."""
+    The window sits at the centre until the first click, then moves onto each clicked
+    box, eased over `EASE` seconds (smoothstep), and is held inside the picture. A mark
+    with no box brings it back to the centre."""
     marks = [
         (f.at, None if f.box is None else f.box.x + f.box.width / 2) for f in focus
     ]
@@ -93,11 +96,13 @@ class ScenesVideo:
     line_gap: float = 0.4
     voice_tail: float = 0.5
     card_seconds: float = 2.5
-    # The opening animation and where its usable part starts: played before the first scene with
-    # its own sound, the bed starting after it (as the WordPress demo's opening does).
+    # The opening animation and where its usable part starts: played before the first
+    # scene with its own sound, the bed starting after it (as the WordPress demo's
+    # opening does).
     intro: Intro | None = None
     placed: list = field(default_factory=list)  # (scene, kind, start, length, takes)
-    # VM87: per scene, the moments pinned to words (`[{mark, take, word}]`, video.toml's [anchors])
+    # VM87: per scene, the moments pinned to words (`[{mark, take, word}]`, video.toml's
+    # [anchors])
     anchors: Mapping = field(default_factory=dict)
     warps: dict = field(default_factory=dict)
     opening: float = 0.0  # how long the opening runs, where the bed starts
@@ -137,15 +142,16 @@ class ScenesVideo:
                 css, f"{w['chapter']} {n}", title, w["store"], pill=True
             )
         if scene.name == "outro" and w.get("tryLinks"):
-            # The closing card the WordPress demo ends on: where to try it, the address big.
+            # The closing card the WordPress demo ends on: where to try it, the address
+            # big.
             return cardhtml.links_card(
                 self.theme, css, self.frame, w["tryIt"], w["tryTitle"], w["tryLinks"]
             )
         return cardhtml.card(css, w["brand"], w["what"], w["line"])
 
     def compose(self, render: bool = False) -> Builder:
-        """The video on a timeline. With `render`, every piece is encoded and placed at its encoded
-        length; without, at the length its fit gives, nothing encoded."""
+        """The video on a timeline. With `render`, every piece is encoded and placed at
+        its encoded length; without, at the length its fit gives, nothing encoded."""
         b = Builder(
             f"{self.name}.{self.language}",
             self.language,
@@ -188,8 +194,8 @@ class ScenesVideo:
                 cardhtml.style(self.theme, self.frame)
             )
         if render:
-            # Every card drawn in one browser session, then every piece encoded side by side: they
-            # depend on nothing but their own scene or card.
+            # Every card drawn in one browser session, then every piece encoded side by
+            # side: they depend on nothing but their own scene or card.
             if pages:
                 from urdido.cards.render import render as draw
 
@@ -270,7 +276,8 @@ class ScenesVideo:
     def anchored(
         self, scene: Scene, takes: Sequence[Take], need: float
     ) -> list[tuple[float, float]]:
-        """The scene's warp: each declared mark at the second its word is said over the scene."""
+        """The scene's warp: each declared mark at the second its word is said over the
+        scene."""
         from pathlib import Path
 
         from urdido import keywords
@@ -286,12 +293,14 @@ class ScenesVideo:
             mark, name = anchor["mark"], anchor["take"]
             if mark not in marks:
                 raise RecordingRefused(
-                    f"{scene.name}: [anchors] names mark {mark!r}, which cenas.json does "
+                    f"{scene.name}: [anchors] names mark {mark!r}, which "
+                    "cenas.json does "
                     f"not record ({', '.join(marks) or 'none'}); film the scene again"
                 )
             if name not in starts:
                 raise RecordingRefused(
-                    f"{scene.name}: [anchors] names take {name!r}, not spoken over this "
+                    f"{scene.name}: [anchors] names take {name!r}, not spoken "
+                    "over this "
                     f"scene ({', '.join(starts)})"
                 )
             take, start = starts[name]
@@ -314,7 +323,8 @@ class ScenesVideo:
         """The clip at its speed, its last frame held, encoded like every piece."""
         if scene.source == "illustrated" and fit.speed == 1 and not fit.hold:
             # These clips were already composed at the exact output frame rate and size.
-            # Keep their frame cadence instead of stretching and encoding them a second time.
+            # Keep their frame cadence instead of stretching and encoding them a second
+            # time.
             shutil.copyfile(scene.file, file)
             return
         encode = list(self.media.encode)
@@ -334,8 +344,9 @@ class ScenesVideo:
             timing += f",tpad=stop_mode=clone:stop_duration={fixed(fit.hold, 3)}"
         encode[k] = f"{timing},{encode[k]}"
         if follow is not None:
-            # UR135: the window follows what the recording clicked, so it is cut before the
-            # timing, while `t` is still the clip's own second, which the marks count.
+            # UR135: the window follows what the recording clicked, so it is cut before
+            # the timing, while `t` is still the clip's own second, which the marks
+            # count.
             crop = f"crop=ih*{self.frame.width}/{self.frame.height}:ih:x='{follow}':y=0"
             encode[k] = f"{crop},{encode[k]}"
         mediamod.ffmpeg(["-i", scene.file, *encode, file])

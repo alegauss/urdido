@@ -1,6 +1,6 @@
-"""The cards' pictures, drawn from their pages with Playwright (VM6), as story-video.mjs draws them:
-each card whole, its words alone over nothing (for the parallax to lay over the moving hills), the
-backdrop, and each range of hills cut to its own box."""
+"""The cards' pictures, drawn from their pages with Playwright (VM6), as story-video.mjs
+draws them: each card whole, its words alone over nothing (for the parallax to lay over
+the moving hills), the backdrop, and each range of hills cut to its own box."""
 
 from __future__ import annotations
 
@@ -26,7 +26,8 @@ def browser_channel(asked: str | None = None) -> str | None:
     return asked or DECLARED.get() or os.environ.get("E2E_CHANNEL") or None
 
 
-#: What Chromium says now and then when a screenshot fails for no fault of the page (UR63).
+#: What Chromium says now and then when a screenshot fails for no fault of the page
+#: (UR63).
 UNCAPTURED = "Unable to capture screenshot"
 
 
@@ -57,9 +58,10 @@ def retried(draw, fresh, layer: str, channel: str | None):
 def render(
     pages: Mapping[str, str], frame: Frame, out_dir: str, channel: str | None = None
 ) -> list[str]:
-    """Write `<layer>.png` for every page in `pages` (and `card-<n>-text.png` for each card)
-    to `out_dir`; returns the files in the order written. `channel` names a browser other
-    than Playwright's bundled Chromium (`msedge`, `chrome`); none is the default."""
+    """Write `<layer>.png` for every page in `pages` (and `card-<n>-text.png` for each
+    card) to `out_dir`; returns the files in the order written. `channel` names a
+    browser other than Playwright's bundled Chromium (`msedge`, `chrome`); none is the
+    default."""
     from playwright.sync_api import sync_playwright
 
     from urdido import cache, progress, safety, textcheck
@@ -81,7 +83,8 @@ def render(
 
             raise MissingTool(
                 "Playwright's Chromium is not installed, and cards are drawn with it",
-                remedy='python -m playwright install chromium, or declare [cards] channel = "msedge"',
+                remedy="python -m playwright install chromium, or declare [cards] "
+                'channel = "msedge"',
             )
         if channel == "msedge":
             executable = next(
@@ -93,8 +96,9 @@ def render(
                 None,
             )
         elif channel:
-            # Other named channels have different binaries. Refuse caching when we cannot
-            # fingerprint that browser, while retaining the renderer's existing channel support.
+            # Other named channels have different binaries. Refuse caching when we
+            # cannot fingerprint that browser, while retaining the renderer's existing
+            # channel support.
             executable = None
         browser = None
         page = None
@@ -195,8 +199,9 @@ def render(
                         "text": text_findings[before_text:],
                     }
 
-                # All production pages embed their fonts/assets in content. External URLs
-                # are deliberately uncached because their bytes are not declared here.
+                # All production pages embed their fonts/assets in content. External
+                # URLs are deliberately uncached because their bytes are not declared
+                # here.
                 urls = re.findall(
                     r'(?:(?:src|href)\s*=\s*["\']|url\(\s*["\']?)([^)"\'\s]+)',
                     content,

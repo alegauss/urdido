@@ -1,10 +1,11 @@
 """One chapter as a clip of its own (D279), composed on the timeline (VM7), ported from
 `chapterClip` in the first demo's `story-video.mjs`.
 
-The clip is its title card, the action with the narrator's line over it, the result (played on
-when she speaks over the action, held still otherwise) and the closing card. Where that runs past
-the limit, the stretch between her line and the result, where nothing is said, plays faster until
-it fits. Every length is read from its encode, as the JS reads it.
+The clip is its title card, the action with the narrator's line over it, the result
+(played on when she speaks over the action, held still otherwise) and the closing card.
+Where that runs past the limit, the stretch between her line and the result, where
+nothing is said, plays faster until it fits. Every length is read from its encode, as
+the JS reads it.
 """
 
 from __future__ import annotations
@@ -30,7 +31,8 @@ class ClipRefused(Exception):
 
 @dataclass
 class ClipVideo:
-    """What a chapter clip is built from: the recording, the cards, the takes and the bed."""
+    """What a chapter clip is built from: the recording, the cards, the takes and the
+    bed."""
 
     name: str  # the files' base, `story`
     language: str
@@ -58,13 +60,15 @@ class ClipVideo:
             self.frame.width, self.frame.height, self.parts, encoder=self.encoder
         )
 
-    # -- the pieces, encoded ------------------------------------------------------------------
+    # -- the pieces, encoded
+    # ------------------------------------------------------------------
 
     def part(self, name: str) -> str:
         return os.path.join(self.parts, name)
 
     def still(self, i: int, length: float | None = None) -> str:
-        """A card held for `length` s: in parallax over its moving hills when it has a text layer."""
+        """A card held for `length` s: in parallax over its moving hills when it has a
+        text layer."""
         length = self.card_seconds if length is None else length
         file = self.part(
             f"card-{i}.mp4"
@@ -149,11 +153,12 @@ class ClipVideo:
         )
         return max(0, moment - chapter.clip.start)
 
-    # -- the clip --------------------------------------------------------------------------------
+    # -- the clip
+    # --------------------------------------------------------------------------------
 
     def build(self, n: int) -> tuple[Builder, float]:
-        """Chapter `n` (from 1) as a clip: its timeline, and how much faster the silent stretch
-        plays."""
+        """Chapter `n` (from 1) as a clip: its timeline, and how much faster the silent
+        stretch plays."""
         i = n - 1
         chapter = self.chapters[i]
         start, end = chapter.clip.start, chapter.clip.end
@@ -185,7 +190,8 @@ class ClipVideo:
         silent = at - spoken_until
         if fixed_part + 1 > self.clip_limit:
             raise ClipRefused(
-                f"chapter {n}'s lines alone run {fixed(fixed_part, 1)} s, past a clip's "
+                f"chapter {n}'s lines alone run {fixed(fixed_part, 1)} s, past "
+                "a clip's "
                 f"{self.clip_limit:g} s: shorten them in the narration script."
             )
         speed = max(1, silent / (self.clip_limit - fixed_part))
@@ -257,8 +263,8 @@ class ClipVideo:
         return b, speed
 
     def music_plan(self, b: Builder) -> Mapping | None:
-        """The bed as the plan records it: the track, where it starts, its trim, and each narrated
-        language's ducking expression."""
+        """The bed as the plan records it: the track, where it starts, its trim, and
+        each narrated language's ducking expression."""
         if self.bed is None or not os.path.exists(self.bed.file):
             return None
         envelope = {}

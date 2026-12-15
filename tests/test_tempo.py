@@ -1,4 +1,5 @@
-"""VM72: a narration declared faster is heard from a stretched copy of each bought take."""
+"""VM72: a narration declared faster is heard from a stretched copy of each bought
+take."""
 
 import json
 import subprocess

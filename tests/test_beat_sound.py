@@ -1,4 +1,5 @@
-"""VM78: a take's scene may pause after its line, and a footage beat may play its own sound."""
+"""VM78: a take's scene may pause after its line, and a footage beat may play its own
+sound."""
 
 import json
 from pathlib import Path

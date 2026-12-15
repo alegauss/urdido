@@ -5,8 +5,8 @@ declared root (`<root>/narration/en/intro.mp3`) or inside the urdido package
 (`urdido:cache.py`), and hashed by content; a path inside the stage's settings is
 rewritten the same way. So a build cached in one checkout hits from another of the same
 version, and an upgrade misses only where the code a stage runs changed, the modules
-being inputs like any other. A stamp written before this (no `format`) cannot be verified:
-it rebuilds, and the report counts it.
+being inputs like any other. A stamp written before this (no `format`) cannot be
+verified: it rebuilds, and the report counts it.
 """
 
 from __future__ import annotations
@@ -94,8 +94,8 @@ class Session:
             return self.tools[name]
 
     def key(self, settings, inputs=(), tools=()):
-        # No version in the key: the modules a stage runs are inputs hashed by content, so
-        # an upgrade misses only the stages whose code changed.
+        # No version in the key: the modules a stage runs are inputs hashed by content,
+        # so an upgrade misses only the stages whose code changed.
         data = [
             self.portable(settings),
             [(self.label(p), self.signature(p)) for p in inputs],
@@ -166,7 +166,8 @@ class Session:
             f", {old} from an older urdido that could not be verified" if old else ""
         )
         print(
-            f"cache: {hits} hit(s), {len(self.events) - hits} miss(es){stale}; {self.report}"
+            f"cache: {hits} hit(s), {len(self.events) - hits} miss(es){stale}; "
+            f"{self.report}"
         )
 
 

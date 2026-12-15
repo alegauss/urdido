@@ -1,8 +1,9 @@
 """urdido.cards builds, byte for byte, the card pages story-video.mjs draws (VM6).
 
-The golden pages are `expected/<variant>/cards/*.html`, written by the JS build with each inlined
-font named `<font:file>`; the theme here inlines the same placeholder, so the comparison is of
-everything but the font bytes, which the theme names by the same files.
+The golden pages are `expected/<variant>/cards/*.html`, written by the JS build with
+each inlined font named `<font:file>`; the theme here inlines the same placeholder, so
+the comparison is of everything but the font bytes, which the theme names by the same
+files.
 """
 
 import json

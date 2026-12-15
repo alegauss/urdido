@@ -104,7 +104,8 @@ def test_capture_records_hash_and_refuses_changed_containers_vm44(
     instance.record.write_text(json.dumps(data), encoding="utf-8")
     visit = instance.root / "visit.web.toml"
     visit.write_bytes(
-        b'[web]\r\ninstance="demo"\r\nurl="http://localhost:8999/"\r\nout="capture.webm"\r\n'
+        b'[web]\r\ninstance="demo"\r\nurl="http://localhost:8999/"\r\nout="capt'
+        b'ure.webm"\r\n'
     )
     monkeypatch.setattr(instance, "containers", lambda: current.copy())
     monkeypatch.setattr(instance, "wait", lambda: None)
@@ -171,7 +172,8 @@ def test_a_tag_moving_on_does_not_change_the_containers(instance, monkeypatch):
         ),
         encoding="utf-8",
     )
-    # a release was published meanwhile: compose now prints the running image by its digest
+    # a release was published meanwhile: compose now prints the running image by its
+    # digest
     monkeypatch.setattr(
         instance, "containers", lambda: [{**recorded[0], "Image": "sha256:c5d5abd4"}]
     )

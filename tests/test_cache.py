@@ -97,7 +97,8 @@ def test_tiny_illustrated_cut_reuses_stages_and_invalidates_visual_audio_fonts(
     }
     write("script.json", script)
     (tmp_path / "logo.svg").write_text(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30"><circle r="10" cx="15" cy="15" fill="green"/></svg>'
+        '<svg xmlns="http://www.w3.org/2000/svg" width="30" '
+        'height="30"><circle r="10" cx="15" cy="15" fill="green"/></svg>'
     )
     story = {
         "title": "Fixture",

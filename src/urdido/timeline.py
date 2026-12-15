@@ -1,14 +1,16 @@
 """The timeline as OpenTimelineIO (VM7), in place of story-video.mjs's module globals.
 
-One video's cut is an OTIO `Timeline`. Its video tracks follow the JS assembly's lanes: V1 the
-recording and its held frames, V2 the cards, V3 the opening and the shots. A piece plays where the
-pieces before it end, on its own lane, with gaps on the others; its encoded file, whether it is a
-still, the chapter it cuts and its dissolves ride in the clip's `videomaker` metadata. Audio
-tracks hold each language's takes (`A1 <language>`), the sounds that come with the picture (`A3`)
-and the music bed (`A2`, its trim, duck and loudness in metadata). Chapters are markers.
+One video's cut is an OTIO `Timeline`. Its video tracks follow the JS assembly's lanes:
+V1 the recording and its held frames, V2 the cards, V3 the opening and the shots. A
+piece plays where the pieces before it end, on its own lane, with gaps on the others;
+its encoded file, whether it is a still, the chapter it cuts and its dissolves ride in
+the clip's `videomaker` metadata. Audio tracks hold each language's takes (`A1
+<language>`), the sounds that come with the picture (`A3`) and the music bed (`A2`, its
+trim, duck and loudness in metadata). Chapters are markers.
 
-`plan(timeline)` derives VM1's plan JSON from it, so the golden plans stay the oracle. Times are
-seconds at 30 fps; `plan()` rounds them to the millisecond as `writePlan` does.
+`plan(timeline)` derives VM1's plan JSON from it, so the golden plans stay the oracle.
+Times are seconds at 30 fps; `plan()` rounds them to the millisecond as `writePlan`
+does.
 """
 
 from __future__ import annotations
@@ -18,8 +20,8 @@ from typing import Any
 
 import opentimelineio as otio
 
-# Times are kept in seconds at the video's frame rate, so editors read a timecode; plan() rounds
-# them back to the millisecond.
+# Times are kept in seconds at the video's frame rate, so editors read a timecode;
+# plan() rounds them back to the millisecond.
 RATE = 30.0
 LANES = ("V1", "V2", "V3")
 KEY = "videomaker"
@@ -54,7 +56,8 @@ def rounded(value: Any) -> Any:
 
 
 class Builder:
-    """Composes a timeline piece by piece, each one after the last, as the JS `place()` did."""
+    """Composes a timeline piece by piece, each one after the last, as the JS `place()`
+    did."""
 
     def __init__(
         self, video: str, language: str, width: int, height: int, **extra: Any
@@ -76,7 +79,8 @@ class Builder:
         self._audio: dict[str, otio.schema.Track] = {}
         self._audio_ends: dict[str, float] = {}
 
-    # -- picture -------------------------------------------------------------------------------
+    # -- picture
+    # -------------------------------------------------------------------------------
 
     def _piece(
         self,
@@ -126,8 +130,8 @@ class Builder:
         file: str,
         length: float,
     ) -> otio.schema.Clip:
-        """A stretch of a chapter's recording: `at` s into the recording, `in_chapter` s into the
-        chapter (where its push-ins and time maps are read), on V1."""
+        """A stretch of a chapter's recording: `at` s into the recording, `in_chapter` s
+        into the chapter (where its push-ins and time maps are read), on V1."""
         return self._piece(
             "V1", recording, at, file, length, chapter=chapter, inChapter=in_chapter
         )
@@ -145,10 +149,10 @@ class Builder:
         speed: float,
         hold: float,
     ) -> otio.schema.Clip:
-        """A scene clip fitted to its lines (VM10), on V1: the whole clip at `speed` (an OTIO
-        time warp), then its last frame held `hold` s."""
-        # The source range stays the span on the timeline (OTIO times a track by it, not by its
-        # effects); the clip's own length rides in the metadata beside the warp.
+        """A scene clip fitted to its lines (VM10), on V1: the whole clip at `speed` (an
+        OTIO time warp), then its last frame held `hold` s."""
+        # The source range stays the span on the timeline (OTIO times a track by it, not
+        # by its effects); the clip's own length rides in the metadata beside the warp.
         piece = self._piece(
             "V1",
             clip,
@@ -169,8 +173,9 @@ class Builder:
     def effect(
         self, clip: otio.schema.Clip, name: str, parameters: Mapping[str, Any]
     ) -> None:
-        """An effect a piece carries with its parameters (a push-in's windows, a time map's
-        stretches), for an export or a renderer to read; the plan does not record it."""
+        """An effect a piece carries with its parameters (a push-in's windows, a time
+        map's stretches), for an export or a renderer to read; the plan does not record
+        it."""
         effect = otio.schema.Effect(name=name, effect_name=f"urdido.{name}")
         effect.metadata[KEY] = dict(parameters)
         clip.effects.append(effect)
@@ -182,13 +187,14 @@ class Builder:
         out_of: str | None = None,
         seconds: float | None = None,
     ) -> None:
-        """What a piece dissolves from (`out_of`, the still it fades out of) and into, and
-        over how long, where the render says (UR74: the Resolve copy reads it)."""
+        """What a piece dissolves from (`out_of`, the still it fades out of) and into,
+        and over how long, where the render says (UR74: the Resolve copy reads it)."""
         clip.metadata[KEY]["dissolve"] = {"out": out_of, "in": into}
         if seconds is not None:
             clip.metadata[KEY]["dissolve"]["seconds"] = seconds
 
-    # -- sound ---------------------------------------------------------------------------------
+    # -- sound
+    # ---------------------------------------------------------------------------------
 
     def _audio_track(self, name: str) -> otio.schema.Track:
         if name not in self._audio:
@@ -239,7 +245,8 @@ class Builder:
         return self._sound_at("A3", at, file, source_at, length, sound=True)
 
     def bed(self, music: Mapping[str, Any] | None) -> None:
-        """The music bed, its trim, duck, loudness and each language's envelope (VM5)."""
+        """The music bed, its trim, duck, loudness and each language's envelope
+        (VM5)."""
         self.timeline.metadata[KEY]["music"] = (
             dict(music) if music is not None else None
         )
@@ -248,7 +255,8 @@ class Builder:
         """Every track padded to where the video ends, as an editor expects."""
         end = max(track.duration() for track in self.timeline.tracks)
         for track in self.timeline.tracks:
-            # In OTIO's own time arithmetic, so every track ends on exactly the same time.
+            # In OTIO's own time arithmetic, so every track ends on exactly the same
+            # time.
             rest = end - track.duration()
             if rest.value > 0:
                 track.append(
@@ -267,7 +275,8 @@ class Builder:
         self.timeline.tracks.markers.append(marker)
 
 
-# -- the plan ----------------------------------------------------------------------------------
+# -- the plan
+# ----------------------------------------------------------------------------------
 
 
 def _placed(track: otio.schema.Track):
@@ -281,8 +290,8 @@ def _placed(track: otio.schema.Track):
 
 
 def pieces(timeline: otio.schema.Timeline) -> list[str]:
-    """The encoded files of every piece of picture, in the order they play: across the lanes,
-    by where each starts, never one lane after another."""
+    """The encoded files of every piece of picture, in the order they play: across the
+    lanes, by where each starts, never one lane after another."""
     placed = [
         (start, clip)
         for track in timeline.video_tracks()
@@ -301,7 +310,8 @@ def plan(timeline: otio.schema.Timeline) -> dict:
         for start, clip in _placed(track):
             pieces.append((start, clip))
     pieces.sort(key=lambda p: p[0])
-    # OTIO's metadata keeps a dictionary's keys in an order of its own: writePlan's is restored here.
+    # OTIO's metadata keeps a dictionary's keys in an order of its own: writePlan's is
+    # restored here.
     out: dict[str, Any] = {
         "video": meta["video"],
         "language": meta["language"],
@@ -393,8 +403,8 @@ def _music(music: Mapping | None) -> dict | None:
 
 
 def from_plan(data: Mapping[str, Any]) -> otio.schema.Timeline:
-    """A plan read back into a timeline through the builder: the round trip that proves the
-    timeline carries everything the plan says."""
+    """A plan read back into a timeline through the builder: the round trip that proves
+    the timeline carries everything the plan says."""
     extra = {k: data[k] for k in ("chapter", "speed") if k in data}
     b = Builder(
         data["video"],

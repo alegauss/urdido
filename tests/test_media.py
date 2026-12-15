@@ -17,8 +17,8 @@ needs_ffmpeg = pytest.mark.skipif(
 )
 
 
-# What media/ffmpeg.mjs built for each context, frozen before the JS assembly was removed (VM17):
-# the oracle this port was proved against.
+# What media/ffmpeg.mjs built for each context, frozen before the JS assembly was
+# removed (VM17): the oracle this port was proved against.
 ORACLE = json.loads((HERE / "oracles" / "ffmpeg-args.json").read_text(encoding="utf-8"))
 
 CONTEXTS = [

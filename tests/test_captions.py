@@ -1,10 +1,11 @@
-"""captions.py writes the captions and chapter lists of VM1's six variants, byte for byte (VM4, VM25).
+"""captions.py writes the captions and chapter lists of VM1's six variants, byte for
+byte (VM4, VM25).
 
-Each golden `*.plan.json` holds the takes as placed (their text included) and the chapter cues,
-and the teaser's own `<base>-30s.*.plan.json` holds its cues; the chapter titles are the
-recording's (the fixture beside the goldens) and the narration script's. story-video.mjs cuts
-the narration's cues from the takes' times as the plan keeps them, so every file is an exact
-oracle.
+Each golden `*.plan.json` holds the takes as placed (their text included) and the
+chapter cues, and the teaser's own `<base>-30s.*.plan.json` holds its cues; the chapter
+titles are the recording's (the fixture beside the goldens) and the narration script's.
+story-video.mjs cuts the narration's cues from the takes' times as the plan keeps them,
+so every file is an exact oracle.
 """
 
 import json
@@ -14,7 +15,8 @@ import pytest
 
 from urdido import captions as c
 
-# The WordPress build captions its silent cuts in these two (`finish` in story-video.mjs).
+# The WordPress build captions its silent cuts in these two (`finish` in
+# story-video.mjs).
 WORDPRESS_TITLES = ["en", "pt-BR"]
 
 VARIANTS = {
@@ -115,7 +117,8 @@ def test_a_translation_follows_its_spoken_sentences():
         "length": 6.0,
         "text": "[warmly] Um parágrafo é um bloco. Uma imagem é outro.",
     }
-    # The transcript punctuates the first end with a comma: the sentence's own last word still ends it.
+    # The transcript punctuates the first end with a comma: the sentence's own last word
+    # still ends it.
     words = _words(
         ("Um", 0.0),
         ("parágrafo", 0.5),
@@ -147,7 +150,8 @@ def test_a_long_sentence_is_shared_evenly_with_no_stray_word():
     from urdido.captions import _balanced
 
     cues = _balanced(
-        "And it all started with a program that stopped getting updates and a blog comment.",
+        "And it all started with a program that stopped getting updates and a "
+        "blog comment.",
         42,
     )
     assert len(cues) == 2

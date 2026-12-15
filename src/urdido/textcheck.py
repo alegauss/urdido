@@ -42,7 +42,8 @@ def policy(spec, language, *, enabled=True):
         or not isinstance(spec.get("glyphs", True), bool)
     ):
         raise ValueError(
-            "text_checks needs action off/warn/error, protected_tokens and boolean glyphs"
+            "text_checks needs action off/warn/error, protected_tokens and "
+            "boolean glyphs"
         )
     return Policy(action, tuple(tokens), spec.get("glyphs", True))
 
@@ -248,7 +249,7 @@ def measure(page, frame, name, layer):
           at=text.indexOf(token,at+token.length);}}
       }
       return result;
-    }""",
+    }""",  # noqa: E501 (the page's JavaScript)
         {
             "tokens": list(settings.protected_tokens),
             "width": frame.width,

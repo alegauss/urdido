@@ -1,9 +1,11 @@
-"""A video's narration takes, read as `video-maker/narration/takes.mjs` reads them (VM7).
+"""A video's narration takes, read as `video-maker/narration/takes.mjs` reads them
+(VM7).
 
-The script names every line (the opening, each chapter's line over its action and the one about
-its result, the closing), a take lives at `<dir>/<language>/<name>.mp3`, and it is current when
-its provenance (`<take>.prov.json`) records the same spoken text, voice and model. Buying takes
-stays in JS (`narration/buy.mjs`); the assembly only reads them.
+The script names every line (the opening, each chapter's line over its action and the
+one about its result, the closing), a take lives at `<dir>/<language>/<name>.mp3`, and
+it is current when its provenance (`<take>.prov.json`) records the same spoken text,
+voice and model. Buying takes stays in JS (`narration/buy.mjs`); the assembly only reads
+them.
 """
 
 from __future__ import annotations
@@ -26,13 +28,15 @@ class Take:
 
 
 def stretched(source: str, tempo: float) -> str:
-    """The take `tempo` times as fast, pitch kept, with its word times scaled to match (VM72).
+    """The take `tempo` times as fast, pitch kept, with its word times scaled to match
+    (VM72).
 
-    eleven_v3 ignores the `speed` delivery setting, so a faster narration is made from the
-    bought take: `<language>/tempo-<t>/<name>.mp3` beside it, rebuilt whenever the take changes.
-    Its `.words.json` comes from the take's own transcript divided by the tempo and is keyed to
-    the stretched file's hash, so no second transcription is bought. Without a current transcript
-    of the take, the stretched one is left without words and the build says so as it always does.
+    eleven_v3 ignores the `speed` delivery setting, so a faster narration is made from
+    the bought take: `<language>/tempo-<t>/<name>.mp3` beside it, rebuilt whenever the
+    take changes. Its `.words.json` comes from the take's own transcript divided by the
+    tempo and is keyed to the stretched file's hash, so no second transcription is
+    bought. Without a current transcript of the take, the stretched one is left without
+    words and the build says so as it always does.
     """
     import subprocess
 
@@ -183,13 +187,15 @@ def _check_say(script: Mapping, lines: Mapping) -> None:
             isinstance(t, str) for t in texts.values()
         ):
             raise ValueError(
-                f"say gives {line} a {type(texts).__name__}; give it a text per language"
+                f"say gives {line} a {type(texts).__name__}; give it a text "
+                "per language"
             )
 
 
 def _check_given(script: Mapping, lines: Mapping) -> None:
-    """UR124: `given` names, per line and language, a take file urdido did not buy; never
-    for a by_sentence line, whose take is joined from sentence takes urdido buys."""
+    """UR124: `given` names, per line and language, a take file urdido did not buy;
+    never for a by_sentence line, whose take is joined from sentence takes urdido
+    buys."""
     for line, files in (script.get("given") or {}).items():
         if line not in lines:
             raise ValueError(f"given names {line}, which the script has no line for")
@@ -199,7 +205,8 @@ def _check_given(script: Mapping, lines: Mapping) -> None:
             isinstance(f, str) for f in files.values()
         ):
             raise ValueError(
-                f"given gives {line} a {type(files).__name__}; give it a file per language"
+                f"given gives {line} a {type(files).__name__}; give it a file "
+                "per language"
             )
 
 
@@ -305,7 +312,8 @@ class Takes:
                 )
             if voice.get("direct") not in (None, "bracket", "instruct"):
                 raise ValueError(
-                    f'{where} has direct = {voice["direct"]!r}; say "bracket" or "instruct"'
+                    f'{where} has direct = {voice["direct"]!r}; say "bracket" '
+                    'or "instruct"'
                 )
 
     def text_of(self, name: str, language: str) -> str | None:
@@ -321,7 +329,8 @@ class Takes:
         return found.get(name) if part_index(name) else None
 
     def parts(self, file: str, language: str, text: str) -> list[tuple[str, str, str]]:
-        """A by_sentence line's sentence takes beside its take `file`: key, file, text."""
+        """A by_sentence line's sentence takes beside its take `file`: key, file,
+        text."""
         from urdido.sentences import units
 
         line = os.path.splitext(os.path.basename(file))[0]
@@ -338,7 +347,8 @@ class Takes:
         return float(self.script.get("breath", BREATH))
 
     def speaker_of(self, name: str) -> str | None:
-        """Who reads a line: the speaker `read_by` names, or None for the script's voice."""
+        """Who reads a line: the speaker `read_by` names, or None for the script's
+        voice."""
         return (self.script.get("read_by") or {}).get(name)
 
     def voice_of(self, name: str) -> dict:
@@ -359,7 +369,8 @@ class Takes:
 
     def instruct(self, name: str, text: str | None) -> str | None:
         """The instruction a take is read with on a voice that takes one (UR113): its
-        line's `directions` entry, else its voice's `question` where the take asks one."""
+        line's `directions` entry, else its voice's `question` where the take asks
+        one."""
         from urdido.sentences import line_of
 
         if not self.instructs(name):
@@ -375,7 +386,8 @@ class Takes:
 
     def seed_of(self, name: str, language: str | None) -> int | None:
         """The seed a take is read with (UR113): its voice's declared `seed`, or the one
-        a retake stepped to from it and `seeds.json` kept; None where none is declared."""
+        a retake stepped to from it and `seeds.json` kept; None where none is
+        declared."""
         base = self.voice_of(name)["seed"]
         if base is None:
             return None
@@ -459,8 +471,8 @@ class Takes:
         return os.path.join(self.folder, language, f"{name}.mp3")
 
     def take_file(self, language: str, name: str) -> str:
-        """The take the video hears: the bought one, or at a tempo its stretched copy (VM72).
-        A given take (UR124) is heard as it was given, never stretched."""
+        """The take the video hears: the bought one, or at a tempo its stretched copy
+        (VM72). A given take (UR124) is heard as it was given, never stretched."""
         source = self.source_file(language, name)
         if self.tempo == 1.0 or not os.path.exists(source) or self.is_given(source):
             return source
@@ -468,8 +480,9 @@ class Takes:
 
     def current(self, file: str, language: str | None, text: str | None) -> bool:
         if self.is_given(file):
-            # UR124: a given take has no record of urdido's; it is the line's while it is
-            # there, and the hearing (`urdido words`, the checks) holds it to the text.
+            # UR124: a given take has no record of urdido's; it is the line's while it
+            # is there, and the hearing (`urdido words`, the checks) holds it to the
+            # text.
             return text is not None and os.path.exists(file)
         folder = os.path.dirname(file)
         if os.path.basename(folder).startswith("tempo-"):

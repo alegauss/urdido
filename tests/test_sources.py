@@ -1,4 +1,5 @@
-"""The chaptered recording reads VM1's fixtures into the chapter model, and refuses as the JS does (VM8)."""
+"""The chaptered recording reads VM1's fixtures into the chapter model, and refuses as
+the JS does (VM8)."""
 
 import json
 import os

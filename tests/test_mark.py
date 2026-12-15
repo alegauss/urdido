@@ -7,7 +7,10 @@ import pytest
 from urdido import mark
 from urdido.errors import DeclarationError
 
-SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#7C3AED"/></svg>'
+SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" '
+    'height="10" fill="#7C3AED"/></svg>'
+)
 
 
 @pytest.fixture

@@ -76,7 +76,10 @@ def test_wordpress_wrap_fails_with_exact_field_and_preview_before_production_png
     tmp_path,
 ):
     pytest.importorskip("playwright.sync_api")
-    page = "<style>h1{font:48px/1.3 Arial;width:100px;overflow-wrap:anywhere}</style><h1>WordPress</h1>"
+    page = (
+        "<style>h1{font:48px/1.3 "
+        "Arial;width:100px;overflow-wrap:anywhere}</style><h1>WordPress</h1>"
+    )
     with (
         textcheck.configured({"protected_tokens": ["WordPress"]}),
         pytest.raises(RecordingRefused, match="protected token"),
@@ -101,8 +104,11 @@ def test_clipping_is_measured_at_multiple_target_sizes_and_hidden_text_is_ignore
             for width, height in ((320, 180), (640, 360)):
                 page = browser.new_page(viewport={"width": width, "height": height})
                 page.set_content(
-                    "<style>h1{width:90px;height:20px;overflow:auto;white-space:nowrap;font:40px Arial}</style>"
-                    '<h1>Overflow</h1><p style="display:none">WordPress</p><div style="opacity:0"><p>WordPress</p></div>'
+                    "<style>h1{width:90px;height:20px;overflow:auto;white-space"
+                    ":nowrap;font:40px Arial}</style>"
+                    "<h1>Overflow</h1><p "
+                    'style="display:none">WordPress</p><div '
+                    'style="opacity:0"><p>WordPress</p></div>'
                 )
                 with textcheck.configured({"protected_tokens": ["WordPress"]}):
                     findings = textcheck.measure(
@@ -121,7 +127,10 @@ def test_warned_layout_report_survives_cache_hits_and_keeps_a_real_preview(
     pytest.importorskip("playwright.sync_api")
     from playwright.sync_api import BrowserType
 
-    content = "<style>h1{font:48px/1.3 Arial;width:100px;overflow-wrap:anywhere}</style><h1>WordPress</h1>"
+    content = (
+        "<style>h1{font:48px/1.3 "
+        "Arial;width:100px;overflow-wrap:anywhere}</style><h1>WordPress</h1>"
+    )
     with textcheck.configured({"action": "warn", "protected_tokens": ["WordPress"]}):
         with (
             pytest.warns(UserWarning, match="text checks"),

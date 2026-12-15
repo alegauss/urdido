@@ -1,11 +1,12 @@
-"""A video's YouTube thumbnail, declared in its video.toml and drawn by its channel's layout.
+"""A video's YouTube thumbnail, declared in its video.toml and drawn by its channel's
+layout.
 
     urdido thumbnail <video.toml> --language pt-BR
 
-The Japode videos each carried a `bin/thumbnail.py` that cut a frame, cropped it and called the
-channel's `brand.thumbnail`; this is that step once (VM51). Every picture in a thumbnail is a
-frame of the video's own sources, named by file, second and crop box, so a thumbnail never shows
-what the video does not:
+The Japode videos each carried a `bin/thumbnail.py` that cut a frame, cropped it and
+called the channel's `brand.thumbnail`; this is that step once (VM51). Every picture in
+a thumbnail is a frame of the video's own sources, named by file, second and crop box,
+so a thumbnail never shows what the video does not:
 
     [thumbnail]
     layout = "../brand/brand.py"            # a module with thumbnail(**fields) -> Path
@@ -14,7 +15,7 @@ what the video does not:
     [thumbnail.picture]                     # the person or scene on the left
     file = "footage/matt-2019-full.mp4"
     at = 15.0
-    box = [0.25, 0.0, 0.72, 0.85]           # left, top, right, bottom, as fractions of the frame
+    box = [0.25, 0.0, 0.72, 0.85]  # left, top, right, bottom, as fractions of the frame
 
     [thumbnail.proof]                       # optional: a crop of the real source
     file = "footage/origin.webm"
@@ -46,14 +47,15 @@ media key or reason, provenance and SHA-256.
     pt-BR = "O Git parou em 30 mil merges por dia"
 
 The title and the thumbnail are checked as a pair before anything is drawn (UR1, `urdido
-thumbnail --check` checks without drawing). A pair is refused when the title runs past 60
-characters (the desktop search cut), carries no number, name or date, writes more than two words
-in capitals or leans on an empty superlative, or when the thumbnail repeats a meaningful word of
-the title: the thumbnail adds what the title leaves out. A title past 40 characters (the phone
-feed) and a thumbnail of more than three words are advised, not refused. The stop words and the
-empty superlatives come from a per-language default and `[thumbnail.check] stopwords` /
-`superlatives` add to them; `[thumbnail.check] drawn` names the word fields the layout draws as
-text, where some string fields are not (a colour, a path), and otherwise every string is read.
+thumbnail --check` checks without drawing). A pair is refused when the title runs past
+60 characters (the desktop search cut), carries no number, name or date, writes more
+than two words in capitals or leans on an empty superlative, or when the thumbnail
+repeats a meaningful word of the title: the thumbnail adds what the title leaves out. A
+title past 40 characters (the phone feed) and a thumbnail of more than three words are
+advised, not refused. The stop words and the empty superlatives come from a per-language
+default and `[thumbnail.check] stopwords` / `superlatives` add to them;
+`[thumbnail.check] drawn` names the word fields the layout draws as text, where some
+string fields are not (a colour, a path), and otherwise every string is read.
 """
 
 from __future__ import annotations
@@ -228,7 +230,8 @@ def vocabulary(defaults: dict, extra, language: str) -> set[str]:
 
 
 def thumbnail_text(words: dict) -> list[str]:
-    """The texts a layout draws: every string field, and every string in a list field."""
+    """The texts a layout draws: every string field, and every string in a list
+    field."""
     texts = []
     for value in words.values():
         if isinstance(value, str):
@@ -243,8 +246,8 @@ def check_pair(
 ) -> list[dict]:
     """UR1: a published title and its thumbnail, checked as a pair.
 
-    Each finding is {"rule", "severity", "message"}; severity "refuse" stops the thumbnail and
-    "advise" is printed beside it."""
+    Each finding is {"rule", "severity", "message"}; severity "refuse" stops the
+    thumbnail and "advise" is printed beside it."""
     spec = spec or {}
     stop = vocabulary(STOPWORDS, spec.get("stopwords", []), language)
     empty = vocabulary(SUPERLATIVES, spec.get("superlatives", []), language)
@@ -266,7 +269,8 @@ def check_pair(
         found(
             "title.feed",
             "advise",
-            f"the title is {length} characters; the phone feed shows about {FEED_LIMIT}",
+            f"the title is {length} characters; the phone feed shows about "
+            f"{FEED_LIMIT}",
         )
     tokens = words_of(title)
     named = any(char.isdigit() for char in title) or any(
@@ -299,7 +303,8 @@ def check_pair(
         not isinstance(fields, list) or not all(isinstance(f, str) for f in fields)
     ):
         raise ValueError(
-            "thumbnail: [thumbnail.check] drawn lists the word fields the layout draws as text"
+            "thumbnail: [thumbnail.check] drawn lists the word fields the "
+            "layout draws as text"
         )
     drawn = thumbnail_text(
         {key: value for key, value in words.items() if fields is None or key in fields}
@@ -356,7 +361,8 @@ def check(decl: dict, language: str) -> list[dict]:
     title, words = pair_of(decl, language)
     if title is None:
         print(
-            f"thumbnail ({language}): no [thumbnail.title] {language}, so the title and thumbnail "
+            f"thumbnail ({language}): no [thumbnail.title] {language}, so the "
+            "title and thumbnail "
             "go out unchecked as a pair",
             file=sys.stderr,
         )
@@ -390,7 +396,7 @@ def fit_title(
             const range = document.createRange(); range.selectNodeContents(node);
             return [...range.getClientRects()].filter(r => r.width && r.height).map(r =>
                 ({text: node.textContent, x:r.x, y:r.y, width:r.width, height:r.height}));
-        })""")
+        })""")  # noqa: E501 (the page's JavaScript)
         if all(
             line["x"] >= left
             and line["y"] >= top
@@ -412,7 +418,8 @@ def fit_title(
 
 
 def crop_filter(box: list[float]) -> str:
-    """An ffmpeg crop for a box given as fractions of the frame (left, top, right, bottom)."""
+    """An ffmpeg crop for a box given as fractions of the frame (left, top, right,
+    bottom)."""
     left, top, right, bottom = box
     if not (0 <= left < right <= 1 and 0 <= top < bottom <= 1):
         raise ValueError(
@@ -451,7 +458,8 @@ PLACEMENT = ("fit", "margin", "background")
 
 
 def storyboard_media(here: Path, video: dict) -> dict:
-    """The storyboard's media, library bindings resolved, keyed by their resolved file."""
+    """The storyboard's media, library bindings resolved, keyed by their resolved
+    file."""
     declared = video.get("source", {}).get("declaration")
     if not declared:
         return {}
@@ -476,7 +484,8 @@ def recorded(file: Path) -> dict:
 
 def provenance(here: Path, role: str, spec: dict, media_by_file: dict) -> dict:
     """UR8: a thumbnail picture is media the storyboard declares, or one declared
-    thumbnail-only with a reason, and either way its licence, author and URL are known."""
+    thumbnail-only with a reason, and either way its licence, author and URL are
+    known."""
     file = (here / spec["file"]).resolve()
     if file in media_by_file:
         key, asset = media_by_file[file]
@@ -550,7 +559,8 @@ def layout(declared: str | Path, here: Path | None = None):
     drawn = getattr(module, function or "thumbnail", None)
     if not callable(drawn):
         raise ValueError(
-            f"thumbnail: {module_name} has no {function or 'thumbnail'}(**fields) function"
+            f"thumbnail: {module_name} has no "
+            f"{function or 'thumbnail'}(**fields) function"
         )
     return drawn
 

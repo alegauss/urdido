@@ -42,7 +42,8 @@ def check(
             )
             if caption and cue["at"] < visible_end:
                 errors.append(
-                    f"{shot['beat']}: highlight {cue['show']!r} overlaps beat caption {caption!r} "
+                    f"{shot['beat']}: highlight {cue['show']!r} overlaps beat "
+                    f"caption {caption!r} "
                     f"at {max(start, cue['at']):.3f}s"
                 )
             asset = document.get("media", {}).get(beat.get("asset"), {})
@@ -55,11 +56,14 @@ def check(
                     declared = [declared] if isinstance(declared, str) else declared
                     if fold(entity) not in {fold(name) for name in declared}:
                         notes.append(
-                            f"{shot['beat']}: {kind} {entity!r} is not verified by the asset's {plural}; review the source"
+                            f"{shot['beat']}: {kind} {entity!r} is not "
+                            f"verified by the asset's {plural}; review the "
+                            "source"
                         )
         if len(touched) > 1:
             notes.append(
-                f"highlight {cue['show']!r} crosses beats {', '.join(touched)}; review its end time"
+                f"highlight {cue['show']!r} crosses beats "
+                f"{', '.join(touched)}; review its end time"
             )
     for note in notes:
         warnings.warn(note, UserWarning, stacklevel=2)

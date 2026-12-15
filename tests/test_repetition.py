@@ -1,4 +1,5 @@
-"""VM59: overlapping intervals and declared activity budgets, independently of filenames."""
+"""VM59: overlapping intervals and declared activity budgets, independently of
+filenames."""
 
 from pathlib import Path
 from types import SimpleNamespace
@@ -117,7 +118,7 @@ def test_a_budget_on_an_unused_alias_still_governs_the_selected_copy(tmp_path):
         enforce(report)
 
 
-def test_different_files_can_exceed_a_declared_activity_share_and_exceptions_stay_visible(
+def test_different_files_may_exceed_a_declared_activity_share_and_exceptions_show(
     tmp_path,
 ):
     document, edit = story(
@@ -154,7 +155,7 @@ def test_different_files_can_exceed_a_declared_activity_share_and_exceptions_sta
         inspect(document, edit, tmp_path)
 
 
-def test_declared_original_source_offsets_find_repeated_intervals_across_different_exports(
+def test_declared_source_offsets_find_repeated_intervals_across_different_exports(
     tmp_path,
 ):
     document, edit = story(tmp_path, [("one", 0, 3, []), ("two", 0, 3, [])])

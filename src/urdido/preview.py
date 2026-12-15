@@ -1,4 +1,5 @@
-"""VM57, urdido's own (UR34): motion review from production beat clips and the full production mix."""
+"""VM57, urdido's own (UR34): motion review from production beat clips and the full
+production mix."""
 
 from __future__ import annotations
 
@@ -252,7 +253,8 @@ def render(build, document, script, cards, theme, takes, encoder):
             "-i",
             joined,
             "-vf",
-            f"trim=start={start - origin:.9f}:end={end - origin:.9f},setpts=PTS-STARTPTS",
+            f"trim=start={start - origin:.9f}:end={end - origin:.9f},setpts=PTS"
+            "-STARTPTS",
             *media.video_codec(encoder, 20),
             "-an",
             picture,

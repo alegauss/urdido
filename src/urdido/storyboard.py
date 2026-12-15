@@ -72,7 +72,8 @@ def changes(document: dict, operations: list[dict], seed: str) -> dict:
         elif kind in {"set", "remove", "move"}:
             if op["beat"] not in ids:
                 raise ValueError(
-                    f"unknown beat id {op['beat']!r}; assign IDs before editing legacy beats"
+                    f"unknown beat id {op['beat']!r}; assign IDs before "
+                    "editing legacy beats"
                 )
             take, beat = ids[op["beat"]]
             if kind == "set":
@@ -108,7 +109,8 @@ def edit(
     raw = file.read_bytes()
     if digest(raw) != expected:
         raise ValueError(
-            "stale storyboard: expected SHA-256 does not match; inspect the current file"
+            "stale storyboard: expected SHA-256 does not match; inspect the "
+            "current file"
         )
     text = raw.decode("utf-8-sig")
     before = json.loads(text)

@@ -1,4 +1,5 @@
-"""VM63, urdido's own (UR34): live build stages, cache outcomes and bounded JSON events."""
+"""VM63, urdido's own (UR34): live build stages, cache outcomes and bounded JSON
+events."""
 
 from __future__ import annotations
 
@@ -74,7 +75,10 @@ class Session:
             if self.mode == "json":
                 print(json.dumps(row, ensure_ascii=False), file=self.stream, flush=True)
             elif self.mode == "human":
-                units = f"{row['completed']}/{row['total'] if row['total'] is not None else '?'}"
+                units = (
+                    f"{row['completed']}/"
+                    f"{row['total'] if row['total'] is not None else '?'}"
+                )
                 text = f"[{row['elapsed_seconds']:.1f}s] {stage} {event} {units}"
                 if subject:
                     text += f" {subject}"

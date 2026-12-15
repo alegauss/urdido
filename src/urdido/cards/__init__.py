@@ -1,1 +1,2 @@
-"""A video's cards: the pages they are drawn from, in its theme, and their pictures (VM6)."""
+"""A video's cards: the pages they are drawn from, in its theme, and their pictures
+(VM6)."""

@@ -1,4 +1,5 @@
-"""Illustrated cuts must refuse an incomplete story instead of silently losing narration."""
+"""Illustrated cuts must refuse an incomplete story instead of silently losing
+narration."""
 
 from types import SimpleNamespace
 

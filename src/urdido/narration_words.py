@@ -85,7 +85,10 @@ def unheard(decl: dict, resolve, declaration: str) -> list[str]:
                 if bound == file_hash(take):
                     continue
                 why = "word times of an earlier take"
-            hint = f"{language}/{take.name}: {why}; run {command(take, declaration, language)}"
+            hint = (
+                f"{language}/{take.name}: {why}; run "
+                f"{command(take, declaration, language)}"
+            )
             if takes.is_given(str(take)):
                 # UR133: a given take may lie in a folder the consumer owns; say so.
                 hint += f" (it writes {record} beside the given take)"

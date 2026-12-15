@@ -1,14 +1,16 @@
 """A video's DaVinci Resolve project: its OTIO timeline handed over (VM14).
 
 The `.otio` timeline is the video's source of truth: the MP4 is rendered from it without
-Resolve, and Resolve only ever receives a copy (the Alexandre, 2026-11-09). The project is
-`<video>.project/`: the timeline as `<video>.otio`, named after the video, beside a `media/`
-folder holding every file it points at, its references rewritten to that folder so a moved
-folder relinks there, the narration's captions, and `finish.lua`, which Resolve runs to import
-it all (the template beside this module, its names and paths filled in).
+Resolve, and Resolve only ever receives a copy (the Alexandre, 2026-11-09). The project
+is `<video>.project/`: the timeline as `<video>.otio`, named after the video, beside a
+`media/` folder holding every file it points at, its references rewritten to that folder
+so a moved folder relinks there, the narration's captions, and `finish.lua`, which
+Resolve runs to import it all (the template beside this module, its names and paths
+filled in).
 
-The recording is transcoded once to H.264, since a Playwright VP8 WebM is not something every
-editor reads, and the music bed is one looped, trimmed, faded clip the video's length on A2.
+The recording is transcoded once to H.264, since a Playwright VP8 WebM is not something
+every editor reads, and the music bed is one looped, trimmed, faded clip the video's
+length on A2.
 
 A dissolve (UR74) is where the render fades a still over one end of a piece: the last
 frame of what came before over a piece's first half second, or the card that comes next
@@ -20,9 +22,9 @@ has it. The frame it shows is covered by the other track's piece, the same pictu
 that instant. A piece with no gap beside it on its track (a shot after a shot) keeps a
 straight cut, counted in the timeline's metadata as a limit of the copy.
 
-The `urdido.push-in` and `time-map` effects travel as OTIO effects with their parameters,
-which Resolve keeps but does not apply; the bed's ducking is metadata. Both are limits of
-the copy, not of the video.
+The `urdido.push-in` and `time-map` effects travel as OTIO effects with their
+parameters, which Resolve keeps but does not apply; the bed's ducking is metadata. Both
+are limits of the copy, not of the video.
 """
 
 from __future__ import annotations
@@ -138,7 +140,8 @@ def export_project(
     roots: Mapping[str, str] | None = None,
     encoder: str = "x264",
 ) -> str:
-    """Write `<project_dir>/<name>.otio` with its media, captions and finish.lua; return the .otio."""
+    """Write `<project_dir>/<name>.otio` with its media, captions and finish.lua; return
+    the .otio."""
     roots = roots or {}
     resolve = resolve or {}
     media_dir = os.path.join(project_dir, "media")
@@ -202,7 +205,8 @@ def export_project(
                 "-t",
                 fixed(length, 3),
                 "-af",
-                f"volume={number(music['trimDb'])}dB,afade=t=in:d=2,afade=t=out:st={fixed(max(0, length - 3), 3)}:d=3",
+                f"volume={number(music['trimDb'])}dB,afade=t=in:d=2,afade=t=out"
+                f":st={fixed(max(0, length - 3), 3)}:d=3",
                 "-c:a",
                 "aac",
                 "-b:a",

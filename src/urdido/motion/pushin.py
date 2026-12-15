@@ -1,8 +1,10 @@
-"""The push-in that follows the action (D292, VM13), ported from `video-maker/motion/pushin.mjs`.
+"""The push-in that follows the action (D292, VM13), ported from
+`video-maker/motion/pushin.mjs`.
 
-For each element a chapter marked, the frame eases in on that element's box while the step runs
-and back out before the next. Pure functions of the frame and the chapter's marks: the MP4's
-zoompan and the Resolve project's transform keyframes are both drawn from them.
+For each element a chapter marked, the frame eases in on that element's box while the
+step runs and back out before the next. Pure functions of the frame and the chapter's
+marks: the MP4's zoompan and the Resolve project's transform keyframes are both drawn
+from them.
 """
 
 from __future__ import annotations
@@ -17,9 +19,10 @@ from urdido.sources.model import Chapter
 
 @dataclass(frozen=True)
 class PushIn:
-    """The most the frame zooms (text stays sharp from a 1080p source), the room kept around the
-    element, how long a move takes (`ease` at least, `slow` at most, a `hold` between), and how
-    much the clip is enlarged before zoompan, which crops at whole input pixels."""
+    """The most the frame zooms (text stays sharp from a 1080p source), the room kept
+    around the element, how long a move takes (`ease` at least, `slow` at most, a `hold`
+    between), and how much the clip is enlarged before zoompan, which crops at whole
+    input pixels."""
 
     cap: float = 1.6
     margin: float = 1.25
@@ -31,7 +34,8 @@ class PushIn:
 
 @dataclass(frozen=True)
 class Window:
-    """One push-in, in seconds from the chapter's start: its zoom and the centre it moves to."""
+    """One push-in, in seconds from the chapter's start: its zoom and the centre it
+    moves to."""
 
     start: float
     end: float
@@ -50,8 +54,9 @@ class Frame:
 def windows(
     chapter: Chapter, frame: Frame, vertical: bool = False, push: PushIn = PushIn()
 ) -> list[Window]:
-    """A chapter's push-ins: one per focused element it holds long enough. A vertical cut is
-    already a phone's page, so it has none; a focus mark with no box only ends the one before."""
+    """A chapter's push-ins: one per focused element it holds long enough. A vertical
+    cut is already a phone's page, so it has none; a focus mark with no box only ends
+    the one before."""
     if vertical:
         return []
     start, end = chapter.clip.start, chapter.clip.end
@@ -89,8 +94,8 @@ def _weight(w: Window, t: float) -> float:
 
 
 def push_at(ws: Sequence[Window], t: float, frame: Frame) -> tuple[float, float, float]:
-    """The zoom at a moment, and the point of the page at the frame's centre, clamped so the
-    frame never leaves the page."""
+    """The zoom at a moment, and the point of the page at the frame's centre, clamped so
+    the frame never leaves the page."""
     weights = [_weight(w, t) for w in ws]
     zoom = 1 + sum((w.zoom - 1) * k for w, k in zip(ws, weights, strict=True))
 
@@ -106,21 +111,24 @@ def push_at(ws: Sequence[Window], t: float, frame: Frame) -> tuple[float, float,
 
 
 def _fixed(x: float, digits: int) -> str:
-    """Number.prototype.toFixed: the double's exact value rounded, an exact tie away from zero
-    (Python's format would take the even one), and '-0.000' kept for a negative that rounds to
-    zero, as JavaScript prints it."""
+    """Number.prototype.toFixed: the double's exact value rounded, an exact tie away
+    from zero (Python's format would take the even one), and '-0.000' kept for a
+    negative that rounds to zero, as JavaScript prints it."""
     exact = Decimal(abs(x)).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)
     return ("-" if x < 0 else "") + f"{exact:.{digits}f}"
 
 
 def zoompan_filter(ws: Sequence[Window], frame: Frame, push: PushIn = PushIn()) -> str:
-    """The push-ins as ffmpeg's `-vf`: the clip enlarged, then zoompan along the windows, each
-    weighted at the frame's time by a smoothstep."""
+    """The push-ins as ffmpeg's `-vf`: the clip enlarged, then zoompan along the
+    windows, each weighted at the frame's time by a smoothstep."""
     time = "in/30"
 
     def weight(w: Window) -> str:
         e = _fixed(w.ease, 3)
-        ramp = f"clip(min(({time}-{_fixed(w.start, 3)})/{e},({_fixed(w.end, 3)}-{time})/{e}),0,1)"
+        ramp = (
+            f"clip(min(({time}-{_fixed(w.start, 3)})/{e},({_fixed(w.end, 3)}-{time}"
+            f")/{e}),0,1)"
+        )
         return f"({ramp}*{ramp}*(3-2*{ramp}))"
 
     zoom = "1+" + "+".join(f"{_fixed(w.zoom - 1, 4)}*{weight(w)}" for w in ws)
@@ -152,8 +160,8 @@ def _round(x: float) -> int:
 def moments(
     ws: Sequence[Window], in_chapter: float, length: float, fps: float
 ) -> list[float]:
-    """Where an editor keys a clip's push-ins: its start and end, and where each move starts, is
-    halfway and ends; one key per frame."""
+    """Where an editor keys a clip's push-ins: its start and end, and where each move
+    starts, is halfway and ends; one key per frame."""
     until = in_chapter + length
     points = [in_chapter]
     for w in ws:
@@ -175,11 +183,12 @@ def moments(
 
 
 def key(ws: Sequence[Window], t: float, frame: Frame) -> tuple[str, str]:
-    """The push-in at a moment as FCPXML's transform: scale, and position in a hundredth of the
-    frame's height with y up."""
+    """The push-in at a moment as FCPXML's transform: scale, and position in a hundredth
+    of the frame's height with y up."""
     zoom, x, y = push_at(ws, t, frame)
     unit = 100 / frame.height
     return (
         f"{_fixed(zoom, 4)} {_fixed(zoom, 4)}",
-        f"{_fixed(-zoom * (x - frame.width / 2) * unit, 3)} {_fixed(zoom * (y - frame.height / 2) * unit, 3)}",
+        f"{_fixed(-zoom * (x - frame.width / 2) * unit, 3)} "
+        f"{_fixed(zoom * (y - frame.height / 2) * unit, 3)}",
     )

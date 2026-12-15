@@ -1,4 +1,5 @@
-"""VM58, urdido's own (UR34): reviewed candidates, explicit rights and hash-bound source ranges."""
+"""VM58, urdido's own (UR34): reviewed candidates, explicit rights and hash-bound source
+ranges."""
 
 from __future__ import annotations
 
@@ -294,7 +295,8 @@ def resolve_asset(asset, folder, load=None):
     }
     if set(asset) - allowed:
         raise RecordingRefused(
-            "library media inherits provenance and confirmed identities; only visual fit/brand overrides are allowed"
+            "library media inherits provenance and confirmed identities; only "
+            "visual fit/brand overrides are allowed"
         )
     catalogue = (Path(folder) / asset["library"]).resolve()
     data = load(str(catalogue)) if load else read(catalogue)
@@ -302,7 +304,8 @@ def resolve_asset(asset, folder, load=None):
     validate(candidate)
     if candidate["rights"]["status"] != "approved":
         raise RecordingRefused(
-            f"{asset['candidate']}: library rights are {candidate['rights']['status']}; explicit review is required"
+            f"{asset['candidate']}: library rights are "
+            f"{candidate['rights']['status']}; explicit review is required"
         )
     selected = next((r for r in candidate["ranges"] if r["id"] == asset["range"]), None)
     if selected is None or selected["status"] != "accepted":
@@ -312,7 +315,8 @@ def resolve_asset(asset, folder, load=None):
     file = (catalogue.parent / candidate["file"]).resolve()
     if file_hash(file) != candidate["sha256"]:
         raise RecordingRefused(
-            f"{asset['candidate']}: library media changed; import and review the current bytes"
+            f"{asset['candidate']}: library media changed; import and review "
+            "the current bytes"
         )
     inherited = {
         k: candidate[k]
@@ -378,7 +382,8 @@ def check_range(beat, asset, frames):
     selected = binding["range"]
     if beat.get("layout") != ("footage" if binding["kind"] == "video" else "picture"):
         raise RecordingRefused(
-            "a library video needs footage layout; a library picture needs picture layout"
+            "a library video needs footage layout; a library picture needs "
+            "picture layout"
         )
     at = source_start(beat, asset)
     if binding["kind"] == "video" and (
@@ -435,7 +440,8 @@ def rejections(asset):
 
 
 def check_rejected(beat, asset, frames):
-    """Refuse a beat that shows media a review already rejected, citing that review (UR6)."""
+    """Refuse a beat that shows media a review already rejected, citing that review
+    (UR6)."""
     at = source_start(beat, asset)
     until = at + frames / 30
     for rejection in rejections(asset):
@@ -521,7 +527,8 @@ def sheet(file, output):
             else "<b>Source missing or changed</b>"
         )
         images = "".join(
-            f'<a href="{esc(Path(image["file"]).as_uri())}"><img src="{esc(Path(image["file"]).as_uri())}"></a>'
+            f'<a href="{esc(Path(image["file"]).as_uri())}"><img '
+            f'src="{esc(Path(image["file"]).as_uri())}"></a>'
             for image in candidate.get("preview", {}).get("images", [])
             if Path(image["file"]).is_file()
             and file_hash(image["file"]) == image["sha256"]
@@ -531,14 +538,19 @@ def sheet(file, output):
             for k in ("url", "author", "license", "rights", "measurements", "ranges")
         }
         rows.append(
-            f"<article><h2>{esc(key)} · {esc(candidate.get('title') or 'Untitled candidate')}</h2>{native}{images}"
-            f"<pre>{esc(json.dumps(details, ensure_ascii=False, indent=2))}</pre></article>"
+            f"<article><h2>{esc(key)} · "
+            f"{esc(candidate.get('title') or 'Untitled candidate')}</h2>"
+            f"{native}{images}"
+            f"<pre>{esc(json.dumps(details, ensure_ascii=False, indent=2))}</pr"
+            "e></article>"
         )
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
         '<!doctype html><meta charset="utf-8"><title>Media library</title>'
-        "<style>body{font:16px system-ui;margin:2rem}article{border-top:1px solid #ccc;padding:1rem 0}"
-        "img,video{max-width:720px;width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>"
+        "<style>body{font:16px system-ui;margin:2rem}article{border-top:1px "
+        "solid #ccc;padding:1rem 0}"
+        "img,video{max-width:720px;width:100%}pre{white-space:pre-wrap;overflow"
+        "-wrap:anywhere}</style>"
         "<h1>Media candidates and recorded reviews</h1>" + "".join(rows),
         encoding="utf-8",
     )
@@ -644,7 +656,8 @@ def main(argv=None):
         if args.command == "fetch":
             if (args.root / args.out).exists():
                 raise ValueError(
-                    "fetch output already exists; choose an unused path to preserve prior media"
+                    "fetch output already exists; choose an unused path to "
+                    "preserve prior media"
                 )
             fetched = delegate(
                 "stock.fetch",

@@ -21,7 +21,8 @@ class QARefused(Refused, RuntimeError):
     Still a `RuntimeError`, for a caller that caught the QA's refusals as one."""
 
 
-#: UR134: every way past a strong flash; footage can carry its own (a trailer's lightning).
+#: UR134: every way past a strong flash; footage can carry its own (a trailer's
+#: lightning).
 FLASH_REMEDY = (
     "trim the frame and rebuild; raise [qa] flash_refuse to let a jump this size pass; "
     'or declare [qa] flashes = "warn" when the flash is the footage\'s own content'
@@ -34,7 +35,8 @@ def sha256(file: Path) -> str:
 
 
 def opening_frames(log: str) -> dict:
-    """Decoded frame hashes and presentation times; repeated frames are not camera judder."""
+    """Decoded frame hashes and presentation times; repeated frames are not camera
+    judder."""
     base = re.search(r"#tb 0: (\d+/\d+)", log)
     if not base:
         raise RuntimeError("QA: decoded opening has no time base")
@@ -67,7 +69,8 @@ def opening_frames(log: str) -> dict:
     }
 
 
-#: The size frames are compared at, grey: enough for a picture change, cheap for a long cut.
+#: The size frames are compared at, grey: enough for a picture change, cheap for a long
+#: cut.
 SCAN = (32, 18)
 
 
@@ -81,10 +84,11 @@ def flashes(
 ) -> list[dict]:
     """UR14: changes that last a frame or two and come back, by picture difference.
 
-    A flash at frame i is a run of 1..`longest` frames that each differ from frame i-1 by at
-    least `threshold`, while the frame after the run is back near frame i-1 (within a third
-    of the jump): a white page between dark frames, or a different picture of the same
-    brightness. A cut changes and stays changed, so it is not one."""
+    A flash at frame i is a run of 1..`longest` frames that each differ from frame i-1
+    by at least `threshold`, while the frame after the run is back near frame i-1
+    (within a third of the jump): a white page between dark frames, or a different
+    picture of the same brightness. A cut changes and stays changed, so it is not
+    one."""
     found, i = [], 1
     while i < len(frames) - 1:
         jump = difference(frames[i - 1], frames[i])
@@ -177,8 +181,8 @@ def clip_at(clips: list[dict], at: float) -> str | None:
 
 #: UR45, calibrated on the published cuts (2026-11-21): a white page between dark frames
 #: jumps about 190; the jumps the published Scion and Docker cuts hold (a stock clip's
-#: own light leak, a jump inside a clip) measured 9.7 to 25.8 and went out fine. So a jump
-#: from `threshold` (6) is reported for a person to look at, and one from REFUSE is
+#: own light leak, a jump inside a clip) measured 9.7 to 25.8 and went out fine. So a
+#: jump from `threshold` (6) is reported for a person to look at, and one from REFUSE is
 #: refused; `[qa] flash_refuse` and `[qa] flash_threshold` move either for a channel.
 REFUSE = 40.0
 
@@ -192,7 +196,8 @@ def check_flashes(
 
     def described(rows):
         return "; ".join(
-            f"{f['at']:.3f} s ({f['frames']} frame(s), change {f['jump']} then {f['back']})"
+            f"{f['at']:.3f} s ({f['frames']} frame(s), change {f['jump']} then "
+            f"{f['back']})"
             + (f" in {Path(c).name}" if (c := clip_at(clips, f["at"])) else "")
             for f in rows
         )
@@ -245,10 +250,12 @@ def report(
     flash_threshold: float = 6.0,
     flash_refuse: float = REFUSE,
 ) -> Path:
-    """Fail if any measurement fails or the MP4 changes. Write a sidecar and decoded first frame.
+    """Fail if any measurement fails or the MP4 changes. Write a sidecar and decoded
+    first frame.
 
-    The bounded opening sample covers at most 120 frames. It measures decoded repetition and
-    timestamp cadence, without deciding whether movement is artistically appropriate.
+    The bounded opening sample covers at most 120 frames. It measures decoded repetition
+    and timestamp cadence, without deciding whether movement is artistically
+    appropriate.
     """
     file = Path(file)
     output = file.with_suffix(".qa.json")
@@ -300,7 +307,8 @@ def report(
         ]
         if peak_ceiling is not None:
             check_true_peak(levels, peak_ceiling)
-        # PW702: decode from the beginning without seeking to an approximate thumbnail timestamp.
+        # PW702: decode from the beginning without seeking to an approximate thumbnail
+        # timestamp.
         media.ffmpeg(["-i", str(file), "-map", "0:v:0", "-frames:v", "1", str(image)])
         decoded = subprocess.run(
             [
@@ -382,11 +390,13 @@ def check_true_peak(levels: list[dict], ceiling: float) -> None:
                 raise ValueError("NaN")
         except (KeyError, TypeError, ValueError):
             raise RuntimeError(
-                f"QA: audio stream {level['stream']} has no valid encoded true-peak measurement"
+                f"QA: audio stream {level['stream']} has no valid encoded "
+                "true-peak measurement"
             ) from None
         if peak > ceiling:
             breaches.append(
-                f"stream {level['stream']} ({level.get('language') or 'und'}): {peak:.2f} dBTP > {ceiling:.2f} dBTP"
+                f"stream {level['stream']} ({level.get('language') or 'und'}): "
+                f"{peak:.2f} dBTP > {ceiling:.2f} dBTP"
             )
     if breaches:
         raise QARefused(

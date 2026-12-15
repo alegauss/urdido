@@ -1,9 +1,10 @@
 """Publishing a video's words and pictures outside it, as its declaration says (VM15).
 
-A video's `publish.json` names each target: where the narration's transcript goes (a TypeScript
-module and a block between markers in a docs page, one entry per language) and where the
-chapter stills go (for which story and language). A build writes into another repository only
-where its declaration says so; nothing here names a product or a path.
+A video's `publish.json` names each target: where the narration's transcript goes (a
+TypeScript module and a block between markers in a docs page, one entry per language)
+and where the chapter stills go (for which story and language). A build writes into
+another repository only where its declaration says so; nothing here names a product or a
+path.
 """
 
 from __future__ import annotations
@@ -92,7 +93,8 @@ def transcript_outputs(
 
 
 def write_outputs(outputs: Sequence[tuple[str, str]], check: bool = False) -> list[str]:
-    """Write what changed (line endings aside); with `check`, write nothing and name what is stale."""
+    """Write what changed (line endings aside); with `check`, write nothing and name
+    what is stale."""
     stale = []
     for path, content in outputs:
         try:
@@ -116,8 +118,8 @@ def publish_stills(
     language: str,
     roots: Mapping[str, str],
 ) -> list[str]:
-    """Copy a build's chapter stills where its declaration says, when the build is the declared
-    story and language; return what was written."""
+    """Copy a build's chapter stills where its declaration says, when the build is the
+    declared story and language; return what was written."""
     if (
         not declared
         or declared.get("story") != story

@@ -1,4 +1,5 @@
-"""VM59, urdido's own (UR34): declared visual repetition budgets, measured before encoding."""
+"""VM59, urdido's own (UR34): declared visual repetition budgets, measured before
+encoding."""
 
 from __future__ import annotations
 
@@ -86,7 +87,8 @@ def inspect(document, edit, folder, opening=0):
 
     selected_assets = {beat.get("asset") for _, beat in beats.values()}
     for key, asset in assets.items():
-        # A budget's named alias still identifies its source when another alias is selected.
+        # A budget's named alias still identifies its source when another alias is
+        # selected.
         if key not in selected_assets and key not in source_rules:
             continue
         path = (Path(folder) / asset["file"]).resolve()
@@ -315,7 +317,8 @@ def inspect(document, edit, folder, opening=0):
             or not set(exception["beats"]) <= available
         ):
             raise ValueError(
-                "repetition exceptions need a known rule, existing beat IDs and an explicit reason"
+                "repetition exceptions need a known rule, existing beat IDs "
+                "and an explicit reason"
             )
         for item in findings:
             if item["rule"] == exception["rule"] and set(item["beats"]) <= set(
@@ -341,7 +344,8 @@ def enforce(report):
     if not failed or report["action"] == "off":
         return
     message = "repetition budget:\n" + "\n".join(
-        f"{', '.join(f['beats'])}: {f['detail']} = {f['observed']:g}; limit {f['limit']:g}"
+        f"{', '.join(f['beats'])}: {f['detail']} = {f['observed']:g}; limit "
+        f"{f['limit']:g}"
         for f in failed
     )
     if report["action"] == "error":
