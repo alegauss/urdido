@@ -76,20 +76,128 @@ THUMBNAIL_WORDS = 3
 CAPITALS = 2
 
 STOPWORDS = {
-    "pt": {"a", "o", "as", "os", "ao", "aos", "um", "uma", "uns", "umas", "de", "do", "da", "dos",
-           "das", "e", "em", "no", "na", "nos", "nas", "por", "pelo", "pela", "para", "pra", "com",
-           "sem", "que", "se", "seu", "sua", "nao", "mais", "como", "ou", "mas", "ja", "foi",
-           "eu", "voce", "ele", "ela", "isso", "esse", "essa", "este", "esta", "sobre"},
-    "en": {"a", "an", "the", "of", "and", "or", "in", "on", "at", "to", "for", "with", "by", "from",
-           "is", "are", "was", "it", "its", "this", "that", "not", "no", "but", "as", "how", "you",
-           "your", "we", "our", "they", "their", "be", "about"},
+    "pt": {
+        "a",
+        "o",
+        "as",
+        "os",
+        "ao",
+        "aos",
+        "um",
+        "uma",
+        "uns",
+        "umas",
+        "de",
+        "do",
+        "da",
+        "dos",
+        "das",
+        "e",
+        "em",
+        "no",
+        "na",
+        "nos",
+        "nas",
+        "por",
+        "pelo",
+        "pela",
+        "para",
+        "pra",
+        "com",
+        "sem",
+        "que",
+        "se",
+        "seu",
+        "sua",
+        "nao",
+        "mais",
+        "como",
+        "ou",
+        "mas",
+        "ja",
+        "foi",
+        "eu",
+        "voce",
+        "ele",
+        "ela",
+        "isso",
+        "esse",
+        "essa",
+        "este",
+        "esta",
+        "sobre",
+    },
+    "en": {
+        "a",
+        "an",
+        "the",
+        "of",
+        "and",
+        "or",
+        "in",
+        "on",
+        "at",
+        "to",
+        "for",
+        "with",
+        "by",
+        "from",
+        "is",
+        "are",
+        "was",
+        "it",
+        "its",
+        "this",
+        "that",
+        "not",
+        "no",
+        "but",
+        "as",
+        "how",
+        "you",
+        "your",
+        "we",
+        "our",
+        "they",
+        "their",
+        "be",
+        "about",
+    },
 }
 SUPERLATIVES = {
-    "pt": {"incrivel", "inacreditavel", "chocante", "insano", "insana", "absurdo", "absurda",
-           "definitivo", "definitiva", "melhor de todos", "o melhor", "a melhor", "imperdivel",
-           "surreal", "bizarro", "epico", "epica"},
-    "en": {"amazing", "incredible", "unbelievable", "insane", "shocking", "ultimate", "epic",
-           "mind-blowing", "best ever", "the best", "crazy", "must-see"},
+    "pt": {
+        "incrivel",
+        "inacreditavel",
+        "chocante",
+        "insano",
+        "insana",
+        "absurdo",
+        "absurda",
+        "definitivo",
+        "definitiva",
+        "melhor de todos",
+        "o melhor",
+        "a melhor",
+        "imperdivel",
+        "surreal",
+        "bizarro",
+        "epico",
+        "epica",
+    },
+    "en": {
+        "amazing",
+        "incredible",
+        "unbelievable",
+        "insane",
+        "shocking",
+        "ultimate",
+        "epic",
+        "mind-blowing",
+        "best ever",
+        "the best",
+        "crazy",
+        "must-see",
+    },
 }
 
 
@@ -111,8 +219,12 @@ def vocabulary(defaults: dict, extra, language: str) -> set[str]:
     if isinstance(extra, dict):
         extra = extra.get(language, [])
     if not isinstance(extra, list) or not all(isinstance(word, str) for word in extra):
-        raise ValueError("thumbnail: [thumbnail.check] stopwords and superlatives are lists of words")
-    return {plain(word) for word in defaults.get(language.split("-")[0].lower(), set())} | {plain(w) for w in extra}
+        raise ValueError(
+            "thumbnail: [thumbnail.check] stopwords and superlatives are lists of words"
+        )
+    return {
+        plain(word) for word in defaults.get(language.split("-")[0].lower(), set())
+    } | {plain(w) for w in extra}
 
 
 def thumbnail_text(words: dict) -> list[str]:
@@ -126,7 +238,9 @@ def thumbnail_text(words: dict) -> list[str]:
     return [text for text in texts if text.strip()]
 
 
-def check_pair(title: str, words: dict, language: str, spec: dict | None = None) -> list[dict]:
+def check_pair(
+    title: str, words: dict, language: str, spec: dict | None = None
+) -> list[dict]:
     """UR1: a published title and its thumbnail, checked as a pair.
 
     Each finding is {"rule", "severity", "message"}; severity "refuse" stops the thumbnail and
@@ -142,34 +256,72 @@ def check_pair(title: str, words: dict, language: str, spec: dict | None = None)
     title = title.strip()
     length = units(title)
     if length > TITLE_LIMIT:
-        found("title.length", "refuse", f"the title is {length} characters; desktop search cuts it at "
-              f"{TITLE_LIMIT}, so its point is lost: \"{title[:TITLE_LIMIT]}...\"")
+        found(
+            "title.length",
+            "refuse",
+            f"the title is {length} characters; desktop search cuts it at "
+            f'{TITLE_LIMIT}, so its point is lost: "{title[:TITLE_LIMIT]}..."',
+        )
     elif length > FEED_LIMIT:
-        found("title.feed", "advise", f"the title is {length} characters; the phone feed shows about {FEED_LIMIT}")
+        found(
+            "title.feed",
+            "advise",
+            f"the title is {length} characters; the phone feed shows about {FEED_LIMIT}",
+        )
     tokens = words_of(title)
-    named = any(char.isdigit() for char in title) or any(token[:1].isupper() and not token.isupper() for token in tokens[1:])
+    named = any(char.isdigit() for char in title) or any(
+        token[:1].isupper() and not token.isupper() for token in tokens[1:]
+    )
     if not named:
         found("title.concrete", "refuse", "the title carries no number, name or date")
-    shouting = [token for token in tokens if sum(c.isalpha() for c in token) >= 2 and token.isupper()]
+    shouting = [
+        token
+        for token in tokens
+        if sum(c.isalpha() for c in token) >= 2 and token.isupper()
+    ]
     if len(shouting) > CAPITALS:
-        found("title.capitals", "refuse", f"the title writes {len(shouting)} words in capitals "
-              f"({', '.join(shouting)}); keep it to {CAPITALS}")
+        found(
+            "title.capitals",
+            "refuse",
+            f"the title writes {len(shouting)} words in capitals "
+            f"({', '.join(shouting)}); keep it to {CAPITALS}",
+        )
     flat = " " + " ".join(plain(token) for token in tokens) + " "
     hollow = sorted(phrase for phrase in empty if f" {phrase} " in flat)
     if hollow:
-        found("title.superlative", "refuse", f"the title leans on an empty superlative: {', '.join(hollow)}")
+        found(
+            "title.superlative",
+            "refuse",
+            f"the title leans on an empty superlative: {', '.join(hollow)}",
+        )
     fields = spec.get("drawn")
-    if fields is not None and (not isinstance(fields, list) or not all(isinstance(f, str) for f in fields)):
-        raise ValueError("thumbnail: [thumbnail.check] drawn lists the word fields the layout draws as text")
-    drawn = thumbnail_text({key: value for key, value in words.items() if fields is None or key in fields})
+    if fields is not None and (
+        not isinstance(fields, list) or not all(isinstance(f, str) for f in fields)
+    ):
+        raise ValueError(
+            "thumbnail: [thumbnail.check] drawn lists the word fields the layout draws as text"
+        )
+    drawn = thumbnail_text(
+        {key: value for key, value in words.items() if fields is None or key in fields}
+    )
     meaningful = {plain(token) for token in tokens} - stop
-    shared = sorted({plain(token) for text in drawn for token in words_of(text)} & meaningful)
+    shared = sorted(
+        {plain(token) for text in drawn for token in words_of(text)} & meaningful
+    )
     if shared:
-        found("pair.repeats", "refuse", f"the thumbnail repeats the title's {', '.join(shared)}; "
-              "it should add what the title leaves out")
+        found(
+            "pair.repeats",
+            "refuse",
+            f"the thumbnail repeats the title's {', '.join(shared)}; "
+            "it should add what the title leaves out",
+        )
     count = sum(len(words_of(text)) for text in drawn)
     if count > THUMBNAIL_WORDS:
-        found("thumbnail.words", "advise", f"the thumbnail draws {count} words; {THUMBNAIL_WORDS} read at feed size")
+        found(
+            "thumbnail.words",
+            "advise",
+            f"the thumbnail draws {count} words; {THUMBNAIL_WORDS} read at feed size",
+        )
     return findings
 
 
@@ -179,38 +331,55 @@ def enforce_pair(findings: list[dict], language: str) -> None:
         if row["severity"] == "advise":
             print(f"thumbnail ({language}): {row['message']}", file=sys.stderr)
     if refused:
-        raise ValueError(f"thumbnail ({language}): the title and thumbnail are refused as a pair:\n"
-                         + "\n".join(f"  {row['rule']}: {row['message']}" for row in refused))
+        raise ValueError(
+            f"thumbnail ({language}): the title and thumbnail are refused as a pair:\n"
+            + "\n".join(f"  {row['rule']}: {row['message']}" for row in refused)
+        )
 
 
 def pair_of(decl: dict, language: str) -> tuple[str | None, dict]:
     words = dict(decl["words"][language])
     titles = decl.get("title", {})
     if not isinstance(titles, dict):
-        raise ValueError("thumbnail: [thumbnail.title] names the published title per language")
+        raise ValueError(
+            "thumbnail: [thumbnail.title] names the published title per language"
+        )
     title = titles.get(language)
     if title is not None and (not isinstance(title, str) or not title.strip()):
-        raise ValueError(f"thumbnail: [thumbnail.title] {language} must be the published title")
+        raise ValueError(
+            f"thumbnail: [thumbnail.title] {language} must be the published title"
+        )
     return title, words
 
 
 def check(decl: dict, language: str) -> list[dict]:
     title, words = pair_of(decl, language)
     if title is None:
-        print(f"thumbnail ({language}): no [thumbnail.title] {language}, so the title and thumbnail "
-              "go out unchecked as a pair", file=sys.stderr)
+        print(
+            f"thumbnail ({language}): no [thumbnail.title] {language}, so the title and thumbnail "
+            "go out unchecked as a pair",
+            file=sys.stderr,
+        )
         return []
     findings = check_pair(title, words, language, decl.get("check", {}))
     enforce_pair(findings, language)
     return findings
 
 
-def fit_title(page, box: tuple[float, float, float, float], *, max_size: int,
-              min_size: int = 64, selector: str = "h1") -> dict:
+def fit_title(
+    page,
+    box: tuple[float, float, float, float],
+    *,
+    max_size: int,
+    min_size: int = 64,
+    selector: str = "h1",
+) -> dict:
     """VM54 / PW699: fit actual title-line extents to the layout's subject-free box."""
     left, top, right, bottom = box
-    if any(not isinstance(size, int) or isinstance(size, bool) for size in (min_size, max_size)) \
-            or not (0 <= left < right and 0 <= top < bottom and 1 <= min_size <= max_size):
+    if any(
+        not isinstance(size, int) or isinstance(size, bool)
+        for size in (min_size, max_size)
+    ) or not (0 <= left < right and 0 <= top < bottom and 1 <= min_size <= max_size):
         raise ValueError("thumbnail: invalid title box or font-size limits")
     title = page.locator(selector)
     page.evaluate("() => document.fonts.ready")
@@ -222,19 +391,36 @@ def fit_title(page, box: tuple[float, float, float, float], *, max_size: int,
             return [...range.getClientRects()].filter(r => r.width && r.height).map(r =>
                 ({text: node.textContent, x:r.x, y:r.y, width:r.width, height:r.height}));
         })""")
-        if all(line["x"] >= left and line["y"] >= top and line["x"] + line["width"] <= right
-               and line["y"] + line["height"] <= bottom for line in lines):
-            return {"box": list(box), "font_size": size, "max_size": max_size, "min_size": min_size, "lines": lines}
-    raise ValueError(f"thumbnail: title does not fit its subject-free column {left:g}..{right:g} "
-                     f"at {min_size}px; shorten the title or revise the declared text box")
+        if all(
+            line["x"] >= left
+            and line["y"] >= top
+            and line["x"] + line["width"] <= right
+            and line["y"] + line["height"] <= bottom
+            for line in lines
+        ):
+            return {
+                "box": list(box),
+                "font_size": size,
+                "max_size": max_size,
+                "min_size": min_size,
+                "lines": lines,
+            }
+    raise ValueError(
+        f"thumbnail: title does not fit its subject-free column {left:g}..{right:g} "
+        f"at {min_size}px; shorten the title or revise the declared text box"
+    )
 
 
 def crop_filter(box: list[float]) -> str:
     """An ffmpeg crop for a box given as fractions of the frame (left, top, right, bottom)."""
     left, top, right, bottom = box
     if not (0 <= left < right <= 1 and 0 <= top < bottom <= 1):
-        raise ValueError(f"thumbnail: a box is left, top, right, bottom between 0 and 1, got {box}")
-    return f"crop=iw*{right - left:.4f}:ih*{bottom - top:.4f}:iw*{left:.4f}:ih*{top:.4f}"
+        raise ValueError(
+            f"thumbnail: a box is left, top, right, bottom between 0 and 1, got {box}"
+        )
+    return (
+        f"crop=iw*{right - left:.4f}:ih*{bottom - top:.4f}:iw*{left:.4f}:ih*{top:.4f}"
+    )
 
 
 def still(here: Path, spec: dict, out: Path) -> Path:
@@ -242,8 +428,19 @@ def still(here: Path, spec: dict, out: Path) -> Path:
     source = here / spec["file"]
     if not source.exists():
         raise FileNotFoundError(f"thumbnail: {spec['file']} is not here")
-    media.ffmpeg(["-ss", str(spec.get("at", 0)), "-i", str(source), "-frames:v", "1",
-                  "-vf", crop_filter(spec.get("box", [0, 0, 1, 1])), str(out)])
+    media.ffmpeg(
+        [
+            "-ss",
+            str(spec.get("at", 0)),
+            "-i",
+            str(source),
+            "-frames:v",
+            "1",
+            "-vf",
+            crop_filter(spec.get("box", [0, 0, 1, 1])),
+            str(out),
+        ]
+    )
     return out
 
 
@@ -286,17 +483,22 @@ def provenance(here: Path, role: str, spec: dict, media_by_file: dict) -> dict:
         source = {"media": key, **{f: asset.get(f) for f in PROVENANCE}}
     elif isinstance(spec.get("reason"), str) and spec["reason"].strip():
         on_file = recorded(file)
-        source = {"reason": spec["reason"].strip(),
-                  **{f: spec.get(f) or on_file.get(f) for f in PROVENANCE}}
+        source = {
+            "reason": spec["reason"].strip(),
+            **{f: spec.get(f) or on_file.get(f) for f in PROVENANCE},
+        }
     else:
         raise ValueError(
             f"thumbnail: [thumbnail.{role}] {spec['file']} is not media the storyboard "
             "declares; name a storyboard media file, or declare it thumbnail-only with "
-            "reason, license, author and url (or a .prov.json beside it)")
+            "reason, license, author and url (or a .prov.json beside it)"
+        )
     missing = [f for f in PROVENANCE if not source.get(f)]
     if missing:
-        raise ValueError(f"thumbnail: [thumbnail.{role}] {spec['file']} has no "
-                         f"{', '.join(missing)}; a thumbnail shows nothing unattributed")
+        raise ValueError(
+            f"thumbnail: [thumbnail.{role}] {spec['file']} has no "
+            f"{', '.join(missing)}; a thumbnail shows nothing unattributed"
+        )
     if file.is_file():
         source["sha256"] = hashlib.sha256(file.read_bytes()).hexdigest()
     return {"role": role, "file": spec["file"], **source}
@@ -341,11 +543,15 @@ def layout(declared: str | Path, here: Path | None = None):
     try:
         module = importlib.import_module(module_name)
     except ImportError:
-        raise ValueError(f"thumbnail: layout {text!r} is no entry point under {LAYOUTS}, "
-                         "no importable module and no .py path") from None
+        raise ValueError(
+            f"thumbnail: layout {text!r} is no entry point under {LAYOUTS}, "
+            "no importable module and no .py path"
+        ) from None
     drawn = getattr(module, function or "thumbnail", None)
     if not callable(drawn):
-        raise ValueError(f"thumbnail: {module_name} has no {function or 'thumbnail'}(**fields) function")
+        raise ValueError(
+            f"thumbnail: {module_name} has no {function or 'thumbnail'}(**fields) function"
+        )
     return drawn
 
 
@@ -361,7 +567,11 @@ def make(declaration: Path, language: str) -> Path:
     from urdido.project import roots_of
 
     output = video.get("output") or {}
-    work = Path(roots_of(here, video)["video"]) / output.get("parts", "parts") / "thumbnail"
+    work = (
+        Path(roots_of(here, video)["video"])
+        / output.get("parts", "parts")
+        / "thumbnail"
+    )
     work.mkdir(parents=True, exist_ok=True)
     fields = dict(words)
     for role in roles:
@@ -369,11 +579,15 @@ def make(declaration: Path, language: str) -> Path:
         fields.update(placement(role, decl[role]))
     if "badges" in fields:
         fields["badges"] = tuple(fields["badges"])
-    out = here / decl.get("out", "video/thumbnail.{language}.jpg").format(language=language)
+    out = here / decl.get("out", "video/thumbnail.{language}.jpg").format(
+        language=language
+    )
     drawn = layout(decl["layout"], here)(**fields, out=out)
     record = Path(str(drawn) + ".prov.json")
-    record.write_text(json.dumps({"pictures": sources}, ensure_ascii=False, indent=2) + "\n",
-                      encoding="utf-8")
+    record.write_text(
+        json.dumps({"pictures": sources}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
     return drawn
 
 
@@ -381,7 +595,11 @@ def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(prog="urdido thumbnail")
     p.add_argument("declaration")
     p.add_argument("--language", required=True)
-    p.add_argument("--check", action="store_true", help="check the title and thumbnail as a pair; draw nothing")
+    p.add_argument(
+        "--check",
+        action="store_true",
+        help="check the title and thumbnail as a pair; draw nothing",
+    )
     args = p.parse_args(argv)
     if args.check:
         declaration = Path(args.declaration).resolve()

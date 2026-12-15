@@ -80,7 +80,10 @@ class Theme:
     def load(cls, data: Mapping, roots: Mapping[str, str], font=font_url) -> Theme:
         fonts = data["fonts"]
         folder = resolve(fonts["dir"], roots)
-        urls = {f"display-{w}": font(os.path.join(folder, f)) for w, f in fonts["display"]["files"].items()}
+        urls = {
+            f"display-{w}": font(os.path.join(folder, f))
+            for w, f in fonts["display"]["files"].items()
+        }
         urls["text"] = font(os.path.join(folder, fonts["text"]["file"]))
         return cls(data, urls)
 
@@ -97,7 +100,9 @@ class Theme:
         return "data:image/svg+xml," + encode_uri_component(svg)
 
     def hills_box(self, frame: Frame) -> Frame:
-        share = self.data["ridges"]["height"]["portrait" if frame.vertical else "landscape"]
+        share = self.data["ridges"]["height"][
+            "portrait" if frame.vertical else "landscape"
+        ]
         return Frame(_round(frame.width * 1.6), _round(frame.height * share))
 
     def drift(self, which: str) -> float:
@@ -157,11 +162,21 @@ def style(theme: Theme, frame: Frame) -> str:
     )
 
 
-def card(css: str, kicker: str, title: str, line: str, pill: bool = False, badges: Sequence = ()) -> str:
+def card(
+    css: str,
+    kicker: str,
+    title: str,
+    line: str,
+    pill: bool = False,
+    badges: Sequence = (),
+) -> str:
     """A card: the kicker above (an amber pill or plain), the title, the line, any badges."""
     row = (
         '<div class="badges">'
-        + "".join(f'<span class="badge{" hot" if hot else ""}">{text}</span>' for text, hot in badges)
+        + "".join(
+            f'<span class="badge{" hot" if hot else ""}">{text}</span>'
+            for text, hot in badges
+        )
         + "</div>"
         if badges
         else ""
@@ -173,13 +188,24 @@ def card(css: str, kicker: str, title: str, line: str, pill: bool = False, badge
     )
 
 
-def links_card(theme: Theme, css: str, frame: Frame, kicker: str, title: str, links: Sequence[Mapping]) -> str:
+def links_card(
+    theme: Theme,
+    css: str,
+    frame: Frame,
+    kicker: str,
+    title: str,
+    links: Sequence[Mapping],
+) -> str:
     """The closing card: one tile per address with what it is above it, the main one first."""
     c, v, n = theme.colors, frame.vertical, len(links)
     url_size = (72 if v else 88) if n == 1 else (54 if v else 46)
     display = theme.data["fonts"]["display"]["family"]
     columns = "1fr" if v else f"repeat({n}, 1fr)"
-    single = ".links { justify-items: start; } .link { padding: 44px 56px 52px; }" if n == 1 else ""
+    single = (
+        ".links { justify-items: start; } .link { padding: 44px 56px 52px; }"
+        if n == 1
+        else ""
+    )
     tiles = "".join(
         f'<div class="link{" main" if i == 0 else ""}"><div class="label">'
         f'<svg viewBox="0 0 24 24">{ICONS[link["icon"]]}</svg>{link["label"]}</div>'
@@ -216,7 +242,7 @@ def hills(theme: Theme, css: str, which: str) -> str:
     return (
         f"{DOCTYPE}<style>{css}\n"
         "\t\thtml, body { background: transparent; width: auto; height: auto; padding: 0; }</style>"
-        f"<body><div class=\"ridge\" style=\"background-image:url('{theme.ridge(which)}')\"></div></body>"
+        f'<body><div class="ridge" style="background-image:url(\'{theme.ridge(which)}\')"></div></body>'
     )
 
 
@@ -251,13 +277,24 @@ def pages(
             )
             for ch in chapters
         ),
-        links_card(theme, css, frame, words["tryIt"], words["tryTitle"], words["tryLinks"]),
+        links_card(
+            theme, css, frame, words["tryIt"], words["tryTitle"], words["tryLinks"]
+        ),
     ]
     if clip_chapter is not None:
         ch = chapters[clip_chapter - 1]
         cards += [
-            card(css, words["brand"], chapter_title(script, ch, language), words["what"]),
-            links_card(theme, css, frame, words["fullIt"], words["fullTitle"], words["tryLinks"]),
+            card(
+                css, words["brand"], chapter_title(script, ch, language), words["what"]
+            ),
+            links_card(
+                theme,
+                css,
+                frame,
+                words["fullIt"],
+                words["fullTitle"],
+                words["tryLinks"],
+            ),
         ]
     out = {f"card-{i}": html for i, html in enumerate(cards)}
     out["card-backdrop"] = backdrop(css)
@@ -267,7 +304,13 @@ def pages(
 
 
 def parallax_args(
-    theme: Theme, frame: Frame, layer, index: int, length: float, file: str, codec: Sequence[str]
+    theme: Theme,
+    frame: Frame,
+    layer,
+    index: int,
+    length: float,
+    file: str,
+    codec: Sequence[str],
 ) -> list[str]:
     """A card as a parallax video: the backdrop still, the far hills sliding slowly, the near ones
     faster, the words still over them; its first frame is the card's still."""
@@ -278,17 +321,21 @@ def parallax_args(
         return f"x='-min(t*{speed:g},{box.width - frame.width})':y={frame.height - box.height}"
 
     return [
-        *held, layer("card-backdrop"),
-        *held, layer("card-hills-far"),
-        *held, layer("card-hills-near"),
-        *held, layer(f"card-{index}-text"),
+        *held,
+        layer("card-backdrop"),
+        *held,
+        layer("card-hills-far"),
+        *held,
+        layer("card-hills-near"),
+        *held,
+        layer(f"card-{index}-text"),
         "-filter_complex",
         f"[0:v][1:v]overlay={slide(theme.drift('far'))}:shortest=1[a];"
         f"[a][2:v]overlay={slide(theme.drift('near'))}:shortest=1[b];"
         "[b][3:v]overlay=0:0:shortest=1,fps=30,format=yuv420p[v]",
-        "-map", "[v]",
+        "-map",
+        "[v]",
         *codec,
         "-an",
         file,
     ]
-

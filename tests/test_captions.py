@@ -44,8 +44,6 @@ def expected_captions(folder: Path) -> dict[str, str]:
     }
 
 
-
-
 def assert_same_captions(written: str, expected: str, name: str):
     """Equal, byte for byte."""
     assert written == expected, name
@@ -59,7 +57,11 @@ def test_stamp_rounds_halves_up():
 
 def test_cues_drop_stage_directions_and_wrap_two_lines():
     cues = c.caption_cues(
-        {"at": 1.0, "length": 4.0, "text": "[excited] Oi! Eu sou a Ana, e essa é a Recanto da Serra."},
+        {
+            "at": 1.0,
+            "length": 4.0,
+            "text": "[excited] Oi! Eu sou a Ana, e essa é a Recanto da Serra.",
+        },
         width=12,
     )
     assert all("[" not in cue.text for cue in cues)
@@ -71,7 +73,10 @@ def test_cues_drop_stage_directions_and_wrap_two_lines():
 
 def test_script_title_wins_over_the_recording():
     chapter = c.Chapter.parse("3. Asks the Site assistant")
-    script = {"chapters": {"3": {"title": {"pt-BR": "Pergunta"}}}, "introTitle": {"pt-BR": "Abertura"}}
+    script = {
+        "chapters": {"3": {"title": {"pt-BR": "Pergunta"}}},
+        "introTitle": {"pt-BR": "Abertura"},
+    }
     assert c.chapter_title(script, chapter, "pt-BR") == "Pergunta"
     assert c.chapter_title(script, chapter, "en") == "Asks the Site assistant"
     assert c.intro_title(script, "pt-BR") == "Abertura"
@@ -86,8 +91,11 @@ def test_a_third_language_needs_no_code():
         "chapters": {"1": {"title": {"es": "Llega"}}},
     }
     plan = {
-        "video": "story.es", "language": "es", "size": {"width": 1920, "height": 1080},
-        "spoken": {"es": []}, "cues": [{"from": 61.5, "to": 70, "chapter": 0}],
+        "video": "story.es",
+        "language": "es",
+        "size": {"width": 1920, "height": 1080},
+        "spoken": {"es": []},
+        "cues": [{"from": 61.5, "to": 70, "chapter": 0}],
     }
     files = c.caption_files(plan, chapters, script)
     assert files["story.es.chapters.txt"] == "0:00 Apertura\n1:01 1. Llega\n"
@@ -102,11 +110,26 @@ def _words(*pairs):
 def test_a_translation_follows_its_spoken_sentences():
     from urdido.captions import translated_cues
 
-    placed = {"at": 10.0, "length": 6.0, "text": "[warmly] Um parágrafo é um bloco. Uma imagem é outro."}
+    placed = {
+        "at": 10.0,
+        "length": 6.0,
+        "text": "[warmly] Um parágrafo é um bloco. Uma imagem é outro.",
+    }
     # The transcript punctuates the first end with a comma: the sentence's own last word still ends it.
-    words = _words(("Um", 0.0), ("parágrafo", 0.5), ("é", 1.0), ("um", 1.3), ("bloco,", 1.6),
-                   ("uma", 3.0), ("imagem", 3.4), ("é", 3.9), ("outro.", 4.2))
-    cues = translated_cues(placed, words, ["A paragraph is a block.", "An image is another."])
+    words = _words(
+        ("Um", 0.0),
+        ("parágrafo", 0.5),
+        ("é", 1.0),
+        ("um", 1.3),
+        ("bloco,", 1.6),
+        ("uma", 3.0),
+        ("imagem", 3.4),
+        ("é", 3.9),
+        ("outro.", 4.2),
+    )
+    cues = translated_cues(
+        placed, words, ["A paragraph is a block.", "An image is another."]
+    )
     assert [c.text for c in cues] == ["A paragraph is a block.", "An image is another."]
     assert cues[0].start == pytest.approx(10.0) and cues[0].end == pytest.approx(13.0)
     assert cues[1].start == pytest.approx(13.0) and cues[1].end > 14.5
@@ -123,6 +146,9 @@ def test_a_translation_must_have_one_sentence_per_spoken_sentence():
 def test_a_long_sentence_is_shared_evenly_with_no_stray_word():
     from urdido.captions import _balanced
 
-    cues = _balanced("And it all started with a program that stopped getting updates and a blog comment.", 42)
+    cues = _balanced(
+        "And it all started with a program that stopped getting updates and a blog comment.",
+        42,
+    )
     assert len(cues) == 2
     assert all(len(c.replace("\n", " ")) > 25 for c in cues)

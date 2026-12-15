@@ -42,50 +42,99 @@ class Build(Scenes, Chaptered, Explainer, Rendered):
     """The pipelines, on the loaded declaration (`urdido.project`)."""
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="urdido build", description=__doc__,
-                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(
+        prog="urdido build",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     p.add_argument("declaration", help="the video's .toml")
-    p.add_argument("--language", required=True, help="the video's language, as its narration names it")
-    p.add_argument("--cut", default="full",
-                   help="full, chapter:<n>, short:<c>, or all (every cut, the current ones skipped)")
-    p.add_argument("--vertical", action="store_true", help="the 9:16 cut of a chapter, from its own recording")
-    p.add_argument("--project", action="store_true", help="also the DaVinci Resolve project")
-    p.add_argument("--cards", action="store_true", help="draw the cards alone, as previews, and stop")
-    p.add_argument("--plan", action="store_true", help="stop once the timeline is decided")
-    p.add_argument("--refresh-screens", action="store_true", help="take the store's pages again")
-    p.add_argument("--revision", help="keep an immutable package under this revision (overrides video.revision)")
-    p.add_argument("--preview", help="illustrated motion review: take:NAME, beat:ID, cue:TAKE:PHRASE or time:START:END")
-    p.add_argument("--context-before", type=float, default=0, help="seconds before the preview selection")
-    p.add_argument("--context-after", type=float, default=0, help="seconds after the preview selection")
-    p.add_argument("--preview-occurrence", type=int, help="1-based spoken-cue occurrence when the phrase repeats")
-    p.add_argument("--root", dest="roots", action="append", metavar="NAME=PATH",
-                   help="replace a root for this run (video, recordings, a declared one); repeatable")
-    p.add_argument("--progress", choices=["human", "json", "off"], default="human",
-                   help="live stage events: human on stderr or JSONL on stdout; also saved beside the build parts")
+    p.add_argument(
+        "--language",
+        required=True,
+        help="the video's language, as its narration names it",
+    )
+    p.add_argument(
+        "--cut",
+        default="full",
+        help="full, chapter:<n>, short:<c>, or all (every cut, the current ones skipped)",
+    )
+    p.add_argument(
+        "--vertical",
+        action="store_true",
+        help="the 9:16 cut of a chapter, from its own recording",
+    )
+    p.add_argument(
+        "--project", action="store_true", help="also the DaVinci Resolve project"
+    )
+    p.add_argument(
+        "--cards",
+        action="store_true",
+        help="draw the cards alone, as previews, and stop",
+    )
+    p.add_argument(
+        "--plan", action="store_true", help="stop once the timeline is decided"
+    )
+    p.add_argument(
+        "--refresh-screens", action="store_true", help="take the store's pages again"
+    )
+    p.add_argument(
+        "--revision",
+        help="keep an immutable package under this revision (overrides video.revision)",
+    )
+    p.add_argument(
+        "--preview",
+        help="illustrated motion review: take:NAME, beat:ID, cue:TAKE:PHRASE or time:START:END",
+    )
+    p.add_argument(
+        "--context-before",
+        type=float,
+        default=0,
+        help="seconds before the preview selection",
+    )
+    p.add_argument(
+        "--context-after",
+        type=float,
+        default=0,
+        help="seconds after the preview selection",
+    )
+    p.add_argument(
+        "--preview-occurrence",
+        type=int,
+        help="1-based spoken-cue occurrence when the phrase repeats",
+    )
+    p.add_argument(
+        "--root",
+        dest="roots",
+        action="append",
+        metavar="NAME=PATH",
+        help="replace a root for this run (video, recordings, a declared one); repeatable",
+    )
+    p.add_argument(
+        "--progress",
+        choices=["human", "json", "off"],
+        default="human",
+        help="live stage events: human on stderr or JSONL on stdout; also saved beside the build parts",
+    )
     a = p.parse_args(argv)
     return run(Build(Path(a.declaration), a), a)
 
 
 #: What `make` passes for an option it is not given: the command line's defaults.
 OPTIONS = {
-    "cut": "full", "vertical": False, "project": False, "cards": False, "plan": False,
-    "refresh_screens": False, "revision": None, "preview": None, "context_before": 0.0,
-    "context_after": 0.0, "preview_occurrence": None, "progress": "human", "roots": None,
+    "cut": "full",
+    "vertical": False,
+    "project": False,
+    "cards": False,
+    "plan": False,
+    "refresh_screens": False,
+    "revision": None,
+    "preview": None,
+    "context_before": 0.0,
+    "context_after": 0.0,
+    "preview_occurrence": None,
+    "progress": "human",
+    "roots": None,
 }
 
 
@@ -97,8 +146,12 @@ def make(declaration: str | Path, language: str, **options) -> int:
     passed its checks, and raises `urdido.UrdidoError` when it is refused."""
     unknown = sorted(set(options) - set(OPTIONS))
     if unknown:
-        raise TypeError(f"urdido.make: no option {', '.join(unknown)}; it takes {', '.join(OPTIONS)}")
-    args = argparse.Namespace(declaration=str(declaration), language=language, **{**OPTIONS, **options})
+        raise TypeError(
+            f"urdido.make: no option {', '.join(unknown)}; it takes {', '.join(OPTIONS)}"
+        )
+    args = argparse.Namespace(
+        declaration=str(declaration), language=language, **{**OPTIONS, **options}
+    )
     return run(Build(Path(declaration), args), args)
 
 
@@ -162,7 +215,10 @@ def every_cut(build: Build, a: argparse.Namespace) -> int:
         result = result or made
         if made == 0:
             rebuilt.add(cut)
-    if shorts_cutter(build.decl.get("shorts") or {}) == "urdido shorts" and "full" in rebuilt:
+    if (
+        shorts_cutter(build.decl.get("shorts") or {}) == "urdido shorts"
+        and "full" in rebuilt
+    ):
         # The Shorts an explainer declares are cut from the long cut just rebuilt.
         from urdido import shorts
 
@@ -185,11 +241,22 @@ def run(build: Build, a: argparse.Namespace) -> int:
     from urdido.safety import configured
 
     DECLARED.set((build.decl.get("cards") or {}).get("channel"))
-    with progress.configured(build.parts / f"progress.{build.language}.jsonl", mode=a.progress), \
-            cache.configured(build.parts / f"cache.{build.language}.json", enabled=kind == "illustrated" and not a.plan,
-                             roots=build.roots), \
-            textcheck.configured(build.decl.get("text_checks", {}), build.language, enabled=kind == "illustrated"), \
-            configured(build.decl.get("captions", {}).get("safe_area", {})):
+    with (
+        progress.configured(
+            build.parts / f"progress.{build.language}.jsonl", mode=a.progress
+        ),
+        cache.configured(
+            build.parts / f"cache.{build.language}.json",
+            enabled=kind == "illustrated" and not a.plan,
+            roots=build.roots,
+        ),
+        textcheck.configured(
+            build.decl.get("text_checks", {}),
+            build.language,
+            enabled=kind == "illustrated",
+        ),
+        configured(build.decl.get("captions", {}).get("safe_area", {})),
+    ):
         with progress.unit("assembly", f"{build.name}.{build.language}:{a.cut}"):
             from urdido.pipelines import pipeline
 

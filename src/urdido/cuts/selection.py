@@ -66,7 +66,15 @@ def selection(
     os.makedirs(parts, exist_ok=True)
     chosen = [s for s in video.scenes if chapter_of(s.name) in chapters]
     # A short opens straight on its chapters: no opening animation.
-    short = replace(video, frame=VERTICAL, scenes=chosen, parts=parts, placed=[], intro=None, opening=0.0)
+    short = replace(
+        video,
+        frame=VERTICAL,
+        scenes=chosen,
+        parts=parts,
+        placed=[],
+        intro=None,
+        opening=0.0,
+    )
     planned = short.compose(render=False)
     if _length(planned) > limit:
         short = replace(short, placed=[], **TIGHT)
@@ -87,9 +95,22 @@ def selection(
     # Run from the captions' folder: a Windows path inside a filter needs escaping that a bare
     # file name does not.
     subprocess.run(
-        ["ffmpeg", "-y", "-loglevel", "error", "-i", joined, "-vf",
-         f"subtitles={srt}:force_style='{VERTICAL_CAPTION_STYLE}'", *short.media.video_codec(20), "-an", picture],
-        cwd=out, stdin=subprocess.DEVNULL, check=True,
+        [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-i",
+            joined,
+            "-vf",
+            f"subtitles={srt}:force_style='{VERTICAL_CAPTION_STYLE}'",
+            *short.media.video_codec(20),
+            "-an",
+            picture,
+        ],
+        cwd=out,
+        stdin=subprocess.DEVNULL,
+        check=True,
     )
 
     voice = os.path.join(parts, f"voice.{language}.m4a")
@@ -97,10 +118,36 @@ def selection(
     bed = mix.Bed(music) if music and os.path.exists(music) else None
     mix.voice_track(takes, total, voice, parts, bed=bed, name=f"mix.{language}")
     file = os.path.join(out, f"{name}.{language}.mp4")
-    mediamod.ffmpeg(["-i", picture, "-i", voice, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-                     "-c:a", "aac", "-b:a", "160k", "-metadata:s:a:0", f"language={track_language}", file])
+    mediamod.ffmpeg(
+        [
+            "-i",
+            picture,
+            "-i",
+            voice,
+            "-map",
+            "0:v",
+            "-map",
+            "1:a",
+            "-c:v",
+            "copy",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "160k",
+            "-metadata:s:a:0",
+            f"language={track_language}",
+            file,
+        ]
+    )
     timeline.metadata[KEY]["limit"] = limit
-    return Short(name, file, mediamod.seconds(file), limit, timeline, [s.name for s, *_ in short.placed])
+    return Short(
+        name,
+        file,
+        mediamod.seconds(file),
+        limit,
+        timeline,
+        [s.name for s, *_ in short.placed],
+    )
 
 
 def _length(timeline: otio.schema.Timeline) -> float:

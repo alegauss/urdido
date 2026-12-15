@@ -1,4 +1,5 @@
 """VM46: a successful build identifies the exact declarations it read."""
+
 import hashlib
 import json
 from types import SimpleNamespace
@@ -11,11 +12,15 @@ from urdido.sources.model import RecordingRefused
 
 def fixture(tmp_path):
     declaration = tmp_path / "video.toml"
-    declaration.write_text('[video]\nname="test"\nlanguages={en="eng"}\n', encoding="utf-8")
+    declaration.write_text(
+        '[video]\nname="test"\nlanguages={en="eng"}\n', encoding="utf-8"
+    )
     return Build(declaration, SimpleNamespace(language="en"))
 
 
-def test_manifest_hashes_actual_bytes_and_refuses_later_edits_vm46(tmp_path, monkeypatch):
+def test_manifest_hashes_actual_bytes_and_refuses_later_edits_vm46(
+    tmp_path, monkeypatch
+):
     build = fixture(tmp_path)
     script = tmp_path / "script.json"
     script.write_bytes(b'\xef\xbb\xbf{"intro":"current"}\r\n')

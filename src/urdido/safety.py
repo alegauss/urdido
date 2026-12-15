@@ -1,4 +1,5 @@
 """VM48 / PW698: reserve the declared player-caption band for captions."""
+
 from __future__ import annotations
 
 import json
@@ -37,13 +38,18 @@ def configured(spec: dict):
         CURRENT.reset(token)
 
 
-def collisions(boxes: list[dict], height: int, policy: Policy | None = None) -> list[dict]:
+def collisions(
+    boxes: list[dict], height: int, policy: Policy | None = None
+) -> list[dict]:
     policy = policy or CURRENT.get()
     if policy.action == "off" or policy.bottom == 0:
         return []
     edge = height * (1 - policy.bottom)
-    return [{**box, "band_top": edge, "crossing": box["y"] + box["height"] - edge}
-            for box in boxes if box["height"] > 0 and box["y"] + box["height"] > edge]
+    return [
+        {**box, "band_top": edge, "crossing": box["y"] + box["height"] - edge}
+        for box in boxes
+        if box["height"] > 0 and box["y"] + box["height"] > edge
+    ]
 
 
 def page_boxes(page, name: str) -> list[dict]:
@@ -64,12 +70,21 @@ def publish(findings: list[dict], path: Path) -> None:
     if policy.action == "off":
         path.unlink(missing_ok=True)
         return
-    path.write_text(json.dumps({"bottom": policy.bottom, "action": policy.action, "findings": findings},
-                               ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(
+            {"bottom": policy.bottom, "action": policy.action, "findings": findings},
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     if findings:
         first = findings[0]
-        message = (f"caption safe area: {len(findings)} overlap(s); {first.get('page', 'highlights')} "
-                   f"{first['label']} {first['text']!r} crosses by {first['crossing']:.1f}px; see {path}")
+        message = (
+            f"caption safe area: {len(findings)} overlap(s); {first.get('page', 'highlights')} "
+            f"{first['label']} {first['text']!r} crosses by {first['crossing']:.1f}px; see {path}"
+        )
         if policy.action == "error":
             raise RecordingRefused(message)
         warnings.warn(message, UserWarning, stacklevel=2)
@@ -78,7 +93,15 @@ def publish(findings: list[dict], path: Path) -> None:
 def highlights(style: dict, timed: list[dict], path: Path) -> None:
     """ASS uses a 1080p reference; its 18 px box outline extends below MarginV."""
     margin = int(held(style, HIGHLIGHTS["keys"]["style"], "margin"))
-    boxes = [{"label": "highlight", "text": cue["show"], "at": cue["at"], "end": cue["end"],
-              "y": 1080 - margin - HIGHLIGHT_FONT_SIZE,
-              "height": HIGHLIGHT_FONT_SIZE + HIGHLIGHT_OUTLINE} for cue in timed]
+    boxes = [
+        {
+            "label": "highlight",
+            "text": cue["show"],
+            "at": cue["at"],
+            "end": cue["end"],
+            "y": 1080 - margin - HIGHLIGHT_FONT_SIZE,
+            "height": HIGHLIGHT_FONT_SIZE + HIGHLIGHT_OUTLINE,
+        }
+        for cue in timed
+    ]
     publish(collisions(boxes, 1080), path)

@@ -137,7 +137,9 @@ def duck_expression(
 ) -> str:
     """`music_gain()` as an ffmpeg expression in `t`, for the volume filter (single-quoted in the
     filtergraph, so its commas need no escaping)."""
-    gain = f"{_num(duck.between)}-{duck.between - duck.under:.3f}*({_dip(placed, duck)})"
+    gain = (
+        f"{_num(duck.between)}-{duck.between - duck.under:.3f}*({_dip(placed, duck)})"
+    )
     if duck.footage is None or not sounding:
         return gain
     under = f"{_num(duck.between)}-{duck.between - duck.footage:.3f}*({_dip(sounding, duck)})"

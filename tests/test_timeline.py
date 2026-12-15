@@ -17,10 +17,6 @@ def load(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-
-
-
-
 def test_a_piece_plays_where_the_last_ended():
     b = tl.Builder("v", "en", 1920, 1080)
     b.card("card-0.png", "card-0.mp4", 2.5)

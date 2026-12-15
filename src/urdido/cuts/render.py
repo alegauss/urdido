@@ -45,7 +45,9 @@ class Renderer:
     script: Mapping
     title_languages: Sequence[str] = ("en", "pt-BR")
     # How ffmpeg names each language on a track.
-    track_languages: Mapping[str, str] = field(default_factory=lambda: {"en": "eng", "pt-BR": "por"})
+    track_languages: Mapping[str, str] = field(
+        default_factory=lambda: {"en": "eng", "pt-BR": "por"}
+    )
     dissolve_seconds: float = 0.5
     teaser_intro: float = 2
     teaser_seconds: float = 3
@@ -63,35 +65,64 @@ class Renderer:
 
     # -- dissolves -------------------------------------------------------------------------------
 
-    def blend_span(self, file: str, start: float, length: float, image: str, end: str, name: str) -> str:
+    def blend_span(
+        self, file: str, start: float, length: float, image: str, end: str, name: str
+    ) -> str:
         """A stretch of a clip with a still crossfading over one end of it."""
         d = self.dissolve_seconds
         fade = (
-            f"fade=t=out:st=0:d={d:g}:alpha=1" if end == "out"
+            f"fade=t=out:st=0:d={d:g}:alpha=1"
+            if end == "out"
             else f"fade=t=in:st={fixed(max(0, length - d), 3)}:d={d:g}:alpha=1"
         )
         w, h = self.video.frame.width, self.video.frame.height
         blended = self.part(name)
-        mediamod.ffmpeg([
-            *(["-ss", fixed(start, 3)] if start > 0 else []), "-t", fixed(length, 3), "-i", file,
-            "-loop", "1", "-t", fixed(length, 3), "-i", image,
-            "-filter_complex",
-            f"[1:v]scale={w}:{h},fps=30,format=yuva420p,{fade}[still];[0:v][still]overlay=shortest=1,format=yuv420p[v]",
-            "-map", "[v]", *self.m.video_codec(20), "-an", blended,
-        ])
+        mediamod.ffmpeg(
+            [
+                *(["-ss", fixed(start, 3)] if start > 0 else []),
+                "-t",
+                fixed(length, 3),
+                "-i",
+                file,
+                "-loop",
+                "1",
+                "-t",
+                fixed(length, 3),
+                "-i",
+                image,
+                "-filter_complex",
+                f"[1:v]scale={w}:{h},fps=30,format=yuva420p,{fade}[still];[0:v][still]overlay=shortest=1,format=yuv420p[v]",
+                "-map",
+                "[v]",
+                *self.m.video_codec(20),
+                "-an",
+                blended,
+            ]
+        )
         return blended
 
     def copy_span(self, file: str, start: float, to: float | None, name: str) -> str:
         """A stretch of a clip copied as encoded, cut on its keyframes."""
         copied = self.part(name)
-        mediamod.ffmpeg([
-            *(["-ss", fixed(start, 3)] if start > 0 else []), "-i", file,
-            *([] if to is None else ["-t", fixed(to - start, 3)]),
-            "-c", "copy", "-an", "-avoid_negative_ts", "make_zero", copied,
-        ])
+        mediamod.ffmpeg(
+            [
+                *(["-ss", fixed(start, 3)] if start > 0 else []),
+                "-i",
+                file,
+                *([] if to is None else ["-t", fixed(to - start, 3)]),
+                "-c",
+                "copy",
+                "-an",
+                "-avoid_negative_ts",
+                "make_zero",
+                copied,
+            ]
+        )
         return copied
 
-    def dissolve_piece(self, file: str, out_of: str | None, into: str | None, n: int) -> list[str]:
+    def dissolve_piece(
+        self, file: str, out_of: str | None, into: str | None, n: int
+    ) -> list[str]:
         """A piece with the still fading out over its first half second and in over its last; only
         the half second blended is encoded again, the rest copied on the keyframes."""
         step = mediamod.KEY_EVERY / 30
@@ -99,41 +130,73 @@ class Renderer:
         if out_of:
             length = mediamod.seconds(file)
             pieces = (
-                [self.blend_span(file, 0, step, out_of, "out", f"dissolve-{n}-out-head.mp4"),
-                 self.copy_span(file, step, None, f"dissolve-{n}-out-rest.mp4")]
+                [
+                    self.blend_span(
+                        file, 0, step, out_of, "out", f"dissolve-{n}-out-head.mp4"
+                    ),
+                    self.copy_span(file, step, None, f"dissolve-{n}-out-rest.mp4"),
+                ]
                 if length >= 2 * step
-                else [self.blend_span(file, 0, length, out_of, "out", f"dissolve-{n}-out.mp4")]
+                else [
+                    self.blend_span(
+                        file, 0, length, out_of, "out", f"dissolve-{n}-out.mp4"
+                    )
+                ]
             )
         if into:
             last = pieces.pop()
             length = mediamod.seconds(last)
-            key_at = math.floor((length - self.dissolve_seconds) / step) * step  # as Math.floor
+            key_at = (
+                math.floor((length - self.dissolve_seconds) / step) * step
+            )  # as Math.floor
             if key_at > 0:
                 pieces += [
                     self.copy_span(last, 0, key_at, f"dissolve-{n}-in-head.mp4"),
-                    self.blend_span(last, key_at, length - key_at, into, "in", f"dissolve-{n}-in-tail.mp4"),
+                    self.blend_span(
+                        last,
+                        key_at,
+                        length - key_at,
+                        into,
+                        "in",
+                        f"dissolve-{n}-in-tail.mp4",
+                    ),
                 ]
             else:
-                pieces.append(self.blend_span(last, 0, length, into, "in", f"dissolve-{n}-in.mp4"))
+                pieces.append(
+                    self.blend_span(last, 0, length, into, "in", f"dissolve-{n}-in.mp4")
+                )
         return pieces
 
     # -- sound and captions ----------------------------------------------------------------------
 
-    def voices(self, timeline: otio.schema.Timeline, total: float, music: Mapping | None) -> list[tuple[str, str]]:
+    def voices(
+        self, timeline: otio.schema.Timeline, total: float, music: Mapping | None
+    ) -> list[tuple[str, str]]:
         """Each narrated language's mix, a track the video's length."""
         sounds = [
-            mix.Sound(c.media_reference.target_url, c.source_range.start_time.to_seconds(),
-                      c.metadata[KEY]["at"], c.source_range.duration.to_seconds())
-            for track in timeline.audio_tracks() if track.name == "A3"
-            for c in track if isinstance(c, otio.schema.Clip)
+            mix.Sound(
+                c.media_reference.target_url,
+                c.source_range.start_time.to_seconds(),
+                c.metadata[KEY]["at"],
+                c.source_range.duration.to_seconds(),
+            )
+            for track in timeline.audio_tracks()
+            if track.name == "A3"
+            for c in track
+            if isinstance(c, otio.schema.Clip)
         ]
         out = []
         for track in timeline.audio_tracks():
             if not track.name.startswith("A1 "):
                 continue
             takes = [
-                mix.Take(c.media_reference.target_url, c.metadata[KEY]["at"], c.source_range.duration.to_seconds())
-                for c in track if isinstance(c, otio.schema.Clip)
+                mix.Take(
+                    c.media_reference.target_url,
+                    c.metadata[KEY]["at"],
+                    c.source_range.duration.to_seconds(),
+                )
+                for c in track
+                if isinstance(c, otio.schema.Clip)
             ]
             if not takes:
                 continue
@@ -145,55 +208,116 @@ class Renderer:
             if self.portable is not None:
                 self.write_graph(language, takes, total, sounds, bed, music)
             mix.voice_track(
-                takes, total, file, self.video.parts, sounds=sounds, bed=bed,
-                trim_db=music["trimDb"] if music else None, duck=self.video.duck,
-                loudness=self.video.loudness, name=f"mix.{language}",
+                takes,
+                total,
+                file,
+                self.video.parts,
+                sounds=sounds,
+                bed=bed,
+                trim_db=music["trimDb"] if music else None,
+                duck=self.video.duck,
+                loudness=self.video.loudness,
+                name=f"mix.{language}",
             )
             out.append((language, file))
         return out
 
     def write_graph(self, language, takes, total, sounds, bed, music) -> None:
         """The mix as it runs, its paths portable: the oracle the golden check holds (VM25)."""
-        built = mix.mix_graph(takes, total, sounds, bed, music["trimDb"] if music else 0.0, self.video.duck)
-        data = {"total": float(fixed(total, 3)), "inputs": [self.portable(a) for a in built.inputs],
-                "graph": [self.portable(f) for f in built.filters]}
-        with open(self.part(f"mix.{language}.graph.json"), "w", encoding="utf-8", newline="") as f:
+        built = mix.mix_graph(
+            takes,
+            total,
+            sounds,
+            bed,
+            music["trimDb"] if music else 0.0,
+            self.video.duck,
+        )
+        data = {
+            "total": float(fixed(total, 3)),
+            "inputs": [self.portable(a) for a in built.inputs],
+            "graph": [self.portable(f) for f in built.filters],
+        }
+        with open(
+            self.part(f"mix.{language}.graph.json"), "w", encoding="utf-8", newline=""
+        ) as f:
             f.write(json.dumps(data, ensure_ascii=False, indent=TAB) + NEWLINE)
 
     def write(self, files: Mapping[str, str]) -> None:
         for name, text in files.items():
-            with open(os.path.join(self.out, name), "w", encoding="utf-8", newline="") as f:
+            with open(
+                os.path.join(self.out, name), "w", encoding="utf-8", newline=""
+            ) as f:
                 f.write(text)
 
-    def finish(self, joined: str, name: str, voices: Sequence[tuple[str, str]], subtitles: Sequence[tuple[str, str]]) -> str:
+    def finish(
+        self,
+        joined: str,
+        name: str,
+        voices: Sequence[tuple[str, str]],
+        subtitles: Sequence[tuple[str, str]],
+    ) -> str:
         """The joined video with its voice and caption tracks."""
         file = os.path.join(self.out, f"{name}.{self.video.language}.mp4")
         lang = self.track_languages
-        mediamod.ffmpeg([
-            "-i", joined,
-            *[a for _, f in subtitles for a in ("-i", f)],
-            *[a for _, f in voices for a in ("-i", f)],
-            "-map", "0:v",
-            *[a for i in range(len(voices)) for a in ("-map", f"{i + 1 + len(subtitles)}:a")],
-            *[a for i in range(len(subtitles)) for a in ("-map", str(i + 1))],
-            "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-c:s", "mov_text",
-            *[a for i, (l, _) in enumerate(voices) for a in (f"-metadata:s:a:{i}", f"language={lang[l]}")],
-            *[a for i, (l, _) in enumerate(subtitles) for a in (f"-metadata:s:s:{i}", f"language={lang[l]}")],
-            file,
-        ])
+        mediamod.ffmpeg(
+            [
+                "-i",
+                joined,
+                *[a for _, f in subtitles for a in ("-i", f)],
+                *[a for _, f in voices for a in ("-i", f)],
+                "-map",
+                "0:v",
+                *[
+                    a
+                    for i in range(len(voices))
+                    for a in ("-map", f"{i + 1 + len(subtitles)}:a")
+                ],
+                *[a for i in range(len(subtitles)) for a in ("-map", str(i + 1))],
+                "-c:v",
+                "copy",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "160k",
+                "-c:s",
+                "mov_text",
+                *[
+                    a
+                    for i, (l, _) in enumerate(voices)
+                    for a in (f"-metadata:s:a:{i}", f"language={lang[l]}")
+                ],
+                *[
+                    a
+                    for i, (l, _) in enumerate(subtitles)
+                    for a in (f"-metadata:s:s:{i}", f"language={lang[l]}")
+                ],
+                file,
+            ]
+        )
         return file
 
     def _captions(self, data: Mapping, short_cues=None) -> dict[str, str]:
         chapters = [cap.Chapter(str(c.n), c.title) for c in self.video.chapters]
-        files = cap.caption_files(data, chapters, self.script, short_cues=short_cues,
-                                  title_languages=list(self.title_languages))
+        files = cap.caption_files(
+            data,
+            chapters,
+            self.script,
+            short_cues=short_cues,
+            title_languages=list(self.title_languages),
+        )
         self.write(files)
         return files
 
-    def _subtitles(self, name: str, data: Mapping, files: Mapping[str, str]) -> list[tuple[str, str]]:
+    def _subtitles(
+        self, name: str, data: Mapping, files: Mapping[str, str]
+    ) -> list[tuple[str, str]]:
         narrated = [l for l, placed in data["spoken"].items() if placed]
         languages = narrated or list(self.title_languages)
-        return [(l, os.path.join(self.out, f"{name}.{l}.srt")) for l in languages if f"{name}.{l}.srt" in files]
+        return [
+            (l, os.path.join(self.out, f"{name}.{l}.srt"))
+            for l in languages
+            if f"{name}.{l}.srt" in files
+        ]
 
     # -- the cuts --------------------------------------------------------------------------------
 
@@ -202,49 +326,85 @@ class Renderer:
         assert isinstance(self.video, FullVideo)
         data = plan(builder.timeline)
         clips = sorted(
-            ((start, c) for track in builder.timeline.video_tracks() for start, c in _placed(track)),
+            (
+                (start, c)
+                for track in builder.timeline.video_tracks()
+                for start, c in _placed(track)
+            ),
             key=lambda p: p[0],
         )
-        joined_files = mediamod.pool([
-            (lambda c=c, n=n: self.dissolve_piece(
-                c.metadata[KEY]["file"], c.metadata[KEY].get("dissolve", {}).get("out"),
-                c.metadata[KEY].get("dissolve", {}).get("in"), n))
-            for n, (_, c) in enumerate(clips)
-        ])
-        joined = self.m.concat([f for files in joined_files for f in files], "joined.mp4")
+        joined_files = mediamod.pool(
+            [
+                (
+                    lambda c=c, n=n: self.dissolve_piece(
+                        c.metadata[KEY]["file"],
+                        c.metadata[KEY].get("dissolve", {}).get("out"),
+                        c.metadata[KEY].get("dissolve", {}).get("in"),
+                        n,
+                    )
+                )
+                for n, (_, c) in enumerate(clips)
+            ]
+        )
+        joined = self.m.concat(
+            [f for files in joined_files for f in files], "joined.mp4"
+        )
         total = mediamod.seconds(joined)
         voices = self.voices(builder.timeline, total, data["music"])
 
         short, short_cues = self.teaser_pieces() if teaser else (None, None)
         if teaser and self.write_plan is not None:
-            self.write_plan(f"{self.video.name}-30s", {
-                "video": f"{self.video.name}-30s.{self.video.language}",
-                "language": self.video.language,
-                "size": {"width": self.video.frame.width, "height": self.video.frame.height},
-                "pieces": [{"file": f, "length": mediamod.seconds(f)} for f in short],
-                "cues": short_cues,
-            })
+            self.write_plan(
+                f"{self.video.name}-30s",
+                {
+                    "video": f"{self.video.name}-30s.{self.video.language}",
+                    "language": self.video.language,
+                    "size": {
+                        "width": self.video.frame.width,
+                        "height": self.video.frame.height,
+                    },
+                    "pieces": [
+                        {"file": f, "length": mediamod.seconds(f)} for f in short
+                    ],
+                    "cues": short_cues,
+                },
+            )
         files = self._captions(data, short_cues=short_cues)
         base = self.video.name
         video = self.finish(joined, base, voices, self._subtitles(base, data, files))
         if not teaser:
             return [video]
         teaser_data = {**data, "spoken": {l: [] for l in data["spoken"]}}
-        teaser = self.finish(self.m.concat(short, "joined-30s.mp4"), f"{base}-30s", [],
-                             self._subtitles(f"{base}-30s", teaser_data, files))
+        teaser = self.finish(
+            self.m.concat(short, "joined-30s.mp4"),
+            f"{base}-30s",
+            [],
+            self._subtitles(f"{base}-30s", teaser_data, files),
+        )
         return [video, teaser]
 
     def teaser_pieces(self):
         """Each chapter's last seconds, where its result shows, between a short opening and the
         closing card, with no cards between."""
         v = self.video
-        short = [self.m.cut("short-intro.mp4", ["-t", f"{self.teaser_intro:g}", "-i", v.still(0)])]
+        short = [
+            self.m.cut(
+                "short-intro.mp4", ["-t", f"{self.teaser_intro:g}", "-i", v.still(0)]
+            )
+        ]
         cues, clock = [], self.teaser_intro
         for i, chapter in enumerate(v.chapters):
-            clip = self.m.cut(f"short-{i + 1}.mp4", [
-                "-ss", fixed(max(0, v.best(chapter) + 0.8 - self.teaser_seconds), 2),
-                "-t", f"{self.teaser_seconds:g}", "-i", self.part(f"chapter-{i + 1}.mp4"),
-            ])
+            clip = self.m.cut(
+                f"short-{i + 1}.mp4",
+                [
+                    "-ss",
+                    fixed(max(0, v.best(chapter) + 0.8 - self.teaser_seconds), 2),
+                    "-t",
+                    f"{self.teaser_seconds:g}",
+                    "-i",
+                    self.part(f"chapter-{i + 1}.mp4"),
+                ],
+            )
             short.append(clip)
             length = mediamod.seconds(clip)
             cues.append({"from": clock, "to": clock + length, "chapter": i})
@@ -270,19 +430,49 @@ class Renderer:
             # Run from the captions' folder: a Windows path inside a filter needs escaping that a
             # bare file name does not.
             subprocess.run(
-                ["ffmpeg", "-y", "-loglevel", "error", "-i", joined, "-vf",
-                 f"subtitles={name}.{narrated[0]}.srt:force_style='{VERTICAL_CAPTION_STYLE}'",
-                 *self.m.video_codec(20), "-an", picture],
-                cwd=self.out, stdin=subprocess.DEVNULL, check=True,
+                [
+                    "ffmpeg",
+                    "-y",
+                    "-loglevel",
+                    "error",
+                    "-i",
+                    joined,
+                    "-vf",
+                    f"subtitles={name}.{narrated[0]}.srt:force_style='{VERTICAL_CAPTION_STYLE}'",
+                    *self.m.video_codec(20),
+                    "-an",
+                    picture,
+                ],
+                cwd=self.out,
+                stdin=subprocess.DEVNULL,
+                check=True,
             )
         file = os.path.join(self.out, f"{name}.{self.video.language}.mp4")
-        mediamod.ffmpeg([
-            "-i", picture, *[a for _, f in voices for a in ("-i", f)], "-map", "0:v",
-            *[a for i in range(len(voices)) for a in ("-map", f"{i + 1}:a")],
-            "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
-            *[a for i, (l, _) in enumerate(voices) for a in (f"-metadata:s:a:{i}", f"language={self.track_languages[l]}")],
-            file,
-        ])
+        mediamod.ffmpeg(
+            [
+                "-i",
+                picture,
+                *[a for _, f in voices for a in ("-i", f)],
+                "-map",
+                "0:v",
+                *[a for i in range(len(voices)) for a in ("-map", f"{i + 1}:a")],
+                "-c:v",
+                "copy",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "160k",
+                *[
+                    a
+                    for i, (l, _) in enumerate(voices)
+                    for a in (
+                        f"-metadata:s:a:{i}",
+                        f"language={self.track_languages[l]}",
+                    )
+                ],
+                file,
+            ]
+        )
         return file
 
 
@@ -296,13 +486,26 @@ def _placed(track):
 
 def outputs_line(file: str) -> str:
     """A finished file as the golden runner's outputs.txt lists it: length and streams."""
-    probe = json.loads(subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,width,height:stream_tags=language",
-         "-of", "json", file],
-        capture_output=True, text=True, check=True,
-    ).stdout)
+    probe = json.loads(
+        subprocess.run(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-show_entries",
+                "format=duration:stream=codec_type,width,height:stream_tags=language",
+                "-of",
+                "json",
+                file,
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+    )
     streams = ", ".join(
-        s["codec_type"] + (f" {s['width']}x{s['height']}" if s.get("width") else "")
+        s["codec_type"]
+        + (f" {s['width']}x{s['height']}" if s.get("width") else "")
         + (f" {s['tags']['language']}" if (s.get("tags") or {}).get("language") else "")
         for s in probe["streams"]
     )

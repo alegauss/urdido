@@ -9,16 +9,30 @@ from urdido import media
 from urdido.export.resolve import export_project
 from urdido.timeline import Builder
 
-pytestmark = pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg is not on PATH")
+pytestmark = pytest.mark.skipif(
+    not shutil.which("ffmpeg"), reason="ffmpeg is not on PATH"
+)
 
 
 def test_project_holds_the_timeline_its_media_and_finish(tmp_path):
     src = tmp_path / "src"
     src.mkdir()
     recording = src / "story.webm"
-    media.ffmpeg(["-f", "lavfi", "-i", "testsrc2=size=320x180:rate=30:duration=3", "-c:v", "libvpx", str(recording)])
+    media.ffmpeg(
+        [
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc2=size=320x180:rate=30:duration=3",
+            "-c:v",
+            "libvpx",
+            str(recording),
+        ]
+    )
     card = src / "card-0.png"
-    media.ffmpeg(["-f", "lavfi", "-i", "color=c=green:s=320x180", "-frames:v", "1", str(card)])
+    media.ffmpeg(
+        ["-f", "lavfi", "-i", "color=c=green:s=320x180", "-frames:v", "1", str(card)]
+    )
     take = src / "intro.mp3"
     media.ffmpeg(["-f", "lavfi", "-i", "sine=f=440:d=1", str(take)])
     bed = src / "music.mp3"
@@ -36,8 +50,13 @@ def test_project_holds_the_timeline_its_media_and_finish(tmp_path):
 
     project = tmp_path / "story.pt-BR.project"
     otio_file = export_project(
-        timeline, str(project), "story.pt-BR", recording="<recordings>/story.webm", captions=str(captions),
-        resolve={"event": "Demo", "fairlightPreset": "Voice"}, roots={"recordings": str(src)},
+        timeline,
+        str(project),
+        "story.pt-BR",
+        recording="<recordings>/story.webm",
+        captions=str(captions),
+        resolve={"event": "Demo", "fairlightPreset": "Voice"},
+        roots={"recordings": str(src)},
     )
 
     written = otio.adapters.read_from_file(otio_file)
@@ -49,7 +68,13 @@ def test_project_holds_the_timeline_its_media_and_finish(tmp_path):
     ends = {round(t.duration().to_seconds(), 6) for t in written.tracks}
     assert len(ends) == 1
     lua = (project / "finish.lua").read_text(encoding="utf-8")
-    for placeholder in ("__NAME__", "__OTIO__", "__SRT__", "__RENDER_DIR__", "__PRESET__"):
+    for placeholder in (
+        "__NAME__",
+        "__OTIO__",
+        "__SRT__",
+        "__RENDER_DIR__",
+        "__PRESET__",
+    ):
         assert placeholder not in lua, placeholder
     assert f"[[{otio_file}]]" in lua and '"Voice"' in lua
     assert (project / "story.pt-BR.srt").exists()

@@ -1,4 +1,5 @@
 """Word-timed callouts over footage, matched against hash-checked narration transcripts."""
+
 from __future__ import annotations
 
 import json
@@ -43,21 +44,33 @@ def validate_words(transcript, name):
     for word in transcript:
         try:
             start, end = word["start"], word["end"]
-            valid = isinstance(word["text"], str) and bool(word["text"].strip()) \
-                and math.isfinite(start) and math.isfinite(end) and 0 <= previous <= start <= end
+            valid = (
+                isinstance(word["text"], str)
+                and bool(word["text"].strip())
+                and math.isfinite(start)
+                and math.isfinite(end)
+                and 0 <= previous <= start <= end
+            )
         except (KeyError, TypeError):
             valid = False
         if not valid:
-            raise RecordingRefused(f"{name}: malformed or unordered word times; review the transcript")
+            raise RecordingRefused(
+                f"{name}: malformed or unordered word times; review the transcript"
+            )
         previous = start
     return transcript
 
 
 def aliases(script, language):
     """VM60: declared pronunciation and reviewed ASR spellings, never fuzzy guesses."""
-    result = {key: [value] for key, value in script.get("pronounce", {}).get(language, {}).items()}
+    result = {
+        key: [value]
+        for key, value in script.get("pronounce", {}).get(language, {}).items()
+    }
     for key, values in script.get("alignment_aliases", {}).get(language, {}).items():
-        result.setdefault(key, []).extend([values] if isinstance(values, str) else values)
+        result.setdefault(key, []).extend(
+            [values] if isinstance(values, str) else values
+        )
     return result
 
 
@@ -71,15 +84,27 @@ def normalizer(declared):
                 raise RecordingRefused("spoken aliases need nonempty literal words")
             form = fold(value)
             if form in forms and forms[form] != canonical:
-                raise RecordingRefused(f"ambiguous spoken alias {value!r}; declare one canonical name")
+                raise RecordingRefused(
+                    f"ambiguous spoken alias {value!r}; declare one canonical name"
+                )
             forms[form] = canonical
-    pattern = re.compile("|".join(re.escape(form) for form in sorted(forms, key=len, reverse=True))) if forms else None
-    normalize = lambda text: pattern.sub(lambda match: forms[match[0]], text) if pattern else text
+    pattern = (
+        re.compile(
+            "|".join(re.escape(form) for form in sorted(forms, key=len, reverse=True))
+        )
+        if forms
+        else None
+    )
+    normalize = lambda text: (
+        pattern.sub(lambda match: forms[match[0]], text) if pattern else text
+    )
     ratio = max([1, *[len(form) / len(canonical) for form, canonical in forms.items()]])
     return normalize, ratio
 
 
-def matches(words: list[dict], phrase: str, start: int = 0, *, aliases=None) -> list[tuple[int, int]]:
+def matches(
+    words: list[dict], phrase: str, start: int = 0, *, aliases=None
+) -> list[tuple[int, int]]:
     normalize, ratio = normalizer(aliases)
     target = normalize(fold(phrase))
     if not target:
@@ -105,14 +130,24 @@ def anchor(file: Path, spec: str | dict, *, aliases=None) -> float:
     found = matches(words, text, aliases=aliases)
     if spec.get("context"):
         contexts = matches(words, spec["context"], aliases=aliases)
-        found = [(i, j) for i, j in found if any(a <= i and j <= b for a, b in contexts)]
+        found = [
+            (i, j) for i, j in found if any(a <= i and j <= b for a, b in contexts)
+        ]
     occurrence = spec.get("occurrence")
     if occurrence is not None:
-        if isinstance(occurrence, bool) or not isinstance(occurrence, int) or occurrence < 1:
-            raise RecordingRefused(f"{file.stem}: anchor occurrence must be a positive integer")
-        found = found[occurrence - 1:occurrence]
+        if (
+            isinstance(occurrence, bool)
+            or not isinstance(occurrence, int)
+            or occurrence < 1
+        ):
+            raise RecordingRefused(
+                f"{file.stem}: anchor occurrence must be a positive integer"
+            )
+        found = found[occurrence - 1 : occurrence]
     if len(found) != 1:
-        raise RecordingRefused(f"{file.stem}: word anchor {text!r} has {len(found)} matches; specify occurrence or context")
+        raise RecordingRefused(
+            f"{file.stem}: word anchor {text!r} has {len(found)} matches; specify occurrence or context"
+        )
     return words[found[0][0]]["start"]
 
 
@@ -128,19 +163,31 @@ def cues(placed: list[dict], lines: dict, *, aliases=None) -> list[dict]:
         tokens = [(fold(w["text"]), w["start"], w["end"]) for w in words]
         cursor, found = 0, []
         for item in wanted:
-            candidates = matches(words, item.get("hear", item["show"]), cursor, aliases=aliases)
+            candidates = matches(
+                words, item.get("hear", item["show"]), cursor, aliases=aliases
+            )
             match = candidates[0] if candidates else None
             if match is None:
-                raise RecordingRefused(f"{name}: keyword anchor {item.get('hear', item['show'])!r} not heard")
+                raise RecordingRefused(
+                    f"{name}: keyword anchor {item.get('hear', item['show'])!r} not heard"
+                )
             i, cursor = match
             look = item.get("look")
             if look not in (None, *LOOKS):
-                raise RecordingRefused(f"{name}: highlight look {look!r} is unknown; use one of {sorted(LOOKS)}")
+                raise RecordingRefused(
+                    f"{name}: highlight look {look!r} is unknown; use one of {sorted(LOOKS)}"
+                )
             # A fact callout stays at most 2.8 s; a meme may hold its punchline longer (VM77).
             longest = 5.0 if look == "meme" else 2.8
-            found.append({"at": take["at"] + tokens[i][1], "show": item["show"],
-                          "duration": min(longest, held(item, HIGHLIGHT_LINE, "duration")), "take": name,
-                          **{k: item[k] for k in ("person", "event", "look") if k in item}})
+            found.append(
+                {
+                    "at": take["at"] + tokens[i][1],
+                    "show": item["show"],
+                    "duration": min(longest, held(item, HIGHLIGHT_LINE, "duration")),
+                    "take": name,
+                    **{k: item[k] for k in ("person", "event", "look") if k in item},
+                }
+            )
         for i, cue in enumerate(found):
             # A reaction meme lands after the line, so it may hold into the take's 0.5 s tail (VM77).
             tail = 0.5 if cue.get("look") == "meme" else 0
@@ -174,8 +221,10 @@ LOOKS = {"meme"}
 def meme_style(font: str, frame) -> str:
     size, top = (124, 300) if frame.height > frame.width else (110, 90)
     side = 60 if frame.height > frame.width else 160
-    return (f"Style: Meme,{font},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,10,0,8,"
-            f"{side},{side},{top},1")
+    return (
+        f"Style: Meme,{font},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,10,0,8,"
+        f"{side},{side},{top},1"
+    )
 
 
 def ass_color(hex_color: str) -> str:
@@ -189,26 +238,39 @@ def burn_style(burn: dict, frame) -> dict:
     known = {"words", "font", "size", "margin", "left", "right", "color", "outline"}
     unknown = set(burn) - known
     if unknown:
-        raise ValueError(f"captions.burn: unknown keys {sorted(unknown)}; use {sorted(known)}")
+        raise ValueError(
+            f"captions.burn: unknown keys {sorted(unknown)}; use {sorted(known)}"
+        )
     return {**base, "color": "#FFFFFF", "outline": 6, **burn}
 
 
-def write_ass(file: Path, timed: list[dict], style: dict, *, frame=None, burned: list | None = None,
-              burn: dict | None = None):
+def write_ass(
+    file: Path,
+    timed: list[dict],
+    style: dict,
+    *,
+    frame=None,
+    burned: list | None = None,
+    burn: dict | None = None,
+):
     box = ass_color(style["color"])
     frame = frame or _Wide()
     # A player draws the optional captions at the bottom; `margin` (its default in the schema)
     # lifts the highlights clear of them (VM48).
     margin = int(held(style, HIGHLIGHTS["keys"]["style"], "margin"))
     side = 130 if frame.width >= frame.height else 60
-    styles = [f"Style: Key,{style['font']},{HIGHLIGHT_FONT_SIZE},&H00111111,&H00111111,{box},&H00000000,0,0,0,0,100,100,0,0,3,{HIGHLIGHT_OUTLINE},0,2,{side},{side},{margin},1"]
+    styles = [
+        f"Style: Key,{style['font']},{HIGHLIGHT_FONT_SIZE},&H00111111,&H00111111,{box},&H00000000,0,0,0,0,100,100,0,0,3,{HIGHLIGHT_OUTLINE},0,2,{side},{side},{margin},1"
+    ]
     if any(cue.get("look") == "meme" for cue in timed):
         styles.append(meme_style(style["font"], frame))
     if burned:
         b = burn_style(burn or {}, frame)
-        styles.append(f"Style: Cap,{b.get('font', style['font'])},{int(b['size'])},{ass_color(b['color'])},{ass_color(b['color'])},"
-                      f"&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,{int(b['outline'])},0,2,"
-                      f"{int(b['left'])},{int(b['right'])},{int(b['margin'])},1")
+        styles.append(
+            f"Style: Cap,{b.get('font', style['font'])},{int(b['size'])},{ass_color(b['color'])},{ass_color(b['color'])},"
+            f"&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,{int(b['outline'])},0,2,"
+            f"{int(b['left'])},{int(b['right'])},{int(b['margin'])},1"
+        )
     newline = "\n"
     head = f"""[Script Info]
 ScriptType: v4.00+
@@ -226,13 +288,20 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     clean = lambda text: text.replace("{", "").replace("}", "").replace("\n", r"\N")  # noqa: E731
     # A caption group may wrap (\q0); the highlights keep the file's no-wrap style.
-    events = [f"Dialogue: 0,{stamp(c.start)},{stamp(c.end)},Cap,,0,0,0,,{{\\q0}}{clean(c.text)}" for c in burned or []]
+    events = [
+        f"Dialogue: 0,{stamp(c.start)},{stamp(c.end)},Cap,,0,0,0,,{{\\q0}}{clean(c.text)}"
+        for c in burned or []
+    ]
     for cue in timed:
         if cue.get("look") == "meme":
             # A meme may wrap to two lines (\q0) and pops in rather than fading.
-            events.append(f"Dialogue: 2,{stamp(cue['at'])},{stamp(cue['end'])},Meme,,0,0,0,,{{\\q0}}{clean(cue['show'])}")
+            events.append(
+                f"Dialogue: 2,{stamp(cue['at'])},{stamp(cue['end'])},Meme,,0,0,0,,{{\\q0}}{clean(cue['show'])}"
+            )
         else:
-            events.append(f"Dialogue: 1,{stamp(cue['at'])},{stamp(cue['end'])},Key,,0,0,0,,{{\\fad(100,150)}}{clean(cue['show'])}")
+            events.append(
+                f"Dialogue: 1,{stamp(cue['at'])},{stamp(cue['end'])},Key,,0,0,0,,{{\\fad(100,150)}}{clean(cue['show'])}"
+            )
     file.write_text(head + "\n".join(events) + "\n", encoding="utf-8")
 
 
@@ -246,25 +315,55 @@ def burned_cues(placed: list[dict], size: int) -> list:
     return cues
 
 
-def overlay(joined: str, placed: list[dict], declaration: dict, parts: Path, fonts: str, encoder: str,
-            *, window: tuple[float, float] | None = None, origin: float = 0, aliases=None,
-            frame=None, burn: dict | None = None) -> str:
+def overlay(
+    joined: str,
+    placed: list[dict],
+    declaration: dict,
+    parts: Path,
+    fonts: str,
+    encoder: str,
+    *,
+    window: tuple[float, float] | None = None,
+    origin: float = 0,
+    aliases=None,
+    frame=None,
+    burn: dict | None = None,
+) -> str:
     from urdido import cache, media
 
     timed = cues(placed, declaration["lines"], aliases=aliases)
     burned = burned_cues(placed, int(burn.get("words", 3))) if burn else None
     ass = parts / "keywords.ass"
     write_ass(ass, timed, declaration["style"], frame=frame, burned=burned, burn=burn)
-    (parts / "keywords.json").write_text(json.dumps(timed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (parts / "keywords.json").write_text(
+        json.dumps(timed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     path = lambda p: str(p).replace("\\", "/").replace(":", r"\:").replace("'", r"\'")
     output = str(parts / "highlighted.mp4")
     effect = f"subtitles='{path(ass)}':fontsdir='{path(fonts)}'"
     if window:
         start, end = window
-        effect = (f"trim=start={start - origin:.9f}:end={end - origin:.9f},"
-                  f"setpts=PTS-STARTPTS+{start:.9f}/TB,{effect},setpts=PTS-STARTPTS")
-    args = ["-i", joined, "-vf", effect,
-            *media.video_codec(encoder, 20), "-pix_fmt", "yuv420p", "-an", output]
-    cache.run("highlights", [output], args, lambda: media.ffmpeg(args),
-              inputs=[__file__, media.__file__, joined, ass, fonts], tools=["ffmpeg"])
+        effect = (
+            f"trim=start={start - origin:.9f}:end={end - origin:.9f},"
+            f"setpts=PTS-STARTPTS+{start:.9f}/TB,{effect},setpts=PTS-STARTPTS"
+        )
+    args = [
+        "-i",
+        joined,
+        "-vf",
+        effect,
+        *media.video_codec(encoder, 20),
+        "-pix_fmt",
+        "yuv420p",
+        "-an",
+        output,
+    ]
+    cache.run(
+        "highlights",
+        [output],
+        args,
+        lambda: media.ffmpeg(args),
+        inputs=[__file__, media.__file__, joined, ass, fonts],
+        tools=["ffmpeg"],
+    )
     return output

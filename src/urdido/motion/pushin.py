@@ -47,7 +47,9 @@ class Frame:
     height: int
 
 
-def windows(chapter: Chapter, frame: Frame, vertical: bool = False, push: PushIn = PushIn()) -> list[Window]:
+def windows(
+    chapter: Chapter, frame: Frame, vertical: bool = False, push: PushIn = PushIn()
+) -> list[Window]:
     """A chapter's push-ins: one per focused element it holds long enough. A vertical cut is
     already a phone's page, so it has none; a focus mark with no box only ends the one before."""
     if vertical:
@@ -61,7 +63,11 @@ def windows(chapter: Chapter, frame: Frame, vertical: bool = False, push: PushIn
         box = mark.box
         w_from = mark.at - start
         w_to = (focus[n + 1].at if n + 1 < len(focus) else end) - start
-        zoom = min(push.cap, frame.width / (box.width * push.margin), frame.height / (box.height * push.margin))
+        zoom = min(
+            push.cap,
+            frame.width / (box.width * push.margin),
+            frame.height / (box.height * push.margin),
+        )
         if not (zoom >= 1.1 and w_to - w_from >= 2 * push.ease + push.hold):
             continue
         out.append(
@@ -90,7 +96,9 @@ def push_at(ws: Sequence[Window], t: float, frame: Frame) -> tuple[float, float,
 
     def shown(axis: str, extent: float) -> float:
         half = extent / 2
-        centre = half + sum((getattr(w, axis) - half) * k for w, k in zip(ws, weights, strict=True))
+        centre = half + sum(
+            (getattr(w, axis) - half) * k for w, k in zip(ws, weights, strict=True)
+        )
         visible = extent / zoom / 2
         return min(extent - visible, max(visible, centre))
 
@@ -119,7 +127,8 @@ def zoompan_filter(ws: Sequence[Window], frame: Frame, push: PushIn = PushIn()) 
 
     def centre(axis: str, half: float) -> str:
         return f"{_js(half * push.over)}+" + "+".join(
-            f"{_fixed((getattr(w, axis) - half) * push.over, 1)}*{weight(w)}" for w in ws
+            f"{_fixed((getattr(w, axis) - half) * push.over, 1)}*{weight(w)}"
+            for w in ws
         )
 
     return (
@@ -140,16 +149,29 @@ def _round(x: float) -> int:
     return math.floor(x + 0.5)
 
 
-def moments(ws: Sequence[Window], in_chapter: float, length: float, fps: float) -> list[float]:
+def moments(
+    ws: Sequence[Window], in_chapter: float, length: float, fps: float
+) -> list[float]:
     """Where an editor keys a clip's push-ins: its start and end, and where each move starts, is
     halfway and ends; one key per frame."""
     until = in_chapter + length
     points = [in_chapter]
     for w in ws:
-        points += [w.start, w.start + w.ease / 2, w.start + w.ease, w.end - w.ease, w.end - w.ease / 2, w.end]
+        points += [
+            w.start,
+            w.start + w.ease / 2,
+            w.start + w.ease,
+            w.end - w.ease,
+            w.end - w.ease / 2,
+            w.end,
+        ]
     points.append(until)
     ordered = sorted(t for t in points if in_chapter <= t <= until)
-    return [t for n, t in enumerate(ordered) if n == 0 or _round(t * fps) != _round(ordered[n - 1] * fps)]
+    return [
+        t
+        for n, t in enumerate(ordered)
+        if n == 0 or _round(t * fps) != _round(ordered[n - 1] * fps)
+    ]
 
 
 def key(ws: Sequence[Window], t: float, frame: Frame) -> tuple[str, str]:

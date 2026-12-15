@@ -12,7 +12,8 @@ from urdido import media as m
 HERE = Path(__file__).parent
 QUIET = ["-y", "-loglevel", "error"]
 needs_ffmpeg = pytest.mark.skipif(
-    not (shutil.which("ffmpeg") and shutil.which("ffprobe")), reason="ffmpeg is not on PATH"
+    not (shutil.which("ffmpeg") and shutil.which("ffprobe")),
+    reason="ffmpeg is not on PATH",
 )
 
 
@@ -40,21 +41,31 @@ def test_arguments_equal_ffmpeg_mjs(tmp_path, width, height, fps, encoder):
     assert m.video_codec("x264", 18) == js["videoCodec"]["x264"]
 
     # a card or chapter cut
-    cut = py.cut_job("chapter-3.mp4", ["-ss", "12.500", "-t", "4.250", "-i", "take.webm"])
+    cut = py.cut_job(
+        "chapter-3.mp4", ["-ss", "12.500", "-t", "4.250", "-i", "take.webm"]
+    )
     assert here(cut.file) == js["cutJob"]["file"]
     assert [here(a) for a in cut.args] == js["cutJob"]["args"]
 
     # a held frame: the frame taken, then held
     freeze = py.freeze_jobs("clip.mp4", 2.3456, 1.5, "held-1")
     assert here(freeze[-1].file) == js["freeze"]["file"]
-    assert [QUIET + [here(a) for a in job.args] for job in freeze] == js["freeze"]["calls"]
+    assert [QUIET + [here(a) for a in job.args] for job in freeze] == js["freeze"][
+        "calls"
+    ]
 
     # a join
-    segments = [s.replace("<work>\\", work + os.sep).replace("<work>", work) for s in js["concat"]["segments"]]
+    segments = [
+        s.replace("<work>\\", work + os.sep).replace("<work>", work)
+        for s in js["concat"]["segments"]
+    ]
     _, join = py.concat_job(segments, "joined.mp4")
     assert here(join.file) == js["concat"]["file"]
     assert [QUIET + [here(a) for a in join.args]] == js["concat"]["calls"]
-    assert py.concat_list(segments).replace(work.replace(chr(92), "/"), "<work>") == js["concat"]["list"]
+    assert (
+        py.concat_list(segments).replace(work.replace(chr(92), "/"), "<work>")
+        == js["concat"]["list"]
+    )
 
 
 def test_forced_encoder(monkeypatch):
@@ -121,4 +132,10 @@ def test_measure_loudness():
     report = m.measure_loudness(
         ["-f", "lavfi", "-i", "sine=f=440:d=1", "-af", "loudnorm=print_format=json"]
     )
-    assert {"input_i", "input_tp", "input_lra", "input_thresh", "target_offset"} <= report.keys()
+    assert {
+        "input_i",
+        "input_tp",
+        "input_lra",
+        "input_thresh",
+        "target_offset",
+    } <= report.keys()

@@ -16,10 +16,6 @@ def duck_of(music) -> m.Duck:
     return m.Duck(music["duck"]["between"], music["volume"], music["duck"]["ramp"])
 
 
-
-
-
-
 def test_gain_follows_the_duck():
     takes = [m.Take("a", 10.0, 5.0)]
     duck = m.Duck(0.4, 0.2, 0.4)
@@ -28,10 +24,6 @@ def test_gain_follows_the_duck():
     assert m.music_gain(takes, 12.0, duck) == pytest.approx(0.2)
     assert m.music_gain(takes, 16.0, duck) == pytest.approx(0.4)
     assert m.duck_expression([], duck) == "0.4-0.200*(0)"
-
-
-
-
 
 
 def test_sounds_come_before_the_bed():
@@ -49,15 +41,11 @@ def test_sounds_come_before_the_bed():
     assert built.filters[3].startswith("[d0][s0][m]amix=inputs=3")
 
 
-
-
-
-
-
-
 def test_a_bed_ending_in_silence_loops_from_where_its_music_stops():
-    log = ("[silencedetect] silence_start: 40.2\n[silencedetect] silence_end: 41.0 | silence_duration: 0.8\n"
-           "[silencedetect] silence_start: 211.978\n[silencedetect] silence_end: 220.055 | silence_duration: 8.08\n")
+    log = (
+        "[silencedetect] silence_start: 40.2\n[silencedetect] silence_end: 41.0 | silence_duration: 0.8\n"
+        "[silencedetect] silence_start: 211.978\n[silencedetect] silence_end: 220.055 | silence_duration: 8.08\n"
+    )
     assert m.audible_end(log, 220.055) == pytest.approx(211.978)
 
 

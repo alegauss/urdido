@@ -35,17 +35,25 @@ def _line(data: Mapping | None) -> Line | None:
 def _chapter(webm: str, n: int, data: Mapping) -> Chapter:
     found = _NUMBERED.match(data["title"])
     if not found:
-        raise RecordingRefused(f"chapter {n}'s title does not start with its number: {data['title']!r}")
+        raise RecordingRefused(
+            f"chapter {n}'s title does not start with its number: {data['title']!r}"
+        )
     marks = Marks(
         voice=_line(data.get("voice")),
         result=_line(data.get("result")),
         highlight=data.get("highlight"),
         focus=tuple(
-            Focus(f["at"], Box(**f["box"]) if f.get("box") else None) for f in data.get("focus", [])
+            Focus(f["at"], Box(**f["box"]) if f.get("box") else None)
+            for f in data.get("focus", [])
         ),
         skip=tuple(Span(s["from"], s["to"]) for s in data.get("skip", [])),
     )
-    return Chapter(int(found.group(1)), found.group(2), Clip(webm, data["start"], data["end"]), marks)
+    return Chapter(
+        int(found.group(1)),
+        found.group(2),
+        Clip(webm, data["start"], data["end"]),
+        marks,
+    )
 
 
 def chaptered_recording(
@@ -77,7 +85,9 @@ def chaptered_recording(
             else f"the recording does not say its language: run `{record_command}` again."
         )
     if not data.get("record"):
-        raise RecordingRefused(f"the last story run was the test, not the recording: run `{record_command}`.")
+        raise RecordingRefused(
+            f"the last story run was the test, not the recording: run `{record_command}`."
+        )
     if len(data["chapters"]) != chapters:
         raise RecordingRefused(
             f"the recording has {len(data['chapters'])} of {chapters} chapters: "
@@ -86,5 +96,9 @@ def chaptered_recording(
     recorded_at = os.path.getmtime(chapters_json)
     for source in sources:
         if os.path.getmtime(source) > recorded_at:
-            raise RecordingRefused(f"{source} changed after the recording: run `{record_command}` again.")
-    return Recording(recorded, tuple(_chapter(webm, n, c) for n, c in enumerate(data["chapters"], 1)))
+            raise RecordingRefused(
+                f"{source} changed after the recording: run `{record_command}` again."
+            )
+    return Recording(
+        recorded, tuple(_chapter(webm, n, c) for n, c in enumerate(data["chapters"], 1))
+    )

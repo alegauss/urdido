@@ -54,7 +54,9 @@ class ClipVideo:
     encoder: str = "x264"
 
     def __post_init__(self):
-        self.media = mediamod.media(self.frame.width, self.frame.height, self.parts, encoder=self.encoder)
+        self.media = mediamod.media(
+            self.frame.width, self.frame.height, self.parts, encoder=self.encoder
+        )
 
     # -- the pieces, encoded ------------------------------------------------------------------
 
@@ -64,24 +66,58 @@ class ClipVideo:
     def still(self, i: int, length: float | None = None) -> str:
         """A card held for `length` s: in parallax over its moving hills when it has a text layer."""
         length = self.card_seconds if length is None else length
-        file = self.part(f"card-{i}.mp4" if length == self.card_seconds else f"card-{i}-held-{fixed(length, 2)}.mp4")
+        file = self.part(
+            f"card-{i}.mp4"
+            if length == self.card_seconds
+            else f"card-{i}-held-{fixed(length, 2)}.mp4"
+        )
         layer = lambda name: self.part(f"{name}.png")  # noqa: E731
         if not os.path.exists(layer(f"card-{i}-text")):
-            mediamod.ffmpeg(["-loop", "1", "-t", fixed(length, 3), "-i", layer(f"card-{i}"), *self.media.encode, file])
+            mediamod.ffmpeg(
+                [
+                    "-loop",
+                    "1",
+                    "-t",
+                    fixed(length, 3),
+                    "-i",
+                    layer(f"card-{i}"),
+                    *self.media.encode,
+                    file,
+                ]
+            )
             return file
         mediamod.ffmpeg(
-            cardhtml.parallax_args(self.theme, self.frame, layer, i, length, file, self.media.video_codec(20))
+            cardhtml.parallax_args(
+                self.theme,
+                self.frame,
+                layer,
+                i,
+                length,
+                file,
+                self.media.video_codec(20),
+            )
         )
         return file
 
     def follow(self, file: str, chapter: Chapter, name: str) -> str:
-        windows = pushin.windows(chapter, pushin.Frame(self.frame.width, self.frame.height), self.vertical)
+        windows = pushin.windows(
+            chapter, pushin.Frame(self.frame.width, self.frame.height), self.vertical
+        )
         if not windows:
             return file
         followed = self.part(name)
         mediamod.ffmpeg(
-            ["-i", file, "-vf", pushin.zoompan_filter(windows, pushin.Frame(self.frame.width, self.frame.height)),
-             *self.media.video_codec(20), "-an", followed]
+            [
+                "-i",
+                file,
+                "-vf",
+                pushin.zoompan_filter(
+                    windows, pushin.Frame(self.frame.width, self.frame.height)
+                ),
+                *self.media.video_codec(20),
+                "-an",
+                followed,
+            ]
         )
         return followed
 
@@ -91,17 +127,26 @@ class ClipVideo:
         if len(stretches) == 1:
             return clip, into
         pieces = [
-            self.media.cut(f"{name}-{n}.mp4", ["-ss", fixed(a, 3), "-t", fixed(b - a, 3), "-i", clip])
+            self.media.cut(
+                f"{name}-{n}.mp4",
+                ["-ss", fixed(a, 3), "-t", fixed(b - a, 3), "-i", clip],
+            )
             for n, (a, b) in enumerate(stretches)
         ]
         return self.media.concat(pieces, f"{name}.mp4"), into
 
     def needs(self, takes: Sequence[Take]) -> float:
-        return max(t.length for t in takes) + self.voice_lead + self.voice_tail if takes else 0
+        return (
+            max(t.length for t in takes) + self.voice_lead + self.voice_tail
+            if takes
+            else 0
+        )
 
     def best(self, chapter: Chapter) -> float:
         marks = chapter.marks
-        moment = marks.highlight if marks.highlight is not None else chapter.clip.end - 0.8
+        moment = (
+            marks.highlight if marks.highlight is not None else chapter.clip.end - 0.8
+        )
         return max(0, moment - chapter.clip.start)
 
     # -- the clip --------------------------------------------------------------------------------
@@ -115,11 +160,20 @@ class ClipVideo:
         voice, told = chapter.marks.voice, chapter.marks.result
         base = f"{self.name}-chapter-{n}{'-vertical' if self.vertical else ''}"
 
-        raw = self.media.cut(f"clip-{n}.mp4", ["-ss", fixed(start, 2), "-to", fixed(end, 2), "-i", self.webm])
-        clip, into = self.trimmed(self.follow(raw, chapter, f"clip-{n}-followed.mp4"), chapter, f"clip-{n}-trimmed")
+        raw = self.media.cut(
+            f"clip-{n}.mp4",
+            ["-ss", fixed(start, 2), "-to", fixed(end, 2), "-i", self.webm],
+        )
+        clip, into = self.trimmed(
+            self.follow(raw, chapter, f"clip-{n}-followed.mp4"),
+            chapter,
+            f"clip-{n}-trimmed",
+        )
         clip_length = mediamod.seconds(clip)
 
-        at = min(into(told.at - start if told else self.best(chapter)), clip_length - 0.1)
+        at = min(
+            into(told.at - start if told else self.best(chapter)), clip_length - 0.1
+        )
         line = self.takes.takes(voice.name, list(self.voices)) if voice else []
         line_at = into(max(0, voice.at - start)) if voice else 0
         spoken_until = min(at, line_at + self.needs(line))
@@ -136,14 +190,26 @@ class ClipVideo:
             )
         speed = max(1, silent / (self.clip_limit - fixed_part))
 
-        b = Builder(f"{base}.{self.language}", self.language, self.frame.width, self.frame.height,
-                    chapter=n, speed=speed)
+        b = Builder(
+            f"{base}.{self.language}",
+            self.language,
+            self.frame.width,
+            self.frame.height,
+            chapter=n,
+            speed=speed,
+        )
         for language in self.voices:
             b.speaks(language)
 
         def say(moment: float, takes: Sequence[Take]) -> None:
             for take in takes:
-                b.say(take.language, moment + self.voice_lead, take.file, take.length, take.text)
+                b.say(
+                    take.language,
+                    moment + self.voice_lead,
+                    take.file,
+                    take.length,
+                    take.text,
+                )
 
         def piece(file: str) -> float:
             length = mediamod.seconds(file)
@@ -154,13 +220,28 @@ class ClipVideo:
         clock = self.card_seconds
         say(clock + line_at, line)
         if spoken_until > 0:
-            clock += piece(self.media.cut(f"clip-{n}-a.mp4", ["-t", fixed(spoken_until, 3), "-i", clip]))
+            clock += piece(
+                self.media.cut(
+                    f"clip-{n}-a.mp4", ["-t", fixed(spoken_until, 3), "-i", clip]
+                )
+            )
         if silent > 0.05:
             file = self.part(f"clip-{n}-fast.mp4")
             encode = list(self.media.encode)
             k = encode.index("-vf") + 1
             encode[k] = f"setpts=(PTS-STARTPTS)/{fixed(speed, 3)},{encode[k]}"
-            mediamod.ffmpeg(["-ss", fixed(spoken_until, 3), "-to", fixed(at, 3), "-i", clip, *encode, file])
+            mediamod.ffmpeg(
+                [
+                    "-ss",
+                    fixed(spoken_until, 3),
+                    "-to",
+                    fixed(at, 3),
+                    "-i",
+                    clip,
+                    *encode,
+                    file,
+                ]
+            )
             clock += piece(file)
         piece(
             self.media.cut(f"clip-{n}-result.mp4", ["-ss", fixed(at, 3), "-i", clip])
@@ -185,9 +266,13 @@ class ClipVideo:
             if not track.name.startswith("A1 "):
                 continue  # the sounds and the bed are not narration
             takes = [
-                mix.Take(c.media_reference.target_url, c.metadata["videomaker"]["at"] - self.bed.start,
-                         c.source_range.duration.to_seconds())
-                for c in track if hasattr(c, "media_reference")
+                mix.Take(
+                    c.media_reference.target_url,
+                    c.metadata["videomaker"]["at"] - self.bed.start,
+                    c.source_range.duration.to_seconds(),
+                )
+                for c in track
+                if hasattr(c, "media_reference")
             ]
             if takes:
                 envelope[track.name[3:]] = mix.duck_expression(takes, self.duck)

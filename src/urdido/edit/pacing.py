@@ -22,7 +22,9 @@ class Fit:
         return clip / self.speed + self.hold
 
 
-def warp(clip: float, need: float, pins: list[tuple[float, float, str]]) -> list[tuple[float, float]]:
+def warp(
+    clip: float, need: float, pins: list[tuple[float, float, str]]
+) -> list[tuple[float, float]]:
     """VM87: a clip fitted to its lines piece by piece. Each pin is (clip second, line second, name):
     the moment a scene recorded, and the second its word is said. The clip plays at its own speed
     between two pins, so each moment lands on its word, and starts and ends with the lines.
@@ -33,25 +35,33 @@ def warp(clip: float, need: float, pins: list[tuple[float, float, str]]) -> list
     points = [(0.0, 0.0)]
     for at, on, name in sorted(pins):
         if not 0 < at < clip or not 0 < on < need:
-            raise ValueError(f"anchor {name}: clip {at:.2f} s or line {on:.2f} s falls outside the scene "
-                             f"({clip:.2f} s filmed, {need:.2f} s of lines)")
+            raise ValueError(
+                f"anchor {name}: clip {at:.2f} s or line {on:.2f} s falls outside the scene "
+                f"({clip:.2f} s filmed, {need:.2f} s of lines)"
+            )
         if on <= points[-1][1]:
-            raise ValueError(f"anchor {name}: its word comes before the previous anchor's ({on:.2f} s)")
+            raise ValueError(
+                f"anchor {name}: its word comes before the previous anchor's ({on:.2f} s)"
+            )
         points.append((at, on))
     points.append((clip, need))
     for (c0, o0), (c1, o1) in zip(points, points[1:], strict=False):
         speed = (c1 - c0) / (o1 - o0)
         if not 0.25 <= speed <= 6:
-            raise ValueError(f"the piece from clip {c0:.2f} s to {c1:.2f} s would play at {speed:.2f}x "
-                             f"to fit {o1 - o0:.2f} s of lines; film it again or move an anchor")
+            raise ValueError(
+                f"the piece from clip {c0:.2f} s to {c1:.2f} s would play at {speed:.2f}x "
+                f"to fit {o1 - o0:.2f} s of lines; film it again or move an anchor"
+            )
     return points
 
 
 def warp_setpts(points: list[tuple[float, float]]) -> str:
     """The points as one ffmpeg setpts expression: screen time as a piecewise-linear function of T."""
+
     def piece(i):
         (c0, o0), (c1, o1) = points[i], points[i + 1]
         return f"{o0:.4f}+(T-{c0:.4f})*{(o1 - o0) / (c1 - c0):.6f}"
+
     expr = piece(len(points) - 2)
     for i in range(len(points) - 3, -1, -1):
         expr = f"if(lt(T,{points[i + 1][0]:.4f}),{piece(i)},{expr})"

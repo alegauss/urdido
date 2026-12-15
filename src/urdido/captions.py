@@ -143,8 +143,12 @@ def _balanced(text: str, width: int) -> list[str]:
     size = _units(text) / count
     chunks, current = [], []
     for word in words:
-        if current and _units(" ".join(current + [word])) > size * (len(chunks) + 1) - _units(" ".join(sum(chunks, [])))\
-                and len(chunks) < count - 1:
+        if (
+            current
+            and _units(" ".join(current + [word]))
+            > size * (len(chunks) + 1) - _units(" ".join(sum(chunks, [])))
+            and len(chunks) < count - 1
+        ):
             chunks.append(current)
             current = []
         current.append(word)
@@ -152,7 +156,9 @@ def _balanced(text: str, width: int) -> list[str]:
     return ["\n".join(_rows(" ".join(c), width)) for c in chunks]
 
 
-def sentence_ends(spoken: Sequence[str], words: Sequence[Mapping], length: float) -> list[int]:
+def sentence_ends(
+    spoken: Sequence[str], words: Sequence[Mapping], length: float
+) -> list[int]:
     """The index of the transcript word that ends each spoken sentence.
 
     Each end is looked for in time: the sentence's share of the line's characters says about when
@@ -182,16 +188,22 @@ def sentence_ends(spoken: Sequence[str], words: Sequence[Mapping], length: float
     return ends
 
 
-def translated_cues(placed: Mapping, words: Sequence[Mapping], translation: Sequence[str],
-                    width: int = CAPTION_WIDTH) -> list[Cue]:
+def translated_cues(
+    placed: Mapping,
+    words: Sequence[Mapping],
+    translation: Sequence[str],
+    width: int = CAPTION_WIDTH,
+) -> list[Cue]:
     """Captions in a language the take is not spoken in (VM53): one translated sentence per spoken
     sentence, on screen from when its spoken sentence starts until the next one does, so a short
     sentence ("Sério!") stays long enough to read. Inside a sentence, its cues share the time by
     length."""
     spoken = sentences(str(placed.get("text") or ""))
     if len(spoken) != len(translation):
-        raise ValueError(f"{len(translation)} translated sentences for {len(spoken)} spoken ones: "
-                         f"{spoken[0][:40]!r}…")
+        raise ValueError(
+            f"{len(translation)} translated sentences for {len(spoken)} spoken ones: "
+            f"{spoken[0][:40]!r}…"
+        )
     if len(words) < len(spoken):
         raise ValueError("a translated caption needs the take's word timings")
     ends = sentence_ends(spoken, words, placed["length"])
@@ -199,8 +211,11 @@ def translated_cues(placed: Mapping, words: Sequence[Mapping], translation: Sequ
     cues = []
     for n, (first, text) in enumerate(zip(starts, translation, strict=False)):
         start_t = placed["at"] + words[first]["start"]
-        end_t = placed["at"] + (words[starts[n + 1]]["start"] if n + 1 < len(starts)
-                                else max(words[-1]["end"], min(placed["length"], words[-1]["end"] + 1.5)))
+        end_t = placed["at"] + (
+            words[starts[n + 1]]["start"]
+            if n + 1 < len(starts)
+            else max(words[-1]["end"], min(placed["length"], words[-1]["end"] + 1.5))
+        )
         blocks = _balanced(text, width)
         size = sum(_units(b) for b in blocks) or 1
         t = start_t
@@ -226,11 +241,17 @@ def burned_cues(placed: Mapping, words: Sequence[Mapping], size: int = 3) -> lis
     ends = sentence_ends(spoken, words, placed["length"])
     starts = [0] + [e + 1 for e in ends[:-1]]
     cues = []
-    for n, (first, last, sentence) in enumerate(zip(starts, ends, spoken, strict=False)):
+    for n, (first, last, sentence) in enumerate(
+        zip(starts, ends, spoken, strict=False)
+    ):
         start_t = placed["at"] + words[first]["start"]
-        end_t = placed["at"] + (words[starts[n + 1]]["start"] if n + 1 < len(starts) else words[last]["end"] + 0.3)
+        end_t = placed["at"] + (
+            words[starts[n + 1]]["start"]
+            if n + 1 < len(starts)
+            else words[last]["end"] + 0.3
+        )
         tokens = sentence.split()
-        groups = [tokens[i:i + size] for i in range(0, len(tokens), size)]
+        groups = [tokens[i : i + size] for i in range(0, len(tokens), size)]
         if len(groups) > 1 and len(groups[-1]) == 1:
             lone = groups.pop()
             groups[-1] += lone
@@ -254,8 +275,9 @@ def speaker_name(script: Mapping | None, placed: Mapping) -> str | None:
     return ((script.get("speakers") or {}).get(who) or {}).get("name")
 
 
-def narration_cues(placed: Iterable[Mapping], width: int = CAPTION_WIDTH,
-                   script: Mapping | None = None) -> list[Cue]:
+def narration_cues(
+    placed: Iterable[Mapping], width: int = CAPTION_WIDTH, script: Mapping | None = None
+) -> list[Cue]:
     """One language's takes as cues, in the order they are heard. With the `script`, a
     named speaker's first cue after another voice reads `Name: ...` (UR80)."""
     out, last = [], None
@@ -271,7 +293,8 @@ def narration_cues(placed: Iterable[Mapping], width: int = CAPTION_WIDTH,
 
 def srt(cues: Sequence[Cue]) -> str:
     return "\n".join(
-        f"{n}\n{stamp(cue.start)} --> {stamp(cue.end)}\n{cue.text}\n" for n, cue in enumerate(cues, 1)
+        f"{n}\n{stamp(cue.start)} --> {stamp(cue.end)}\n{cue.text}\n"
+        for n, cue in enumerate(cues, 1)
     )
 
 
@@ -305,7 +328,9 @@ def chapter_list(
     lines = [f"0:00 {intro_title(script, language)}"]
     for cue in cues:
         chapter = chapters[cue["chapter"]]
-        lines.append(f"{at(cue['from'])} {chapter.number}. {chapter_title(script, chapter, language)}")
+        lines.append(
+            f"{at(cue['from'])} {chapter.number}. {chapter_title(script, chapter, language)}"
+        )
     return "\n".join(lines) + "\n"
 
 
@@ -332,7 +357,9 @@ def caption_files(
     The title languages are the video's to declare; the script's languages when it does not.
     """
     name = base_name(plan)
-    titled = list(title_languages) if title_languages is not None else languages_of(script)
+    titled = (
+        list(title_languages) if title_languages is not None else languages_of(script)
+    )
     size = plan["size"]
     width = VERTICAL_CAPTION_WIDTH if size["height"] > size["width"] else CAPTION_WIDTH
     spoken: Mapping[str, list] = plan.get("spoken", {})
@@ -351,8 +378,12 @@ def caption_files(
             files[f"{name}.{language}.vtt"] = vtt(cues)
     else:
         for language in titled:
-            files[f"{name}.{language}.srt"] = srt(chapter_cues(plan["cues"], chapters, script, language))
+            files[f"{name}.{language}.srt"] = srt(
+                chapter_cues(plan["cues"], chapters, script, language)
+            )
     if short_cues is not None:
         for language in titled:
-            files[f"{name}-30s.{language}.srt"] = srt(chapter_cues(short_cues, chapters, script, language))
+            files[f"{name}-30s.{language}.srt"] = srt(
+                chapter_cues(short_cues, chapters, script, language)
+            )
     return files

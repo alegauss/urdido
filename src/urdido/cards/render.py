@@ -54,7 +54,9 @@ def retried(draw, fresh, layer: str, channel: str | None):
         ) from None
 
 
-def render(pages: Mapping[str, str], frame: Frame, out_dir: str, channel: str | None = None) -> list[str]:
+def render(
+    pages: Mapping[str, str], frame: Frame, out_dir: str, channel: str | None = None
+) -> list[str]:
     """Write `<layer>.png` for every page in `pages` (and `card-<n>-text.png` for each card)
     to `out_dir`; returns the files in the order written. `channel` names a browser other
     than Playwright's bundled Chromium (`msedge`, `chrome`); none is the default."""
@@ -77,12 +79,19 @@ def render(pages: Mapping[str, str], frame: Frame, out_dir: str, channel: str | 
         if not channel and not executable.is_file():
             from urdido.errors import MissingTool
 
-            raise MissingTool("Playwright's Chromium is not installed, and cards are drawn with it",
-                              remedy='python -m playwright install chromium, or declare [cards] channel = "msedge"')
+            raise MissingTool(
+                "Playwright's Chromium is not installed, and cards are drawn with it",
+                remedy='python -m playwright install chromium, or declare [cards] channel = "msedge"',
+            )
         if channel == "msedge":
-            executable = next((Path(os.environ.get(root, "")) / EDGE
-                               for root in ("PROGRAMFILES(X86)", "PROGRAMFILES", "LOCALAPPDATA")
-                               if (Path(os.environ.get(root, "")) / EDGE).is_file()), None)
+            executable = next(
+                (
+                    Path(os.environ.get(root, "")) / EDGE
+                    for root in ("PROGRAMFILES(X86)", "PROGRAMFILES", "LOCALAPPDATA")
+                    if (Path(os.environ.get(root, "")) / EDGE).is_file()
+                ),
+                None,
+            )
         elif channel:
             # Other named channels have different binaries. Refuse caching when we cannot
             # fingerprint that browser, while retaining the renderer's existing channel support.
@@ -90,11 +99,22 @@ def render(pages: Mapping[str, str], frame: Frame, out_dir: str, channel: str | 
         browser = None
         page = None
         try:
+
             def check_layer(name, layer):
                 found = safety.collisions(safety.page_boxes(page, name), frame.height)
                 for item in found:
-                    match = next((f for f in findings if f["page"] == name and all(
-                        f[k] == item[k] for k in ("label", "text", "x", "y", "width", "height"))), None)
+                    match = next(
+                        (
+                            f
+                            for f in findings
+                            if f["page"] == name
+                            and all(
+                                f[k] == item[k]
+                                for k in ("label", "text", "x", "y", "width", "height")
+                            )
+                        ),
+                        None,
+                    )
                     if match:
                         match["layers"].append(layer)
                     else:
@@ -106,7 +126,14 @@ def render(pages: Mapping[str, str], frame: Frame, out_dir: str, channel: str | 
                     preview = Path(out_dir) / "text-check" / f"{name}.{layer}.png"
                     preview.parent.mkdir(exist_ok=True)
                     page.screenshot(path=str(preview), omit_background=layer == "text")
-                    text_findings.extend({**row, "preview": str(preview), "preview_sha256": cache.file_hash(preview)} for row in text_found)
+                    text_findings.extend(
+                        {
+                            **row,
+                            "preview": str(preview),
+                            "preview_sha256": cache.file_hash(preview),
+                        }
+                        for row in text_found
+                    )
                     if textcheck.CURRENT.get().action == "error":
                         textcheck.publish(text_findings, text_report)
 
@@ -120,20 +147,27 @@ def render(pages: Mapping[str, str], frame: Frame, out_dir: str, channel: str | 
                     nonlocal browser, page
                     if browser is None:
                         browser = p.chromium.launch(channel=channel or None)
-                        page = browser.new_page(viewport={"width": frame.width, "height": frame.height})
+                        page = browser.new_page(
+                            viewport={"width": frame.width, "height": frame.height}
+                        )
 
                     def attempt():
                         before, before_text = len(findings), len(text_findings)
                         try:
                             return draw(content, name, file, outputs)
                         except Exception:
-                            del findings[before:], text_findings[before_text:]  # a failed try reports nothing
+                            del (
+                                findings[before:],
+                                text_findings[before_text:],
+                            )  # a failed try reports nothing
                             raise
 
                     def fresh():
                         nonlocal page
                         page.close()
-                        page = browser.new_page(viewport={"width": frame.width, "height": frame.height})
+                        page = browser.new_page(
+                            viewport={"width": frame.width, "height": frame.height}
+                        )
 
                     return retried(attempt, fresh, f"{name}.png", channel)
 
@@ -144,35 +178,75 @@ def render(pages: Mapping[str, str], frame: Frame, out_dir: str, channel: str | 
                     page.evaluate("() => document.fonts.ready")
                     check_layer(name, "full")
                     if name.startswith("card-hills-"):
-                        page.locator(".ridge").screenshot(path=file, omit_background=True)
+                        page.locator(".ridge").screenshot(
+                            path=file, omit_background=True
+                        )
                     else:
                         page.screenshot(path=file)
                         if len(outputs) > 1:
-                            page.evaluate("() => document.body.classList.add('layer-text')")
+                            page.evaluate(
+                                "() => document.body.classList.add('layer-text')"
+                            )
                             page.evaluate("() => document.fonts.ready")
                             check_layer(name, "text")
                             page.screenshot(path=outputs[1], omit_background=True)
-                    return {"safe": findings[before:], "text": text_findings[before_text:]}
+                    return {
+                        "safe": findings[before:],
+                        "text": text_findings[before_text:],
+                    }
 
                 # All production pages embed their fonts/assets in content. External URLs
                 # are deliberately uncached because their bytes are not declared here.
-                urls = re.findall(r'(?:(?:src|href)\s*=\s*["\']|url\(\s*["\']?)([^)"\'\s]+)', content, re.I)
-                embedded = all(url.startswith(("data:", "#")) for url in urls) \
-                    and not any(tag in content.lower() for tag in ("<script", "@import"))
+                urls = re.findall(
+                    r'(?:(?:src|href)\s*=\s*["\']|url\(\s*["\']?)([^)"\'\s]+)',
+                    content,
+                    re.I,
+                )
+                embedded = all(
+                    url.startswith(("data:", "#")) for url in urls
+                ) and not any(tag in content.lower() for tag in ("<script", "@import"))
                 if cache.CURRENT.get() and executable and embedded:
                     before = len(findings)
                     before_text = len(text_findings)
-                    found = cache.run("raster", outputs,
-                                      [content, frame.width, frame.height, channel, version("playwright"),
-                                       asdict(safety.CURRENT.get()), asdict(textcheck.CURRENT.get())], raster,
-                                      inputs=[__file__, safety.__file__, textcheck.__file__, executable])
+                    found = cache.run(
+                        "raster",
+                        outputs,
+                        [
+                            content,
+                            frame.width,
+                            frame.height,
+                            channel,
+                            version("playwright"),
+                            asdict(safety.CURRENT.get()),
+                            asdict(textcheck.CURRENT.get()),
+                        ],
+                        raster,
+                        inputs=[
+                            __file__,
+                            safety.__file__,
+                            textcheck.__file__,
+                            executable,
+                        ],
+                    )
                     if len(findings) == before:
                         findings.extend(found["safe"])
                     if len(text_findings) == before_text:
                         for row in found["text"]:
-                            if not Path(row["preview"]).is_file() or cache.file_hash(row["preview"]) != row["preview_sha256"]:
-                                preview = outputs[-1] if row["layer"] == "text" else outputs[0]
-                                row = {**row, "preview": preview, "preview_sha256": cache.file_hash(preview)}
+                            if (
+                                not Path(row["preview"]).is_file()
+                                or cache.file_hash(row["preview"])
+                                != row["preview_sha256"]
+                            ):
+                                preview = (
+                                    outputs[-1]
+                                    if row["layer"] == "text"
+                                    else outputs[0]
+                                )
+                                row = {
+                                    **row,
+                                    "preview": preview,
+                                    "preview_sha256": cache.file_hash(preview),
+                                }
                             text_findings.append(row)
                 else:
                     progress.run("raster", Path(file).name, raster)

@@ -73,9 +73,19 @@ def detect_encoder() -> Encoder:
     try:
         probe = subprocess.run(
             [
-                "ffmpeg", "-hide_banner", "-loglevel", "error",
-                "-f", "lavfi", "-i", "color=c=black:s=256x256:d=0.1",
-                "-c:v", "h264_nvenc", "-f", "null", "-",
+                "ffmpeg",
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "color=c=black:s=256x256:d=0.1",
+                "-c:v",
+                "h264_nvenc",
+                "-f",
+                "null",
+                "-",
             ],
             stdin=subprocess.DEVNULL,
             capture_output=True,
@@ -94,13 +104,34 @@ def video_codec(encoder: Encoder, quality: int) -> list[str]:
     """The encoder arguments at a quality: x264's CRF, or NVENC's constant quality."""
     if encoder == "nvenc":
         return [
-            "-c:v", "h264_nvenc", "-preset", "p5", "-rc", "vbr",
-            "-cq", str(quality), "-b:v", "0",
-            "-g", str(KEY_EVERY), "-no-scenecut", "1",
+            "-c:v",
+            "h264_nvenc",
+            "-preset",
+            "p5",
+            "-rc",
+            "vbr",
+            "-cq",
+            str(quality),
+            "-b:v",
+            "0",
+            "-g",
+            str(KEY_EVERY),
+            "-no-scenecut",
+            "1",
         ]
     return [
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", str(quality),
-        "-g", str(KEY_EVERY), "-keyint_min", str(KEY_EVERY), "-sc_threshold", "0",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "veryfast",
+        "-crf",
+        str(quality),
+        "-g",
+        str(KEY_EVERY),
+        "-keyint_min",
+        str(KEY_EVERY),
+        "-sc_threshold",
+        "0",
     ]
 
 
@@ -108,8 +139,16 @@ def has_audio(file: str) -> bool:
     """Whether a file carries an audio stream (UR123)."""
     out = subprocess.run(
         [
-            "ffprobe", "-v", "error", "-select_streams", "a",
-            "-show_entries", "stream=index", "-of", "csv=p=0", file,
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "a",
+            "-show_entries",
+            "stream=index",
+            "-of",
+            "csv=p=0",
+            file,
         ],
         stdin=subprocess.DEVNULL,
         capture_output=True,
@@ -123,8 +162,14 @@ def seconds(file: str) -> float:
     """A file's length in seconds."""
     out = subprocess.run(
         [
-            "ffprobe", "-v", "error", "-show_entries", "format=duration",
-            "-of", "default=noprint_wrappers=1:nokey=1", file,
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration",
+            "-of",
+            "default=noprint_wrappers=1:nokey=1",
+            file,
         ],
         stdin=subprocess.DEVNULL,
         capture_output=True,
@@ -138,8 +183,16 @@ def size(file: str) -> tuple[int, int]:
     """A video's first picture stream, width by height."""
     out = subprocess.run(
         [
-            "ffprobe", "-v", "error", "-select_streams", "v:0",
-            "-show_entries", "stream=width,height", "-of", "csv=p=0:s=x", file,
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "stream=width,height",
+            "-of",
+            "csv=p=0:s=x",
+            file,
         ],
         stdin=subprocess.DEVNULL,
         capture_output=True,
@@ -229,7 +282,10 @@ class Media:
         file = _join(self.work_dir, f"{name}.mp4")
         return [
             Job(frame, ["-ss", f"{at:.3f}", "-i", clip, "-frames:v", "1", frame]),
-            Job(file, ["-loop", "1", "-t", f"{length:.3f}", "-i", frame, *self.encode, file]),
+            Job(
+                file,
+                ["-loop", "1", "-t", f"{length:.3f}", "-i", frame, *self.encode, file],
+            ),
         ]
 
     def freeze(self, clip: str, at: float, length: float, name: str) -> str:
@@ -247,7 +303,9 @@ class Media:
         """Where the list goes and the join that reads it, without running it."""
         listing = _join(self.work_dir, f"{name}.txt")
         file = _join(self.work_dir, name)
-        return listing, Job(file, ["-f", "concat", "-safe", "0", "-i", listing, "-c", "copy", file])
+        return listing, Job(
+            file, ["-f", "concat", "-safe", "0", "-i", listing, "-c", "copy", file]
+        )
 
     def concat(self, segments: Sequence[str], name: str) -> str:
         """Join segments without another encode."""
@@ -256,8 +314,14 @@ class Media:
             out.write(self.concat_list(segments))
         from urdido import cache
 
-        cache.run("join", [job.file], job.args, lambda: ffmpeg(job.args),
-                  inputs=[__file__, *segments], tools=["ffmpeg"])
+        cache.run(
+            "join",
+            [job.file],
+            job.args,
+            lambda: ffmpeg(job.args),
+            inputs=[__file__, *segments],
+            tools=["ffmpeg"],
+        )
         return job.file
 
 

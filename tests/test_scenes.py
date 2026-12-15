@@ -30,14 +30,14 @@ def test_fit_holds_a_short_clip_and_speeds_a_long_one():
 def test_a_listed_clip_missing_from_disk_is_refused(tmp_path):
     (tmp_path / "pt").mkdir()
     cenas = tmp_path / "pt" / "cenas.json"
-    cenas.write_text(json.dumps({"scenes": [{"scene": "intro", "file": "pt/intro.webm", "seconds": 3}]}),
-                     encoding="utf-8")
+    cenas.write_text(
+        json.dumps(
+            {"scenes": [{"scene": "intro", "file": "pt/intro.webm", "seconds": 3}]}
+        ),
+        encoding="utf-8",
+    )
     with pytest.raises(RecordingRefused, match="not on disk"):
         scene_clips(str(cenas))
-
-
-
-
 
 
 def assert_every_line_over_its_scene(video: ScenesVideo, tolerance: float = 0.0):
@@ -47,13 +47,11 @@ def assert_every_line_over_its_scene(video: ScenesVideo, tolerance: float = 0.0)
         assert takes, f"{scene.name}: no current take"
         first, last = takes[0], takes[-1]
         heard_from = start + video.voice_lead
-        heard_until = heard_from + sum(t.length for t in takes) + video.line_gap * (len(takes) - 1)
-        assert start <= heard_from and heard_until <= start + length + tolerance, scene.name
-
-
-
-
-
-
-
-
+        heard_until = (
+            heard_from
+            + sum(t.length for t in takes)
+            + video.line_gap * (len(takes) - 1)
+        )
+        assert start <= heard_from and heard_until <= start + length + tolerance, (
+            scene.name
+        )

@@ -9,6 +9,7 @@ a seam: anything `(name, audio, language) -> words` (ElevenLabs Scribe today,
 `urdido.providers.scribe`; PW703 tracks a provider one). The language is the
 declaration's, never a default.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -30,7 +31,9 @@ DECLARATION: ContextVar[str | None] = ContextVar("urdido_declaration", default=N
 LANGUAGE: ContextVar[str | None] = ContextVar("urdido_language", default=None)
 
 
-def command(take: Path, declaration: str | None = None, language: str | None = None) -> str:
+def command(
+    take: Path, declaration: str | None = None, language: str | None = None
+) -> str:
     """The command that writes a take's word times: `urdido words <video.toml>
     --language <l>`. The language is the one passed, else the one the running build
     works in; only a caller with neither (a library call outside a build) falls back
@@ -50,10 +53,14 @@ def unheard(decl: dict, resolve, declaration: str) -> list[str]:
     from urdido.cache import file_hash
 
     narration = decl.get("narration") or {}
-    if not isinstance(narration.get("script"), str) or not isinstance(narration.get("takes"), str):
+    if not isinstance(narration.get("script"), str) or not isinstance(
+        narration.get("takes"), str
+    ):
         return []
     try:
-        script = _json.loads(Path(resolve(narration["script"])).read_text(encoding="utf-8-sig"))
+        script = _json.loads(
+            Path(resolve(narration["script"])).read_text(encoding="utf-8-sig")
+        )
         takes = Takes(script, str(resolve(narration["takes"])))
     except (OSError, ValueError, KeyError, TypeError):
         return []  # the side-file check names a script it cannot read
@@ -70,7 +77,9 @@ def unheard(decl: dict, resolve, declaration: str) -> list[str]:
                 why = "no word times"
             else:
                 try:
-                    bound = _json.loads(record.read_text(encoding="utf-8-sig")).get("sha256")
+                    bound = _json.loads(record.read_text(encoding="utf-8-sig")).get(
+                        "sha256"
+                    )
                 except (OSError, ValueError):
                     bound = None
                 if bound == file_hash(take):
@@ -84,14 +93,22 @@ def unheard(decl: dict, resolve, declaration: str) -> list[str]:
     return found
 
 
-def transcribe(file: Path, language: str, *, transcriber=None, base_url="https://api.elevenlabs.io",
-               key_env="ELEVENLABS_API_KEY") -> str:
+def transcribe(
+    file: Path,
+    language: str,
+    *,
+    transcriber=None,
+    base_url="https://api.elevenlabs.io",
+    key_env="ELEVENLABS_API_KEY",
+) -> str:
     """Write `file`'s word record, unless a current one is there already."""
     from urdido.keywords import validate_words, word_record
     from urdido.sources.model import RecordingRefused
 
     if not language:
-        raise ValueError(f"{file.stem}: transcription needs the take's declared language")
+        raise ValueError(
+            f"{file.stem}: transcription needs the take's declared language"
+        )
     body = file.read_bytes()
     sha = hashlib.sha256(body).hexdigest()
     record = file.with_suffix(".words.json")
@@ -109,12 +126,21 @@ def transcribe(file: Path, language: str, *, transcriber=None, base_url="https:/
         raise RuntimeError(f"{file}: transcription returned no timed words")
     validate_words(words, file.stem)
     if hashlib.sha256(file.read_bytes()).hexdigest() != sha:
-        raise RuntimeError(f"{file}: audio changed during transcription; result was not saved")
+        raise RuntimeError(
+            f"{file}: audio changed during transcription; result was not saved"
+        )
     service = getattr(transcriber, "service", type(transcriber).__name__)
-    descriptor, path = tempfile.mkstemp(prefix=record.name + ".", suffix=".tmp", dir=record.parent)
+    descriptor, path = tempfile.mkstemp(
+        prefix=record.name + ".", suffix=".tmp", dir=record.parent
+    )
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8", newline="") as stream:
-            json.dump({"sha256": sha, "service": service, "words": words}, stream, ensure_ascii=False, indent=2)
+            json.dump(
+                {"sha256": sha, "service": service, "words": words},
+                stream,
+                ensure_ascii=False,
+                indent=2,
+            )
             stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
@@ -125,21 +151,37 @@ def transcribe(file: Path, language: str, *, transcriber=None, base_url="https:/
 
 
 def main(argv: list[str] | None = None, transcriber=None) -> int:
-    parser = argparse.ArgumentParser(prog="urdido words", description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="urdido words",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("declaration", type=Path, help="the video's .toml")
-    parser.add_argument("--language", required=True, help="the narration's language, as the declaration names it")
+    parser.add_argument(
+        "--language",
+        required=True,
+        help="the narration's language, as the declaration names it",
+    )
     args = parser.parse_args(argv)
     from types import SimpleNamespace
 
     from urdido.build import Build
 
-    build = Build(args.declaration, SimpleNamespace(language=args.language, plan=True, cards=False))
+    build = Build(
+        args.declaration,
+        SimpleNamespace(language=args.language, plan=True, cards=False),
+    )
     service_language = build.decl["video"]["languages"][args.language]
-    takes = Takes(build.load(build.decl["narration"]["script"]), build.path(build.decl["narration"]["takes"]))
+    takes = Takes(
+        build.load(build.decl["narration"]["script"]),
+        build.path(build.decl["narration"]["takes"]),
+    )
     files = [Path(takes.take_file(args.language, name)) for name in takes.lines]
     with ThreadPoolExecutor(max_workers=3) as pool:
-        for message in pool.map(lambda file: transcribe(file, service_language, transcriber=transcriber), files):
+        for message in pool.map(
+            lambda file: transcribe(file, service_language, transcriber=transcriber),
+            files,
+        ):
             print(message, flush=True)
     return 0
 

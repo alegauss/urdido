@@ -19,7 +19,9 @@ class SkipKeep:
     least: float = 1.0
 
 
-def kept(chapter: Chapter, length: float, keep: SkipKeep = SkipKeep()) -> list[tuple[float, float]]:
+def kept(
+    chapter: Chapter, length: float, keep: SkipKeep = SkipKeep()
+) -> list[tuple[float, float]]:
     """The stretches of a chapter's clip the video keeps, in seconds from its start: all of it,
     less the waits it marked."""
     start = chapter.clip.start

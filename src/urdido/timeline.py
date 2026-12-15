@@ -56,10 +56,15 @@ def rounded(value: Any) -> Any:
 class Builder:
     """Composes a timeline piece by piece, each one after the last, as the JS `place()` did."""
 
-    def __init__(self, video: str, language: str, width: int, height: int, **extra: Any):
+    def __init__(
+        self, video: str, language: str, width: int, height: int, **extra: Any
+    ):
         self.timeline = otio.schema.Timeline(name=video)
         self.timeline.metadata[KEY] = {
-            "video": video, "language": language, "size": {"width": width, "height": height}, "extra": dict(extra),
+            "video": video,
+            "language": language,
+            "size": {"width": width, "height": height},
+            "extra": dict(extra),
         }
         self.lanes = {}
         for lane in LANES:
@@ -73,8 +78,15 @@ class Builder:
 
     # -- picture -------------------------------------------------------------------------------
 
-    def _piece(self, lane: str | None, source: str | None, at: float | None, file: str, length: float,
-               **meta: Any) -> otio.schema.Clip:
+    def _piece(
+        self,
+        lane: str | None,
+        source: str | None,
+        at: float | None,
+        file: str,
+        length: float,
+        **meta: Any,
+    ) -> otio.schema.Clip:
         """One piece of picture, from `at` in `source`, played next on `lane`."""
         track = self.lanes[lane or "V1"]
         gap = self.clock - self._ends[lane or "V1"]
@@ -86,7 +98,10 @@ class Builder:
             source_range=time_range(at or 0, length),
         )
         clip.metadata[KEY] = {
-            "file": file, "lane": lane, "source": source, "at": at,
+            "file": file,
+            "lane": lane,
+            "source": source,
+            "at": at,
             **{k: v for k, v in meta.items() if v is not None},
         }
         track.append(clip)
@@ -102,24 +117,46 @@ class Builder:
         """A frame of the recording held still, on V1."""
         return self._piece("V1", still, 0, file, length, still=True)
 
-    def chapter(self, recording: str, at: float, chapter: int, in_chapter: float, file: str,
-                length: float) -> otio.schema.Clip:
+    def chapter(
+        self,
+        recording: str,
+        at: float,
+        chapter: int,
+        in_chapter: float,
+        file: str,
+        length: float,
+    ) -> otio.schema.Clip:
         """A stretch of a chapter's recording: `at` s into the recording, `in_chapter` s into the
         chapter (where its push-ins and time maps are read), on V1."""
-        return self._piece("V1", recording, at, file, length, chapter=chapter, inChapter=in_chapter)
+        return self._piece(
+            "V1", recording, at, file, length, chapter=chapter, inChapter=in_chapter
+        )
 
     def shots(self, files: Sequence[tuple[str, float]]) -> list[otio.schema.Clip]:
         """Shots played as they are (the opening, b-roll), on V3."""
         return [self._piece("V3", file, 0, file, length) for file, length in files]
 
-    def scene(self, clip: str, file: str, length: float, clip_seconds: float, speed: float,
-              hold: float) -> otio.schema.Clip:
+    def scene(
+        self,
+        clip: str,
+        file: str,
+        length: float,
+        clip_seconds: float,
+        speed: float,
+        hold: float,
+    ) -> otio.schema.Clip:
         """A scene clip fitted to its lines (VM10), on V1: the whole clip at `speed` (an OTIO
         time warp), then its last frame held `hold` s."""
         # The source range stays the span on the timeline (OTIO times a track by it, not by its
         # effects); the clip's own length rides in the metadata beside the warp.
-        piece = self._piece("V1", clip, 0, file, length,
-                            fit={"speed": speed, "hold": hold, "clip": clip_seconds})
+        piece = self._piece(
+            "V1",
+            clip,
+            0,
+            file,
+            length,
+            fit={"speed": speed, "hold": hold, "clip": clip_seconds},
+        )
         piece.effects.append(otio.schema.LinearTimeWarp(name="fit", time_scalar=speed))
         if hold > 0:
             piece.effects.append(otio.schema.FreezeFrame(name="hold"))
@@ -129,15 +166,22 @@ class Builder:
         """A piece a chapter clip joins as it is, with no lane of its own."""
         return self._piece(None, None, None, file, length)
 
-    def effect(self, clip: otio.schema.Clip, name: str, parameters: Mapping[str, Any]) -> None:
+    def effect(
+        self, clip: otio.schema.Clip, name: str, parameters: Mapping[str, Any]
+    ) -> None:
         """An effect a piece carries with its parameters (a push-in's windows, a time map's
         stretches), for an export or a renderer to read; the plan does not record it."""
         effect = otio.schema.Effect(name=name, effect_name=f"urdido.{name}")
         effect.metadata[KEY] = dict(parameters)
         clip.effects.append(effect)
 
-    def dissolve(self, clip: otio.schema.Clip, into: str | None = None, out_of: str | None = None,
-                 seconds: float | None = None) -> None:
+    def dissolve(
+        self,
+        clip: otio.schema.Clip,
+        into: str | None = None,
+        out_of: str | None = None,
+        seconds: float | None = None,
+    ) -> None:
         """What a piece dissolves from (`out_of`, the still it fades out of) and into, and
         over how long, where the render says (UR74: the Resolve copy reads it)."""
         clip.metadata[KEY]["dissolve"] = {"out": out_of, "in": into}
@@ -154,8 +198,15 @@ class Builder:
             self._audio_ends[name] = 0.0
         return self._audio[name]
 
-    def _sound_at(self, track_name: str, at: float, source: str, source_at: float, length: float,
-                  **meta: Any) -> otio.schema.Clip:
+    def _sound_at(
+        self,
+        track_name: str,
+        at: float,
+        source: str,
+        source_at: float,
+        length: float,
+        **meta: Any,
+    ) -> otio.schema.Clip:
         track = self._audio_track(track_name)
         gap = at - self._audio_ends[track_name]
         if gap > 0:
@@ -170,7 +221,9 @@ class Builder:
         self._audio_ends[track_name] = at + length
         return clip
 
-    def say(self, language: str, at: float, take: str, length: float, text: str) -> otio.schema.Clip:
+    def say(
+        self, language: str, at: float, take: str, length: float, text: str
+    ) -> otio.schema.Clip:
         """A narration take, heard from `at` s into the video."""
         self._audio_track(f"A1 {language}")
         return self._sound_at(f"A1 {language}", at, take, 0, length, text=text)
@@ -179,13 +232,17 @@ class Builder:
         """A language the video is narrated in, even with no take placed yet."""
         self._audio_track(f"A1 {language}")
 
-    def sound(self, file: str, source_at: float, at: float, length: float) -> otio.schema.Clip:
+    def sound(
+        self, file: str, source_at: float, at: float, length: float
+    ) -> otio.schema.Clip:
         """Sound that comes with a piece of picture (the opening's own), on A3."""
         return self._sound_at("A3", at, file, source_at, length, sound=True)
 
     def bed(self, music: Mapping[str, Any] | None) -> None:
         """The music bed, its trim, duck, loudness and each language's envelope (VM5)."""
-        self.timeline.metadata[KEY]["music"] = dict(music) if music is not None else None
+        self.timeline.metadata[KEY]["music"] = (
+            dict(music) if music is not None else None
+        )
 
     def finish(self) -> otio.schema.Timeline:
         """Every track padded to where the video ends, as an editor expects."""
@@ -194,12 +251,18 @@ class Builder:
             # In OTIO's own time arithmetic, so every track ends on exactly the same time.
             rest = end - track.duration()
             if rest.value > 0:
-                track.append(otio.schema.Gap(source_range=otio.opentime.TimeRange(_time(0), rest)))
+                track.append(
+                    otio.schema.Gap(
+                        source_range=otio.opentime.TimeRange(_time(0), rest)
+                    )
+                )
         return self.timeline
 
     def cue(self, start: float, end: float, chapter: int) -> None:
         """A chapter as it shows: a marker over its span."""
-        marker = otio.schema.Marker(name=f"chapter {chapter + 1}", marked_range=time_range(start, end - start))
+        marker = otio.schema.Marker(
+            name=f"chapter {chapter + 1}", marked_range=time_range(start, end - start)
+        )
         marker.metadata[KEY] = {"chapter": chapter}
         self.timeline.tracks.markers.append(marker)
 
@@ -220,8 +283,14 @@ def _placed(track: otio.schema.Track):
 def pieces(timeline: otio.schema.Timeline) -> list[str]:
     """The encoded files of every piece of picture, in the order they play: across the lanes,
     by where each starts, never one lane after another."""
-    placed = [(start, clip) for track in timeline.video_tracks() for start, clip in _placed(track)]
-    return [clip.metadata[KEY]["file"] for _, clip in sorted(placed, key=lambda p: p[0])]
+    placed = [
+        (start, clip)
+        for track in timeline.video_tracks()
+        for start, clip in _placed(track)
+    ]
+    return [
+        clip.metadata[KEY]["file"] for _, clip in sorted(placed, key=lambda p: p[0])
+    ]
 
 
 def plan(timeline: otio.schema.Timeline) -> dict:
@@ -233,8 +302,11 @@ def plan(timeline: otio.schema.Timeline) -> dict:
             pieces.append((start, clip))
     pieces.sort(key=lambda p: p[0])
     # OTIO's metadata keeps a dictionary's keys in an order of its own: writePlan's is restored here.
-    out: dict[str, Any] = {"video": meta["video"], "language": meta["language"],
-                           "size": {"width": meta["size"]["width"], "height": meta["size"]["height"]}}
+    out: dict[str, Any] = {
+        "video": meta["video"],
+        "language": meta["language"],
+        "size": {"width": meta["size"]["width"], "height": meta["size"]["height"]},
+    }
     extra = dict(meta.get("extra", {}))
     if "chapter" in extra:
         out["chapter"] = extra.pop("chapter")
@@ -266,21 +338,32 @@ def plan(timeline: otio.schema.Timeline) -> dict:
     for track in timeline.audio_tracks():
         if track.name.startswith("A1 "):
             spoken[track.name[3:]] = [
-                {"at": c.metadata[KEY]["at"], "file": c.media_reference.target_url,
-                 "length": c.source_range.duration.to_seconds(), "text": c.metadata[KEY]["text"]}
+                {
+                    "at": c.metadata[KEY]["at"],
+                    "file": c.media_reference.target_url,
+                    "length": c.source_range.duration.to_seconds(),
+                    "text": c.metadata[KEY]["text"],
+                }
                 for _, c in _placed(track)
             ]
         elif track.name == "A3":
             sounds = [
-                {"file": c.media_reference.target_url, "from": c.source_range.start_time.to_seconds(),
-                 "at": c.metadata[KEY]["at"], "length": c.source_range.duration.to_seconds()}
+                {
+                    "file": c.media_reference.target_url,
+                    "from": c.source_range.start_time.to_seconds(),
+                    "at": c.metadata[KEY]["at"],
+                    "length": c.source_range.duration.to_seconds(),
+                }
                 for _, c in _placed(track)
             ]
     out["spoken"] = spoken
     out["cues"] = [
-        {"from": mk.marked_range.start_time.to_seconds(),
-         "to": mk.marked_range.start_time.to_seconds() + mk.marked_range.duration.to_seconds(),
-         "chapter": mk.metadata[KEY]["chapter"]}
+        {
+            "from": mk.marked_range.start_time.to_seconds(),
+            "to": mk.marked_range.start_time.to_seconds()
+            + mk.marked_range.duration.to_seconds(),
+            "chapter": mk.metadata[KEY]["chapter"],
+        }
         for mk in timeline.tracks.markers
     ]
     if "chapter" not in out:
@@ -296,9 +379,13 @@ def _music(music: Mapping | None) -> dict | None:
     order = ("file", "from", "trimDb", "volume", "duck", "loudness", "envelope")
     out = {k: music[k] for k in order if k in music}
     if "duck" in out:
-        out["duck"] = {k: out["duck"][k] for k in ("between", "ramp") if k in out["duck"]}
+        out["duck"] = {
+            k: out["duck"][k] for k in ("between", "ramp") if k in out["duck"]
+        }
     if "loudness" in out:
-        out["loudness"] = {k: out["loudness"][k] for k in ("target", "peak") if k in out["loudness"]}
+        out["loudness"] = {
+            k: out["loudness"][k] for k in ("target", "peak") if k in out["loudness"]
+        }
     if "envelope" in out:
         out["envelope"] = dict(out["envelope"])
     out.update({k: v for k, v in music.items() if k not in out})
@@ -309,15 +396,27 @@ def from_plan(data: Mapping[str, Any]) -> otio.schema.Timeline:
     """A plan read back into a timeline through the builder: the round trip that proves the
     timeline carries everything the plan says."""
     extra = {k: data[k] for k in ("chapter", "speed") if k in data}
-    b = Builder(data["video"], data["language"], data["size"]["width"], data["size"]["height"], **extra)
+    b = Builder(
+        data["video"],
+        data["language"],
+        data["size"]["width"],
+        data["size"]["height"],
+        **extra,
+    )
     dissolves = data.get("dissolves")
     for n, piece in enumerate(data["pieces"]):
         lane = piece.get("track")
         if lane is None:
             clip = b.part(piece["file"], piece["length"])
         elif "chapter" in piece:
-            clip = b.chapter(piece["source"], piece["at"], piece["chapter"], piece["inChapter"],
-                             piece["file"], piece["length"])
+            clip = b.chapter(
+                piece["source"],
+                piece["at"],
+                piece["chapter"],
+                piece["inChapter"],
+                piece["file"],
+                piece["length"],
+            )
         elif piece.get("still"):
             if lane not in ("V1", "V2"):
                 raise ValueError(f"a still on {lane}")

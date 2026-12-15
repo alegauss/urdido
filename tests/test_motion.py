@@ -15,12 +15,13 @@ from urdido.motion import pushin
 from urdido.sources import chaptered_recording
 
 HERE = Path(__file__).parent
-FIXTURES = (Path(__file__).parent / "fixtures" / "recordings")
+FIXTURES = Path(__file__).parent / "fixtures" / "recordings"
 FRAMES = {
     "story": (pushin.Frame(1920, 1080), False),
     "story-vertical": (pushin.Frame(1080, 1920), True),
     "developer": (pushin.Frame(1920, 1080), False),
 }
+
 
 def js() -> dict:
     """What motion/pushin.mjs and edit/stretch.mjs computed, frozen before the JS assembly was
@@ -30,10 +31,15 @@ def js() -> dict:
 
 def chapters_of(fixture: str, tmp: Path):
     data = json.loads((FIXTURES / f"{fixture}.json").read_text(encoding="utf-8"))
-    (tmp / "chapters.json").write_text(json.dumps({"record": True, "language": "x", **data}), encoding="utf-8")
+    (tmp / "chapters.json").write_text(
+        json.dumps({"record": True, "language": "x", **data}), encoding="utf-8"
+    )
     (tmp / "r.webm").write_bytes(b"")
     return chaptered_recording(
-        str(tmp / "r.webm"), str(tmp / "chapters.json"), language="x", chapters=len(data["chapters"])
+        str(tmp / "r.webm"),
+        str(tmp / "chapters.json"),
+        language="x",
+        chapters=len(data["chapters"]),
     ).chapters
 
 
@@ -50,10 +56,22 @@ def test_every_chapter_moves_as_the_js(fixture, tmp_path):
 
         ws = pushin.windows(chapter, frame, vertical)
         assert [
-            {"from": w.start, "to": w.end, "zoom": w.zoom, "cx": w.cx, "cy": w.cy, "ease": w.ease} for w in ws
+            {
+                "from": w.start,
+                "to": w.end,
+                "zoom": w.zoom,
+                "cx": w.cx,
+                "cy": w.cy,
+                "ease": w.ease,
+            }
+            for w in ws
         ] == want["windows"], label
-        assert (pushin.zoompan_filter(ws, frame) if ws else None) == want["zoompan"], label
-        for (in_chapter, span), keys in zip([(0, length), (1, length / 2)], want["keyed"], strict=True):
+        assert (pushin.zoompan_filter(ws, frame) if ws else None) == want["zoompan"], (
+            label
+        )
+        for (in_chapter, span), keys in zip(
+            [(0, length), (1, length / 2)], want["keyed"], strict=True
+        ):
             got = []
             if ws:
                 for t in pushin.moments(ws, in_chapter, span, 30):
@@ -67,11 +85,16 @@ def test_every_chapter_moves_as_the_js(fixture, tmp_path):
         for t, landed in want["along"]:
             assert along(stretches, t) == landed, f"{label} at {t}"
     if not vertical:
-        assert pushed, f"{fixture}: no chapter pushed in, so the comparison proved little"
+        assert pushed, (
+            f"{fixture}: no chapter pushed in, so the comparison proved little"
+        )
 
 
 def test_some_chapter_cuts_a_wait():
     cut = [
-        chapter for fixture in FRAMES for chapter in js()[fixture] if len(chapter["stretches"]) > 1
+        chapter
+        for fixture in FRAMES
+        for chapter in js()[fixture]
+        if len(chapter["stretches"]) > 1
     ]
     assert cut, "no fixture chapter has a wait long enough to cut"

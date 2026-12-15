@@ -35,7 +35,11 @@ def transcript(script: Mapping, language: str) -> list[str]:
     for key in sorted(script["chapters"], key=int):
         parts += [script["chapters"][key]["card"], script["chapters"][key]["result"]]
     parts.append(script["outro"])
-    return [said for said in (spoken((part or {}).get(language, "")) for part in parts) if said]
+    return [
+        said
+        for said in (spoken((part or {}).get(language, "")) for part in parts)
+        if said
+    ]
 
 
 def _js_json(value) -> str:
@@ -43,7 +47,9 @@ def _js_json(value) -> str:
     return json.dumps(value, ensure_ascii=False, indent=2)
 
 
-def transcript_outputs(declared: Mapping, script: Mapping, roots: Mapping[str, str]) -> list[tuple[str, str]]:
+def transcript_outputs(
+    declared: Mapping, script: Mapping, roots: Mapping[str, str]
+) -> list[tuple[str, str]]:
     """Each transcript target and the text it must hold."""
     languages: Sequence[Sequence[str]] = declared["languages"]
     by_language = {language: transcript(script, language) for language, _ in languages}
@@ -51,8 +57,14 @@ def transcript_outputs(declared: Mapping, script: Mapping, roots: Mapping[str, s
 
     module = declared.get("module")
     if module:
-        text = "\n".join([*module["header"], f"export const {module['const']}: Record<string, string[]> = "
-                          f"{_js_json(by_language)};", ""])
+        text = "\n".join(
+            [
+                *module["header"],
+                f"export const {module['const']}: Record<string, string[]> = "
+                f"{_js_json(by_language)};",
+                "",
+            ]
+        )
         outputs.append((resolved(module["path"], roots), text))
 
     page = declared.get("page")
@@ -70,7 +82,12 @@ def transcript_outputs(declared: Mapping, script: Mapping, roots: Mapping[str, s
                 lines += [paragraph, ""]
             lines.append("</details>")
         lines += ["", page["end"]]
-        outputs.append((path, current[:start] + "\n".join(lines) + current[end + len(page["end"]):]))
+        outputs.append(
+            (
+                path,
+                current[:start] + "\n".join(lines) + current[end + len(page["end"]) :],
+            )
+        )
     return outputs
 
 
@@ -92,11 +109,20 @@ def write_outputs(outputs: Sequence[tuple[str, str]], check: bool = False) -> li
     return stale
 
 
-def publish_stills(declared: Mapping, stills: Sequence[str], story: str, language: str,
-                   roots: Mapping[str, str]) -> list[str]:
+def publish_stills(
+    declared: Mapping,
+    stills: Sequence[str],
+    story: str,
+    language: str,
+    roots: Mapping[str, str],
+) -> list[str]:
     """Copy a build's chapter stills where its declaration says, when the build is the declared
     story and language; return what was written."""
-    if not declared or declared.get("story") != story or declared.get("language") != language:
+    if (
+        not declared
+        or declared.get("story") != story
+        or declared.get("language") != language
+    ):
         return []
     written = []
     for n, still in enumerate(stills, 1):

@@ -1,4 +1,5 @@
 """VM63, urdido's own (UR34): live build stages, cache outcomes and bounded JSON events."""
+
 from __future__ import annotations
 
 import json
@@ -12,17 +13,38 @@ from pathlib import Path
 
 CURRENT = ContextVar("build_progress", default=None)
 UNIT = ContextVar("progress_unit", default=None)
-ALIASES = {"illustrated clip": "source clips", "illustrated take join": "join", "audio mix": "mix", "final mux": "mux",
-           "preview mux": "mux", "preview trim": "source clips"}
-STAGES = ("validation", "raster", "source clips", "join", "highlights", "mix", "mux", "verification")
+ALIASES = {
+    "illustrated clip": "source clips",
+    "illustrated take join": "join",
+    "audio mix": "mix",
+    "final mux": "mux",
+    "preview mux": "mux",
+    "preview trim": "source clips",
+}
+STAGES = (
+    "validation",
+    "raster",
+    "source clips",
+    "join",
+    "highlights",
+    "mix",
+    "mux",
+    "verification",
+)
 
 
 class Session:
     def __init__(self, report, mode="human", stream=None, heartbeat=10):
-        self.report, self.mode, self.stream = Path(report), mode, stream or (sys.stdout if mode == "json" else sys.stderr)
+        self.report, self.mode, self.stream = (
+            Path(report),
+            mode,
+            stream or (sys.stdout if mode == "json" else sys.stderr),
+        )
         self.started = time.monotonic()
         self.lock = threading.RLock()
-        self.counts = defaultdict(lambda: {"completed": 0, "total": None, "cache_hits": 0, "cache_misses": 0})
+        self.counts = defaultdict(
+            lambda: {"completed": 0, "total": None, "cache_hits": 0, "cache_misses": 0}
+        )
         self.active, self.finished, self.sequence = {}, set(), 0
         self.failed = set()
         self.last_success = None
@@ -36,9 +58,16 @@ class Session:
     def emit(self, event, stage="build", subject="", **detail):
         with self.lock:
             self.sequence += 1
-            row = {"sequence": self.sequence, "event": event, "stage": stage, "subject": subject,
-                   "elapsed_seconds": round(time.monotonic() - self.started, 3),
-                   **self.counts[stage], "last_success": self.last_success, **detail}
+            row = {
+                "sequence": self.sequence,
+                "event": event,
+                "stage": stage,
+                "subject": subject,
+                "elapsed_seconds": round(time.monotonic() - self.started, 3),
+                **self.counts[stage],
+                "last_success": self.last_success,
+                **detail,
+            }
             self.events.append(row)
             self.file.write(json.dumps(row, ensure_ascii=False) + "\n")
             self.file.flush()
@@ -52,17 +81,28 @@ class Session:
                 if event == "cache":
                     text += " hit" if detail["hit"] else " miss"
                 if event == "failed":
-                    text += f" ({detail['error_type']}); last success: {self.last_success}"
+                    text += (
+                        f" ({detail['error_type']}); last success: {self.last_success}"
+                    )
                 if event == "heartbeat":
-                    text += " " + ", ".join(f"{v['stage']}:{v['subject']} ({v['seconds']:.1f}s)" for v in detail["active"])
+                    text += " " + ", ".join(
+                        f"{v['stage']}:{v['subject']} ({v['seconds']:.1f}s)"
+                        for v in detail["active"]
+                    )
                 print(text, file=self.stream, flush=True)
             return row
 
     def pulse(self):
         while not self.stop.wait(self.heartbeat):
             with self.lock:
-                active = [{"stage": v["stage"], "subject": v["subject"], "seconds": round(time.monotonic() - v["started"], 3)}
-                          for v in self.active.values()]
+                active = [
+                    {
+                        "stage": v["stage"],
+                        "subject": v["subject"],
+                        "seconds": round(time.monotonic() - v["started"], 3),
+                    }
+                    for v in self.active.values()
+                ]
                 if active:
                     self.emit("heartbeat", active=active)
 
@@ -74,11 +114,21 @@ class Session:
     def close(self, error=None):
         self.stop.set()
         self.thread.join()
-        self.emit("failed" if error else "finished", error_type=type(error).__name__ if error else None,
-                  pending=[stage for stage, counts in self.counts.items() if stage in self.failed
-                           or (counts["total"] is not None and counts["completed"] < counts["total"])],
-                  not_observed=[stage for stage in STAGES if stage not in self.finished],
-                  counts={key: dict(value) for key, value in self.counts.items()})
+        self.emit(
+            "failed" if error else "finished",
+            error_type=type(error).__name__ if error else None,
+            pending=[
+                stage
+                for stage, counts in self.counts.items()
+                if stage in self.failed
+                or (
+                    counts["total"] is not None
+                    and counts["completed"] < counts["total"]
+                )
+            ],
+            not_observed=[stage for stage in STAGES if stage not in self.finished],
+            counts={key: dict(value) for key, value in self.counts.items()},
+        )
         self.file.close()
 
 
@@ -125,15 +175,25 @@ def unit(stage, subject=""):
         # in the normal exception channel; progress records only type and known subject.
         with current.lock:
             current.failed.add(stage)
-            current.emit("failed", stage, row["subject"], error_type=type(exc).__name__,
-                         unit_seconds=round(time.monotonic() - row["started"], 3))
+            current.emit(
+                "failed",
+                stage,
+                row["subject"],
+                error_type=type(exc).__name__,
+                unit_seconds=round(time.monotonic() - row["started"], 3),
+            )
         raise
     else:
         with current.lock:
             current.counts[stage]["completed"] += 1
             current.finished.add(stage)
             current.last_success = {"stage": stage, "subject": row["subject"]}
-            current.emit("finished", stage, row["subject"], unit_seconds=round(time.monotonic() - row["started"], 3))
+            current.emit(
+                "finished",
+                stage,
+                row["subject"],
+                unit_seconds=round(time.monotonic() - row["started"], 3),
+            )
     finally:
         with current.lock:
             current.active.pop(key, None)

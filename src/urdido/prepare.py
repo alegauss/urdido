@@ -1,4 +1,5 @@
 """VM60 / PW703: plan and explicitly authorize one coherent narration preparation."""
+
 from __future__ import annotations
 
 import argparse
@@ -30,11 +31,29 @@ def opening(script_file, language):
     gate.check(json.loads(Path(script_file).read_text("utf-8-sig")), language)
 
 
-def voice(root, lines_file, language, service, *, keys=None, spend=False, retake=None, reason=None):
+def voice(
+    root,
+    lines_file,
+    language,
+    service,
+    *,
+    keys=None,
+    spend=False,
+    retake=None,
+    reason=None,
+):
     """The voice seam (UR25): plan or buy the listed takes; `retake` names current takes
     to buy again, with the `reason` voice.lines keeps in each new record (UR44)."""
     extra = {"retake": list(retake), "reason": reason} if retake else {}
-    return providers.voice_lines(root, str(lines_file), language, service, keys=keys or None, spend=spend, **extra)
+    return providers.voice_lines(
+        root,
+        str(lines_file),
+        language,
+        service,
+        keys=keys or None,
+        spend=spend,
+        **extra,
+    )
 
 
 def grouped(takes, selected, language, out, stepped=()) -> list[dict]:
@@ -48,12 +67,22 @@ def grouped(takes, selected, language, out, stepped=()) -> list[dict]:
     for name in bought_as(takes, selected, language):
         said_by = takes.voice_of(name)
         key = json.dumps(said_by, sort_keys=True)
-        group = groups.setdefault(key, {
-            "voice": said_by["voice"], "model": said_by["model"], "out": out, "lines": [],
-            **{k: said_by[k] for k in DELIVERY if said_by[k] is not None},
-        })
+        group = groups.setdefault(
+            key,
+            {
+                "voice": said_by["voice"],
+                "model": said_by["model"],
+                "out": out,
+                "lines": [],
+                **{k: said_by[k] for k in DELIVERY if said_by[k] is not None},
+            },
+        )
         text = takes.text_of(name, language)
-        line = {"key": name, "locale": language, "text": takes.said(name, language, text)}
+        line = {
+            "key": name,
+            "locale": language,
+            "text": takes.said(name, language, text),
+        }
         seed = takes.seed_of(name, language)
         if seed is not None:
             line["seed"] = seed + 1 if name in stepped else seed
@@ -126,14 +155,21 @@ def suggestions(words, phrase):
     candidates = []
     for first in range(len(words)):
         for count in range(max(1, size - 2), size + 3):
-            chosen = words[first:first + count]
+            chosen = words[first : first + count]
             if len(chosen) != count:
                 continue
             text = " ".join(w["text"] for w in chosen)
             score = SequenceMatcher(None, target, keywords.fold(text)).ratio()
-            if score >= .45:
-                candidates.append({"heard": text, "start": chosen[0]["start"], "end": chosen[-1]["end"],
-                                   "similarity": round(score, 4), "requires_review": True})
+            if score >= 0.45:
+                candidates.append(
+                    {
+                        "heard": text,
+                        "start": chosen[0]["start"],
+                        "end": chosen[-1]["end"],
+                        "similarity": round(score, 4),
+                        "requires_review": True,
+                    }
+                )
     return sorted(candidates, key=lambda c: -c["similarity"])[:3]
 
 
@@ -158,12 +194,21 @@ def assessments(name, audio, highlight_lines, beats, aliases):
             continue
         spec = beat["from_word"]
         phrase = spec if isinstance(spec, str) else spec["text"]
-        row = {"kind": "beat", "beat": beat.get("id", f"{name}-{i}"), "field": "from_word", "text": phrase}
+        row = {
+            "kind": "beat",
+            "beat": beat.get("id", f"{name}-{i}"),
+            "field": "from_word",
+            "text": phrase,
+        }
         try:
             keywords.anchor(audio, spec, aliases=aliases)
             row["status"] = "matched"
         except RecordingRefused as exc:
-            row.update(status="needs_review", reason=str(exc), candidates=suggestions(words, phrase))
+            row.update(
+                status="needs_review",
+                reason=str(exc),
+                candidates=suggestions(words, phrase),
+            )
         result.append(row)
     return result
 
@@ -174,9 +219,17 @@ def transcription_rate(profile, unit):
         return None
     divisors = {"second": 1, "minute": 60, "hour": 3600}
     rate = price.get("rate")
-    if price.get("per") not in divisors or not isinstance(rate, (int, float)) or isinstance(rate, bool) \
-            or not math.isfinite(rate) or rate < 0 or price.get("unit", unit) != unit:
-        raise ValueError("Scribe price needs a finite rate per second/minute/hour in the voice quote's unit")
+    if (
+        price.get("per") not in divisors
+        or not isinstance(rate, (int, float))
+        or isinstance(rate, bool)
+        or not math.isfinite(rate)
+        or rate < 0
+        or price.get("unit", unit) != unit
+    ):
+        raise ValueError(
+            "Scribe price needs a finite rate per second/minute/hour in the voice quote's unit"
+        )
     return rate / divisors[price["per"]]
 
 
@@ -185,7 +238,10 @@ def prepare(args, retake=(), reason=None):
     current takes voice.lines buys again (UR44), each with `reason`."""
     if not re.fullmatch(r"[A-Za-z0-9_-]+", args.language):
         raise ValueError("invalid narration language")
-    build = Build(Path(args.declaration), SimpleNamespace(language=args.language, plan=True, cards=False))
+    build = Build(
+        Path(args.declaration),
+        SimpleNamespace(language=args.language, plan=True, cards=False),
+    )
     root = Path(args.root).resolve() if args.root else build.here
     script_file = Path(build.path(build.decl["narration"]["script"]))
     script = build.load(build.decl["narration"]["script"])
@@ -201,61 +257,121 @@ def prepare(args, retake=(), reason=None):
             "never buys it; drop it from given to buy it"
         )
     selected = args.take or [name for name in takes.lines if name not in given]
-    if len(set(selected)) != len(selected) or set(selected) - set(takes.lines) \
-            or any(not re.fullmatch(r"[A-Za-z0-9_-]+", name) for name in selected):
+    if (
+        len(set(selected)) != len(selected)
+        or set(selected) - set(takes.lines)
+        or any(not re.fullmatch(r"[A-Za-z0-9_-]+", name) for name in selected)
+    ):
         raise ValueError("select known narration takes once each")
     authorized = set(args.authorize_take or [])
     if authorized - set(selected):
         raise ValueError("authorized takes must be part of this plan's selection")
-    if args.max_cost is not None and (not math.isfinite(args.max_cost) or args.max_cost < 0):
+    if args.max_cost is not None and (
+        not math.isfinite(args.max_cost) or args.max_cost < 0
+    ):
         raise ValueError("--max-cost must be a finite nonnegative estimate ceiling")
     opening(script_file, args.language)
     config_file = providers.config_file(root)
     config = providers.config(root)
     profiles = config.get("service", {})
-    matching = [name for name, profile in profiles.items() if script["model"] in profile.get("prices", {})]
+    matching = [
+        name
+        for name, profile in profiles.items()
+        if script["model"] in profile.get("prices", {})
+    ]
     service = args.service or (matching[0] if len(matching) == 1 else None)
     if service not in profiles:
-        raise ValueError("select the Polyweave service profile pricing this narration model")
+        raise ValueError(
+            "select the Polyweave service profile pricing this narration model"
+        )
     profile = profiles[service]
     # UR75: a service with no prices (a voice on this machine) costs time, not money:
     # no --max-cost, and its takes are heard by the provider's local transcriber.
     free = not profile.get("prices")
     folder = Path(takes.folder).resolve()
     if not folder.is_relative_to(root):
-        raise ValueError("the narration folder must stay inside the Polyweave project root")
+        raise ValueError(
+            "the narration folder must stay inside the Polyweave project root"
+        )
     inputs = {script_file: file_hash(script_file), config_file: file_hash(config_file)}
     from urdido.sentences import by_sentence, line_of
 
     units = bought_as(takes, selected, args.language)
-    retake = [name for name in bought_as(takes, retake, args.language)
-              if line_of(name) in selected and name in units]
+    retake = [
+        name
+        for name in bought_as(takes, retake, args.language)
+        if line_of(name) in selected and name in units
+    ]
     # UR113: a retake under a declared seed is read with the next one, or it reads the same.
-    payloads = grouped(takes, selected, args.language,
-                       folder.relative_to(root).as_posix() + "/{locale}/{key}.mp3", stepped=retake)
-    identity = hashlib.sha256(json.dumps(payloads, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+    payloads = grouped(
+        takes,
+        selected,
+        args.language,
+        folder.relative_to(root).as_posix() + "/{locale}/{key}.mp3",
+        stepped=retake,
+    )
+    identity = hashlib.sha256(
+        json.dumps(payloads, sort_keys=True, ensure_ascii=False).encode()
+    ).hexdigest()[:16]
     work = providers.work_dir(root, "prepare", identity)
     work.mkdir(parents=True, exist_ok=True)
     answers = []
     for n, payload in enumerate(payloads):
         lines_file = work / ("lines.json" if n == 0 else f"lines-{n}.json")
-        lines_file.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        lines_file.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
         mine = {line["key"] for line in payload["lines"]}
-        answers.append(voice(root, lines_file, args.language, service,
-                             retake=[name for name in retake if name in mine], reason=reason))
+        answers.append(
+            voice(
+                root,
+                lines_file,
+                args.language,
+                service,
+                retake=[name for name in retake if name in mine],
+                reason=reason,
+            )
+        )
     quote = merged(answers)
     if quote.get("spent"):
         raise RuntimeError("voice.lines reported spending during a dry plan")
-    for row in [*quote.get("voice", []), *quote.get("current", []), *quote.get("adoptable", [])]:
-        if row.get("key") not in units or row.get("locale") != args.language \
-                or (root / row["out"]).resolve() != Path(takes.source_file(args.language, row["key"])).resolve():
-            raise RuntimeError("voice plan changed the selected language, take or output path")
-        if "price" in row and (not isinstance(row["price"], (int, float)) or isinstance(row["price"], bool) or not math.isfinite(row["price"]) or row["price"] < 0):
+    for row in [
+        *quote.get("voice", []),
+        *quote.get("current", []),
+        *quote.get("adoptable", []),
+    ]:
+        if (
+            row.get("key") not in units
+            or row.get("locale") != args.language
+            or (root / row["out"]).resolve()
+            != Path(takes.source_file(args.language, row["key"])).resolve()
+        ):
+            raise RuntimeError(
+                "voice plan changed the selected language, take or output path"
+            )
+        if "price" in row and (
+            not isinstance(row["price"], (int, float))
+            or isinstance(row["price"], bool)
+            or not math.isfinite(row["price"])
+            or row["price"] < 0
+        ):
             raise RuntimeError("voice plan returned an invalid estimate")
     adopted = {row["key"] for row in quote.get("adoptable", [])}
-    unchanged = {name for name in units if name not in retake
-                 and takes.current(takes.source_file(args.language, name), args.language, takes.text_of(name, args.language))}
-    pending = {row["key"]: row for row in quote.get("voice", []) if row["key"] not in adopted and row["key"] not in unchanged}
+    unchanged = {
+        name
+        for name in units
+        if name not in retake
+        and takes.current(
+            takes.source_file(args.language, name),
+            args.language,
+            takes.text_of(name, args.language),
+        )
+    }
+    pending = {
+        row["key"]: row
+        for row in quote.get("voice", [])
+        if row["key"] not in adopted and row["key"] not in unchanged
+    }
     remaining_voice = set(pending)
     if set(pending) - set(units):
         raise RuntimeError("voice plan included an unselected take")
@@ -263,66 +379,131 @@ def prepare(args, retake=(), reason=None):
     def voice_left(name):
         """Whether a line still waits on a take of its own or of one of its sentences."""
         return any(line_of(unit) == name for unit in remaining_voice)
+
     unit = quote.get("unit")
     rate = 0.0 if free else transcription_rate(profile, unit)
     timed = [row.get("seconds") for row in pending.values()]
     aliases = keywords.aliases(script, args.language)
     keywords.normalizer(aliases)
-    document = build.load(build.decl["source"]["declaration"]) if (build.decl.get("source") or {}).get("kind") == "illustrated" else {}
-    highlights = build.load(build.decl["highlights"]["declaration"]) if build.decl.get("highlights") else {"lines": {}}
+    document = (
+        build.load(build.decl["source"]["declaration"])
+        if (build.decl.get("source") or {}).get("kind") == "illustrated"
+        else {}
+    )
+    highlights = (
+        build.load(build.decl["highlights"]["declaration"])
+        if build.decl.get("highlights")
+        else {"lines": {}}
+    )
     for file, sha in build.input_hashes.items():
         inputs[file] = sha
-    report = {"voice": script["voice"], "model": script["model"], "language": args.language,
-              "pronounce": script.get("pronounce", {}).get(args.language, {}), "authorized": sorted(authorized),
-              "unit": unit, "voice_estimate": sum(row["price"] for row in pending.values()),
-              "free": free,
-              "voice_seconds": round(sum(timed), 1) if timed and None not in timed else None,
-              "transcription_rate_per_second": rate, "quote": quote, "takes": [], "executed": [],
-              "estimated_spent": 0.0, "status": "planned", "aliases": aliases,
-              "speech_review": [],
-              "reused_existing_takes": sorted(unchanged),
-              "read_by": {name: takes.speaker_of(name) for name in selected if takes.speaker_of(name)},
-              "inputs": [{"file": str(path), "sha256": sha} for path, sha in inputs.items()]}
+    report = {
+        "voice": script["voice"],
+        "model": script["model"],
+        "language": args.language,
+        "pronounce": script.get("pronounce", {}).get(args.language, {}),
+        "authorized": sorted(authorized),
+        "unit": unit,
+        "voice_estimate": sum(row["price"] for row in pending.values()),
+        "free": free,
+        "voice_seconds": round(sum(timed), 1) if timed and None not in timed else None,
+        "transcription_rate_per_second": rate,
+        "quote": quote,
+        "takes": [],
+        "executed": [],
+        "estimated_spent": 0.0,
+        "status": "planned",
+        "aliases": aliases,
+        "speech_review": [],
+        "reused_existing_takes": sorted(unchanged),
+        "read_by": {
+            name: takes.speaker_of(name) for name in selected if takes.speaker_of(name)
+        },
+        "inputs": [{"file": str(path), "sha256": sha} for path, sha in inputs.items()],
+    }
 
     def verify_inputs():
         if any(file_hash(path) != sha for path, sha in inputs.items()):
-            raise RecordingRefused("prepare inputs changed after quotation; run a new plan")
+            raise RecordingRefused(
+                "prepare inputs changed after quotation; run a new plan"
+            )
 
     def states():
         rows = []
         for name in selected:
             audio = Path(takes.take_file(args.language, name))
-            current = not voice_left(name) and takes.current(str(audio), args.language, takes.lines[name][args.language])
+            current = not voice_left(name) and takes.current(
+                str(audio), args.language, takes.lines[name][args.language]
+            )
             try:
                 words = keywords.word_record(audio) if current else None
             except (RecordingRefused, ValueError, KeyError, OSError):
                 words = None
             beats = document.get("scenes", {}).get(name, [])
-            said = heard.compare(takes.lines[name][args.language], words, report["pronounce"],
-                                 script.get("lexicon")) if words else None
+            said = (
+                heard.compare(
+                    takes.lines[name][args.language],
+                    words,
+                    report["pronounce"],
+                    script.get("lexicon"),
+                )
+                if words
+                else None
+            )
             sounded = []
             # UR89: a flat, rushed or falling-question sentence never reaches the owner,
             # held to its voice's profile where the owner approved enough of its takes.
-            bounds = prosody.rules(script.get("prosody"),
-                                   prosody.profile(takes.folder, takes.voice_of(name)["voice"]))
+            bounds = prosody.rules(
+                script.get("prosody"),
+                prosody.profile(takes.folder, takes.voice_of(name)["voice"]),
+            )
             # UR95: a last word cut short is measured on every heard take.
             unmeasured = None
             if words:
                 try:
-                    sounded = prosody.check(takes.lines[name][args.language], words, str(audio), bounds)
+                    sounded = prosody.check(
+                        takes.lines[name][args.language], words, str(audio), bounds
+                    )
                 except (OSError, subprocess.CalledProcessError) as exc:
                     unmeasured = f"its samples could not be read: {exc}"
-            rows.append({"take": name, "voice_current": current, "voice_needed": voice_left(name),
-                         "transcript_current": words is not None, "heard": said,
-                         "prosody": sounded,
-                         **({"prosody_unmeasured": unmeasured} if unmeasured else {}),
-                         "transcription_estimate": media.seconds(str(audio)) * rate if current and words is None and rate is not None else (0 if words is not None else None),
-                         "impacts": {"beats": [b.get("id", f"{name}-{i}") for i, b in enumerate(beats)],
-                                     "word_anchored_beats": [b.get("id", f"{name}-{i}") for i, b in enumerate(beats) if "from_word" in b],
-                                     "highlight_labels": [line["show"] for line in highlights["lines"].get(name, [])],
-                                     "translated_caption_tracks": list(build.decl.get("captions", {}).get("translations", {})),
-                                     "following_takes_may_move": list(takes.lines)[list(takes.lines).index(name) + 1:]},
-                         "anchors": assessments(name, audio, highlights["lines"], beats, aliases) if current and words is not None else []})
+            rows.append(
+                {
+                    "take": name,
+                    "voice_current": current,
+                    "voice_needed": voice_left(name),
+                    "transcript_current": words is not None,
+                    "heard": said,
+                    "prosody": sounded,
+                    **({"prosody_unmeasured": unmeasured} if unmeasured else {}),
+                    "transcription_estimate": media.seconds(str(audio)) * rate
+                    if current and words is None and rate is not None
+                    else (0 if words is not None else None),
+                    "impacts": {
+                        "beats": [
+                            b.get("id", f"{name}-{i}") for i, b in enumerate(beats)
+                        ],
+                        "word_anchored_beats": [
+                            b.get("id", f"{name}-{i}")
+                            for i, b in enumerate(beats)
+                            if "from_word" in b
+                        ],
+                        "highlight_labels": [
+                            line["show"] for line in highlights["lines"].get(name, [])
+                        ],
+                        "translated_caption_tracks": list(
+                            build.decl.get("captions", {}).get("translations", {})
+                        ),
+                        "following_takes_may_move": list(takes.lines)[
+                            list(takes.lines).index(name) + 1 :
+                        ],
+                    },
+                    "anchors": assessments(
+                        name, audio, highlights["lines"], beats, aliases
+                    )
+                    if current and words is not None
+                    else [],
+                }
+            )
         return rows
 
     report["takes"] = states()
@@ -332,14 +513,32 @@ def prepare(args, retake=(), reason=None):
     try:
         verify_inputs()
         if args.execute:
-            if not authorized and any(row["voice_needed"] or not row["transcript_current"] for row in report["takes"]):
-                raise RecordingRefused("no changed takes authorized; add --authorize-take NAME to execute their preparation")
-            paid = [row for row in report["takes"] if row["take"] in authorized and (row["voice_needed"] or not row["transcript_current"])]
+            if not authorized and any(
+                row["voice_needed"] or not row["transcript_current"]
+                for row in report["takes"]
+            ):
+                raise RecordingRefused(
+                    "no changed takes authorized; add --authorize-take NAME to execute their preparation"
+                )
+            paid = [
+                row
+                for row in report["takes"]
+                if row["take"] in authorized
+                and (row["voice_needed"] or not row["transcript_current"])
+            ]
             if paid and not free and (args.max_cost is None or not unit):
-                raise RecordingRefused("authorized preparation needs --max-cost and a priced service unit")
+                raise RecordingRefused(
+                    "authorized preparation needs --max-cost and a priced service unit"
+                )
             if paid and not free and rate is None:
-                raise RecordingRefused(f"declare prices.scribe_v1 in {config_file} with a rate per second/minute/hour before authorizing transcription")
-            keys = [name for name in units if name in pending and line_of(name) in authorized]
+                raise RecordingRefused(
+                    f"declare prices.scribe_v1 in {config_file} with a rate per second/minute/hour before authorizing transcription"
+                )
+            keys = [
+                name
+                for name in units
+                if name in pending and line_of(name) in authorized
+            ]
             price = sum(pending[name]["price"] for name in keys)
             ceiling = args.max_cost if args.max_cost is not None else math.inf
             if paid and quote.get("left") is not None:
@@ -355,22 +554,30 @@ def prepare(args, retake=(), reason=None):
             bought_now: set = set()
 
             def payload_of(name):
-                return next(p for p in payloads if any(line["key"] == name for line in p["lines"]))
+                return next(
+                    p
+                    for p in payloads
+                    if any(line["key"] == name for line in p["lines"])
+                )
 
             def choose(name, best_of, hear):
                 """UR90: score the take in place, buy it again while it is not clean and
                 the ceiling allows, keep the best and write its ledger."""
                 audio = Path(takes.source_file(args.language, name))
                 text = takes.text_of(name, args.language)
-                bounds = prosody.rules(script.get("prosody"),
-                                       prosody.profile(takes.folder, takes.voice_of(name)["voice"]))
+                bounds = prosody.rules(
+                    script.get("prosody"),
+                    prosody.profile(takes.folder, takes.voice_of(name)["voice"]),
+                )
 
                 def scored(file):
                     try:
                         words = keywords.word_record(file)
                     except (RecordingRefused, ValueError, KeyError, OSError):
                         return None
-                    return best.score(text, words, str(file), script, args.language, bounds)
+                    return best.score(
+                        text, words, str(file), script, args.language, bounds
+                    )
 
                 tries = 1
                 while tries < best_of:
@@ -383,14 +590,29 @@ def prepare(args, retake=(), reason=None):
                     one = work / f"best-of-{name}.json"
                     group = payload_of(name)
                     # UR113: the same seed would read the same take again; step it.
-                    lines = [dict(line) for line in group["lines"] if line["key"] == name]
+                    lines = [
+                        dict(line) for line in group["lines"] if line["key"] == name
+                    ]
                     for line in lines:
                         if "seed" in line:
                             line["seed"] = (seed_read(audio) or line["seed"]) + 1
-                    one.write_text(json.dumps({**group, "lines": lines},
-                                              ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-                    answer = voice(root, one, args.language, service, keys=[name], spend=True,
-                                   retake=[name], reason=f"best of {best_of}: take {tries} was not clean")
+                    one.write_text(
+                        json.dumps(
+                            {**group, "lines": lines}, ensure_ascii=False, indent=2
+                        )
+                        + "\n",
+                        encoding="utf-8",
+                    )
+                    answer = voice(
+                        root,
+                        one,
+                        args.language,
+                        service,
+                        keys=[name],
+                        spend=True,
+                        retake=[name],
+                        reason=f"best of {best_of}: take {tries} was not clean",
+                    )
                     if not answer.get("voiced"):
                         break
                     report["estimated_spent"] += pending[name]["price"]
@@ -398,46 +620,100 @@ def prepare(args, retake=(), reason=None):
                     words_aside(root, audio)
                     hear(name)
                     tries += 1
-                    report["executed"].append({"stage": "best_of", "take": name, "try": tries})
-                found = [(file, scores) for file in best.candidates(audio) if (scores := scored(file)) is not None]
+                    report["executed"].append(
+                        {"stage": "best_of", "take": name, "try": tries}
+                    )
+                found = [
+                    (file, scores)
+                    for file in best.candidates(audio)
+                    if (scores := scored(file)) is not None
+                ]
                 if not found:
                     return
                 kept = min(found, key=lambda row: best.rank(row[1]))[0]
                 aside = best.put_in_place(kept, audio)
                 renamed = {kept: audio, audio: aside} if aside else {}
-                best.ledger(audio, text, (script.get("directions") or {}).get(line_of(name)),
-                            [(renamed.get(file, file), scores) for file, scores in found], audio)
+                best.ledger(
+                    audio,
+                    text,
+                    (script.get("directions") or {}).get(line_of(name)),
+                    [(renamed.get(file, file), scores) for file, scores in found],
+                    audio,
+                )
 
             if keys:
                 # UR80: one purchase per speaker, each in its own voice and delivery.
                 bought = []
                 for n, payload in enumerate(payloads):
-                    mine = [line["key"] for line in payload["lines"] if line["key"] in keys]
+                    mine = [
+                        line["key"] for line in payload["lines"] if line["key"] in keys
+                    ]
                     if not mine:
                         continue
-                    purchase_file = work / ("authorized-lines.json" if n == 0 else f"authorized-lines-{n}.json")
-                    purchase_file.write_text(json.dumps({**payload, "lines": [line for line in payload["lines"] if line["key"] in mine]},
-                                                       ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-                    bought.append(voice(root, purchase_file, args.language, service, keys=mine, spend=True,
-                                        retake=[name for name in mine if name in retake], reason=reason))
+                    purchase_file = work / (
+                        "authorized-lines.json"
+                        if n == 0
+                        else f"authorized-lines-{n}.json"
+                    )
+                    purchase_file.write_text(
+                        json.dumps(
+                            {
+                                **payload,
+                                "lines": [
+                                    line
+                                    for line in payload["lines"]
+                                    if line["key"] in mine
+                                ],
+                            },
+                            ensure_ascii=False,
+                            indent=2,
+                        )
+                        + "\n",
+                        encoding="utf-8",
+                    )
+                    bought.append(
+                        voice(
+                            root,
+                            purchase_file,
+                            args.language,
+                            service,
+                            keys=mine,
+                            spend=True,
+                            retake=[name for name in mine if name in retake],
+                            reason=reason,
+                        )
+                    )
                 answer = merged(bought)
                 again = [name for name in keys if name in retake]
                 report["executed"].append({"stage": "voice", "answer": answer})
                 for name in again:
                     words_aside(root, Path(takes.source_file(args.language, name)))
-                report["speech_review"].extend({"kind": "voice_check", "take": row["key"], "status": "needs_review", "failed": row["failed"]}
-                                                for row in answer.get("voiced", []) if row.get("failed"))
+                report["speech_review"].extend(
+                    {
+                        "kind": "voice_check",
+                        "take": row["key"],
+                        "status": "needs_review",
+                        "failed": row["failed"],
+                    }
+                    for row in answer.get("voiced", [])
+                    if row.get("failed")
+                )
                 voiced = {row["key"] for row in answer.get("voiced", [])}
                 if voiced - set(keys):
                     raise RuntimeError("voice.lines generated an unauthorized take")
                 bought_now |= voiced
-                report["estimated_spent"] += sum(pending[name]["price"] for name in voiced)
+                report["estimated_spent"] += sum(
+                    pending[name]["price"] for name in voiced
+                )
                 fulfilled = voiced | {row["key"] for row in answer.get("current", [])}
                 remaining_voice.difference_update(fulfilled)
+
             def hear(name):
                 """Transcribe one take, unless its word times are current."""
                 audio = Path(takes.take_file(args.language, name))
-                if name in remaining_voice or not takes.current(str(audio), args.language, takes.text_of(name, args.language)):
+                if name in remaining_voice or not takes.current(
+                    str(audio), args.language, takes.text_of(name, args.language)
+                ):
                     return  # a provider budget stop never transcribes the old voice
                 try:
                     keywords.word_record(audio)
@@ -447,35 +723,67 @@ def prepare(args, retake=(), reason=None):
                 verify_inputs()
                 estimate = media.seconds(str(audio)) * rate
                 if report["estimated_spent"] + estimate > ceiling + 1e-9:
-                    raise RecordingRefused("transcription estimate exceeds the remaining project/--max-cost ceiling; generated takes were kept")
-                heard_here = providers.Heard(root, audio.resolve().relative_to(root).as_posix(),
-                                             takes.sent(name, args.language, takes.text_of(name, args.language))) \
-                    if free else None
-                message = transcribe(audio, build.decl["video"]["languages"][args.language],
-                                     transcriber=heard_here,
-                                     base_url=profile.get("base", "https://api.elevenlabs.io"),
-                                     key_env=profile.get("key_env", "ELEVENLABS_API_KEY"))
+                    raise RecordingRefused(
+                        "transcription estimate exceeds the remaining project/--max-cost ceiling; generated takes were kept"
+                    )
+                heard_here = (
+                    providers.Heard(
+                        root,
+                        audio.resolve().relative_to(root).as_posix(),
+                        takes.sent(
+                            name, args.language, takes.text_of(name, args.language)
+                        ),
+                    )
+                    if free
+                    else None
+                )
+                message = transcribe(
+                    audio,
+                    build.decl["video"]["languages"][args.language],
+                    transcriber=heard_here,
+                    base_url=profile.get("base", "https://api.elevenlabs.io"),
+                    key_env=profile.get("key_env", "ELEVENLABS_API_KEY"),
+                )
                 if message.startswith("transcribed "):
                     report["estimated_spent"] += estimate
-                report["executed"].append({"stage": "transcription", "take": name, "message": message, "estimate": estimate})
+                report["executed"].append(
+                    {
+                        "stage": "transcription",
+                        "take": name,
+                        "message": message,
+                        "estimate": estimate,
+                    }
+                )
 
-            heard_units = [name for name in units if line_of(name) in authorized
-                           # UR83: a by_sentence line is heard sentence by sentence, then joined.
-                           and not (name == line_of(name) and by_sentence(script, name))]
+            heard_units = [
+                name
+                for name in units
+                if line_of(name) in authorized
+                # UR83: a by_sentence line is heard sentence by sentence, then joined.
+                and not (name == line_of(name) and by_sentence(script, name))
+            ]
             for name in heard_units:
                 hear(name)
             # UR90: each take bought this run is scored, and bought again while it is not
             # clean, up to the script's best_of; the best is kept in place.
             best_of = int(script.get("best_of") or 1)
-            for name in (heard_units if best_of > 1 else []):
+            for name in heard_units if best_of > 1 else []:
                 if name not in bought_now:
                     continue
                 choose(name, best_of, hear)
             # UR113: the seed each take in place was read with, so it stays current.
             for name in sorted(bought_now):
-                takes.keep_seed(name, args.language, seed_read(takes.source_file(args.language, name)))
-            for name in join_lines(takes, [n for n in selected if n in authorized], args.language):
-                report["executed"].append({"stage": "join", "take": name, "breath": takes.breath()})
+                takes.keep_seed(
+                    name,
+                    args.language,
+                    seed_read(takes.source_file(args.language, name)),
+                )
+            for name in join_lines(
+                takes, [n for n in selected if n in authorized], args.language
+            ):
+                report["executed"].append(
+                    {"stage": "join", "take": name, "breath": takes.breath()}
+                )
             verify_inputs()
             report["status"] = "prepared"
     except BaseException as exc:
@@ -485,17 +793,44 @@ def prepare(args, retake=(), reason=None):
         if acquired:
             lock.unlink(missing_ok=True)
         report["takes"] = states()
-        report["needs_review"] = [*report["speech_review"], *[{"take": row["take"], **anchor} for row in report["takes"] for anchor in row["anchors"] if anchor["status"] == "needs_review"],
-                                  *[{"take": row["take"], "status": "misheard", **refused} for row in report["takes"]
-                                    for refused in (row.get("heard") or {}).get("refused", [])],
-                                  # UR88: after both sides are read alike, any word that still
-                                  # differs is named with its second, for a person to judge.
-                                  *[{"take": row["take"], "status": status, **differs} for row in report["takes"]
-                                    for status in ("missing", "added")
-                                    for differs in (row.get("heard") or {}).get(status, [])],
-                                  *[{"take": row["take"], "status": "cut" if sounded.get("cut") else "prosody", **sounded}
-                                    for row in report["takes"] for sounded in row.get("prosody") or []]]
-        report["selected_takes_ready"] = all(row["voice_current"] and row["transcript_current"] for row in report["takes"]) and not report["needs_review"]
+        report["needs_review"] = [
+            *report["speech_review"],
+            *[
+                {"take": row["take"], **anchor}
+                for row in report["takes"]
+                for anchor in row["anchors"]
+                if anchor["status"] == "needs_review"
+            ],
+            *[
+                {"take": row["take"], "status": "misheard", **refused}
+                for row in report["takes"]
+                for refused in (row.get("heard") or {}).get("refused", [])
+            ],
+            # UR88: after both sides are read alike, any word that still
+            # differs is named with its second, for a person to judge.
+            *[
+                {"take": row["take"], "status": status, **differs}
+                for row in report["takes"]
+                for status in ("missing", "added")
+                for differs in (row.get("heard") or {}).get(status, [])
+            ],
+            *[
+                {
+                    "take": row["take"],
+                    "status": "cut" if sounded.get("cut") else "prosody",
+                    **sounded,
+                }
+                for row in report["takes"]
+                for sounded in row.get("prosody") or []
+            ],
+        ]
+        report["selected_takes_ready"] = (
+            all(
+                row["voice_current"] and row["transcript_current"]
+                for row in report["takes"]
+            )
+            and not report["needs_review"]
+        )
         if report["status"] == "prepared" and not report["selected_takes_ready"]:
             report["status"] = "needs_review" if report["needs_review"] else "partial"
         report["at"] = datetime.now(UTC).isoformat()
@@ -508,8 +843,13 @@ def prepare(args, retake=(), reason=None):
             os.replace(pending_report, work / "report.json")
         finally:
             pending_report.unlink(missing_ok=True)
-        cost = (f"free, about {report['voice_seconds']:g} s of the local voice's time" if free and report["voice_seconds"] is not None
-                else "free" if free else f"voice estimate {report['voice_estimate']:g} {unit}")
+        cost = (
+            f"free, about {report['voice_seconds']:g} s of the local voice's time"
+            if free and report["voice_seconds"] is not None
+            else "free"
+            if free
+            else f"voice estimate {report['voice_estimate']:g} {unit}"
+        )
         print(f"prepare {report['status']}: {cost}; {work / 'report.json'}")
     return report
 
@@ -519,7 +859,9 @@ def replaced_by(root: Path, audio: Path) -> Path | None:
     (`details.retake.replaced`, relative to the project), or None."""
     record = Path(str(audio) + ".prov.json")
     try:
-        replaced = json.loads(record.read_text("utf-8"))["details"]["retake"]["replaced"]
+        replaced = json.loads(record.read_text("utf-8"))["details"]["retake"][
+            "replaced"
+        ]
     except (OSError, ValueError, KeyError, TypeError):
         return None
     return Path(root) / replaced
@@ -560,48 +902,89 @@ def retaken(args):
     if not names:
         return prepare(args)
     if not reason:
-        raise ValueError("--retake needs --retake-reason: what was wrong with the take, so the ledger says why")
+        raise ValueError(
+            "--retake needs --retake-reason: what was wrong with the take, so the ledger says why"
+        )
     from urdido.sentences import line_of
 
     lines = {line_of(name) for name in names}
     if args.take and lines - set(args.take):
         raise ValueError("retaken takes must be part of this plan's selection")
     if args.execute and lines - set(args.authorize_take or []):
-        raise ValueError("an executed retake buys the take again: add --authorize-take for each --retake")
-    build = Build(Path(args.declaration), SimpleNamespace(language=args.language, plan=True, cards=False))
+        raise ValueError(
+            "an executed retake buys the take again: add --authorize-take for each --retake"
+        )
+    build = Build(
+        Path(args.declaration),
+        SimpleNamespace(language=args.language, plan=True, cards=False),
+    )
     script = build.load(build.decl["narration"]["script"])
     takes = Takes(script, build.path(build.decl["narration"]["takes"]))
     if any(takes.text_of(name, args.language) is None for name in names):
-        raise ValueError("retake known narration takes, or a sentence a by_sentence line has (chapter-2.s3)")
+        raise ValueError(
+            "retake known narration takes, or a sentence a by_sentence line has (chapter-2.s3)"
+        )
     # UR83: a by_sentence line is retaken as every sentence of it; a sentence, alone.
     names = bought_as(takes, names, args.language)
     root = Path(args.root).resolve() if args.root else build.here
     audios = {name: Path(takes.source_file(args.language, name)) for name in names}
     for name, audio in audios.items():
         if not audio.exists():
-            raise ValueError(f"{name}: no take to buy again; a missing take is planned without --retake")
+            raise ValueError(
+                f"{name}: no take to buy again; a missing take is planned without --retake"
+            )
     before = {name: replaced_by(root, audio) for name, audio in audios.items()}
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     report = None
     try:
         report = prepare(args, retake=names, reason=reason)
     finally:
-        bought = {name: after for name, audio in audios.items()
-                  if (after := replaced_by(root, audio)) is not None and after != before[name]}
+        bought = {
+            name: after
+            for name, audio in audios.items()
+            if (after := replaced_by(root, audio)) is not None and after != before[name]
+        }
         ledger = Path(takes.folder) / "retakes.json"
         if bought:
             entries = json.loads(ledger.read_text("utf-8")) if ledger.exists() else []
             for name, old in bought.items():
-                kept = [old, Path(str(old) + ".prov.json"), old.with_suffix(".words.json")]
-                entries.append({"take": name, "language": args.language, "reason": reason, "at": stamp,
-                                "voice": script["voice"], "model": script["model"],
-                                "set_aside": [f.resolve().relative_to(ledger.parent.resolve()).as_posix()
-                                              for f in kept if f.exists()]})
-            ledger.write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                kept = [
+                    old,
+                    Path(str(old) + ".prov.json"),
+                    old.with_suffix(".words.json"),
+                ]
+                entries.append(
+                    {
+                        "take": name,
+                        "language": args.language,
+                        "reason": reason,
+                        "at": stamp,
+                        "voice": script["voice"],
+                        "model": script["model"],
+                        "set_aside": [
+                            f.resolve().relative_to(ledger.parent.resolve()).as_posix()
+                            for f in kept
+                            if f.exists()
+                        ],
+                    }
+                )
+            ledger.write_text(
+                json.dumps(entries, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
         if report is not None:
-            report["retakes"] = [{"take": name, "reason": reason,
-                                  "status": "bought" if name in bought else "planned" if not args.execute else "restored"}
-                                 for name in names]
+            report["retakes"] = [
+                {
+                    "take": name,
+                    "reason": reason,
+                    "status": "bought"
+                    if name in bought
+                    else "planned"
+                    if not args.execute
+                    else "restored",
+                }
+                for name in names
+            ]
     return report
 
 
@@ -611,7 +994,10 @@ def approved(args):
     `prosody.ENOUGH` sentences on, that voice's takes are held to the ranges approved
     rather than to the script's typed `prosody` bounds. A take is approved as it is now:
     current, with its word times, and nothing the hearing refused."""
-    build = Build(Path(args.declaration), SimpleNamespace(language=args.language, plan=True, cards=False))
+    build = Build(
+        Path(args.declaration),
+        SimpleNamespace(language=args.language, plan=True, cards=False),
+    )
     script = build.load(build.decl["narration"]["script"])
     takes = Takes(script, build.path(build.decl["narration"]["takes"]))
     entries = []
@@ -621,25 +1007,54 @@ def approved(args):
         line = takes.lines[name][args.language]
         audio = Path(takes.source_file(args.language, name))
         if not takes.current(str(audio), args.language, line):
-            raise ValueError(f"{name}: the take is missing or no longer reads its line; buy it before approving it")
+            raise ValueError(
+                f"{name}: the take is missing or no longer reads its line; buy it before approving it"
+            )
         try:
             words = keywords.word_record(audio)
         except (RecordingRefused, ValueError, KeyError, OSError) as exc:
-            raise ValueError(f"{name}: no word times for the take; run urdido words first") from exc
-        said = heard.compare(line, words, script.get("pronounce", {}).get(args.language, {}), script.get("lexicon"))
+            raise ValueError(
+                f"{name}: no word times for the take; run urdido words first"
+            ) from exc
+        said = heard.compare(
+            line,
+            words,
+            script.get("pronounce", {}).get(args.language, {}),
+            script.get("lexicon"),
+        )
         if said.get("refused"):
-            raise ValueError(f"{name}: the take mishears {said['refused'][0].get('word')}; retake it rather than approve it")
-        entries.append({"take": name, "language": args.language, "voice": takes.voice_of(name)["voice"],
-                        "sha256": file_hash(audio), "at": datetime.now(UTC).isoformat(),
-                        "sentences": [{key: row[key] for key in ("sentence", "range", "rate", "end", "fall", "pace")}
-                                      for row in prosody.each(line, words, str(audio))]})
+            raise ValueError(
+                f"{name}: the take mishears {said['refused'][0].get('word')}; retake it rather than approve it"
+            )
+        entries.append(
+            {
+                "take": name,
+                "language": args.language,
+                "voice": takes.voice_of(name)["voice"],
+                "sha256": file_hash(audio),
+                "at": datetime.now(UTC).isoformat(),
+                "sentences": [
+                    {
+                        key: row[key]
+                        for key in ("sentence", "range", "rate", "end", "fall", "pace")
+                    }
+                    for row in prosody.each(line, words, str(audio))
+                ],
+            }
+        )
     for entry in entries:
         prosody.approve(takes.folder, entry)
     for voice in dict.fromkeys(entry["voice"] for entry in entries):
         learned = prosody.profile(takes.folder, voice)
-        print(f"approved for {voice}: " + (f"range from {learned['min_range']:g} semitones, rate up to "
-                                           f"{learned['max_rate']:g} syllables a second, from {learned['sentences']} sentences"
-                                           if learned else f"fewer than {prosody.ENOUGH} sentences; the script's bounds still hold"))
+        print(
+            f"approved for {voice}: "
+            + (
+                f"range from {learned['min_range']:g} semitones, rate up to "
+                f"{learned['max_rate']:g} syllables a second, from {learned['sentences']} sentences"
+                if learned
+                else f"fewer than {prosody.ENOUGH} sentences; the script's bounds still hold"
+            )
+        )
     return entries
 
 
@@ -648,17 +1063,44 @@ def main(argv=None):
     parser.add_argument("declaration", type=Path)
     parser.add_argument("--language", required=True)
     parser.add_argument("--take", action="append")
-    parser.add_argument("--authorize-take", action="append", help="explicitly allow generation/transcription of this take")
-    parser.add_argument("--execute", action="store_true", help="prepare authorized takes; default only plans with no paid calls")
-    parser.add_argument("--max-cost", type=float, help="maximum combined estimate in the quoted service unit")
-    parser.add_argument("--root", type=Path, help="Polyweave project root; defaults to the video's folder")
-    parser.add_argument("--service", help="the project's configured narration service profile")
-    parser.add_argument("--retake", action="append",
-                        help="buy this take again although its text is unchanged (a wrong accent, say); "
-                             "<line>.s<k> buys one sentence of a by_sentence line")
-    parser.add_argument("--retake-reason", help="what was wrong with the retaken takes, kept in retakes.json")
-    parser.add_argument("--approve", action="append",
-                        help="record this take as one the owner heard and approved; its voice's prosody profile learns from it")
+    parser.add_argument(
+        "--authorize-take",
+        action="append",
+        help="explicitly allow generation/transcription of this take",
+    )
+    parser.add_argument(
+        "--execute",
+        action="store_true",
+        help="prepare authorized takes; default only plans with no paid calls",
+    )
+    parser.add_argument(
+        "--max-cost",
+        type=float,
+        help="maximum combined estimate in the quoted service unit",
+    )
+    parser.add_argument(
+        "--root",
+        type=Path,
+        help="Polyweave project root; defaults to the video's folder",
+    )
+    parser.add_argument(
+        "--service", help="the project's configured narration service profile"
+    )
+    parser.add_argument(
+        "--retake",
+        action="append",
+        help="buy this take again although its text is unchanged (a wrong accent, say); "
+        "<line>.s<k> buys one sentence of a by_sentence line",
+    )
+    parser.add_argument(
+        "--retake-reason",
+        help="what was wrong with the retaken takes, kept in retakes.json",
+    )
+    parser.add_argument(
+        "--approve",
+        action="append",
+        help="record this take as one the owner heard and approved; its voice's prosody profile learns from it",
+    )
     args = parser.parse_args(argv)
     if args.approve:
         approved(args)

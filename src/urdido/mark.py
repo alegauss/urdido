@@ -44,33 +44,69 @@ class Mark:
 
 def declared(decl: dict, resolve) -> Mark:
     """The `[mark]` table, checked: a value the build cannot honour refuses before anything renders."""
-    unknown = set(decl) - {"logo", "text", "corner", "size", "margin", "opacity", "font", "background"}
+    unknown = set(decl) - {
+        "logo",
+        "text",
+        "corner",
+        "size",
+        "margin",
+        "opacity",
+        "font",
+        "background",
+    }
     if unknown:
-        raise DeclarationError(f"urdido build: [mark] does not take {', '.join(sorted(unknown))}")
+        raise DeclarationError(
+            f"urdido build: [mark] does not take {', '.join(sorted(unknown))}"
+        )
     if not decl.get("logo"):
         raise DeclarationError("urdido build: [mark] needs logo, an svg or png")
     logo = Path(resolve(decl["logo"]))
     if logo.suffix.lower() not in {".svg", ".png"} or not logo.is_file():
-        raise DeclarationError(f"urdido build: [mark] logo must be an existing svg or png, got {logo}")
+        raise DeclarationError(
+            f"urdido build: [mark] logo must be an existing svg or png, got {logo}"
+        )
     corner = setting({"mark": decl}, "mark", "corner")
     if corner not in CORNERS:
-        raise DeclarationError(f"urdido build: [mark] corner must be one of {', '.join(CORNERS)}, got {corner!r}")
+        raise DeclarationError(
+            f"urdido build: [mark] corner must be one of {', '.join(CORNERS)}, got {corner!r}"
+        )
     margin = setting({"mark": decl}, "mark", "margin")
-    if not (isinstance(margin, list) and len(margin) == 2 and all(isinstance(v, int) and v >= 0 for v in margin)):
-        raise DeclarationError(f"urdido build: [mark] margin must be [x, y] in pixels, got {margin!r}")
+    if not (
+        isinstance(margin, list)
+        and len(margin) == 2
+        and all(isinstance(v, int) and v >= 0 for v in margin)
+    ):
+        raise DeclarationError(
+            f"urdido build: [mark] margin must be [x, y] in pixels, got {margin!r}"
+        )
     size = setting({"mark": decl}, "mark", "size")
     if not isinstance(size, int) or not 12 <= size <= 300:
-        raise DeclarationError(f"urdido build: [mark] size must be 12 to 300 pixels, got {size!r}")
+        raise DeclarationError(
+            f"urdido build: [mark] size must be 12 to 300 pixels, got {size!r}"
+        )
     opacity = float(setting({"mark": decl}, "mark", "opacity"))
     if not 0 < opacity <= 1:
-        raise DeclarationError(f"urdido build: [mark] opacity must be above 0 and at most 1, got {opacity}")
+        raise DeclarationError(
+            f"urdido build: [mark] opacity must be above 0 and at most 1, got {opacity}"
+        )
     font = Path(resolve(decl["font"])) if decl.get("font") else None
     if font and not font.is_file():
         raise DeclarationError(f"urdido build: [mark] font {font} does not exist")
     background = decl.get("background", "")
     if not isinstance(background, str) or any(c in background for c in ";{}<>"):
-        raise DeclarationError(f"urdido build: [mark] background must be one CSS colour, got {background!r}")
-    return Mark(logo, str(decl.get("text", "")), corner, size, (margin[0], margin[1]), opacity, font, background)
+        raise DeclarationError(
+            f"urdido build: [mark] background must be one CSS colour, got {background!r}"
+        )
+    return Mark(
+        logo,
+        str(decl.get("text", "")),
+        corner,
+        size,
+        (margin[0], margin[1]),
+        opacity,
+        font,
+        background,
+    )
 
 
 def page(mark: Mark, scale: float) -> str:
@@ -80,19 +116,28 @@ def page(mark: Mark, scale: float) -> str:
     size = round(mark.size * scale)
     face = family = ""
     if mark.font:
-        fmt = {".woff2": "woff2", ".woff": "woff", ".ttf": "truetype", ".otf": "opentype"}.get(mark.font.suffix.lower(), "woff2")
+        fmt = {
+            ".woff2": "woff2",
+            ".woff": "woff",
+            ".ttf": "truetype",
+            ".otf": "opentype",
+        }.get(mark.font.suffix.lower(), "woff2")
         data = base64.b64encode(mark.font.read_bytes()).decode()
         face = f"@font-face{{font-family:MarkFont;src:url(data:font/{fmt};base64,{data}) format('{fmt}');font-weight:100 900}}"
         family = "MarkFont,"
     text = f"<b>{escape(mark.text)}</b>" if mark.text else ""
-    plate = f"background: {mark.background}; border-radius: {round(size * .3)}px;" if mark.background else ""
+    plate = (
+        f"background: {mark.background}; border-radius: {round(size * 0.3)}px;"
+        if mark.background
+        else ""
+    )
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>{face}
   * {{ margin: 0; box-sizing: border-box; }}
   html, body {{ background: transparent; }}
-  #mark {{ display: inline-flex; align-items: center; gap: {round(size * .36)}px; padding: {round(size * .3)}px;
+  #mark {{ display: inline-flex; align-items: center; gap: {round(size * 0.36)}px; padding: {round(size * 0.3)}px;
     font-family: {family}Inter, 'Segoe UI', sans-serif; {plate} }}
   #mark img {{ height: {size}px; width: auto; filter: drop-shadow(0 2px {round(6 * scale)}px rgba(0,0,0,.6)); }}
-  #mark b {{ color: #fff; font-size: {round(size * .62)}px; font-weight: 700; letter-spacing: {max(1, round(size * .07))}px;
+  #mark b {{ color: #fff; font-size: {round(size * 0.62)}px; font-weight: 700; letter-spacing: {max(1, round(size * 0.07))}px;
     text-transform: uppercase; text-shadow: 0 2px {round(8 * scale)}px rgba(0,0,0,.75); }}
 </style></head><body><div id="mark"><img src="{logo}">{text}</div></body></html>"""
 
@@ -123,7 +168,7 @@ def position(mark: Mark, height: int) -> tuple[str, str]:
     """ffmpeg overlay x and y for the corner. The margin counts from the drawn mark's padding,
     which `page` adds around the logo for its shadow, so the logo itself lands on the margin."""
     scale = height / 1080
-    pad = round(round(mark.size * scale) * .3)
+    pad = round(round(mark.size * scale) * 0.3)
     mx, my = round(mark.margin[0] * scale) - pad, round(mark.margin[1] * scale) - pad
     vertical, horizontal = mark.corner.split("-")
     x = str(mx) if horizontal == "left" else f"W-w-{mx}"
@@ -139,8 +184,25 @@ def overlay(joined: str, mark: Mark, parts: Path, encoder: str, height: int) -> 
     x, y = position(mark, height)
     output = str(parts / "marked.mp4")
     graph = f"[1]format=rgba,colorchannelmixer=aa={mark.opacity:g}[m];[0][m]overlay={x}:{y}:format=auto"
-    args = ["-i", joined, "-i", str(picture), "-filter_complex", graph,
-            *media.video_codec(encoder, 20), "-pix_fmt", "yuv420p", "-an", output]
-    cache.run("mark", [output], args, lambda: media.ffmpeg(args),
-              inputs=[__file__, media.__file__, joined, str(picture)], tools=["ffmpeg"])
+    args = [
+        "-i",
+        joined,
+        "-i",
+        str(picture),
+        "-filter_complex",
+        graph,
+        *media.video_codec(encoder, 20),
+        "-pix_fmt",
+        "yuv420p",
+        "-an",
+        output,
+    ]
+    cache.run(
+        "mark",
+        [output],
+        args,
+        lambda: media.ffmpeg(args),
+        inputs=[__file__, media.__file__, joined, str(picture)],
+        tools=["ffmpeg"],
+    )
     return output

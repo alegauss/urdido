@@ -29,8 +29,22 @@ _SILENCE_END = re.compile(r"silence_end: ([\d.]+)")
 def pauses(file: str) -> list[float]:
     """Where a take falls silent between phrases, in seconds from its start."""
     log = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-i", file, "-af", "silencedetect=n=-35dB:d=0.3", "-f", "null", "-"],
-        stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace",
+        [
+            "ffmpeg",
+            "-hide_banner",
+            "-i",
+            file,
+            "-af",
+            "silencedetect=n=-35dB:d=0.3",
+            "-f",
+            "null",
+            "-",
+        ],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
     ).stderr
     return [float(m) for m in _SILENCE_END.findall(log)]
 
@@ -48,7 +62,9 @@ class FullVideo(ClipVideo):
     """A whole video: ClipVideo's sources, plus the opening and the footage around the cards."""
 
     intro: Intro | None = None
-    broll: Sequence[str] = field(default_factory=list)  # footage, photos and pages, in turn
+    broll: Sequence[str] = field(
+        default_factory=list
+    )  # footage, photos and pages, in turn
     footage: Sequence[str] = field(default_factory=list)  # the b-roll clips alone
     # UR70: moments of the recording the opening shows first, under the intro's line, so
     # the product is seen working before the chapters: `{chapter, seconds}`, each the
@@ -70,17 +86,29 @@ class FullVideo(ClipVideo):
         w, h = self.frame.width, self.frame.height
         frames = max(1, int(length * 30 + 0.5))
         side = [0, 1, 0.5][n % 3]
-        mediamod.ffmpeg([
-            "-loop", "1", "-i", image, "-vf",
-            f"scale={w * 4}:{h * 4}:force_original_aspect_ratio=increase:flags=lanczos,"
-            f"crop={w * 4}:{h * 4},"
-            f"zoompan=z='1+0.12*on/{frames}':x='(iw-iw/zoom)*{number(side)}':"
-            f"y='(ih-ih/zoom)/2':d={frames}:s={w}x{h}:fps=30,format=yuv420p",
-            "-frames:v", str(frames), *self.media.video_codec(20), "-an", file,
-        ])
+        mediamod.ffmpeg(
+            [
+                "-loop",
+                "1",
+                "-i",
+                image,
+                "-vf",
+                f"scale={w * 4}:{h * 4}:force_original_aspect_ratio=increase:flags=lanczos,"
+                f"crop={w * 4}:{h * 4},"
+                f"zoompan=z='1+0.12*on/{frames}':x='(iw-iw/zoom)*{number(side)}':"
+                f"y='(ih-ih/zoom)/2':d={frames}:s={w}x{h}:fps=30,format=yuv420p",
+                "-frames:v",
+                str(frames),
+                *self.media.video_codec(20),
+                "-an",
+                file,
+            ]
+        )
         return file
 
-    def footage_shot(self, video: str, length: float, name: str, skip: float = 2) -> str:
+    def footage_shot(
+        self, video: str, length: float, name: str, skip: float = 2
+    ) -> str:
         """Footage from a few seconds in, where a clip has settled, looped if it is too short,
         and never into its closing card (UR96): the loop plays only what comes before it."""
         file = self.part(name)
@@ -97,18 +125,27 @@ class FullVideo(ClipVideo):
             source = ["-f", "concat", "-safe", "0", "-i", str(listing)]
         else:
             source = ["-stream_loop", "-1", "-ss", fixed(skip, 3), "-i", video]
-        mediamod.ffmpeg([
-            *source, "-t", fixed(length, 3), "-vf",
-            f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps=30,format=yuv420p",
-            *self.media.video_codec(20), "-an", file,
-        ])
+        mediamod.ffmpeg(
+            [
+                *source,
+                "-t",
+                fixed(length, 3),
+                "-vf",
+                f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps=30,format=yuv420p",
+                *self.media.video_codec(20),
+                "-an",
+                file,
+            ]
+        )
         return file
 
     def shot(self, source: str, length: float, n: int, name: str) -> str:
         if source in getattr(self, "_cold", ()):
             return self.footage_shot(source, length, name, skip=0)
-        return self.footage_shot(source, length, name) if source.endswith(".mp4") else self.ken_burns(
-            source, length, n, name
+        return (
+            self.footage_shot(source, length, name)
+            if source.endswith(".mp4")
+            else self.ken_burns(source, length, n, name)
         )
 
     def cold_moments(self) -> list[tuple[int, float, float]]:
@@ -119,10 +156,22 @@ class FullVideo(ClipVideo):
         moments = []
         for entry in self.cold_open:
             n, seconds = entry.get("chapter"), entry.get("seconds", self.shot_seconds)
-            if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= len(self.chapters):
-                raise ValueError(f"[opening] cold_open: chapter {n!r} is not one of 1 to {len(self.chapters)}")
-            if isinstance(seconds, bool) or not isinstance(seconds, (int, float)) or seconds <= 0:
-                raise ValueError(f"[opening] cold_open: chapter {n} needs a positive seconds")
+            if (
+                isinstance(n, bool)
+                or not isinstance(n, int)
+                or not 1 <= n <= len(self.chapters)
+            ):
+                raise ValueError(
+                    f"[opening] cold_open: chapter {n!r} is not one of 1 to {len(self.chapters)}"
+                )
+            if (
+                isinstance(seconds, bool)
+                or not isinstance(seconds, (int, float))
+                or seconds <= 0
+            ):
+                raise ValueError(
+                    f"[opening] cold_open: chapter {n} needs a positive seconds"
+                )
             chapter = self.chapters[n - 1]
             end = min(chapter.clip.end, chapter.clip.start + self.best(chapter) + 0.5)
             moments.append((n, max(chapter.clip.start, end - seconds), end))
@@ -132,7 +181,12 @@ class FullVideo(ClipVideo):
 
     def compose(self) -> Builder:
         """The whole video on a timeline, and its dissolves."""
-        b = Builder(f"{self.name}.{self.language}", self.language, self.frame.width, self.frame.height)
+        b = Builder(
+            f"{self.name}.{self.language}",
+            self.language,
+            self.frame.width,
+            self.frame.height,
+        )
         for language in self.voices:
             b.speaks(language)
         self._clips = []  # (clip, lane, still, source, file)
@@ -141,13 +195,21 @@ class FullVideo(ClipVideo):
 
         def say(at: float, takes) -> None:
             for take in takes:
-                b.say(take.language, at + self.voice_lead, take.file, take.length, take.text)
+                b.say(
+                    take.language,
+                    at + self.voice_lead,
+                    take.file,
+                    take.length,
+                    take.text,
+                )
 
         def place(file: str, make) -> float:
             length = mediamod.seconds(file)
             clip = make(length)
             meta = clip.metadata["videomaker"]
-            self._clips.append((clip, meta["lane"], bool(meta.get("still")), meta["source"], file))
+            self._clips.append(
+                (clip, meta["lane"], bool(meta.get("still")), meta["source"], file)
+            )
             return length
 
         def card(i: int, length: float | None = None) -> float:
@@ -178,12 +240,17 @@ class FullVideo(ClipVideo):
             for n in range(len(bounds) - 1):
                 source = shots[n % len(shots)]
                 shown.append(source)
-                file = self.shot(source, bounds[n + 1] - bounds[n], n, f"card-{i}-shot-{n}.mp4")
+                file = self.shot(
+                    source, bounds[n + 1] - bounds[n], n, f"card-{i}-shot-{n}.mp4"
+                )
                 place(file, lambda k, f=file: b.shots([(f, k)])[0])
             return shown
 
         if self.intro is not None:
-            opening = self.media.cut("opening.mp4", ["-ss", fixed(self.intro.start, 3), "-i", self.intro.file])
+            opening = self.media.cut(
+                "opening.mp4",
+                ["-ss", fixed(self.intro.start, 3), "-i", self.intro.file],
+            )
             length = place(opening, lambda k: b.shots([(opening, k)])[0])
             b.sound(self.intro.file, self.intro.start, self._clock, length)
             self._clock += length
@@ -193,16 +260,30 @@ class FullVideo(ClipVideo):
         # before the timeline: they depend on nothing but the recording (as story-video.mjs did).
         def chapter_clip(n: int, chapter) -> str:
             raw = self.media.cut(
-                f"chapter-{n}.mp4", ["-ss", fixed(chapter.clip.start, 2), "-to", fixed(chapter.clip.end, 2), "-i", self.webm]
+                f"chapter-{n}.mp4",
+                [
+                    "-ss",
+                    fixed(chapter.clip.start, 2),
+                    "-to",
+                    fixed(chapter.clip.end, 2),
+                    "-i",
+                    self.webm,
+                ],
             )
             return self.follow(raw, chapter, f"chapter-{n}-followed.mp4")
 
         chapter_clips = mediamod.pool(
-            [lambda n=n, c=c: chapter_clip(n, c) for n, c in enumerate(self.chapters, 1)]
+            [
+                lambda n=n, c=c: chapter_clip(n, c)
+                for n, c in enumerate(self.chapters, 1)
+            ]
         )
 
         cold = [
-            self.media.cut(f"cold-open-{k}.mp4", ["-ss", fixed(a, 3), "-to", fixed(z, 3), "-i", self.webm])
+            self.media.cut(
+                f"cold-open-{k}.mp4",
+                ["-ss", fixed(a, 3), "-to", fixed(z, 3), "-i", self.webm],
+            )
             for k, (_, a, z) in enumerate(self.cold_moments())
         ]
         self._cold = set(cold)
@@ -219,7 +300,10 @@ class FullVideo(ClipVideo):
             stretches = kept(chapter, clip_length)
             into = lambda t, s=stretches: along(s, t)  # noqa: E731
             if voice:
-                say(from_ + into(max(0, voice.at - start)), self.takes.takes(voice.name, list(self.voices)))
+                say(
+                    from_ + into(max(0, voice.at - start)),
+                    self.takes.takes(voice.name, list(self.voices)),
+                )
             in_recording = float(fixed(start, 2))
             result = self.takes.takes(f"chapter-{n}-result", list(self.voices))
             if told and result:
@@ -228,7 +312,9 @@ class FullVideo(ClipVideo):
             if at is not None:
                 inside = next((s for s in stretches if s[0] <= at < s[1]), None)
                 if inside is None:
-                    inside = next((s for s in reversed(stretches) if s[0] <= at), stretches[0])
+                    inside = next(
+                        (s for s in reversed(stretches) if s[0] <= at), stretches[0]
+                    )
                 at = min(at, inside[1] - 0.1, clip_length - 0.1)
             k = 0
             for a, b_ in stretches:
@@ -238,31 +324,45 @@ class FullVideo(ClipVideo):
                         piece = clip
                     else:
                         piece = self.media.cut(
-                            f"chapter-{n}-{k}.mp4", ["-ss", fixed(p, 3), "-t", fixed(q - p, 3), "-i", clip]
+                            f"chapter-{n}-{k}.mp4",
+                            ["-ss", fixed(p, 3), "-t", fixed(q - p, 3), "-i", clip],
                         )
                         k += 1
                     p3 = float(fixed(p, 3))
                     self._clock += place(
-                        piece, lambda length, f=piece, p3=p3, at=in_recording, i=i: b.chapter(self.webm, at + p3, i, p3, f, length)
+                        piece,
+                        lambda length, f=piece, p3=p3, at=in_recording, i=i: b.chapter(
+                            self.webm, at + p3, i, p3, f, length
+                        ),
                     )
                     placed = self._clips[-1][0]
-                    windows = pushin.windows(chapter, pushin.Frame(self.frame.width, self.frame.height), self.vertical)
+                    windows = pushin.windows(
+                        chapter,
+                        pushin.Frame(self.frame.width, self.frame.height),
+                        self.vertical,
+                    )
                     if windows:
-                        b.effect(placed, "push-in", {"windows": [vars(w) for w in windows]})
+                        b.effect(
+                            placed, "push-in", {"windows": [vars(w) for w in windows]}
+                        )
                     if len(stretches) > 1:
-                        b.effect(placed, "time-map", {"kept": [list(s) for s in stretches]})
+                        b.effect(
+                            placed, "time-map", {"kept": [list(s) for s in stretches]}
+                        )
                     if q == at:
                         length = self.needs(result)
-                        held = self.media.freeze(clip, at, length, f"chapter-{n}-result")
+                        held = self.media.freeze(
+                            clip, at, length, f"chapter-{n}-result"
+                        )
                         png = held[: -len(".mp4")] + ".png"
                         place(held, lambda k_, h=held, s=png: b.held(s, h, k_))
                         say(self._clock, result)
                         self._clock += length
             b.cue(from_, self._clock, i)
 
-        closing_shots = [c for c in reversed(self.footage) if c not in opening_shots] + [
-            s for s in reversed(list(self.broll)) if s not in self.footage
-        ]
+        closing_shots = [
+            c for c in reversed(self.footage) if c not in opening_shots
+        ] + [s for s in reversed(list(self.broll)) if s not in self.footage]
         last = self.card_count - 1
         title_card(last, "outro", closing_shots)
         card(last, self.final_seconds)
@@ -270,8 +370,18 @@ class FullVideo(ClipVideo):
         if self.endscreen > 0:
             backdrop = self.part("card-backdrop.png")
             file = self.part(f"endscreen-{fixed(self.endscreen, 2)}.mp4")
-            mediamod.ffmpeg(["-loop", "1", "-t", fixed(self.endscreen, 3), "-i", backdrop,
-                             *self.media.encode, file])
+            mediamod.ffmpeg(
+                [
+                    "-loop",
+                    "1",
+                    "-t",
+                    fixed(self.endscreen, 3),
+                    "-i",
+                    backdrop,
+                    *self.media.encode,
+                    file,
+                ]
+            )
             self._clock += place(file, lambda n: b.card(backdrop, file, n))
 
         self._dissolve(b)
@@ -294,12 +404,19 @@ class FullVideo(ClipVideo):
         the first or last half second of the piece beside it. Inside a chapter the cuts stay hard."""
         marks = [{"out": None, "in": None} for _ in self._clips]
         for n in range(len(self._clips) - 1):
-            (_, lane_a, still_a, source_a, file_a), (_, lane_b, still_b, source_b, _) = self._clips[n], self._clips[n + 1]
+            (
+                (_, lane_a, still_a, source_a, file_a),
+                (_, lane_b, still_b, source_b, _),
+            ) = self._clips[n], self._clips[n + 1]
             if lane_a == "V1" and lane_b == "V1":
                 continue
             if still_b:
                 marks[n]["in"] = source_b
             else:
-                marks[n + 1]["out"] = source_a if still_a else self.last_frame(file_a, n)
+                marks[n + 1]["out"] = (
+                    source_a if still_a else self.last_frame(file_a, n)
+                )
         for (clip, *_), mark in zip(self._clips, marks, strict=False):
-            b.dissolve(clip, into=mark["in"], out_of=mark["out"], seconds=self.dissolve_seconds)
+            b.dissolve(
+                clip, into=mark["in"], out_of=mark["out"], seconds=self.dissolve_seconds
+            )

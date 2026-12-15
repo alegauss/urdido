@@ -1,4 +1,5 @@
 """VM61 / PW700: declared text integrity, font coverage and measured layout."""
+
 from __future__ import annotations
 
 import base64
@@ -32,9 +33,15 @@ def policy(spec, language, *, enabled=True):
     if isinstance(tokens, dict):
         tokens = tokens.get(language, [])
     action = spec.get("action", "error" if enabled else "off")
-    if action not in {"off", "warn", "error"} or not isinstance(tokens, list) \
-            or not all(isinstance(t, str) and t for t in tokens) or not isinstance(spec.get("glyphs", True), bool):
-        raise ValueError("text_checks needs action off/warn/error, protected_tokens and boolean glyphs")
+    if (
+        action not in {"off", "warn", "error"}
+        or not isinstance(tokens, list)
+        or not all(isinstance(t, str) and t for t in tokens)
+        or not isinstance(spec.get("glyphs", True), bool)
+    ):
+        raise ValueError(
+            "text_checks needs action off/warn/error, protected_tokens and boolean glyphs"
+        )
     return Policy(action, tuple(tokens), spec.get("glyphs", True))
 
 
@@ -74,31 +81,65 @@ def inputs(document, script, language, theme, settings):
         return []
     from urdido.sources.illustrated import brand_mark
 
-    fields = [(key, document.get(key, ""), None) for key in ("title", "description", "credits", "generated")]
-    for take, values in {"intro": script.get("intro", {}), "outro": script.get("outro", {}),
-                         **{f"chapter-{key}": ch.get("card", {}) for key, ch in script.get("chapters", {}).items()},
-                         **{f"chapter-{key}-result": ch.get("result", {}) for key, ch in script.get("chapters", {}).items()}}.items():
+    fields = [
+        (key, document.get(key, ""), None)
+        for key in ("title", "description", "credits", "generated")
+    ]
+    for take, values in {
+        "intro": script.get("intro", {}),
+        "outro": script.get("outro", {}),
+        **{
+            f"chapter-{key}": ch.get("card", {})
+            for key, ch in script.get("chapters", {}).items()
+        },
+        **{
+            f"chapter-{key}-result": ch.get("result", {})
+            for key, ch in script.get("chapters", {}).items()
+        },
+    }.items():
         fields.append((f"narration.{take}.{language}", values.get(language, ""), None))
     for take, beats in document.get("scenes", {}).items():
         for i, beat in enumerate(beats):
             prefix = f"scenes.{take}.{i}"
-            full = beat.get("layout") in {"footage", "picture"} and held(beat, BEAT, "presentation") == "full"
+            full = (
+                beat.get("layout") in {"footage", "picture"}
+                and held(beat, BEAT, "presentation") == "full"
+            )
             for key, role in (("caption", "display-800"), ("text", "text")):
-                fields.append((f"{prefix}.{key}", beat.get(key, beat.get("title", "") if key == "caption" else ""), role))
+                fields.append(
+                    (
+                        f"{prefix}.{key}",
+                        beat.get(
+                            key, beat.get("title", "") if key == "caption" else ""
+                        ),
+                        role,
+                    )
+                )
             if brand_mark(beat, document) != "none":
                 fields.append(("brand", document.get("brand", ""), "display-800"))
                 if not full:
                     fields.append(("series", document.get("series", ""), "text"))
             if not full:
-                fields.append((f"{prefix}.kicker", beat.get("kicker", ""), "display-800"))
+                fields.append(
+                    (f"{prefix}.kicker", beat.get("kicker", ""), "display-800")
+                )
                 layout = held(beat, BEAT, "layout")
-                for key, role in ({"date": [("big", "display-800")], "quote": [("quote", "display-800"), ("by", "text")]}.get(layout, [])):
+                for key, role in {
+                    "date": [("big", "display-800")],
+                    "quote": [("quote", "display-800"), ("by", "text")],
+                }.get(layout, []):
                     fields.append((f"{prefix}.{key}", beat.get(key, ""), role))
                 for n, item in enumerate(beat.get("items", [])):
                     fields.append((f"{prefix}.items.{n}", item, "display-800"))
                 source = document.get("sources", {}).get(beat.get("source"), {})
                 for key in ("label", "url"):
-                    fields.append((f"sources.{beat.get('source')}.{key}", source.get(key, ""), "text"))
+                    fields.append(
+                        (
+                            f"sources.{beat.get('source')}.{key}",
+                            source.get(key, ""),
+                            "text",
+                        )
+                    )
     findings, seen, maps = [], set(), {}
     for field, text, role in fields:
         text = str(text)
@@ -106,7 +147,9 @@ def inputs(document, script, language, theme, settings):
             continue
         seen.add((field, text, role))
         for message in corruption(text):
-            findings.append({"field": field, "rule": "encoding", "text": text, "message": message})
+            findings.append(
+                {"field": field, "rule": "encoding", "text": text, "message": message}
+            )
         if not settings.glyphs or role is None or theme is None:
             continue
         if role not in maps:
@@ -114,14 +157,35 @@ def inputs(document, script, language, theme, settings):
                 maps[role] = glyphs(theme.fonts[role])
             except Exception as exc:
                 maps[role] = None
-                findings.append({"field": f"cards.theme.fonts.{role}", "rule": "font", "message": f"cannot read required font: {exc}"})
+                findings.append(
+                    {
+                        "field": f"cards.theme.fonts.{role}",
+                        "rule": "font",
+                        "message": f"cannot read required font: {exc}",
+                    }
+                )
         if maps[role] is not None:
             rendered = text.upper() if field.endswith(".kicker") else text
-            missing = sorted({ord(char) for char in rendered if not char.isspace() and unicodedata.category(char) not in {"Cf", "Cc"}
-                              and ord(char) not in maps[role]})
+            missing = sorted(
+                {
+                    ord(char)
+                    for char in rendered
+                    if not char.isspace()
+                    and unicodedata.category(char) not in {"Cf", "Cc"}
+                    and ord(char) not in maps[role]
+                }
+            )
             if missing:
-                findings.append({"field": field, "rule": "glyph", "font_role": role, "text": text,
-                                 "message": "missing font glyphs: " + ", ".join(f"U+{cp:04X}" for cp in missing)})
+                findings.append(
+                    {
+                        "field": field,
+                        "rule": "glyph",
+                        "font_role": role,
+                        "text": text,
+                        "message": "missing font glyphs: "
+                        + ", ".join(f"U+{cp:04X}" for cp in missing),
+                    }
+                )
     return findings
 
 
@@ -129,7 +193,9 @@ def enforce(findings, settings=None):
     settings = settings or CURRENT.get()
     if not findings or settings.action == "off":
         return
-    message = "text checks:\n" + "\n".join(f"{row['field']}: {row.get('message', row['rule'])}" for row in findings)
+    message = "text checks:\n" + "\n".join(
+        f"{row['field']}: {row.get('message', row['rule'])}" for row in findings
+    )
     if settings.action == "error":
         raise RecordingRefused(message)
     warnings.warn(message, UserWarning, stacklevel=2)
@@ -139,7 +205,8 @@ def measure(page, frame, name, layer):
     settings = CURRENT.get()
     if settings.action == "off":
         return []
-    rows = page.evaluate(r"""({tokens,width,height}) => {
+    rows = page.evaluate(
+        r"""({tokens,width,height}) => {
       const mapping=JSON.parse(document.body.dataset.textFields||'{}');
       const selectors=Object.keys(mapping).length?Object.keys(mapping):['h1','h2','p','.badge','.url'];
       const result=[];
@@ -179,7 +246,13 @@ def measure(page, frame, name, layer):
           at=text.indexOf(token,at+token.length);}}
       }
       return result;
-    }""", {"tokens": list(settings.protected_tokens), "width": frame.width, "height": frame.height})
+    }""",
+        {
+            "tokens": list(settings.protected_tokens),
+            "width": frame.width,
+            "height": frame.height,
+        },
+    )
     return [{**row, "page": name, "layer": layer} for row in rows]
 
 
@@ -189,5 +262,11 @@ def publish(findings, path):
     if settings.action == "off":
         path.unlink(missing_ok=True)
         return
-    path.write_text(json.dumps({**asdict(settings), "findings": findings}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(
+            {**asdict(settings), "findings": findings}, ensure_ascii=False, indent=2
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     enforce(findings, settings)

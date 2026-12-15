@@ -8,6 +8,7 @@ Platform limit: https://support.google.com/youtube/answer/57404
 Attribution fields: https://creativecommons.org/licenses/by/3.0/deed.en
 Pixabay grouping: https://pixabay.com/service/license-summary/
 """
+
 from __future__ import annotations
 
 import json
@@ -30,7 +31,9 @@ def short_url(url: str, target: Target = YOUTUBE) -> str:
         query = dict(parse_qsl(parts.query))
         video = query.pop("v", None)
         if video:
-            return urlunsplit(("https", "youtu.be", "/" + video, urlencode(query), parts.fragment))
+            return urlunsplit(
+                ("https", "youtu.be", "/" + video, urlencode(query), parts.fragment)
+            )
     return url
 
 
@@ -40,15 +43,27 @@ def compact(value: str) -> str:
 
 def refuse_for(text: str, target: Target) -> None:
     if units(text) > target.limit:
-        raise ValueError(f"description is {units(text)} characters, limit {target.limit}; shorten the declared summary, notes or citation labels without removing required credits")
+        raise ValueError(
+            f"description is {units(text)} characters, limit {target.limit}; shorten the declared summary, notes or citation labels without removing required credits"
+        )
     refused = [c for c in target.refused if c in text]
     if refused:
-        raise ValueError(f"description contains {' '.join(refused)}, which {target.name} does not accept")
+        raise ValueError(
+            f"description contains {' '.join(refused)}, which {target.name} does not accept"
+        )
 
 
-def format_description(summary: str, chapters: list[str], credits: list[dict], *,
-                       sources: list[dict] = (), notes: str = "", generated: str = "",
-                       words: dict | None = None, target: Target = YOUTUBE) -> str:
+def format_description(
+    summary: str,
+    chapters: list[str],
+    credits: list[dict],
+    *,
+    sources: list[dict] = (),
+    notes: str = "",
+    generated: str = "",
+    words: dict | None = None,
+    target: Target = YOUTUBE,
+) -> str:
     words = words or strings("en")
     if not summary.strip():
         raise ValueError("description needs a declared opening summary")
@@ -59,27 +74,47 @@ def format_description(summary: str, chapters: list[str], credits: list[dict], *
     stocks = OrderedDict()
     own = OrderedDict()
     for source in sources:
-        references.setdefault(short_url(source["url"], target), compact(source["label"]))
+        references.setdefault(
+            short_url(source["url"], target), compact(source["label"])
+        )
     seen = set()
     for credit in credits:
         for field in ("title", "author", "url", "license"):
             if not credit.get(field):
-                raise ValueError(f"attribution missing {field}: {credit.get('title', 'unnamed work')}")
+                raise ValueError(
+                    f"attribution missing {field}: {credit.get('title', 'unnamed work')}"
+                )
         url = short_url(credit["url"], target)
-        protected = credit.get("attribution_required") or any(credit.get(k) for k in ("copyright", "notice", "disclaimer", "attribution"))
+        protected = credit.get("attribution_required") or any(
+            credit.get(k) for k in ("copyright", "notice", "disclaimer", "attribution")
+        )
         cc_license = re.search(r"\bCC\b|Creative Commons", credit["license"], re.I)
         if credit.get("kind") == "own" and not protected and not cc_license:
             origin = urlsplit(url)
-            own.setdefault(origin.netloc, urlunsplit((origin.scheme, origin.netloc, "/", "", "")))
+            own.setdefault(
+                origin.netloc, urlunsplit((origin.scheme, origin.netloc, "/", "", ""))
+            )
             continue
-        if credit.get("kind") == "pixabay" and not protected and credit["license"] == "Pixabay Content License" \
-                and urlsplit(url).netloc.lower() in {"pixabay.com", "www.pixabay.com"}:
-            stocks["Pixabay"] = "Pixabay Content License: https://pixabay.com/service/license-summary/"
+        if (
+            credit.get("kind") == "pixabay"
+            and not protected
+            and credit["license"] == "Pixabay Content License"
+            and urlsplit(url).netloc.lower() in {"pixabay.com", "www.pixabay.com"}
+        ):
+            stocks["Pixabay"] = (
+                "Pixabay Content License: https://pixabay.com/service/license-summary/"
+            )
             continue
         license_url = credit.get("license_url", "")
         if cc_license and not license_url:
-            raise ValueError(f"{credit['title']}: declare the licence URL; no version is inferred")
-        key = (credit.get("license_label", credit["license"]), license_url, credit.get("changes", ""))
+            raise ValueError(
+                f"{credit['title']}: declare the licence URL; no version is inferred"
+            )
+        key = (
+            credit.get("license_label", credit["license"]),
+            license_url,
+            credit.get("changes", ""),
+        )
         group = groups.setdefault(key, [])
         identity = (url, credit["author"], key)
         if identity not in seen:
@@ -102,9 +137,19 @@ def format_description(summary: str, chapters: list[str], credits: list[dict], *
         lines += ["", words["sources"]]
         lines += [f"{label}: {url}" for url, label in references.items()]
     if stocks:
-        lines += ["", *[f"{words['support']}: {name} — {license}" for name, license in stocks.items()]]
+        lines += [
+            "",
+            *[
+                f"{words['support']}: {name} — {license}"
+                for name, license in stocks.items()
+            ],
+        ]
     if own:
-        lines += ["", f"{words['own']}: " + "; ".join(f"{name} {url}" for name, url in own.items())]
+        lines += [
+            "",
+            f"{words['own']}: "
+            + "; ".join(f"{name} {url}" for name, url in own.items()),
+        ]
     for (license, url, changes), rows in groups.items():
         lines += ["", f"{words['images']} — {license}" + (f": {url}" if url else "")]
         if changes:
@@ -121,19 +166,34 @@ def credit(voices, words: dict) -> str:
     """UR75: the default credit line, from what each take's record says made it: the
     table's `generated` line where every take is of the service it names (or none
     says), else the services and models that read them."""
-    made = list(dict.fromkeys((v.get("service"), v.get("model")) for v in voices
-                              if v.get("service")))
+    made = list(
+        dict.fromkeys(
+            (v.get("service"), v.get("model")) for v in voices if v.get("service")
+        )
+    )
     if not made or all(service == words.get("generated_by") for service, _ in made):
         return words["generated"]
-    by = ", ".join(f"{service} ({model})" if model else service for service, model in made)
+    by = ", ".join(
+        f"{service} ({model})" if model else service for service, model in made
+    )
     return words["narrated_by"].format(by=by)
 
 
-def illustrated(document: dict, chapters: list[str], options: dict | None = None,
-                language: str = "en", voices=()) -> tuple[str, dict]:
+def illustrated(
+    document: dict,
+    chapters: list[str],
+    options: dict | None = None,
+    language: str = "en",
+    voices=(),
+) -> tuple[str, dict]:
     options = options or {}
     words = strings(language, options.get("strings"))
-    used = dict.fromkeys(b["asset"] for beats in document["scenes"].values() for b in beats if b.get("asset"))
+    used = dict.fromkeys(
+        b["asset"]
+        for beats in document["scenes"].values()
+        for b in beats
+        if b.get("asset")
+    )
     credits = []
     for key in used:
         asset = {**document["media"][key]}
@@ -141,34 +201,56 @@ def illustrated(document: dict, chapters: list[str], options: dict | None = None
         kind = licence_kind(license)
         if kind == "own":
             asset["kind"] = "own"
-        elif license == "Pixabay Content License" and urlsplit(asset["url"]).netloc.lower() in {"pixabay.com", "www.pixabay.com"}:
+        elif license == "Pixabay Content License" and urlsplit(
+            asset["url"]
+        ).netloc.lower() in {"pixabay.com", "www.pixabay.com"}:
             asset["kind"] = "pixabay"
-            asset.setdefault("license_url", "https://pixabay.com/service/license-summary/")
+            asset.setdefault(
+                "license_url", "https://pixabay.com/service/license-summary/"
+            )
         elif Path(asset["file"]).suffix.lower() in {".mp4", ".mov", ".webm"}:
             asset.setdefault("changes", words["video_changes"])
         license_url = asset.get("license_url", "")
-        cc = re.fullmatch(r"https?://creativecommons\.org/licenses/(by(?:-sa)?)/(\d\.\d)/?", license_url)
+        cc = re.fullmatch(
+            r"https?://creativecommons\.org/licenses/(by(?:-sa)?)/(\d\.\d)/?",
+            license_url,
+        )
         if cc:
             asset["license_label"] = f"CC {cc[1].upper()} {cc[2]}"
-            if asset.get("plain_background") and Path(asset["file"]).suffix.lower() not in {".mp4", ".mov", ".webm"}:
+            if asset.get("plain_background") and Path(
+                asset["file"]
+            ).suffix.lower() not in {".mp4", ".mov", ".webm"}:
                 asset.setdefault("changes", words["photo_changes"])
         elif kind in ("public_domain", "reserved", "demo", "court"):
             asset["license_label"] = words[kind]
         credits.append(asset)
     source_keys = {b["source"] for beats in document["scenes"].values() for b in beats}
     asset_urls = {a["url"] for a in credits}
-    sources = [{"label": s.get("credit_label", s["label"].split(" · ")[0]), "url": s["url"]}
-               for key, s in document["sources"].items() if key in source_keys or s["url"] in asset_urls]
+    sources = [
+        {"label": s.get("credit_label", s["label"].split(" · ")[0]), "url": s["url"]}
+        for key, s in document["sources"].items()
+        if key in source_keys or s["url"] in asset_urls
+    ]
     claim_report = document.get("_claims_report")
     if claim_report:
         from urdido.claims import citations
 
         sources.extend(citations(claim_report))
-    text = format_description(options.get("summary", document["description"]), chapters, credits,
-                              sources=sources, notes=options.get("notes", document["credits"]),
-                              generated=document.get("generated", credit(voices, words)), words=words)
-    return text, {"assets": credits, "sources": document["sources"], "original_notes": document["credits"],
-                  **({"claims": claim_report} if claim_report else {})}
+    text = format_description(
+        options.get("summary", document["description"]),
+        chapters,
+        credits,
+        sources=sources,
+        notes=options.get("notes", document["credits"]),
+        generated=document.get("generated", credit(voices, words)),
+        words=words,
+    )
+    return text, {
+        "assets": credits,
+        "sources": document["sources"],
+        "original_notes": document["credits"],
+        **({"claims": claim_report} if claim_report else {}),
+    }
 
 
 def intro_line(script: dict, language: str, words: dict) -> str:
@@ -176,8 +258,13 @@ def intro_line(script: dict, language: str, words: dict) -> str:
     return "0:00 " + ((script.get("introTitle") or {}).get(language) or words["intro"])
 
 
-def chapter_lines(script: dict, spoken: list[dict], language: str, lead: float = 0.4,
-                  words: dict | None = None) -> list[str]:
+def chapter_lines(
+    script: dict,
+    spoken: list[dict],
+    language: str,
+    lead: float = 0.4,
+    words: dict | None = None,
+) -> list[str]:
     """UR9: `0:00 Title` lines, each chapter dated by when its own take is heard.
 
     A placement is matched to its take by file name (`chapter-<n>.mp3`, at any tempo),
@@ -191,7 +278,9 @@ def chapter_lines(script: dict, spoken: list[dict], language: str, lead: float =
     for key, chapter in script["chapters"].items():
         take = f"chapter-{key}"
         if take not in heard:
-            raise ValueError(f"description: {take} is not heard in the cut, so chapter {key} has no time")
+            raise ValueError(
+                f"description: {take} is not heard in the cut, so chapter {key} has no time"
+            )
         at = int(max(0, heard[take] - lead))
         lines.append(f"{at // 60}:{at % 60:02} {chapter['title'][language]}")
     return lines
@@ -214,17 +303,28 @@ def scenes(script: dict, plan: dict, language: str, options: dict) -> tuple[str,
         raise ValueError("description: a scenes video declares [description] summary")
     words = strings(language, options.get("strings"))
     chapters = chapter_lines(script, plan["spoken"][language], language, words=words)
-    sources = [{"label": in_language(s["label"], language, "source label"),
-                "url": in_language(s["url"], language, "source url")}
-               for s in options.get("sources", [])]
-    text = format_description(summary, chapters, [], sources=sources,
-                              notes=in_language(options.get("notes", ""), language, "notes"),
-                              generated=in_language(options.get("generated", ""), language, "generated"),
-                              words=words)
+    sources = [
+        {
+            "label": in_language(s["label"], language, "source label"),
+            "url": in_language(s["url"], language, "source url"),
+        }
+        for s in options.get("sources", [])
+    ]
+    text = format_description(
+        summary,
+        chapters,
+        [],
+        sources=sources,
+        notes=in_language(options.get("notes", ""), language, "notes"),
+        generated=in_language(options.get("generated", ""), language, "generated"),
+        words=words,
+    )
     return text, {"chapters": chapters, "sources": sources}
 
 
-def write(out: Path, name: str, text: str, provenance: dict, target: Target = YOUTUBE) -> Path:
+def write(
+    out: Path, name: str, text: str, provenance: dict, target: Target = YOUTUBE
+) -> Path:
     refuse_for(text, target)
     file = out / f"{name}.description.txt"
     pending = file.with_suffix(".txt.tmp")
@@ -232,7 +332,10 @@ def write(out: Path, name: str, text: str, provenance: dict, target: Target = YO
     credits_pending = credits.with_suffix(".json.tmp")
     try:
         pending.write_text(text, encoding="utf-8", newline="")
-        credits_pending.write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        credits_pending.write_text(
+            json.dumps(provenance, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
         os.replace(credits_pending, credits)
         os.replace(pending, file)
     finally:
