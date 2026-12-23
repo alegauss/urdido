@@ -37,6 +37,7 @@ Stepping a page by a clock stays with whoever draws it.
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 from urdido import media
@@ -246,6 +247,75 @@ def sounds_of(made: dict, paths, audible=media.has_audio) -> list[mix.Sound]:
     return out
 
 
+def pieces(shots: list[dict], length: float, fps: float) -> list[dict]:
+    """UR138: the footage track as consecutive pieces on the frame grid, each a span of
+    one shot or black (`shot` None), `frames` long. Where shots overlap, the later one
+    shows, as it lay on top when each was overlaid. A piece of a shot starts in its
+    clip at `at`."""
+    total = round(length * fps)
+    spans = [
+        (
+            max(0, round(s["start"] * fps)),
+            min(total, round((s["start"] + s["dur"]) * fps)),
+        )
+        for s in shots
+    ]
+    edges = sorted({0, total, *(e for span in spans for e in span if 0 <= e <= total)})
+    out: list[dict] = []
+    for begin, end in zip(edges, edges[1:], strict=False):
+        owner = next(
+            (n for n in range(len(shots) - 1, -1, -1)
+             if spans[n][0] <= begin and end <= spans[n][1]),
+            None,
+        )  # fmt: skip
+        if out and out[-1]["shot"] == owner:
+            out[-1]["frames"] += end - begin
+            continue
+        at = (
+            None
+            if owner is None
+            else shots[owner]["at"] + (begin - spans[owner][0]) / fps
+        )
+        out.append({"shot": owner, "at": at, "frames": end - begin})
+    return out
+
+
+def piece_args(
+    piece: dict, file: str | None, fps: float, frame: tuple[int, int], out: str
+) -> list:
+    """ffmpeg's arguments for one piece of the footage track: exactly `frames` frames
+    at the frame and rate, a clip's last frame held should it end a frame early."""
+    width, height = frame
+    every = f"{fps:g}"
+    if file is None:
+        source = ["-f", "lavfi", "-i", f"color=black:s={width}x{height}:r={every}"]
+        shape = "format=yuv420p"
+    else:
+        source = ["-ss", f"{piece['at']:.3f}", "-i", file]
+        shape = (
+            f"scale={width}:{height}:force_original_aspect_ratio=increase,"
+            f"crop={width}:{height},setsar=1,fps={every},"
+            "tpad=stop=-1:stop_mode=clone,format=yuv420p"
+        )
+    return [
+        *source,
+        "-vf",
+        shape,
+        "-frames:v",
+        str(piece["frames"]),
+        "-r",
+        every,
+        "-an",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "veryfast",
+        "-crf",
+        "14",
+        out,
+    ]
+
+
 def composite(
     picture: str,
     fps,
@@ -256,41 +326,45 @@ def composite(
     frame: tuple[int, int] = (W, H),
 ) -> list:
     """ffmpeg's arguments for the picture over its footage, at the declared frame and
-    the picture's rate (UR132)."""
+    the picture's rate (UR132).
+
+    UR138: the footage is never N seeking inputs under N timed overlays, which queued
+    frames until ffmpeg deadlocked on a program of 20 shots. Each span of the track is
+    cut first to its own piece (a few encoded at a time), the pieces are
+    listed for ffmpeg's concat, and the composite reads two inputs that move together:
+    that list and the picture. The pieces sit in `<out>.pieces/` beside the output."""
     from urdido.footage import usable
 
-    width, height = frame
-    every = f"{fps:g}"
-    inputs = [
-        "-f",
-        "lavfi",
-        "-i",
-        f"color=black:s={width}x{height}:r={every}:d={length:.3f}",
-    ]
-    graph, last = [], "[0:v]"
-    for n, shot in enumerate(shots, 1):
-        file = paths(shot["src"])
-        room = usable(file) - shot["at"]
+    for shot in shots:
+        room = usable(paths(shot["src"])) - shot["at"]
         if shot["dur"] > room + 1e-3:
             raise Refused(
                 f"{shot['src']} from {shot['at']:g} s runs {shot['dur'] - room:.2f} s "
                 "into its closing card or past its end; start it earlier or shorten it"
             )
-        inputs += ["-ss", f"{shot['at']:.3f}", "-t", f"{shot['dur']:.3f}", "-i", file]
-        graph.append(
-            f"[{n}:v]scale={width}:{height}:force_original_aspect_ratio=increase,"
-            f"crop={width}:{height},fps={every},setpts=PTS-STARTPTS+{shot['start']:.3f}/TB[f{n}]"
-        )
-        graph.append(
-            f"{last}[f{n}]overlay=eof_action=pass:enable="
-            f"'between(t,{shot['start']:.3f},{shot['start'] + shot['dur']:.3f})'[b{n}]"
-        )
-        last = f"[b{n}]"
+    width, height = frame
+    every = f"{fps:g}"
+    folder = Path(f"{out}.pieces")
+    folder.mkdir(parents=True, exist_ok=True)
+    track = pieces(shots, length, float(fps))
+    jobs, listing = [], []
+    for n, piece in enumerate(track):
+        file = None if piece["shot"] is None else paths(shots[piece["shot"]]["src"])
+        made = folder / f"{n:04d}.mp4"
+        args = piece_args(piece, file, float(fps), frame, str(made))
+        jobs.append(lambda args=args: media.ffmpeg(args))
+        listing.append(f"file '{made.name}'")
+    media.pool(jobs)
+    joined = folder / "pieces.txt"
+    joined.write_text("\n".join(listing) + "\n", encoding="utf-8")
+    inputs = ["-f", "concat", "-safe", "0", "-i", str(joined)]
     rate = ["-framerate", f"{fps:g}"] if "%" in picture else []
     inputs += [*rate, "-i", picture]
-    p = len(shots) + 1
-    graph.append(f"[{p}:v]scale={width}:{height},fps={every},format=rgba[pic]")
-    graph.append(f"{last}[pic]overlay=format=auto:eof_action=pass,format=yuv420p[out]")
+    graph = [
+        f"[0:v]fps={every},setpts=PTS-STARTPTS[bg]",
+        f"[1:v]scale={width}:{height},fps={every},format=rgba[pic]",
+        "[bg][pic]overlay=format=auto:eof_action=pass,format=yuv420p[out]",
+    ]
     return [
         *inputs,
         "-filter_complex",
@@ -371,11 +445,14 @@ class Rendered(Finishing):
         work = self.parts / "rendered"
         work.mkdir(parents=True, exist_ok=True)
         base = work / "picture.mp4"
-        media.ffmpeg(
+        media.ffmpeg_watched(
             composite(
                 picture, float(fps), made["shots"], length, str(base), self.path, size
-            )
+            ),
+            "Sound and picture: the picture over its footage",
+            length,
         )
+        shutil.rmtree(f"{base}.pieces", ignore_errors=True)
         srt = self.out / f"{self.name}.{self.language}.srt"
         srt.write_text(captions_srt(made), encoding="utf-8", newline="")
         final = self.out / f"{self.name}.{self.language}.mp4"

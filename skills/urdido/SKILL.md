@@ -165,7 +165,9 @@ From Python the same steps are `urdido.check(path)`, `urdido.load(path, language
   masters, captions and checks it. `[music] footage = 0` takes the bed away under a span
   that sounds (a trailer's own song). A vertical one declares `[video] frame = [1080,
   1920]`; the picture must have the frame's shape (smaller is scaled up). Never copy
-  urdido's mix into a renderer of your own.
+  urdido's mix into a renderer of your own. The picture pass prints how far it got; an
+  ffmpeg that stops moving for 300 s is killed and refused by name
+  (`URDIDO_STALL_SECONDS` gives a slow machine longer), so never kill it by hand.
 - A video with no voice (a chaptered or rendered one): `[video] silent = true` and no
   `[narration]`; never fake an empty script and takes folder. Chapter titles come from
   the recording, and with no footage sound, effect or bed it has no audio stream.

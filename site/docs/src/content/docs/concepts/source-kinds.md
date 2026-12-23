@@ -203,6 +203,17 @@ The timeline places what the picture does not carry:
 The footage's sound and the effects are mixed with the narration, under which the bed
 ducks as `[music]` declares, and the whole is brought to the `[audio]` loudness.
 
+### A long picture over many spans
+
+Each footage span is cut to its own piece first, a few at a time, under
+`parts/rendered/picture.mp4.pieces/`. The picture is then laid over the joined pieces in
+one pass, and the pieces are deleted once it is done. While that pass runs, the build
+prints how far it has got every 15 seconds, for example `Sound and picture: the picture
+over its footage: 312 of 624 s`. If ffmpeg reaches no later time for 300 seconds, the
+build stops it. It then refuses with the file and the second it got to, so a stuck build
+never looks like a slow one. On a slow machine, set `URDIDO_STALL_SECONDS` to allow
+longer.
+
 ### The bed under footage that sounds
 
 By default the bed ducks only under the takes, so it keeps playing under a span whose

@@ -8,8 +8,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 📋 **UR138** (deps: —) **A rendered build hangs forever at Sound and picture when ffmpeg stalls on many shots: no progress, timeout or error** — The owner cannot tell a slow build from a dead one and loses an hour before killing ffmpeg by hand. → §UR138
-
 ## Block E — The site (urdido's front door for a product manager)
 
 ## Non-goals

@@ -140,6 +140,7 @@
 - ✅ **UR135** **A vertical cut of a scenes video crops each scene at its centre, not at the control the recording clicked** — A scene's cenas.json focus marks steer its 9:16 window onto each clicked box, eased and held in frame; no marks keeps the centre, and Shio's recorder writes them.
 - ✅ **UR136** **A killed prepare leaves EXECUTING.lock behind and every later prepare fails with a raw FileExistsError traceback** — prepare's lock names its pid, host and start; a dead owner's lock is taken over, a live one refused in words, and SIGTERM releases it (design recorded in `src/urdido/runlock.py`).
 - ✅ **UR137** **prepare refuses a voice-only line that says olha, asking to pin footage the declaration does not have** — prepare, retake and approve open the declaration voice-only and skip the pointing check, so a pointing line gets its take; check and the build still refuse it.
+- ✅ **UR138** **A rendered build hangs forever at Sound and picture when ffmpeg stalls on many shots: no progress, timeout or error** — The picture overlays one concat of per-span pieces, so many shots cannot deadlock; a stalled ffmpeg is killed and refused (design recorded in `src/urdido/pipelines/rendered.py`).
 
 ## Block E — The site (urdido's front door for a product manager)
 

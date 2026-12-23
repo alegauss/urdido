@@ -26,27 +26,4 @@ docs/specs/declaration.md names each key's default.
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-### §UR138 The picture composite deadlocks and urdido waits on it forever
-
-Jogarei TV, program `morreu-joga-de-novo` (624.5 s, 20 shots), run by `update-tv.cmd` as
-`urdido build .cache/tv/video/morreu-joga-de-novo/work/urdido/video.toml --language
-pt-BR` on 2026-12-23. The build printed "Sound and picture: urdido build" and nothing
-else for over an hour.
-
-What was going on: the ffmpeg that `composite()` in `pipelines/rendered.py` builds opens
-the same `base.mkv` 20 times, each with its own `-ss/-t`, and chains 20
-`overlay=eof_action=pass:enable=between(...)` filters, each input shifted with
-`setpts=...+start/TB`. It wrote 20 MB of `parts/rendered/picture.mp4` in the first 23 s
-(15:27:19 to 15:27:42). After that the file stayed the same size, and the process sat at
-0 CPU with 3.3 GB resident and 416 threads all waiting. Likely cause: every input
-decodes from t=0 but its overlay takes frames only from its `start`, so frames queue
-until ffmpeg deadlocks. The owner could not tell a slow build from a stuck one. Someone
-had to find the PID, measure its CPU by hand, compare the output file's mtime and kill
-the process.
-
-What urdido should do instead:
-- Never wait on ffmpeg forever. Watch the output size or `-progress`, and after N seconds with no progress, kill the process and refuse with the step, the file and the last time reached.
-- Print progress during long steps (time reached / length) so a stall shows.
-- Build the picture so that this many shots cannot deadlock. For example, cut each shot to its own segment and concat them, or use one input with `trim`, instead of N seeking inputs plus N timed overlays.
-
 ## Block E — The site (urdido's front door for a product manager)

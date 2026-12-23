@@ -35,6 +35,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | rendered, a picture drawn elsewhere over a timeline, its footage sound and effects | ✅ | [Source kinds](./concepts/source-kinds.md#rendered) |
 | The bed under footage that sounds (`[music] footage`) | ✅ | [Source kinds](./concepts/source-kinds.md#the-bed-under-footage-that-sounds) |
 | A rendered cut at its declared frame, vertical included (`[video] frame`) | ✅ | [Source kinds](./concepts/source-kinds.md#rendered) |
+| The picture over many spans: pieces, progress, a stalled ffmpeg stopped (`URDIDO_STALL_SECONDS`) | ✅ | [Source kinds](./concepts/source-kinds.md#a-long-picture-over-many-spans) |
 | A silent chaptered or rendered video (`[video] silent`) | ✅ | [Source kinds](./concepts/source-kinds.md#a-silent-video) |
 | A drawn presenter | ✅ | [Source kinds](./concepts/source-kinds.md#a-drawn-host-on-screen) |
 | A kind of your own (entry point) | ✅ | [Source kinds](./concepts/source-kinds.md#a-kind-of-your-own) |

@@ -16,6 +16,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -45,6 +46,101 @@ def ffmpeg(args: Sequence[str]) -> None:
         stdin=subprocess.DEVNULL,
         check=True,
     )
+    _timed(started, args)
+
+
+#: UR138: seconds a watched ffmpeg may go without reaching a later time before it is
+#: taken for stuck, killed and refused; `URDIDO_STALL_SECONDS` changes it.
+STALL = 300.0
+#: How often a watched ffmpeg says how far it got.
+SAY_EVERY = 15.0
+
+
+def _command(args: Sequence[str]) -> list[str]:
+    return [
+        "ffmpeg",
+        "-y",
+        "-loglevel",
+        "error",
+        "-nostats",
+        "-progress",
+        "pipe:1",
+        *args,
+    ]
+
+
+def ffmpeg_watched(
+    args: Sequence[str],
+    step: str,
+    length: float,
+    stall: float | None = None,
+    say: Callable[[str], None] | None = None,
+) -> None:
+    """Run ffmpeg like `ffmpeg`, but read its progress (UR138): every `SAY_EVERY` s
+    `say` gets the time reached against `length`, and a run that reaches no later time
+    for `stall` seconds is killed and refused, naming the step, the file and the time it
+    last reached. A long encode never hangs a build in silence."""
+    from urdido.errors import Refused
+
+    if stall is None:
+        stall = float(os.environ.get("URDIDO_STALL_SECONDS") or STALL)
+    if say is None:
+
+        def say(text: str) -> None:
+            sys.stderr.write(text + "\n")
+            sys.stderr.flush()
+
+    started = time.monotonic()
+    command = _command(args)
+    process = subprocess.Popen(
+        command,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    reached = {"time": 0.0, "moved": started}
+
+    def read() -> None:
+        assert process.stdout is not None
+        for line in process.stdout:
+            key, _, value = line.strip().partition("=")
+            if key not in ("out_time_us", "out_time_ms"):  # both count microseconds
+                continue
+            try:
+                now = int(value) / 1e6
+            except ValueError:
+                continue  # N/A before the first frame
+            if now > reached["time"]:
+                reached.update(time=now, moved=time.monotonic())
+
+    reader = threading.Thread(target=read, daemon=True)
+    reader.start()
+    said = started
+    while True:
+        try:
+            code = process.wait(timeout=1.0)
+            break
+        except subprocess.TimeoutExpired:
+            pass
+        now = time.monotonic()
+        if now - reached["moved"] > stall:
+            process.kill()
+            process.wait()
+            raise Refused(
+                f"{step}: ffmpeg made no progress for {stall:g} s writing "
+                f"{os.path.basename(str(args[-1]))} and was stopped at "
+                f"{reached['time']:.1f} of {length:.1f} s",
+                "build again; if it stops at the same time, the inputs around it are "
+                "what to look at. URDIDO_STALL_SECONDS gives a slow machine longer",
+            )
+        if now - said >= SAY_EVERY:
+            said = now
+            say(f"{step}: {reached['time']:.0f} of {length:.0f} s")
+    reader.join(timeout=5)
+    if code:
+        raise subprocess.CalledProcessError(code, command)
     _timed(started, args)
 
 

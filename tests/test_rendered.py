@@ -94,13 +94,42 @@ def test_the_picture_lies_over_its_footage_at_the_frame(tmp_path, monkeypatch):
     )
     monkeypatch.setattr("urdido.footage.usable", lambda f: 4.0)
     out = tmp_path / "base.mp4"
-    shots = [{"src": "clip", "at": 0.5, "start": 1.0, "dur": 1.5}]
-    media.ffmpeg(
+    shots = [
+        {"src": "clip", "at": 0.5, "start": 1.0, "dur": 1.5},
+        {"src": "clip", "at": 0.0, "start": 2.0, "dur": 1.0},
+    ]
+    media.ffmpeg_watched(
         rendered.composite(
             str(picture), 30.0, shots, 3.0, str(out), lambda src: str(clip)
-        )
+        ),
+        "picture",
+        3.0,
     )
     assert media.seconds(str(out)) == pytest.approx(3.0, abs=0.1)
+    pieces = sorted((tmp_path / "base.mp4.pieces").glob("*.mp4"))
+    assert [round(media.seconds(str(p)) * 30) for p in pieces] == [30, 30, 30]
+
+
+def test_the_footage_track_is_cut_into_pieces_on_the_frame_grid():
+    # UR138: a later shot lies on top where two overlap, and black fills the rest.
+    shots = [
+        {"src": "a", "at": 10.0, "start": 1.0, "dur": 2.0},
+        {"src": "b", "at": 0.0, "start": 2.5, "dur": 1.0},
+    ]
+    assert rendered.pieces(shots, 4.0, 10.0) == [
+        {"shot": None, "at": None, "frames": 10},
+        {"shot": 0, "at": 10.0, "frames": 15},
+        {"shot": 1, "at": 0.0, "frames": 10},
+        {"shot": None, "at": None, "frames": 5},
+    ]
+    assert rendered.pieces([], 2.0, 30.0) == [{"shot": None, "at": None, "frames": 60}]
+    # A shot past the end is cut at the end; adjacent spans of one shot are one piece.
+    late = [{"src": "a", "at": 0.0, "start": 1.0, "dur": 5.0}]
+    assert rendered.pieces(late, 2.0, 10.0)[-1] == {
+        "shot": 0,
+        "at": 0.0,
+        "frames": 10,
+    }
 
 
 def test_footage_into_its_closing_card_is_refused(monkeypatch):
