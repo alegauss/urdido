@@ -242,7 +242,9 @@ def prepare(args, retake=(), reason=None):
         raise ValueError("invalid narration language")
     build = Build(
         Path(args.declaration),
-        SimpleNamespace(language=args.language, plan=True, cards=False),
+        SimpleNamespace(
+            language=args.language, plan=True, cards=False, voice_only=True
+        ),
     )
     root = Path(args.root).resolve() if args.root else build.here
     script_file = Path(build.path(build.decl["narration"]["script"]))
@@ -935,7 +937,9 @@ def retaken(args):
         )
     build = Build(
         Path(args.declaration),
-        SimpleNamespace(language=args.language, plan=True, cards=False),
+        SimpleNamespace(
+            language=args.language, plan=True, cards=False, voice_only=True
+        ),
     )
     script = build.load(build.decl["narration"]["script"])
     takes = Takes(script, build.path(build.decl["narration"]["takes"]))
@@ -1017,7 +1021,9 @@ def approved(args):
     current, with its word times, and nothing the hearing refused."""
     build = Build(
         Path(args.declaration),
-        SimpleNamespace(language=args.language, plan=True, cards=False),
+        SimpleNamespace(
+            language=args.language, plan=True, cards=False, voice_only=True
+        ),
     )
     script = build.load(build.decl["narration"]["script"])
     takes = Takes(script, build.path(build.decl["narration"]["takes"]))

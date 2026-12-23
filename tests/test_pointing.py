@@ -72,3 +72,32 @@ def test_check_refuses_an_explainer_sentence_left_unpinned(tmp_path):
         if "pins a footage moment" in p
     ]
     assert len(found) == 2 and "'olha'" in found[0] and "(pt)" in found[0]
+    # UR137: a voice-only reading (prepare) builds no cut, so nothing is refused.
+    quiet = check_side_files(decl, lambda declared: tmp_path / declared, footage=False)
+    assert not [p for p in quiet if "pins a footage moment" in p]
+
+
+def test_a_voice_only_build_reads_a_pointing_line_a_cut_build_refuses(tmp_path):
+    # UR137: prepare opens the declaration voice-only; a build of the cut still refuses.
+    from types import SimpleNamespace
+
+    import pytest
+
+    from urdido.build import Build
+    from urdido.errors import DeclarationError
+
+    (tmp_path / "script.json").write_text(json.dumps(SCRIPT), encoding="utf-8")
+    (tmp_path / "shots.json").write_text(
+        json.dumps({"title": "TV", "segments": []}), "utf-8"
+    )
+    declaration = tmp_path / "video.toml"
+    declaration.write_text(
+        '[video]\nname="tv"\nlanguages={pt="por"}\nfolders={pt="pt"}\n'
+        '[source]\nkind="explainer"\nshots="shots.json"\n'
+        '[narration]\nscript="script.json"\ntakes="narration"\n',
+        encoding="utf-8",
+    )
+    args = {"language": "pt", "plan": True, "cards": False}
+    Build(declaration, SimpleNamespace(**args, voice_only=True))
+    with pytest.raises(DeclarationError, match="pins a footage moment"):
+        Build(declaration, SimpleNamespace(**args))

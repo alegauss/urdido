@@ -88,6 +88,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | Cluster | Verdict | Where |
 |---|---|---|
 | What is refused and measured | ✅ | [What urdido checks](./concepts/checks.md) |
+| A pointing sentence needs pinned footage, refused by check and build, not by prepare | ✅ | [What urdido checks](./concepts/checks.md#before-anything-is-built) |
 | A narrated cut refused with a take missing | ✅ | [What urdido checks](./concepts/checks.md#while-and-after-it-builds) |
 | Flash and true-peak refusals, their remedies, `[qa] flashes = "warn"` | ✅ | [What urdido checks](./concepts/checks.md#while-and-after-it-builds) |
 | Finished-cut checks on an outside MP4 (`urdido review`) | ✅ | [What urdido checks](./concepts/checks.md#a-cut-rendered-elsewhere) |

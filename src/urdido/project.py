@@ -229,7 +229,9 @@ class Project:
             self.out = self.revision.folder
         from urdido.declaration import check_side_files
 
-        inside = check_side_files(self.decl, self.path)
+        inside = check_side_files(
+            self.decl, self.path, footage=not getattr(args, "voice_only", False)
+        )
         if inside:
             raise DeclarationError(
                 "urdido build: a side file is refused:\n" + "\n".join(inside)

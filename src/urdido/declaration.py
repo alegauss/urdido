@@ -1019,11 +1019,13 @@ def check_chapters(decl: dict, resolve) -> list[str]:
     return found
 
 
-def check_side_files(decl: dict, resolve) -> list[str]:
+def check_side_files(decl: dict, resolve, footage: bool = True) -> list[str]:
     """Every problem inside the side files a declaration names, each with its file.
 
     `resolve(declared)` turns a declared path into a file; a file that is not there is
-    left for the build to report, which says what made it."""
+    left for the build to report, which says what made it. `footage=False` leaves out
+    the checks about what is on screen as a word is said (UR137): `prepare` buys voice
+    and builds no cut, so a pointing sentence is refused by the build that shows it."""
     found: list[str] = []
     for declared, shape in side_files(decl):
         try:
@@ -1051,7 +1053,8 @@ def check_side_files(decl: dict, resolve) -> list[str]:
 
     found += check_chapters(decl, resolve)
     found += languages.recordings(decl, resolve)
-    found += pointing.problems(decl, resolve)
+    if footage:
+        found += pointing.problems(decl, resolve)
     return found
 
 

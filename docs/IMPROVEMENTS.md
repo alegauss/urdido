@@ -26,29 +26,6 @@ docs/specs/declaration.md names each key's default.
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-### §UR137 Footage checks stop a voice-only prepare
-
-Jogarei TV reads each host line alone: `tv-voice.mjs` writes a one-line explainer
-declaration (script.json, a `shots.json` with `segments: []`, video.toml) and runs
-`urdido prepare ... --execute` to buy the take. On 2026-12-15 the line "Segundo lugar, e
-olha o tamanho disso: quase 800 mil avaliações..." was refused:
-
-`urdido build: a side file is refused: shots.json: chapter-1 says 'olha' ... and no shot
-pins a footage moment to a word of it; give a shot under it a moment and a word, or set
-the script's pointing`
-
-The check (UR92) protects a cut: a pointing word promises footage on screen as it is
-said. A voice-only prepare builds no cut, and its shots file is empty only because UR121
-made prepare need one, so the remedy (pin a shot) cannot apply and the take is never
-bought.
-
-Workaround in jogarei's `tv-voice.mjs` `readByUrdido`: the line's script carries
-`pointing: { pt: [] }`, a setting written only to get past a check that does not apply.
-
-What urdido should do: run the footage checks (pointing, and any other check about what
-is on screen) when a cut is built, not when `prepare` plans voice for a declaration
-whose shots hold no segments. `check` may still warn, naming the sentence.
-
 ### §UR138 The picture composite deadlocks and urdido waits on it forever
 
 Jogarei TV, program `morreu-joga-de-novo` (624.5 s, 20 shots), run by `update-tv.cmd` as

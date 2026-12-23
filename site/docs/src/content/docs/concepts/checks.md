@@ -47,7 +47,9 @@ made before it says it is done. Each check below names what it refuses and what 
   a clause with a pointing word ("look", "check out", "olha", "veja", by language) is
   refused unless a shot under its line pins a footage `moment` to a word of that sentence.
   The script's `pointing` (`{"pt": ["olha"]}`) replaces a language's list, and an empty
-  list turns the check off for it.
+  list turns the check off for it. `urdido check` and the build run this check.
+  `urdido prepare` skips it, because it only buys the voice and builds no cut. A line read
+  for its voice alone gets its take without a pinned shot.
 - **Text.** `[text_checks]` refuses corrupted encoding, a glyph the declared font lacks,
   and text that overflows its box or splits a protected token.
 - **Claims.** `[claims]` binds each spoken claim to its evidence and review.

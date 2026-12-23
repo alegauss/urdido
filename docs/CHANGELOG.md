@@ -139,6 +139,7 @@
 - ✅ **UR15** **The recording driver and the pointer exist in three copies, and the copies already differ** — Turing's story and walkthrough and Shio's scenes import 0.1.1's driver from npm; wiring smoke-tested, the demo stack recording not yet rerun.
 - ✅ **UR135** **A vertical cut of a scenes video crops each scene at its centre, not at the control the recording clicked** — A scene's cenas.json focus marks steer its 9:16 window onto each clicked box, eased and held in frame; no marks keeps the centre, and Shio's recorder writes them.
 - ✅ **UR136** **A killed prepare leaves EXECUTING.lock behind and every later prepare fails with a raw FileExistsError traceback** — prepare's lock names its pid, host and start; a dead owner's lock is taken over, a live one refused in words, and SIGTERM releases it (design recorded in `src/urdido/runlock.py`).
+- ✅ **UR137** **prepare refuses a voice-only line that says olha, asking to pin footage the declaration does not have** — prepare, retake and approve open the declaration voice-only and skip the pointing check, so a pointing line gets its take; check and the build still refuse it.
 
 ## Block E — The site (urdido's front door for a product manager)
 
