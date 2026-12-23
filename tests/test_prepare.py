@@ -1,6 +1,8 @@
 """VM60: paid stages require explicit takes and a bounded, configured estimate."""
 
 import json
+import os
+import socket
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
@@ -9,6 +11,7 @@ import pytest
 
 from urdido import keywords, prepare
 from urdido.cache import file_hash
+from urdido.errors import Refused
 from urdido.narration import Takes
 from urdido.sources.model import RecordingRefused
 
@@ -235,6 +238,27 @@ def test_missing_authorization_rate_or_budget_refuses_before_generation(prepared
         )
     assert prepared.calls == []
     assert not (prepared.cut.folder / ".polyweave/prepare/EXECUTING.lock").exists()
+
+
+def test_a_stale_prepare_lock_is_taken_over_and_a_live_one_refused(prepared):
+    # UR136: a killed run left an empty lock; the next run must not trip on it.
+    changed(prepared)
+    lock = prepared.cut.folder / ".polyweave/prepare/EXECUTING.lock"
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    lock.write_bytes(b"")
+    args = prepared.options(execute=True, authorize_take=["outro"], max_cost=0.1)
+    report = prepare.prepare(args)
+    assert report["stale_lock_taken_over"] == {"lock": str(lock)}
+    assert report["selected_takes_ready"]
+    assert not lock.exists()
+    changed(prepared)
+    prepared.cut.script["outro"]["en"] = "WordPress, again"
+    prepared.cut.write("script.json", prepared.cut.script)
+    held = {"pid": os.getppid(), "host": socket.gethostname(), "started": "earlier"}
+    lock.write_text(json.dumps(held), encoding="utf-8")
+    with pytest.raises(Refused, match="another urdido prepare is running"):
+        prepare.prepare(args)
+    assert lock.exists()
 
 
 def test_transcription_budget_stop_keeps_the_take_and_resume_does_not_buy_it_again(

@@ -138,6 +138,7 @@
 - ✅ **UR134** (from: jogarei) **A QA refusal with a known remedy (strong flash, true peak) stops the build with a traceback and names no setting** — A strong flash or a true-peak breach refuses as a Refused with exit 1 and no traceback, its remedy naming [qa] flash_refuse, [qa] flashes = "warn" or [audio] margin.
 - ✅ **UR15** **The recording driver and the pointer exist in three copies, and the copies already differ** — Turing's story and walkthrough and Shio's scenes import 0.1.1's driver from npm; wiring smoke-tested, the demo stack recording not yet rerun.
 - ✅ **UR135** **A vertical cut of a scenes video crops each scene at its centre, not at the control the recording clicked** — A scene's cenas.json focus marks steer its 9:16 window onto each clicked box, eased and held in frame; no marks keeps the centre, and Shio's recorder writes them.
+- ✅ **UR136** **A killed prepare leaves EXECUTING.lock behind and every later prepare fails with a raw FileExistsError traceback** — prepare's lock names its pid, host and start; a dead owner's lock is taken over, a live one refused in words, and SIGTERM releases it (design recorded in `src/urdido/runlock.py`).
 
 ## Block E — The site (urdido's front door for a product manager)
 

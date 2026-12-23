@@ -39,6 +39,17 @@ urdido prepare video.toml --language en --authorize-take intro --authorize-take 
 Each take lands under `narration/<language>/`, with a `.prov.json` beside it that records
 how it was made.
 
+### One run at a time
+
+While it buys, `prepare` holds `.polyweave/prepare/EXECUTING.lock`, so two runs never
+buy the same take. The lock records the run's process id, machine and start time. A
+second `prepare` refuses while that process is still running, and the refusal names the
+process and when it started. If the run was killed and the lock stayed behind, the next
+`prepare` takes it over. It prints `took over a stale lock` and records the old owner
+under `stale_lock_taken_over` in its report. A lock written on another machine is never
+taken over, because `prepare` cannot tell whether that run has finished. Delete that lock
+yourself once you know the other run has stopped.
+
 ## 3. Hear them back
 
 Each bought take's transcript is aligned with its line.

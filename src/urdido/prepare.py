@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import copy
 import hashlib
 import json
@@ -16,7 +17,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from types import SimpleNamespace
 
-from urdido import best, heard, keywords, media, prosody, providers
+from urdido import best, heard, keywords, media, prosody, providers, runlock
 from urdido.build import Build
 from urdido.cache import file_hash
 from urdido.narration import Takes
@@ -513,6 +514,7 @@ def prepare(args, retake=(), reason=None):
     report["planned_takes"] = copy.deepcopy(report["takes"])
     lock = providers.work_dir(root, "prepare", "EXECUTING.lock")
     acquired = False
+    signals = contextlib.ExitStack()
     try:
         verify_inputs()
         if args.execute:
@@ -552,9 +554,17 @@ def prepare(args, retake=(), reason=None):
             if paid and price > ceiling + 1e-9:
                 raise RecordingRefused("authorized voice estimate exceeds --max-cost")
             if paid:
-                descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-                os.close(descriptor)
+                # UR136: the lock names its owner, a dead owner's lock is taken
+                # over, and a stop by signal still unwinds to release it.
+                signals.enter_context(runlock.terminable())
+                taken_over = runlock.acquire(lock, "urdido prepare")
                 acquired = True
+                if taken_over:
+                    report["stale_lock_taken_over"] = taken_over
+                    print(
+                        f"prepare: took over a stale lock from pid "
+                        f"{taken_over.get('pid')} ({lock})"
+                    )
             verify_inputs()
             bought_now: set = set()
 
@@ -797,7 +807,8 @@ def prepare(args, retake=(), reason=None):
         raise
     finally:
         if acquired:
-            lock.unlink(missing_ok=True)
+            runlock.release(lock)
+        signals.close()
         report["takes"] = states()
         report["needs_review"] = [
             *report["speech_review"],

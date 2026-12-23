@@ -44,6 +44,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | Cluster | Verdict | Where |
 |---|---|---|
 | Plan and buy takes (`urdido prepare`) | ✅ | [Narrate a video](./guides/narration.md#1-plan-the-takes) |
+| One prepare at a time, a stale lock taken over | ✅ | [Narrate a video](./guides/narration.md#one-run-at-a-time) |
 | Takes heard back, pronounce, lexicon, retakes, word times | ✅ | [Narrate a video](./guides/narration.md#3-hear-them-back) |
 | Prosody, approved voices, cut last words and level closes, the `prosody` extra's 16 kHz track | ✅ | [Narrate a video](./guides/narration.md#4-hold-how-it-sounds) |
 | A voice review page (`urdido voice`) | ✅ | [Narrate a video](./guides/narration.md#5-review-the-voice-on-one-page) |
