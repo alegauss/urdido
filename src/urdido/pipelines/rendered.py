@@ -280,22 +280,33 @@ def pieces(shots: list[dict], length: float, fps: float) -> list[dict]:
     return out
 
 
+# UR139: every piece carries the same colour tags. Pieces cut from clips tagged bt709,
+# bt470bg or not at all made ffmpeg rebuild the composite's filters at each change, and
+# the picture ended early with exit 0 (Jogarei TV, 2026-12-23: 218 s of 624).
+COLOUR = "setparams=range=tv:colorspace=bt709:color_trc=bt709:color_primaries=bt709"
+COLOUR_OUT = [
+    "-color_range", "tv", "-colorspace", "bt709",
+    "-color_trc", "bt709", "-color_primaries", "bt709",
+]  # fmt: skip
+
+
 def piece_args(
     piece: dict, file: str | None, fps: float, frame: tuple[int, int], out: str
 ) -> list:
     """ffmpeg's arguments for one piece of the footage track: exactly `frames` frames
-    at the frame and rate, a clip's last frame held should it end a frame early."""
+    at the frame and rate, a clip's last frame held should it end a frame early, in
+    the colour tags every piece shares (UR139)."""
     width, height = frame
     every = f"{fps:g}"
     if file is None:
         source = ["-f", "lavfi", "-i", f"color=black:s={width}x{height}:r={every}"]
-        shape = "format=yuv420p"
+        shape = f"format=yuv420p,{COLOUR}"
     else:
         source = ["-ss", f"{piece['at']:.3f}", "-i", file]
         shape = (
             f"scale={width}:{height}:force_original_aspect_ratio=increase,"
             f"crop={width}:{height},setsar=1,fps={every},"
-            "tpad=stop=-1:stop_mode=clone,format=yuv420p"
+            f"tpad=stop=-1:stop_mode=clone,format=yuv420p,{COLOUR}"
         )
     return [
         *source,
@@ -305,6 +316,7 @@ def piece_args(
         str(piece["frames"]),
         "-r",
         every,
+        *COLOUR_OUT,
         "-an",
         "-c:v",
         "libx264",
@@ -384,6 +396,18 @@ def composite(
     ]
 
 
+def whole_picture(file: str, length: float, fps: float) -> None:
+    """UR139: refuse a composite that ends before its length. ffmpeg can stop early
+    and exit 0, and the short picture was found only downstream, by whoever grabbed a
+    frame past its end."""
+    made = media.seconds(file)
+    if made < length - 1.5 / fps:
+        raise Refused(
+            f"the picture over its footage ends at {made:.1f} s of {length:.1f} s; "
+            "ffmpeg stopped early without an error"
+        )
+
+
 def chapter_lines(chapters: list[dict], language: str) -> list[str]:
     from urdido.languages import in_language
 
@@ -452,6 +476,7 @@ class Rendered(Finishing):
             "Sound and picture: the picture over its footage",
             length,
         )
+        whole_picture(str(base), length, float(fps))
         shutil.rmtree(f"{base}.pieces", ignore_errors=True)
         srt = self.out / f"{self.name}.{self.language}.srt"
         srt.write_text(captions_srt(made), encoding="utf-8", newline="")

@@ -141,6 +141,7 @@
 - ✅ **UR136** **A killed prepare leaves EXECUTING.lock behind and every later prepare fails with a raw FileExistsError traceback** — prepare's lock names its pid, host and start; a dead owner's lock is taken over, a live one refused in words, and SIGTERM releases it (design recorded in `src/urdido/runlock.py`).
 - ✅ **UR137** **prepare refuses a voice-only line that says olha, asking to pin footage the declaration does not have** — prepare, retake and approve open the declaration voice-only and skip the pointing check, so a pointing line gets its take; check and the build still refuse it.
 - ✅ **UR138** **A rendered build hangs forever at Sound and picture when ffmpeg stalls on many shots: no progress, timeout or error** — The picture overlays one concat of per-span pieces, so many shots cannot deadlock; a stalled ffmpeg is killed and refused (design recorded in `src/urdido/pipelines/rendered.py`).
+- ✅ **UR139** **A rendered cut whose footage mixes colour tags ends its picture early, ffmpeg exiting 0** — Every footage piece now carries the same bt709 colour tags, so the composite runs whole, and a picture that still ends early is refused by name instead of passing.
 
 ## Block E — The site (urdido's front door for a product manager)
 

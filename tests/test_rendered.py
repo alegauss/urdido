@@ -110,6 +110,50 @@ def test_the_picture_lies_over_its_footage_at_the_frame(tmp_path, monkeypatch):
     assert [round(media.seconds(str(p)) * 30) for p in pieces] == [30, 30, 30]
 
 
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg is not here")
+def test_footage_of_mixed_colour_tags_composes_whole(tmp_path, monkeypatch):
+    """UR139: pieces cut from clips tagged bt709, bt470bg or not at all once made
+    ffmpeg rebuild the composite's filters at each change; setpts restarted its clock
+    there, the frames after it ran backwards and the picture ended early, exit 0."""
+
+    def run(*args):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", *args], check=True)
+
+    tags = {
+        "plain": [],
+        "hd": ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc",
+               "bt709", "-color_range", "tv"],
+        "sd": ["-colorspace", "bt470bg", "-color_range", "tv"],
+    }  # fmt: skip
+    for name, flags in tags.items():
+        run("-f", "lavfi", "-i", "testsrc=s=320x240:r=30:d=2", *flags,
+            str(tmp_path / f"{name}.mp4"))  # fmt: skip
+    picture = tmp_path / "picture.mov"
+    run("-f", "lavfi", "-i", "color=c=red@0.0:s=640x360:r=30:d=6,format=rgba",
+        "-c:v", "qtrle", str(picture))  # fmt: skip
+    monkeypatch.setattr("urdido.footage.usable", lambda f: 2.0)
+    shots = [
+        {"src": name, "at": 0.0, "start": n * 1.5, "dur": 1.5}
+        for n, name in enumerate(["plain", "hd", "sd", "plain"])
+    ]
+    out = tmp_path / "base.mp4"
+    media.ffmpeg(
+        rendered.composite(
+            str(picture),
+            30.0,
+            shots,
+            6.0,
+            str(out),
+            lambda src: str(tmp_path / f"{src}.mp4"),
+            (640, 360),
+        )  # fmt: skip
+    )
+    assert media.seconds(str(out)) == pytest.approx(6.0, abs=0.05)
+    rendered.whole_picture(str(out), 6.0, 30.0)
+    with pytest.raises(Refused, match="picture.*ends at 6.0 s of 9.0 s"):
+        rendered.whole_picture(str(out), 9.0, 30.0)
+
+
 def test_the_footage_track_is_cut_into_pieces_on_the_frame_grid():
     # UR138: a later shot lies on top where two overlap, and black fills the rest.
     shots = [
