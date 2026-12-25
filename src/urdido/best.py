@@ -64,11 +64,20 @@ def record(file: Path) -> dict:
         return {}
 
 
+def _voice(file: Path):
+    return (record(file).get("details") or {}).get("voice")
+
+
 def candidates(audio: Path) -> list[Path]:
-    """The take in place and those set aside beside it that read the same prompt."""
-    prompt = record(audio).get("prompt")
+    """The take in place and those set aside beside it that read the same prompt in the
+    same voice: a take of another voice (the line's speaker changed since) never
+    competes, or a better-scored take of the old speaker comes back (UR140)."""
+    prompt, voice = record(audio).get("prompt"), _voice(audio)
     aside = sorted(audio.parent.glob(f"{audio.stem}.retake-*{audio.suffix}"))
-    return [audio, *(f for f in aside if record(f).get("prompt") == prompt)]
+    return [
+        audio,
+        *(f for f in aside if record(f).get("prompt") == prompt and _voice(f) == voice),
+    ]
 
 
 def _moves(file: Path, to: Path) -> list[tuple[Path, Path]]:

@@ -100,6 +100,24 @@ def test_the_ceiling_stops_the_extra_takes(scored):
     assert [c for c in scored.calls if c[0] == "voice"] == [("voice", "outro")]
 
 
+def test_a_take_in_another_voice_never_competes(tmp_path):
+    """UR140: a line whose speaker changed kept an old take of the other voice, which
+    scored better, so the program aired the wrong host's voice."""
+
+    def take(name, voice, prompt="Same line"):
+        file = tmp_path / name
+        file.write_bytes(b"x")
+        prov = {"prompt": prompt, "details": {"voice": voice}}
+        Path(str(file) + ".prov.json").write_text(json.dumps(prov))
+        return file
+
+    audio = take("line.mp3", "rapi")
+    same = take("line.retake-20261223T190741.mp3", "rapi")
+    take("line.retake-20261223T110203.mp3", "tuki")
+    take("line.retake-20261223T110300.mp3", "rapi", prompt="Another line")
+    assert best.candidates(audio) == [audio, same]
+
+
 def test_scores_rank_by_weight_and_a_tie_keeps_the_take_in_place():
     assert best.rank({**CLEAN, "refused": 1}) > best.rank({**CLEAN, "differs": 5})
     assert best.clean(CLEAN) and not best.clean({**CLEAN, "prosody": 1})
