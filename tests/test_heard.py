@@ -75,3 +75,28 @@ def test_a_word_split_at_its_hyphen_is_one_word_ur143():
     # Two words of the line that would join into a third stay two.
     apart = compare("Sem fim, semfim.", timed("Sem", "fim,", "semfim."))
     assert apart["missing"] == apart["added"] == []
+
+
+def said(text):
+    return [{"text": w, "start": i * 0.4} for i, w in enumerate(text.split())]
+
+
+def test_a_sound_of_several_words_claims_no_word_of_other_lines_ur144():
+    """`F25` read as "efe vinte e cinco" turned every "e" of every line into it."""
+    spell = {"F25": "efe vinte e cinco", "Grimhold": "Grím Rôuld"}
+    line = "O sangue acaba, e o jogo é bom."
+    assert not any(compare(line, said(line), spell).values())
+    line = "O F25 é novo e bom."
+    assert not any(compare(line, said(line), spell).values())
+    line = "Joga Grimhold e volta."
+    spoken = said("Joga Grim Rould e volta.")
+    assert not any(compare(line, spoken, spell).values())
+    wrong = compare(line, said("Joga Grisalho e volta."), spell)
+    assert [r["word"] for r in wrong["refused"]] == ["Grimhold"]
+
+
+def test_spoken_portuguese_written_in_full_is_the_same_word_ur145():
+    line = "Tá na hora, pra limpar o lago num barco e ir pro forno."
+    spoken = "Está na hora, para limpar o lago em um barco e ir para o forno."
+    assert not any(compare(line, said(spoken)).values())
+    assert not any(compare(spoken, said(line)).values())

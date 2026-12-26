@@ -48,6 +48,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | One prepare at a time, a stale lock taken over | ✅ | [Narrate a video](./guides/narration.md#one-run-at-a-time) |
 | Takes heard back, pronounce, lexicon, retakes, word times | ✅ | [Narrate a video](./guides/narration.md#3-hear-them-back) |
 | Prosody, approved voices, a cloned voice's `reference` recording, long and misplaced pauses, cut last words and level closes, the `prosody` extra's 16 kHz track | ✅ | [Narrate a video](./guides/narration.md#4-hold-how-it-sounds) |
+| The log of takes bought again (`urdido takes`) | ✅ | [Narrate a video](./guides/narration.md#see-why-takes-were-bought-again) |
 | A voice review page (`urdido voice`) | ✅ | [Narrate a video](./guides/narration.md#5-review-the-voice-on-one-page) |
 | The best of several takes (`best_of`, `<line>.takes.json`) | ✅ | [Narrate a video](./guides/narration.md#the-best-of-several-takes) |
 | A free voice on this machine (`--service`, no `prices`), its credit line and `[narration] commercial` | ✅ | [Narrate a video](./guides/narration.md#a-voice-on-this-machine) |

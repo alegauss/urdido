@@ -136,6 +136,17 @@ LETTERS = {
     "ipsilon": "y",
     "ze": "z",
 }
+#: Spoken Portuguese a transcriber writes out in full, or the other way round: both
+#: sides read as the full form (UR145), so "pra" heard as "para" is no difference.
+SHORT = {
+    "pra": ("para",),
+    "pras": ("para", "as"),
+    "pro": ("para", "o"),
+    "pros": ("para", "os"),
+    "ta": ("esta",),
+    "num": ("em", "1"),
+    "numa": ("em", "1"),
+}
 ROMAN = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
 
 
@@ -242,6 +253,10 @@ def canon(texts: list[str]) -> list[tuple[str, int]]:
             out += [(split.group(1), i), (split.group(2), i)]
             i += 1
             continue
+        if word in SHORT:
+            out += [(full, i) for full in SHORT[word]]
+            i += 1
+            continue
         out.append((LETTERS.get(word, word), i))
         i += 1
     close()
@@ -270,20 +285,28 @@ def compare(
     expected = [t for t, _ in written]
     spoken = canon([w["text"] for w in words])
     heard = [t for t, _ in spoken]
+    # UR144: only the words this line says. The map is the whole script's, and a sound
+    # of several words ("F25" as "efe vinte e cinco") made every "e" heard an "F25".
+    whole = set(expected)
     accepted = {
-        plain(word): {plain(word), *map(plain, sound.split())}
+        plain(word): {plain(word), plain(sound), *map(plain, sound.split())}
         for word, sound in pronounce.items()
+        if plain(word) in whole
     }
     refusing = {
         plain(form): name
         for name, forms in lexicon.items()
         for form in forms.get("refused") or []
     }
+    # A mapped word heard as its sound counts as the word itself for the alignment; a
+    # word the line itself says stays that word, whatever sound it is part of (UR144).
+    sound_of = {
+        s: word for word, sounds in accepted.items() for s in sounds if s not in whole
+    }
     # A mapped word heard as its own parts ("b2/cafelog" as "B2 CafeLog") is one word:
     # consecutive heard words that join into it are merged, keeping the first's index.
     # UR143: so is a word of the line itself, which a transcriber splits at its hyphen
     # ("bate", "-papo"), unless its parts are words of the line too.
-    whole = set(expected)
     merged: list[tuple[str, int]] = []
     i = 0
     while i < len(heard):
@@ -291,7 +314,9 @@ def compare(
             joined = "".join(heard[i : i + n])
             parts = heard[i : i + n]
             if i + n <= len(heard) and (
-                joined in accepted or (joined in whole and not whole.issuperset(parts))
+                joined in accepted
+                or joined in sound_of
+                or (joined in whole and not whole.issuperset(parts))
             ):
                 merged.append((joined, spoken[i][1]))
                 i += n
@@ -299,8 +324,6 @@ def compare(
         else:
             merged.append((heard[i], spoken[i][1]))
             i += 1
-    # A mapped word heard as its sound counts as the word itself for the alignment.
-    sound_of = {s: word for word, sounds in accepted.items() for s in sounds}
     aligned = [sound_of.get(w, w) for w, _ in merged]
     found = {"refused": [], "missing": [], "added": []}
 

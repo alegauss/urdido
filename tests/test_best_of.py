@@ -121,3 +121,44 @@ def test_a_take_in_another_voice_never_competes(tmp_path):
 def test_scores_rank_by_weight_and_a_tie_keeps_the_take_in_place():
     assert best.rank({**CLEAN, "refused": 1}) > best.rank({**CLEAN, "differs": 5})
     assert best.clean(CLEAN) and not best.clean({**CLEAN, "prosody": 1})
+
+
+def lost(*words, added=(), **faults):
+    found = {"missing": [[w, 1.0] for w in words], "added": [list(a) for a in added]}
+    return {**CLEAN, "differs": len(words) + len(added), **faults, "found": found}
+
+
+def test_the_same_word_misheard_twice_buys_no_third_take_ur146(scored):
+    scored.scores = {
+        "take 1": lost("Fuska", added=[("fuzca", 1.0)]),
+        "take 2": lost("Fuska", added=[("fusca", 1.0)]),
+    }
+    bought(scored)
+    assert [c for c in scored.calls if c[0] == "voice"] == [("voice", "outro")] * 2
+
+
+def test_only_a_repeated_misheard_word_is_the_transcribers():
+    first = lost("Fuska", "lago")
+    assert best.repeated(lost("Fuska"), first)
+    assert not best.repeated(lost("Fuska"), None)
+    assert not best.repeated(lost("barco"), first)
+    assert not best.repeated(lost("Fuska", cut=1), first)
+    # a word said where the line lost none is the take's own
+    assert not best.repeated(lost("Fuska", added=[("ah", 6.0)]), first)
+
+
+def test_the_next_seed_is_past_every_take_of_the_line_ur146(tmp_path):
+    """Seed 44 was kept as the best over 45, so each new take was read under 45."""
+
+    def take(name, seed, prompt="Same line"):
+        file = tmp_path / name
+        file.write_bytes(b"x")
+        prov = {"prompt": prompt, "details": {"voice": "v", "take": {"seed": seed}}}
+        Path(str(file) + ".prov.json").write_text(json.dumps(prov))
+        return file
+
+    audio = take("line.mp3", 44)
+    take("line.retake-1.mp3", 45)
+    take("line.retake-2.mp3", 90, prompt="Another line")
+    assert best.next_seed(audio, 42) == 46
+    assert best.next_seed(tmp_path / "none.mp3", 42) == 43

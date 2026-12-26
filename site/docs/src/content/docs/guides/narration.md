@@ -168,12 +168,29 @@ take is not clean it is bought again, up to three takes and never past `--max-co
 the take with the fewest faults is put in place. Between takes with the same faults, a
 voice with a [`reference`](#a-voice-cloned-from-a-person) keeps the one whose pitch range
 is nearest the recording's. The others stay beside it as
-`<line>.retake-<time>.mp3`.
+`<line>.retake-<time>.mp3`. Each new take is read with a seed the line has not used. If two
+takes in a row are faulty only in the same words heard differently, buying stops: the
+transcriber is misspelling those words, and another take would not change that.
 
 `<line>.takes.json` beside the take lists each take's seed and scores, which one was kept
 and why. A line whose text is unchanged is not bought again. Best of several costs little
 on [a voice on this machine](#a-voice-on-this-machine), where a take costs time, not
 credits.
+
+### See why takes were bought again
+
+Every take read under `best_of` is added to `.polyweave/urdido/takes.jsonl` in the
+project's root, and `urdido takes` sums the log up:
+
+```sh
+urdido takes --days 1
+```
+
+It prints the takes bought per line, what refused them, the words most often heard wrong,
+and any recording made twice. A word at the top of the list usually needs a spelling in
+`pronounce`, or a better [transcriber](#a-voice-on-this-machine). Add `--video <name>` to
+read one video and `--json` for a script; `--root` names the project when you run it from
+another folder.
 
 ## A voice on this machine
 

@@ -17,7 +17,17 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from types import SimpleNamespace
 
-from urdido import best, heard, keywords, media, prosody, providers, reference, runlock
+from urdido import (
+    best,
+    heard,
+    keywords,
+    media,
+    prosody,
+    providers,
+    reference,
+    runlock,
+    takelog,
+)
 from urdido.build import Build
 from urdido.cache import file_hash
 from urdido.narration import Takes
@@ -86,7 +96,11 @@ def grouped(takes, selected, language, out, stepped=()) -> list[dict]:
         }
         seed = takes.seed_of(name, language)
         if seed is not None:
-            line["seed"] = seed + 1 if name in stepped else seed
+            line["seed"] = (
+                best.next_seed(Path(takes.source_file(language, name)), seed)
+                if name in stepped
+                else seed
+            )
         if (instruct := takes.instruct(name, text)) is not None:
             line["instruct"] = instruct
         group["lines"].append(line)
@@ -600,11 +614,13 @@ def prepare(args, retake=(), reason=None):
                         text, words, str(file), script, args.language, bounds
                     )
 
-                tries = 1
+                tries, before = 1, None
+                read = [takelog.reading(audio)]
                 while tries < best_of:
                     now = scored(audio)
-                    if now is None or best.clean(now):
+                    if now is None or best.clean(now) or best.repeated(now, before):
                         break
+                    before = now
                     again = pending[name]["price"] + media.seconds(str(audio)) * rate
                     if report["estimated_spent"] + again > ceiling + 1e-9:
                         break  # another take and its hearing would pass the ceiling
@@ -616,7 +632,7 @@ def prepare(args, retake=(), reason=None):
                     ]
                     for line in lines:
                         if "seed" in line:
-                            line["seed"] = (seed_read(audio) or line["seed"]) + 1
+                            line["seed"] = best.next_seed(audio, line["seed"])
                     one.write_text(
                         json.dumps(
                             {**group, "lines": lines}, ensure_ascii=False, indent=2
@@ -641,6 +657,7 @@ def prepare(args, retake=(), reason=None):
                     words_aside(root, audio)
                     hear(name)
                     tries += 1
+                    read.append(takelog.reading(audio))
                     report["executed"].append(
                         {"stage": "best_of", "take": name, "try": tries}
                     )
@@ -652,6 +669,15 @@ def prepare(args, retake=(), reason=None):
                 if not found:
                     return
                 kept = min(found, key=lambda row: best.rank(row[1]))[0]
+                takelog.write(
+                    root,
+                    video=build.decl["video"].get("name"),
+                    line=name,
+                    language=args.language,
+                    read=read,
+                    scored=[(takelog.sha(file), scores) for file, scores in found],
+                    kept=takelog.sha(kept),
+                )
                 aside = best.put_in_place(kept, audio)
                 renamed = {kept: audio, audio: aside} if aside else {}
                 best.ledger(

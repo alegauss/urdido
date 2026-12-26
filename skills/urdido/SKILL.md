@@ -83,7 +83,9 @@ media, so it builds before the product is recorded.
    level close listed too (read in the last 0.3 s before the voice stops; a question or
    an exclamation is never held to the fall). `"best_of": 3` in the script buys a
    faulty take again (up to three, within `--max-cost`) and keeps the best scored;
-   `<line>.takes.json` says why.
+   `<line>.takes.json` says why, and `urdido takes --days 1` (`--json`) sums up the
+   project's log: what refused the takes, the words most often heard wrong, and any
+   recording made twice. Read it when a narration takes many takes.
    To judge the voice, `urdido voice video.toml --language <l>` (after a `--plan`)
    writes `review/voice.<l>.html` and `.json`: each sentence heard, marked, its curves,
    kept take and place on the cut. Read that file instead of re-deriving it.

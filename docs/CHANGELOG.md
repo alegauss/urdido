@@ -146,6 +146,10 @@
 - ✅ **UR141** **A cloned voice's takes are never held to the person's own recording, so a flat or badly paused one passes** — A speaker's reference recording now bounds its takes' range, rate and pauses; long pauses and split phrases are named, and best_of breaks ties by nearness to it.
 - ✅ **UR142** **A voice reference read without stops bounds every pause near zero, so a normal take is refused** — A pause at a mark is never held under 0.6 s, whatever the reference recording says; Tuki's takes went from a 0.16 s bound to it.
 - ✅ **UR143** **A word heard split at its hyphen, or a natural fast sentence, has a good take read again** — Heard parts that join into a word of the line are that word, and a voice's rate bound is its recording's fastest sentence plus 25%.
+- ✅ **UR144** **A pronounce sound of several words turns other words of the line into differences** — A mapped word claims its sounds only in a line that says it, and a word of the line stays itself; TV takes with no word fault went from 5% to 26%.
+- ✅ **UR145** **Spoken pra, num or ta heard written in full has a good take read again** — pra, pro, num, numa and ta read as their full form on both sides of the comparison.
+- ✅ **UR146** **A take is bought again under a seed already read, or for a word every take loses** — The next seed is past every take of the line, and buying stops when two takes in a row lose only the same words.
+- ✅ **UR147** **Nothing says over time why takes were bought again** — prepare logs each take read, and urdido takes sums up the faults, the words heard wrong and recordings made twice.
 
 ## Block E — The site (urdido's front door for a product manager)
 

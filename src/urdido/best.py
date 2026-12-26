@@ -5,7 +5,10 @@
 A take is kept as soon as one is bought, and a wrong one was found only by buying it
 again by hand. With `best_of`, `urdido prepare --execute` scores each take it buys with
 the checks it already has, and while the take is not clean (and the ceiling allows)
-buys it again, up to `best_of` takes. The best scored is moved into place; the others
+buys it again, up to `best_of` takes, each under a seed no take of the line was read
+with (UR146). It stops early where a take's only fault is words the take before it was
+heard wrong in too: that is the transcriber's spelling, which no other take changes.
+The best scored is moved into place; the others
 stay beside it as `<key>.retake-<time>.mp3`, as a retake leaves them. A score is, in
 order of weight: words the hearing refuses, a last word cut short (UR95), words heard
 differently, then prosody findings. Where the voice has a `reference` (UR141), a tie
@@ -58,7 +61,43 @@ def score(text: str, words: list[dict], file: str, script: dict, language: str, 
         "differs": len(said.get("missing") or []) + len(said.get("added") or []),
         "prosody": sum(1 for row in sounded if not row.get("cut")),
         **away,
+        "found": {
+            "refused": [r["word"] for r in said.get("refused") or []],
+            "missing": [[r["word"], r["at"]] for r in said.get("missing") or []],
+            "added": [[r["word"], r["at"]] for r in said.get("added") or []],
+            "prosody": [row.get("why", "") for row in sounded],
+        },
     }
+
+
+#: How long after a word the line lost its replacement may start, in seconds.
+INSTEAD = 1.5
+
+
+def repeated(now: dict, before: dict | None) -> bool:
+    """Whether a take's only fault is words the take before it lost too (UR146)."""
+    if not before or any(now[key] for key in ("refused", "cut", "prosody")):
+        return False
+    found, last = now.get("found"), before.get("found")
+    if not found or not last or not found["missing"]:
+        return False
+    if not {w for w, _ in found["missing"]} <= {w for w, _ in last["missing"]}:
+        return False
+    # a word added where nothing is missing was said, not misspelled
+    return all(
+        any(0 <= at - lost <= INSTEAD for _, lost in found["missing"])
+        for _, at in found["added"]
+    )
+
+
+def next_seed(audio: Path, declared: int) -> int:
+    """The seed after every one this line was read with (UR146): the take in place is
+    the best scored, not the last read, so the seed after its own may be used."""
+    read = [
+        (record(f).get("details") or {}).get("take", {}).get("seed")
+        for f in candidates(audio)
+    ]
+    return max([s for s in read if type(s) is int] or [declared]) + 1
 
 
 def rank(scores: dict) -> tuple:
