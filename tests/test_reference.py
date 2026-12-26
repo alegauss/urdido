@@ -77,7 +77,7 @@ def test_a_recording_gives_its_voice_bounds():
     pauses = [{"seconds": 0.6, "mark": True}, {"seconds": 0.2, "mark": False}]
     assert reference.learned(rows, pauses) == {
         "min_range": 3.9,
-        "max_rate": 6.9,  # a two-word greeting says nothing of the rate
+        "max_rate": 7.5,  # a two-word greeting says nothing of the rate
         "range": 8.0,
         "sentences": 3,
         "max_pause": 0.75,

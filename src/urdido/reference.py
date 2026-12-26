@@ -31,9 +31,10 @@ from urdido import heard, prosody, providers
 from urdido.cache import file_hash
 from urdido.errors import Refused
 
-#: The margins between one short recording and all a voice may do. They are chosen: a
-#: podcast take the owner approved read a sentence at 0.67 of the recording's narrowest.
-NARROWEST, FASTER, LONGER = 0.65, 1.15, 1.25
+#: The margins between one short recording and all a voice may do. They are chosen from
+#: a podcast take the owner approved, which read a sentence at 0.67 of the recording's
+#: narrowest and one at 1.24 of its fastest (UR143).
+NARROWEST, FASTER, LONGER = 0.65, 1.25, 1.25
 #: The least a pause without a mark is held to, in seconds.
 INNER = 0.35
 #: The least a pause at a mark is held to (UR142): a recording read without a stop does
@@ -46,7 +47,7 @@ SYLLABLES = 12
 #: The share of the text's words the hearing must find, or the text is another one.
 SAID = 0.7
 #: Changes when what is measured does, so a kept measure is made again.
-VERSION = 4
+VERSION = 5
 
 
 def learned(rows: list[dict], pauses: list[dict]) -> dict:

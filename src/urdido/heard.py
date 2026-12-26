@@ -281,12 +281,18 @@ def compare(
     }
     # A mapped word heard as its own parts ("b2/cafelog" as "B2 CafeLog") is one word:
     # consecutive heard words that join into it are merged, keeping the first's index.
+    # UR143: so is a word of the line itself, which a transcriber splits at its hyphen
+    # ("bate", "-papo"), unless its parts are words of the line too.
+    whole = set(expected)
     merged: list[tuple[str, int]] = []
     i = 0
     while i < len(heard):
         for n in (3, 2):
             joined = "".join(heard[i : i + n])
-            if i + n <= len(heard) and joined in accepted:
+            parts = heard[i : i + n]
+            if i + n <= len(heard) and (
+                joined in accepted or (joined in whole and not whole.issuperset(parts))
+            ):
                 merged.append((joined, spoken[i][1]))
                 i += n
                 break

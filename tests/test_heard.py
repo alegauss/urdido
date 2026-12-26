@@ -66,3 +66,12 @@ def test_words_compare_without_case_accents_punctuation_or_separators():
     assert plain("Páginas.") == "paginas"
     assert plain("2.500") == plain("2500") == "2500"
     assert tokens("[excited] Olá, mundo!") == ["Olá,", "mundo!"]
+
+
+def test_a_word_split_at_its_hyphen_is_one_word_ur143():
+    line = "Começa o Bate-papo, bem-vindo!"
+    said = timed("Começa", "o", "bate", "-papo,", "bem", "-vindo!")
+    assert compare(line, said) == {"refused": [], "missing": [], "added": []}
+    # Two words of the line that would join into a third stay two.
+    apart = compare("Sem fim, semfim.", timed("Sem", "fim,", "semfim."))
+    assert apart["missing"] == apart["added"] == []

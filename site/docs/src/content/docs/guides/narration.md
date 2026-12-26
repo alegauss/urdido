@@ -110,7 +110,7 @@ recording once on your machine and holds each take of that voice to it:
 | Bound | From the recording |
 | --- | --- |
 | `min_range` | 65% of its narrowest sentence |
-| `max_rate` | its fastest full sentence, plus 15% |
+| `max_rate` | its fastest full sentence, plus 25% |
 | `max_pause` | its longest pause at a mark, plus 25%, and never under 0.6 s |
 | `max_inner` | its longest pause without a mark, plus 25%, and never under 0.35 s |
 
@@ -196,6 +196,15 @@ urdido prepare video.toml --language en --service voicestudio --authorize-take i
 The plan shows the seconds the takes should take instead of a price, and `--max-cost` is
 not needed. Each take is transcribed on the same machine (polyweave's local
 transcriber, which needs `faster-whisper`), so no transcription is bought either.
+
+The local transcriber hears with faster-whisper's small `base` model, which mishears
+languages other than English often enough to buy good takes again under `best_of`. Name a
+better one in `polyweave.toml`:
+
+```toml
+[voice]
+transcriber = "large-v3-turbo"
+```
 
 Each take's record keeps the service, the engine and the engine's licence. The
 description's credit line names the service and engine that read the takes

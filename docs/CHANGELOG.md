@@ -145,6 +145,7 @@
 - ✅ **UR140** **best-of compares takes of different voices, so a line whose speaker changed can keep the old speaker's take** — best-of keeps a take of another voice out of the comparison, so a line whose speaker changed keeps the new speaker's take.
 - ✅ **UR141** **A cloned voice's takes are never held to the person's own recording, so a flat or badly paused one passes** — A speaker's reference recording now bounds its takes' range, rate and pauses; long pauses and split phrases are named, and best_of breaks ties by nearness to it.
 - ✅ **UR142** **A voice reference read without stops bounds every pause near zero, so a normal take is refused** — A pause at a mark is never held under 0.6 s, whatever the reference recording says; Tuki's takes went from a 0.16 s bound to it.
+- ✅ **UR143** **A word heard split at its hyphen, or a natural fast sentence, has a good take read again** — Heard parts that join into a word of the line are that word, and a voice's rate bound is its recording's fastest sentence plus 25%.
 
 ## Block E — The site (urdido's front door for a product manager)
 
