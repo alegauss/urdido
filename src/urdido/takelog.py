@@ -34,6 +34,14 @@ def sha(file: Path) -> str:
     return sha256(Path(file).read_bytes()).hexdigest()[:16]
 
 
+def second_hearing(audio: Path) -> dict | None:
+    try:
+        record = json.loads(audio.with_suffix(".words.json").read_text("utf-8-sig"))
+    except (OSError, ValueError):
+        return None
+    return record.get("second")
+
+
 def reading(audio: Path) -> dict:
     """What a take's record says of how it was read, taken before it is moved aside."""
     details = best.record(audio).get("details") or {}
@@ -43,6 +51,7 @@ def reading(audio: Path) -> dict:
         "voice": details.get("voice"),
         "audio_seconds": details.get("audio_seconds"),
         "read_seconds": details.get("gen_seconds"),
+        **({"second": second} if (second := second_hearing(audio)) else {}),
     }
 
 
@@ -93,6 +102,10 @@ def load(root, days=None, video=None) -> list[dict]:
     return rows
 
 
+def bare(word: str) -> str:
+    return word.strip(".,!?;:\"'()").casefold()
+
+
 def why(row: dict) -> str:
     """The faults a take was refused for, `clean`, or `not scored`."""
     if not row.get("scores"):
@@ -103,7 +116,8 @@ def why(row: dict) -> str:
 def summary(rows: list[dict]) -> dict:
     lines, seen = defaultdict(int), set()
     twice, wasted = [], 0.0
-    lost, sounded = Counter(), Counter()
+    lost, sounded, both = Counter(), Counter(), Counter()
+    seconds = [row["second"] for row in rows if row.get("second")]
     for row in rows:
         place = (row["video"], row["line"], row["language"])
         lines[place, row["at"]] += 1
@@ -112,10 +126,10 @@ def summary(rows: list[dict]) -> dict:
             wasted += row.get("read_seconds") or 0
         seen.add((place, row["sha"]))
         found = row.get("found") or {}
-        lost.update(
-            {w.strip(".,!?;:\"'()").casefold() for w, _ in found.get("missing", [])}
-        )
+        lost.update({bare(w) for w, _ in found.get("missing", [])})
         sounded.update(found.get("prosody", []))
+        for word in {bare(w) for w in (row.get("second") or {}).get("both", [])}:
+            both[f"{word} ({row['video']} {row['line']} seed {row['seed']})"] += 1
     return {
         "lines": len(lines),
         "takes": len(rows),
@@ -124,6 +138,9 @@ def summary(rows: list[dict]) -> dict:
         "read_minutes": round(sum(r.get("read_seconds") or 0 for r in rows) / 60, 1),
         "why": dict(Counter(map(why, rows)).most_common()),
         "misheard": dict(lost.most_common(15)),
+        "both": dict(both.most_common(15)),
+        "second_hearings": len(seconds),
+        "second_kept": sum(1 for s in seconds if s["kept"]),
         "prosody": dict(sounded.most_common(5)),
         "read_twice": twice,
         "read_twice_minutes": round(wasted / 60, 1),
@@ -156,12 +173,18 @@ def main(argv=None) -> int:
     for title, key in (
         ("why", "why"),
         ("words heard wrong", "misheard"),
+        ("words both transcribers lost, the ones worth a listen", "both"),
         ("melody and pauses", "prosody"),
     ):
         if told[key]:
             print(f"\n{title}:")
             for name, n in told[key].items():
                 print(f"  {n:4}  {name}")
+    if told["second_hearings"]:
+        print(
+            f"\n{told['second_hearings']} takes heard a second time; "
+            f"the second heard {told['second_kept']} of them better"
+        )
     if told["read_twice"]:
         print(
             f"\nthe same recording made twice ({told['read_twice_minutes']} min): "

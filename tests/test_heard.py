@@ -1,5 +1,7 @@
 """A bought take heard back against its line (UR13)."""
 
+import pytest
+
 from urdido.heard import compare, message, plain, tokens
 
 
@@ -106,3 +108,43 @@ def test_a_price_split_at_its_comma_is_the_same_price_ur148():
     line = "Sai por um e noventa e dois, noventa e quatro por cento mais barato."
     for spoken in ("Sai por 1 ,92 ,94 % mais barato.", "Sai por 1,92 94% mais barato."):
         assert not any(compare(line, said(spoken)).values())
+
+
+@pytest.mark.parametrize(
+    "written, came",
+    [
+        ("Fuska", "fuzca"),
+        ("hordas", "ordas"),
+        ("cerejeiras", "serejeiras"),
+        ("preços", "pressos"),
+        ("Capytales", "capitales"),
+        ("de graça", "degraça"),
+    ],
+)
+def test_another_spelling_of_the_same_sound_is_the_same_word_ur149(written, came):
+    line, spoken = f"Hoje tem {written} aqui.", f"Hoje tem {came} aqui."
+    assert not any(compare(line, said(spoken)).values())
+
+
+@pytest.mark.parametrize(
+    "written, came",
+    [
+        ("caça", "casa"),
+        ("escolhe", "escolha"),
+        ("entra", "entre"),
+        ("mais", "mas"),
+        ("plataforma", "forma"),
+        ("português", "portuguê"),
+    ],
+)
+def test_a_word_said_wrong_is_still_a_difference_ur149(written, came):
+    line, spoken = f"Hoje tem {written} aqui.", f"Hoje tem {came} aqui."
+    assert compare(line, said(spoken))["missing"]
+
+
+def test_an_also_form_passes_and_refuses_no_other_ur151():
+    also = {"Ubermosh": {"also": ["o bermos"]}}
+    line = "Joga Ubermosh hoje."
+    assert not any(compare(line, said("Joga o bermos hoje."), {}, also).values())
+    other = compare(line, said("Joga ubernoxe hoje."), {}, also)
+    assert not other["refused"] and other["missing"]

@@ -386,6 +386,8 @@ Named by `[narration] script`.
   - *any name*:
     - `heard`: a list
     - `refused`: a list
+    - `also`: a list
+- `second_hearing`: a text
 - `prosody`
   - `min_range`: a number
   - `max_rate`: a number

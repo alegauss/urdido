@@ -29,6 +29,36 @@ def plain(word: str) -> str:
     return re.sub(r"[^\w]", "", folded)
 
 
+def sound(token: str, raw: str = "") -> str:
+    """How a word of four letters or more is said, near enough for two spellings of one
+    sound to compare (UR149): `Fuska` and `fuzca`, `hordas` and `ordas`. A short word,
+    a number and a word whose letters say something else (`caça`, `casa`) stay apart.
+    `raw` is the word as written, for the cedilla `plain` takes off."""
+    if len(token) < 4 or not token.isalpha():
+        return token
+    if "ç" in raw.casefold() and plain(raw) == token:
+        token = plain(raw.casefold().replace("ç", "ss"))
+    for spelled, said in (
+        (r"ph", "f"),
+        (r"[cs]h", "x"),
+        (r"sc(?=[ei])|c(?=[ei])", "ss"),
+        (r"qu(?=[ei])|[cq]", "k"),
+        (r"gu(?=[ei])", "G"),
+        (r"g(?=[ei])", "j"),
+        (r"h", ""),
+        (r"y", "i"),
+        (r"w", "v"),
+        (r"n(?=[pb])", "m"),
+        (r"(?<=[aeiou])s(?=[aeiou])", "z"),
+        (r"z(?![aeiou])", "s"),
+        (r"(.)\1+", r"\1"),
+        (r"e(?=s?$)", "i"),
+        (r"o(?=s?$)", "u"),
+    ):
+        token = re.sub(spelled, said, token)
+    return token
+
+
 def tokens(text: str) -> list[str]:
     """The line's words, its audio tags (`[excited]`) left out."""
     return [w for w in TAG.sub(" ", text).split() if plain(w)]
@@ -274,11 +304,15 @@ def compare(
 
     Returns `{"refused": [...], "missing": [...], "added": [...]}`: refusals are
     mapped words not heard, and a `lexicon` name heard in a form it refuses
-    (`{"Dolmen": {"heard": ["Dólmen"], "refused": ["Domem"]}}`); missing and added are
-    the other differences, each with its second."""
+    (`{"Dolmen": {"heard": ["Dólmen"], "refused": ["Domem"]}}`). A form under `also`
+    passes too, and refuses no other (UR151). Missing and added are the other
+    differences, each with its second; a word heard as another spelling of the same
+    sound is none (UR149)."""
     pronounce = dict(pronounce or {})
     lexicon = lexicon or {}
     for name, forms in lexicon.items():
+        if set(forms) == {"also"}:
+            continue
         pronounce.setdefault(name, " ".join(forms.get("heard") or []) or name)
     said_words = tokens(line)
     written = canon(said_words)
@@ -304,6 +338,11 @@ def compare(
     sound_of = {
         s: word for word, sounds in accepted.items() for s in sounds if s not in whole
     }
+    for name, forms in lexicon.items():
+        if plain(name) in whole:
+            for form in map(plain, forms.get("also") or []):
+                if form not in whole:
+                    sound_of.setdefault(form, plain(name))
     # A mapped word heard as its own parts ("b2/cafelog" as "B2 CafeLog") is one word:
     # consecutive heard words that join into it are merged, keeping the first's index.
     # UR143: so is a word of the line itself, which a transcriber splits at its hyphen
@@ -346,9 +385,18 @@ def compare(
                     "heard": words[index]["text"],
                 }
             )
-    matcher = SequenceMatcher(a=expected, b=aligned, autojunk=False)
+    voiced = [sound(t, raw) for t, raw in zip(expected, said, strict=True)]
+    came = [
+        sound(t, words[i]["text"]) for t, (_, i) in zip(aligned, merged, strict=True)
+    ]
+    matcher = SequenceMatcher(a=voiced, b=came, autojunk=False)
     for op, a0, a1, b0, b1 in matcher.get_opcodes():
         if op == "equal":
+            continue
+        # the same letters with the space elsewhere: "de graça" heard as "degraça"
+        wrote = dict.fromkeys(i for _, i in written[a0:a1])
+        came_as = "".join(plain(w["text"]) for w in words[at(b0) : at(b1)])
+        if "".join(plain(said_words[i]) for i in wrote) == came_as:
             continue
         for i in range(a0, a1):
             row = {"word": said[i], "at": second(b0)}

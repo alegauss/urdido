@@ -30,8 +30,9 @@ from urdido import (
 )
 from urdido.build import Build
 from urdido.cache import file_hash
+from urdido.errors import UrdidoError
 from urdido.narration import Takes
-from urdido.narration_words import transcribe
+from urdido.narration_words import second_opinion, transcribe
 from urdido.sources.model import RecordingRefused
 
 
@@ -802,6 +803,31 @@ def prepare(args, retake=(), reason=None):
                         "estimate": estimate,
                     }
                 )
+                if script.get("second_hearing") and heard_here:
+                    hear_twice(name, audio, heard_here)
+
+            def hear_twice(name, audio, first):
+                """UR150: a take the first transcriber faults is heard by the second.
+                One that cannot run leaves the first hearing as it was."""
+                text = takes.text_of(name, args.language)
+                other = providers.Heard(
+                    root, first.take, first.text, script["second_hearing"]
+                )
+                try:
+                    said = second_opinion(
+                        audio,
+                        lambda words: heard.compare(
+                            text, words, report["pronounce"], script.get("lexicon")
+                        ),
+                        lambda: other(audio.name, b"", args.language),
+                    )
+                except (UrdidoError, RecordingRefused, ValueError, OSError) as exc:
+                    said = {"failed": str(exc)[:300]}
+                    print(f"prepare: {name} had no second hearing: {said['failed']}")
+                if said:
+                    report["executed"].append(
+                        {"stage": "second_hearing", "take": name, **said}
+                    )
 
             heard_units = [
                 name

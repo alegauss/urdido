@@ -86,6 +86,9 @@ media, so it builds before the product is recorded.
    `<line>.takes.json` says why, and `urdido takes --days 1` (`--json`) sums up the
    project's log: what refused the takes, the words most often heard wrong, and any
    recording made twice. Read it when a narration takes many takes.
+   `"second_hearing": "large-v3-turbo"` in the script asks a better local transcriber
+   about the takes the first one faults; only the words both lost need a person's ear.
+   A name spelled its own way goes in `lexicon` under `also`, never a common word.
    To judge the voice, `urdido voice video.toml --language <l>` (after a `--plan`)
    writes `review/voice.<l>.html` and `.json`: each sentence heard, marked, its curves,
    kept take and place on the cut. Read that file instead of re-deriving it.

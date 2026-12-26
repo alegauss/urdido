@@ -584,7 +584,10 @@ SCRIPT = table(
         # UR90: up to this many takes of a line, the best scored kept.
         "best_of": NUMBER,
         # UR88: per name, the heard forms that pass and those that refuse a take.
-        "lexicon": mapping(table({"heard": LIST, "refused": LIST})),
+        # UR151: `also`, heard forms that pass without refusing any other.
+        "lexicon": mapping(table({"heard": LIST, "refused": LIST, "also": LIST})),
+        # UR150: a second local transcriber, asked only of a take the first faults.
+        "second_hearing": TEXT,
         # UR89: the least pitch range (semitones) and the most syllables a second;
         # UR95: the least seconds a syllable of a last word, and the highest close;
         # UR141: the longest pause, and the longest where the text writes no mark.

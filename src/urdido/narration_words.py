@@ -96,6 +96,48 @@ def unheard(decl: dict, resolve, declaration: str) -> list[str]:
     return found
 
 
+def second_opinion(file: Path, compare, hear) -> dict | None:
+    """Hear a take again with another transcriber where the first faults it (UR150).
+
+    `compare(words)` finds a transcript's faults against the line and `hear()` answers
+    the second transcript. The record keeps the one with the fewer faults, and under
+    `second` the words both lost: those no transcriber excuses. None where the first
+    found nothing wrong, or this take already had its second hearing."""
+    from urdido.keywords import validate_words
+
+    record = file.with_suffix(".words.json")
+    kept = json.loads(record.read_text(encoding="utf-8-sig"))
+    if "second" in kept:
+        return None
+
+    def faults(found: dict) -> tuple[int, int]:
+        return len(found["refused"]), len(found["missing"]) + len(found["added"])
+
+    def lost(found: dict) -> list[str]:
+        return [row["word"] for row in [*found["refused"], *found["missing"]]]
+
+    first = compare(kept["words"])
+    if not any(faults(first)):
+        return None
+    words = validate_words(hear(), file.stem)
+    other = compare(words)
+    better = faults(other) < faults(first)
+    again = lost(other)
+    kept["second"] = {
+        "kept": better,
+        "faults": [sum(faults(first)), sum(faults(other))],
+        "both": [word for word in lost(first) if word in again],
+    }
+    if better:
+        kept["words"] = words
+    fresh = record.with_name(record.name + ".tmp")
+    fresh.write_text(
+        json.dumps(kept, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    os.replace(fresh, record)
+    return kept["second"]
+
+
 def transcribe(
     file: Path,
     language: str,

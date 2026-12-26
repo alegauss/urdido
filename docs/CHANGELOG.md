@@ -151,6 +151,9 @@
 - ✅ **UR146** **A take is bought again under a seed already read, or for a word every take loses** — The next seed is past every take of the line, and buying stops when two takes in a row lose only the same words.
 - ✅ **UR147** **Nothing says over time why takes were bought again** — prepare logs each take read, and urdido takes sums up the faults, the words heard wrong and recordings made twice.
 - ✅ **UR148** **A price the transcriber splits at its comma has a good take read again** — Cents heard apart from their reais read as the cents alone, so a spoken price matches however it is written.
+- ✅ **UR149** **A word heard with the same sound in another spelling has a good take read again** — A word of four letters or more heard as another spelling of the same Portuguese sound is the same word.
+- ✅ **UR150** **One quick transcriber decides alone that a take is wrong** — second_hearing asks a second local transcriber about a faulted take, keeps the better transcript, and urdido takes lists the words both lost.
+- ✅ **UR151** **Listing one heard form of a name refuses every other form** — A lexicon form under also passes and refuses no other.
 
 ## Block E — The site (urdido's front door for a product manager)
 

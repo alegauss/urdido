@@ -67,6 +67,48 @@ def test_a_free_voice_needs_no_max_cost_and_is_heard_here(local):
     assert report["estimate_ceiling"] is None
 
 
+def second(local, monkeypatch, answer):
+    """The first transcriber mishears the line; the second is asked by its name."""
+    asked = []
+
+    def speech(root, take, text, transcriber=None):
+        asked.append(transcriber)
+        if transcriber:
+            return answer()
+        return [{"text": "Goodbyte", "start": 0.1, "end": 0.9}]
+
+    monkeypatch.setattr(providers, "heard", speech)
+    local.cut.script["second_hearing"] = "large-v3-turbo"
+    local.cut.write("script.json", local.cut.script)
+    report = prepare.prepare(
+        local.options(service="voicestudio", execute=True, authorize_take=["outro"])
+    )
+    record = local.cut.folder / "narration/en/outro.words.json"
+    words = json.loads(record.read_text("utf-8"))["words"]
+    stage = next(e for e in report["executed"] if e["stage"] == "second_hearing")
+    return asked, [w["text"] for w in words], stage
+
+
+def test_a_faulted_take_has_a_second_hearing_ur150(local, monkeypatch):
+    def right():
+        return [
+            {"text": "Goodbye", "start": 0.1, "end": 0.5},
+            {"text": "now", "start": 0.6, "end": 0.9},
+        ]
+
+    asked, words, stage = second(local, monkeypatch, right)
+    assert asked == [None, "large-v3-turbo"]
+    assert words == ["Goodbye", "now"] and stage["kept"]
+
+
+def test_a_second_transcriber_that_cannot_run_leaves_the_first(local, monkeypatch):
+    def refused():
+        raise providers.ProviderRefused("sound.speech refused: no such model")
+
+    _, words, stage = second(local, monkeypatch, refused)
+    assert words == ["Goodbyte"] and "no such model" in stage["failed"]
+
+
 def test_a_priced_service_still_needs_max_cost(prepared):  # noqa: F811
     prepared.cut.script["outro"]["en"] = "Changed"
     prepared.cut.write("script.json", prepared.cut.script)

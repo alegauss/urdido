@@ -63,8 +63,12 @@ Each bought take's transcript is aligned with its line.
   { "Dolmen": { "heard": ["Dólmen"], "refused": ["Domem"] } }
   ```
 
+  A form listed under `also` passes too, without refusing the others:
+  `{ "Ubermosh": { "also": ["o bermos"] } }`. Use it for a name the transcriber spells its
+  own way, and never for a common word: a real reading mistake would pass with it.
 - Numbers, Roman numerals and spelled letters are read alike on both sides, so they raise
-  no false alarm.
+  no false alarm. Neither does a longer word written another way with the same sound in
+  Portuguese (`Fuska` heard as `fuzca`), or a short spoken form (`pra` heard as `para`).
 
 Re-buy a refused take with a reason:
 
@@ -222,6 +226,16 @@ better one in `polyweave.toml`:
 [voice]
 transcriber = "large-v3-turbo"
 ```
+
+Or keep the quick model and ask the better one only about the takes it faults. In the
+script:
+
+```json
+"second_hearing": "large-v3-turbo"
+```
+
+The transcript with fewer faults is kept. `urdido takes` lists the words both models lost:
+those are the ones worth a listen.
 
 Each take's record keeps the service, the engine and the engine's licence. The
 description's credit line names the service and engine that read the takes
