@@ -150,6 +150,7 @@
 - ✅ **UR145** **Spoken pra, num or ta heard written in full has a good take read again** — pra, pro, num, numa and ta read as their full form on both sides of the comparison.
 - ✅ **UR146** **A take is bought again under a seed already read, or for a word every take loses** — The next seed is past every take of the line, and buying stops when two takes in a row lose only the same words.
 - ✅ **UR147** **Nothing says over time why takes were bought again** — prepare logs each take read, and urdido takes sums up the faults, the words heard wrong and recordings made twice.
+- ✅ **UR148** **A price the transcriber splits at its comma has a good take read again** — Cents heard apart from their reais read as the cents alone, so a spoken price matches however it is written.
 
 ## Block E — The site (urdido's front door for a product manager)
 

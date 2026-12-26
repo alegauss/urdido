@@ -243,7 +243,8 @@ def canon(texts: list[str]) -> list[tuple[str, int]]:
             continue
         if re.fullmatch(r"[\d.,]+", word):
             whole, _, cents = re.sub(r"[.,](?=\d{3}\b)", "", word).partition(",")
-            out.append((whole.replace(".", ""), i))
+            if whole := whole.replace(".", ""):  # ",92", a price split from its reais
+                out.append((whole, i))
             if cents.strip("0"):
                 out.append((cents, i))
             i += 1

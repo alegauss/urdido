@@ -100,3 +100,9 @@ def test_spoken_portuguese_written_in_full_is_the_same_word_ur145():
     spoken = "Está na hora, para limpar o lago em um barco e ir para o forno."
     assert not any(compare(line, said(spoken)).values())
     assert not any(compare(spoken, said(line)).values())
+
+
+def test_a_price_split_at_its_comma_is_the_same_price_ur148():
+    line = "Sai por um e noventa e dois, noventa e quatro por cento mais barato."
+    for spoken in ("Sai por 1 ,92 ,94 % mais barato.", "Sai por 1,92 94% mais barato."):
+        assert not any(compare(line, said(spoken)).values())
