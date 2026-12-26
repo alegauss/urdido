@@ -155,6 +155,8 @@
 - ✅ **UR150** **One quick transcriber decides alone that a take is wrong** — second_hearing asks a second local transcriber about a faulted take, keeps the better transcript, and urdido takes lists the words both lost.
 - ✅ **UR151** **Listing one heard form of a name refuses every other form** — A lexicon form under also passes and refuses no other.
 - ✅ **UR152** **A take asked for again is never heard or scored, so the old one is always kept** — The seed a retake stepped to is kept once it is read, so it is heard, scored and compared with the take it replaces.
+- ✅ **UR153** **A script cannot say how exact a reading must be, so estilingue said stilingue is a fault** — A script's exactness is natural, which passes Portuguese as commonly spoken, or exact, which wants the written letters.
+- ✅ **UR154** **The sound comparison drops the h of lh and nh, so filha heard as fila passes** — lh and nh are sounds of their own, so sonho and sono, filha and fila stay different words.
 
 ## Block E — The site (urdido's front door for a product manager)
 

@@ -42,6 +42,7 @@ def score(text: str, words: list[dict], file: str, script: dict, language: str, 
         words,
         (script.get("pronounce") or {}).get(language, {}),
         script.get("lexicon"),
+        heard.level(script, language),
     )
     rows = None
     try:

@@ -188,3 +188,9 @@ def test_a_retake_is_heard_and_scored_against_the_take_it_replaces_ur152(
     assert ("transcribe", "outro") in directed.calls
     assert outro(directed).read_bytes() == b"seed 8"
     assert kept(directed) == {"en/outro": {"base": 7, "seed": 8}}
+
+
+def test_an_unknown_exactness_is_refused_by_name_ur153(tmp_path):
+    Takes(script(exactness="exact"), str(tmp_path))
+    with pytest.raises(ValueError, match="exactness = 'loose'"):
+        Takes(script(exactness="loose"), str(tmp_path))

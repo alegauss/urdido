@@ -226,6 +226,7 @@ def illustrated(build):
                     transcript,
                     script.get("pronounce", {}).get(build.language, {}),
                     script.get("lexicon"),
+                    heard.level(script, build.language),
                 )
                 if said["refused"]:
                     issue(

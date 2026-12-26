@@ -97,6 +97,7 @@ def sentences(take: dict, script: dict, language: str) -> list[dict]:
         words,
         (script.get("pronounce") or {}).get(language, {}),
         script.get("lexicon"),
+        heard.level(script, language),
     )
     try:
         pcm = prosody.samples(str(file))

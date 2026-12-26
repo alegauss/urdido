@@ -237,6 +237,30 @@ script:
 The transcript with fewer faults is kept. `urdido takes` lists the words both models lost:
 those are the ones worth a listen.
 
+### How exact the reading must be
+
+People do not say Portuguese the way it is written: `leite` sounds like "leiti",
+`estilingue` like "stilingue", `primeiro` like "primero". By default such a word counts as
+right, and the take is kept. To refuse those takes too, ask for the written letters in the
+script:
+
+```json
+"exactness": "exact"
+```
+
+| Value | A word is right when |
+| --- | --- |
+| `natural` (default) | it is heard as written, or as Portuguese is commonly spoken; "pra" for `para` passes too |
+| `exact` | the transcript has its letters; only accents, punctuation, numbers and the forms you list in `pronounce` and `lexicon` may differ |
+
+Another word is a fault at both levels (`escolha` for `escolhe`, `jogo` for `jogou`), and
+so is a lost ending such as "portuguê". In other languages `natural` passes only two
+spellings of the same sound.
+
+`exact` judges what the transcriber wrote, and a transcriber often corrects the spelling of
+what it heard. A take read "leiti" can still be written `leite` and pass. Expect `exact` to
+buy more takes under `best_of`.
+
 Each take's record keeps the service, the engine and the engine's licence. The
 description's credit line names the service and engine that read the takes
 (`Narration generated with voicestudio (voxcpm2).`) unless the storyboard declares its

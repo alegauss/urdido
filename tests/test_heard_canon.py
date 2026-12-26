@@ -1,6 +1,8 @@
 """UR88: heard and written words read alike before they are compared."""
 
-from urdido.heard import canon, compare
+import pytest
+
+from urdido.heard import canon, compare, level
 
 
 def timed(text):
@@ -55,3 +57,57 @@ def test_a_wrong_phrase_is_named_word_by_word():
     assert [r["word"] for r in found["missing"]] == ["nem", "dá"]
     # A word is shown with the currency sign heard after it, which reads as nothing.
     assert [r["word"] for r in found["added"]] == ["e", "ainda R$"]
+
+
+NONE = {"refused": [], "missing": [], "added": []}
+
+
+@pytest.mark.parametrize(
+    ("written", "said"),
+    [
+        ("estilingue", "stilingue"),
+        ("leite", "leiti"),
+        ("primeiro", "primero"),
+        ("inteiro", "intero"),
+        ("caixa", "caxa"),
+        ("roubado", "robado"),
+        ("preferido", "priferido"),
+        ("estava", "tava"),
+    ],
+)
+def test_portuguese_as_spoken_passes_unless_exact_ur153(written, said):
+    assert compare(f"O {written} dela", timed(f"o {said} dela")) == NONE
+    exact = compare(f"O {written} dela", timed(f"o {said} dela"), level="exact")
+    assert [r["word"] for r in exact["missing"]] == [written]
+    assert [r["word"] for r in exact["added"]] == [said]
+
+
+@pytest.mark.parametrize(
+    ("written", "said"),
+    [
+        ("jogou", "jogo"),
+        ("filha", "fila"),
+        ("sonho", "sono"),
+        ("escolhe", "escolha"),
+        ("escolha", "escola"),
+        ("entra", "entre"),
+        ("caça", "casa"),
+        ("português", "portuguê"),
+        ("falar", "fala"),
+    ],
+)
+def test_another_word_is_never_a_natural_variation_ur153(written, said):
+    assert compare(f"O {written} dela", timed(f"o {said} dela"))["missing"]
+
+
+def test_exact_still_reads_numbers_and_the_scripts_own_forms_ur153():
+    lexicon = {"Aidan": {"also": ["Aiden"]}}
+    line, take = "Aidan, 25 jogos", timed("Aiden vinte e cinco jogos")
+    assert compare(line, take, lexicon=lexicon, level="exact") == NONE
+
+
+def test_the_level_is_the_scripts_and_reductions_are_portuguese_ur153():
+    assert level({}, "pt") == level({"exactness": "natural"}, "pt-BR") == "natural"
+    assert level({}, "en") == "alike"
+    assert level({"exactness": "exact"}, "pt") == "exact"
+    assert compare("the house", timed("the hose"), level="alike")["missing"]

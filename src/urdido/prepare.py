@@ -477,6 +477,7 @@ def prepare(args, retake=(), reason=None):
                     words,
                     report["pronounce"],
                     script.get("lexicon"),
+                    heard.level(script, args.language),
                 )
                 if words
                 else None
@@ -822,7 +823,11 @@ def prepare(args, retake=(), reason=None):
                     said = second_opinion(
                         audio,
                         lambda words: heard.compare(
-                            text, words, report["pronounce"], script.get("lexicon")
+                            text,
+                            words,
+                            report["pronounce"],
+                            script.get("lexicon"),
+                            heard.level(script, args.language),
                         ),
                         lambda: other(audio.name, b"", args.language),
                     )
@@ -1110,6 +1115,7 @@ def approved(args):
             words,
             script.get("pronounce", {}).get(args.language, {}),
             script.get("lexicon"),
+            heard.level(script, args.language),
         )
         if said.get("refused"):
             raise ValueError(

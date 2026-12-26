@@ -17,6 +17,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from urdido import media
+from urdido.heard import EXACTNESS
 
 
 @dataclass(frozen=True)
@@ -299,6 +300,11 @@ class Takes:
             for line, files in (script.get("given") or {}).items()
             for language in files
         }
+        if script.get("exactness") not in (None, *EXACTNESS):
+            raise ValueError(
+                f'the script has exactness = {script["exactness"]!r}; say "natural" '
+                'or "exact"'
+            )
         for where, voice in [
             ("the script", script),
             *((f"speaker {k}", v) for k, v in speakers.items()),

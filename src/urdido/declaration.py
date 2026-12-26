@@ -586,6 +586,8 @@ SCRIPT = table(
         # UR88: per name, the heard forms that pass and those that refuse a take.
         # UR151: `also`, heard forms that pass without refusing any other.
         "lexicon": mapping(table({"heard": LIST, "refused": LIST, "also": LIST})),
+        # UR153: `natural` (Portuguese as spoken) or `exact` (letter by letter).
+        "exactness": TEXT,
         # UR150: a second local transcriber, asked only of a take the first faults.
         "second_hearing": TEXT,
         # UR89: the least pitch range (semitones) and the most syllables a second;

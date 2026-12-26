@@ -29,11 +29,36 @@ def plain(word: str) -> str:
     return re.sub(r"[^\w]", "", folded)
 
 
-def sound(token: str, raw: str = "") -> str:
+#: UR153: how close a take must be to its line, a script's `exactness`.
+EXACTNESS = ("natural", "exact")
+
+#: What spoken Portuguese drops or closes, on top of a word's `sound` (UR153):
+#: `estilingue` said "stilingue", `primeiro` "primero", `caixa` "caxa", `roubado`
+#: "robado". A final `ou` stays, or `jogou` would pass for `jogo`.
+REDUCED = (
+    (r"^es(?=[^aeiou])", "s"),
+    (r"ei(?=[rxj])", "e"),
+    (r"ai(?=x)", "a"),
+    (r"ou(?=.)", "o"),
+)
+
+
+def level(script: dict, language: str) -> str:
+    """How a script's takes in a language are compared: `exact`, letter by letter;
+    `natural`, Portuguese as it is spoken; `alike`, another language, where only two
+    spellings of one sound are the same word."""
+    if script.get("exactness") == "exact":
+        return "exact"
+    return "natural" if language.casefold().startswith("pt") else "alike"
+
+
+def sound(token: str, raw: str = "", reduced: bool = False) -> str:
     """How a word of four letters or more is said, near enough for two spellings of one
     sound to compare (UR149): `Fuska` and `fuzca`, `hordas` and `ordas`. A short word,
     a number and a word whose letters say something else (`caça`, `casa`) stay apart.
-    `raw` is the word as written, for the cedilla `plain` takes off."""
+    `raw` is the word as written, for the cedilla `plain` takes off; `reduced` also
+    takes what speech drops (`REDUCED`), and in a long word an unstressed e as i and
+    o as u (`preferido`, "priferido")."""
     if len(token) < 4 or not token.isalpha():
         return token
     if "ç" in raw.casefold() and plain(raw) == token:
@@ -45,6 +70,8 @@ def sound(token: str, raw: str = "") -> str:
         (r"qu(?=[ei])|[cq]", "k"),
         (r"gu(?=[ei])", "G"),
         (r"g(?=[ei])", "j"),
+        (r"lh", "L"),
+        (r"nh", "N"),
         (r"h", ""),
         (r"y", "i"),
         (r"w", "v"),
@@ -52,10 +79,13 @@ def sound(token: str, raw: str = "") -> str:
         (r"(?<=[aeiou])s(?=[aeiou])", "z"),
         (r"z(?![aeiou])", "s"),
         (r"(.)\1+", r"\1"),
+        *(REDUCED if reduced else ()),
         (r"e(?=s?$)", "i"),
         (r"o(?=s?$)", "u"),
     ):
         token = re.sub(spelled, said, token)
+    if reduced and len(token) >= 6:
+        token = token[0] + token[1:].replace("e", "i").replace("o", "u")
     return token
 
 
@@ -174,6 +204,8 @@ SHORT = {
     "pro": ("para", "o"),
     "pros": ("para", "os"),
     "ta": ("esta",),
+    "tava": ("estava",),
+    "tavam": ("estavam",),
     "num": ("em", "1"),
     "numa": ("em", "1"),
 }
@@ -201,11 +233,12 @@ def open_place(number: int, value: int) -> bool:
     return number % 1000 == 0
 
 
-def canon(texts: list[str]) -> list[tuple[str, int]]:
+def canon(texts: list[str], short: bool = True) -> list[tuple[str, int]]:
     """Words as they compare, each with the index of the word it came from: numbers
     (written or spoken) as digits, currency words and a zero cents part left out,
     `por cento`/`percent` as `%`, Roman numerals as digits, spelled letters as the
-    letter, and a letters-and-digits token (`F25`) as its letters and its number."""
+    letter, and a letters-and-digits token (`F25`) as its letters and its number.
+    `short` reads "pra" as "para" (`SHORT`)."""
     out: list[tuple[str, int]] = []
     number, start = None, 0
     i = 0
@@ -284,7 +317,7 @@ def canon(texts: list[str]) -> list[tuple[str, int]]:
             out += [(split.group(1), i), (split.group(2), i)]
             i += 1
             continue
-        if word in SHORT:
+        if short and word in SHORT:
             out += [(full, i) for full in SHORT[word]]
             i += 1
             continue
@@ -299,6 +332,7 @@ def compare(
     words: list[dict],
     pronounce: dict | None = None,
     lexicon: dict | None = None,
+    level: str = "natural",
 ) -> dict:
     """Align a take's transcript with its line, both read by `canon` (UR88).
 
@@ -307,7 +341,8 @@ def compare(
     (`{"Dolmen": {"heard": ["Dólmen"], "refused": ["Domem"]}}`). A form under `also`
     passes too, and refuses no other (UR151). Missing and added are the other
     differences, each with its second; a word heard as another spelling of the same
-    sound is none (UR149)."""
+    sound is none (UR149), nor is one said as Portuguese is spoken, unless `level` is
+    `exact`, where the letters must match (UR153)."""
     pronounce = dict(pronounce or {})
     lexicon = lexicon or {}
     for name, forms in lexicon.items():
@@ -315,10 +350,10 @@ def compare(
             continue
         pronounce.setdefault(name, " ".join(forms.get("heard") or []) or name)
     said_words = tokens(line)
-    written = canon(said_words)
+    written = canon(said_words, short=level != "exact")
     said = [said_words[i] for _, i in written]
     expected = [t for t, _ in written]
-    spoken = canon([w["text"] for w in words])
+    spoken = canon([w["text"] for w in words], short=level != "exact")
     heard = [t for t, _ in spoken]
     # UR144: only the words this line says. The map is the whole script's, and a sound
     # of several words ("F25" as "efe vinte e cinco") made every "e" heard an "F25".
@@ -385,10 +420,16 @@ def compare(
                     "heard": words[index]["text"],
                 }
             )
-    voiced = [sound(t, raw) for t, raw in zip(expected, said, strict=True)]
-    came = [
-        sound(t, words[i]["text"]) for t, (_, i) in zip(aligned, merged, strict=True)
-    ]
+    voiced, came = expected, aligned
+    if level != "exact":
+        spoken_so = level == "natural"
+        voiced = [
+            sound(t, raw, spoken_so) for t, raw in zip(expected, said, strict=True)
+        ]
+        came = [
+            sound(t, words[i]["text"], spoken_so)
+            for t, (_, i) in zip(aligned, merged, strict=True)
+        ]
     matcher = SequenceMatcher(a=voiced, b=came, autojunk=False)
     for op, a0, a1, b0, b1 in matcher.get_opcodes():
         if op == "equal":
