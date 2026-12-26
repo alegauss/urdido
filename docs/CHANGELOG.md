@@ -154,6 +154,7 @@
 - ✅ **UR149** **A word heard with the same sound in another spelling has a good take read again** — A word of four letters or more heard as another spelling of the same Portuguese sound is the same word.
 - ✅ **UR150** **One quick transcriber decides alone that a take is wrong** — second_hearing asks a second local transcriber about a faulted take, keeps the better transcript, and urdido takes lists the words both lost.
 - ✅ **UR151** **Listing one heard form of a name refuses every other form** — A lexicon form under also passes and refuses no other.
+- ✅ **UR152** **A take asked for again is never heard or scored, so the old one is always kept** — The seed a retake stepped to is kept once it is read, so it is heard, scored and compared with the take it replaces.
 
 ## Block E — The site (urdido's front door for a product manager)
 

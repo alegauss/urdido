@@ -750,6 +750,11 @@ def prepare(args, retake=(), reason=None):
                 if voiced - set(keys):
                     raise RuntimeError("voice.lines generated an unauthorized take")
                 bought_now |= voiced
+                # UR152: a retake is current under the seed it stepped to, or else it is
+                # never heard nor scored, and the old take is kept without comparison.
+                for name in voiced & set(again):
+                    source = takes.source_file(args.language, name)
+                    takes.keep_seed(name, args.language, seed_read(source))
                 report["estimated_spent"] += sum(
                     pending[name]["price"] for name in voiced
                 )

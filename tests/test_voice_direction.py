@@ -167,3 +167,24 @@ def test_best_of_buys_a_cut_take_again_under_the_next_seed(directed, monkeypatch
     assert seeds_sent[-1] == 8
     assert outro(directed).read_bytes() == b"seed 8"
     assert kept(directed) == {"en/outro": {"base": 7, "seed": 8}}
+
+
+def test_a_retake_is_heard_and_scored_against_the_take_it_replaces_ur152(
+    directed, monkeypatch
+):
+    """Its seed was not the kept one, so it was never heard and the old take stayed."""
+    directed.cut.script["best_of"] = 3
+    directed.cut.write("script.json", directed.cut.script)
+
+    def score(text, words, file, script, language, bounds):
+        good = Path(file).read_bytes() == b"seed 8"
+        return CLEAN if good else {**CLEAN, "prosody": 1}
+
+    monkeypatch.setattr(best, "score", lambda *a: CLEAN)
+    buy(directed, take=["outro"])
+    monkeypatch.setattr(best, "score", score)
+    directed.calls.clear()
+    buy(directed, take=["outro"], retake=["outro"], retake_reason=REASON)
+    assert ("transcribe", "outro") in directed.calls
+    assert outro(directed).read_bytes() == b"seed 8"
+    assert kept(directed) == {"en/outro": {"base": 7, "seed": 8}}
