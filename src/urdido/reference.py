@@ -9,7 +9,8 @@ under the recording's hash. What they bound:
 
 - `min_range`: `NARROWEST` of the narrowest sentence of the recording;
 - `max_rate`: its fastest sentence with `FASTER`;
-- `max_pause`: its longest pause at a mark of the text, with `LONGER`;
+- `max_pause`: its longest pause at a mark of the text, with `LONGER`, and never under
+  `MARKED`;
 - `max_inner`: its longest pause where the text writes no mark, with `LONGER`, and never
   under `INNER`;
 - `questions_fall`: whether one of its own questions does not rise, so a take's may
@@ -35,6 +36,9 @@ from urdido.errors import Refused
 NARROWEST, FASTER, LONGER = 0.65, 1.15, 1.25
 #: The least a pause without a mark is held to, in seconds.
 INNER = 0.35
+#: The least a pause at a mark is held to (UR142): a recording read without a stop does
+#: not say the person never pauses, and Jogarei's Tuki was given a bound of 0.16 s.
+MARKED = 0.6
 #: The fewest sentences a recording gives bounds from.
 SENTENCES = 3
 #: The fewest syllables of a sentence its rate is read from.
@@ -42,7 +46,7 @@ SYLLABLES = 12
 #: The share of the text's words the hearing must find, or the text is another one.
 SAID = 0.7
 #: Changes when what is measured does, so a kept measure is made again.
-VERSION = 3
+VERSION = 4
 
 
 def learned(rows: list[dict], pauses: list[dict]) -> dict:
@@ -60,7 +64,7 @@ def learned(rows: list[dict], pauses: list[dict]) -> dict:
     marked = [p["seconds"] for p in pauses if p["mark"]]
     inside = [p["seconds"] for p in pauses if p["mark"] is False]
     if marked:
-        out["max_pause"] = round(max(marked) * LONGER, 2)
+        out["max_pause"] = round(max(MARKED, max(marked) * LONGER), 2)
     out["max_inner"] = round(max([INNER, *(s * LONGER for s in inside)]), 2)
     asked = [row["end"] for row in rows if row["sentence"].rstrip().endswith("?")]
     if asked and min(asked) <= 0:

@@ -111,7 +111,7 @@ recording once on your machine and holds each take of that voice to it:
 | --- | --- |
 | `min_range` | 65% of its narrowest sentence |
 | `max_rate` | its fastest full sentence, plus 15% |
-| `max_pause` | its longest pause at a mark, plus 25% |
+| `max_pause` | its longest pause at a mark, plus 25%, and never under 0.6 s |
 | `max_inner` | its longest pause without a mark, plus 25%, and never under 0.35 s |
 
 If a question in the recording does not rise at the end, a take's question may fall too.

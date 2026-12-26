@@ -84,6 +84,8 @@ def test_a_recording_gives_its_voice_bounds():
         "max_inner": reference.INNER,
         "questions_fall": True,
     }
+    hurried = reference.learned(rows, [{"seconds": 0.13, "mark": True}])
+    assert hurried["max_pause"] == reference.MARKED  # UR142: read without a stop
     rising = [{**row, "end": 2.0} for row in ROWS]
     learned = reference.learned(rising, [])
     assert "questions_fall" not in learned and "max_pause" not in learned
