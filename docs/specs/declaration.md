@@ -355,6 +355,7 @@ Named by `[narration] script`.
 - `seed`: a number
 - `direct`: a text
 - `question`: a text
+- `reference`: a text
 - `speakers`: a table of names of your own
   - *any name*:
     - `voice` (required): a text
@@ -367,6 +368,7 @@ Named by `[narration] script`.
     - `seed`: a number
     - `direct`: a text
     - `question`: a text
+    - `reference`: a text
 - `read_by`: a table of names of your own
 - `delivery`: a table of names of your own
   - *any name*:
@@ -389,6 +391,8 @@ Named by `[narration] script`.
   - `max_rate`: a number
   - `min_pace`: a number
   - `max_fall`: a number
+  - `max_pause`: a number
+  - `max_inner`: a number
 - `pointing`: a table of names of your own
 
 ### The cards

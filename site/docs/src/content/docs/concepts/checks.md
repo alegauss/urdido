@@ -42,7 +42,9 @@ made before it says it is done. Each check below names what it refuses and what 
 - **How a take sounds.** With the script's `prosody` (`min_range` in semitones, `max_rate`
   in syllables a second), each sentence of a bought take is measured, and a flat, rushed or
   falling-question sentence is listed for review with the bound it missed. Once a voice has
-  five approved sentences, its takes are held to the ranges approved instead.
+  five approved sentences, its takes are held to the ranges approved instead. A cloned
+  voice's `reference`, the person's own recording, bounds its range, its rate and its
+  [pauses](/urdido/docs/guides/narration/#a-voice-cloned-from-a-person).
 - **A sentence that points at the picture.** In an explainer, a script sentence that opens
   a clause with a pointing word ("look", "check out", "olha", "veja", by language) is
   refused unless a shot under its line pins a footage `moment` to a word of that sentence.

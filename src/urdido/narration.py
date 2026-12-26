@@ -362,6 +362,13 @@ class Takes:
         keys = ("voice", "model", *DELIVERY, *DIRECTED)
         return {key: line.get(key, own.get(key, self.script.get(key))) for key in keys}
 
+    def reference_of(self, name: str) -> str | None:
+        """The recording of the person a line's voice was cloned from (UR141): its
+        speaker's, and the script's only for a line the script's own voice reads."""
+        who = self.speaker_of(name)
+        own = (self.script.get("speakers") or {}).get(who) if who else self.script
+        return (own or {}).get("reference")
+
     def instructs(self, name: str) -> bool:
         """Whether a line's voice takes its direction as an instruction beside the text
         (`direct = "instruct"`, UR113) rather than bracketed inside it."""

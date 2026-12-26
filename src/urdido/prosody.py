@@ -14,7 +14,9 @@ With `prosody` declared, a sentence whose range is under `min_range` (a monotone
 whose rate is over `max_rate` (rushed), or that ends in `?` with its pitch falling, is
 listed for review with the measure and the bound it missed. The owner's approved takes
 (`urdido prepare --approve`, kept in the narration's `approved.json`) give each voice
-its own bounds once `ENOUGH` sentences are approved. It does not replace the
+its own bounds once `ENOUGH` sentences are approved, and a recording of the person a
+voice was cloned from gives them before that (`reference`, UR141). `max_pause` and
+`max_inner` bound the silences inside a take, in seconds. It does not replace the
 owner's ear; a take that would plainly fail it never reaches them.
 """
 
@@ -284,6 +286,104 @@ def cut(measured: dict, rules: dict) -> str | None:
     return None
 
 
+#: UR141: a silence this long or more is a pause; shorter ones are a consonant closing.
+PAUSE = 0.12
+#: A pause's frame, and the share of the take's loud frames it stays under.
+QUIET_FRAME, QUIET = 0.01, 0.05
+#: How much further than the nearest gap, in seconds, a mark still takes a pause.
+NEAR = 0.3
+_MARK = re.compile(r"[.,;:!?…—–-][\"'”’)]*$")
+
+
+def silences(pcm) -> list[tuple[float, float]]:
+    """The silent stretches between the first and the last sound of a take."""
+    step = int(QUIET_FRAME * RATE)
+    levels = [
+        math.sqrt(sum(s * s for s in pcm[at : at + step]) / step)
+        for at in range(0, len(pcm) - step + 1, step)
+    ]
+    if not levels:
+        return []
+    floor = sorted(levels)[int(len(levels) * 0.9)] * QUIET
+    loud = [i for i, level in enumerate(levels) if level > floor]
+    return [
+        ((a + 1) * QUIET_FRAME, b * QUIET_FRAME)
+        for a, b in zip(loud, loud[1:], strict=False)
+        if (b - a - 1) * QUIET_FRAME >= PAUSE - 1e-9
+    ]
+
+
+def marks(line: str, words: list[dict]) -> list[bool | None]:
+    """Per heard word, whether the script writes a mark after it (a comma, a full stop,
+    a dash); None where the word heard is not the script's."""
+    import difflib
+
+    from urdido.heard import TAG, plain
+
+    written = TAG.sub(" ", line).split()
+    tokens: list[list] = []
+    for piece in written:
+        if plain(piece):
+            tokens.append([plain(piece), bool(_MARK.search(piece))])
+        elif tokens:  # a dash standing alone belongs to the word before it
+            tokens[-1][1] = True
+    out: list[bool | None] = [None] * len(words)
+    same = difflib.SequenceMatcher(
+        a=[t for t, _ in tokens], b=[plain(w["text"]) for w in words], autojunk=False
+    )
+    for a, b, size in same.get_matching_blocks():
+        for i in range(size):
+            out[b + i] = tokens[a + i][1]
+    return out
+
+
+def pauses(line: str, words: list[dict], pcm) -> list[dict]:
+    """UR141: each pause inside a take: its second, its length, the word before it and
+    whether the script writes a mark there. The length is read from the samples (a
+    transcriber stretches a word's time over the silence beside it) and the pause falls
+    between the two words nearest it, or at a mark within `NEAR`: a short word after a
+    full stop ("E") is often timed from the silence before it."""
+    marked = marks(line, words)
+    out = []
+    for start, end in silences(pcm):
+
+        def away(i, start=start, end=end):
+            return max(words[i]["end"] - end, start - words[i + 1]["start"], 0.0)
+
+        between = range(len(words) - 1)
+        if not between:
+            break
+        i = min(between, key=away)
+        near = [j for j in between if marked[j] and away(j) <= away(i) + NEAR]
+        if not marked[i] and near:
+            i = min(near, key=away)
+        out.append(
+            {
+                "at": round(start, 2),
+                "seconds": round(end - start, 2),
+                "after": words[i]["text"],
+                "mark": marked[i],
+            }
+        )
+    return out
+
+
+def paused(line: str, words: list[dict], pcm, rules: dict) -> list[dict]:
+    """UR141: the pauses longer than `max_pause`, and those over `max_inner` where the
+    script writes no mark."""
+    out = []
+    for row in pauses(line, words, pcm):
+        said = f'a {row["seconds"]:g} s pause after "{row["after"]}"'
+        if row["mark"] is False and row["seconds"] > rules.get("max_inner", math.inf):
+            why = f"{said}, where the script writes no mark: the phrase is split"
+        elif row["seconds"] > rules.get("max_pause", math.inf):
+            why = f"{said}, over {rules['max_pause']:g}: it is too long"
+        else:
+            continue
+        out.append({"sentence": line, **row, "why": why})
+    return out
+
+
 def findings(sentence: str, measured: dict, rules: dict) -> list[str]:
     found = []
     closes = measured.get("fall")
@@ -307,7 +407,11 @@ def findings(sentence: str, measured: dict, rules: dict) -> list[str]:
             f"{measured['rate']:g} syllables a second, over "
             f"{rules['max_rate']:g}: it reads rushed"
         )
-    if sentence.rstrip().endswith("?") and measured["end"] < 0:
+    if (
+        sentence.rstrip().endswith("?")
+        and measured["end"] < 0
+        and not rules.get("questions_fall")
+    ):
         found.append(f"a question ending {measured['end']:g} semitones down")
     return found
 
@@ -344,13 +448,19 @@ def each(line: str, words: list[dict], file: str, pcm=None, pitched=True) -> lis
     return out
 
 
-def check(line: str, words: list[dict], file: str, rules: dict, pcm=None) -> list[dict]:
+def check(
+    line: str, words: list[dict], file: str, rules: dict, pcm=None, rows=None
+) -> list[dict]:
     """Each sentence of a take that misses the prosody's bounds, with why. A last word
     cut short is always measured, and is `cut` (UR95); the rest only where `rules`
-    bound them, since a pitch track is slow."""
+    bound them, since a pitch track is slow. `rows` are the take's `each`, where they
+    are already measured."""
     pitched = any(key in rules for key in ("min_range", "max_rate", "max_fall"))
-    out = []
-    for row in each(line, words, file, pcm, pitched):
+    held = any(key in rules for key in ("max_pause", "max_inner"))
+    if pcm is None and (rows is None or held):
+        pcm = samples(file)
+    out = paused(line, words, pcm, rules) if held and words else []
+    for row in each(line, words, file, pcm, pitched) if rows is None else rows:
         short = cut(row, rules)
         if short:
             out.append({**row, "why": short, "cut": True})
@@ -413,10 +523,14 @@ def profile(folder, voice: str) -> dict | None:
     return learned
 
 
-def rules(declared: dict | None, learned: dict | None) -> dict:
+def rules(
+    declared: dict | None, learned: dict | None, recorded: dict | None = None
+) -> dict:
     """The bounds a take is held to: the voice's profile where it has one, each bound
-    falling back to the script's `prosody`."""
-    out = dict(declared or {})
+    falling back to the person's recording (`reference.bounds`, UR141), then to the
+    script's `prosody`."""
+    out = {**(declared or {}), **(recorded or {})}
+    out.pop("sentences", None)
     for key in ("min_range", "max_rate", "max_fall"):
         if learned and key in learned:
             out[key] = learned[key]

@@ -537,6 +537,8 @@ SCRIPT = table(
         "seed": NUMBER,
         "direct": TEXT,
         "question": TEXT,
+        # UR141: a recording of the person the voice was cloned from.
+        "reference": TEXT,
         # UR80: the voices that read the script, and which line each one reads.
         "speakers": mapping(
             table(
@@ -552,6 +554,8 @@ SCRIPT = table(
                     "seed": NUMBER,
                     "direct": TEXT,
                     "question": TEXT,
+                    # UR141: the person's own recording, its words in a .txt beside.
+                    "reference": TEXT,
                 },
                 required=("voice",),
             )
@@ -582,13 +586,16 @@ SCRIPT = table(
         # UR88: per name, the heard forms that pass and those that refuse a take.
         "lexicon": mapping(table({"heard": LIST, "refused": LIST})),
         # UR89: the least pitch range (semitones) and the most syllables a second;
-        # UR95: the least seconds a syllable of a last word, and the highest close.
+        # UR95: the least seconds a syllable of a last word, and the highest close;
+        # UR141: the longest pause, and the longest where the text writes no mark.
         "prosody": table(
             {
                 "min_range": NUMBER,
                 "max_rate": NUMBER,
                 "min_pace": NUMBER,
                 "max_fall": NUMBER,
+                "max_pause": NUMBER,
+                "max_inner": NUMBER,
             }
         ),
         # UR92: per language, the words that point at the picture.

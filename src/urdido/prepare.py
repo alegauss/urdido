@@ -17,7 +17,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from types import SimpleNamespace
 
-from urdido import best, heard, keywords, media, prosody, providers, runlock
+from urdido import best, heard, keywords, media, prosody, providers, reference, runlock
 from urdido.build import Build
 from urdido.cache import file_hash
 from urdido.narration import Takes
@@ -428,6 +428,16 @@ def prepare(args, retake=(), reason=None):
         "inputs": [{"file": str(path), "sha256": sha} for path, sha in inputs.items()],
     }
 
+    def bounds_of(name):
+        """What a line's take is held to: its voice's approved takes, then the person's
+        recording (UR141), then the script's bounds."""
+        recording = takes.reference_of(name)
+        return prosody.rules(
+            script.get("prosody"),
+            prosody.profile(takes.folder, takes.voice_of(name)["voice"]),
+            reference.bounds(root, build.path(recording)) if recording else None,
+        )
+
     def verify_inputs():
         if any(file_hash(path) != sha for path, sha in inputs.items()):
             raise RecordingRefused(
@@ -459,10 +469,7 @@ def prepare(args, retake=(), reason=None):
             sounded = []
             # UR89: a flat, rushed or falling-question sentence never reaches the owner,
             # held to its voice's profile where the owner approved enough of its takes.
-            bounds = prosody.rules(
-                script.get("prosody"),
-                prosody.profile(takes.folder, takes.voice_of(name)["voice"]),
-            )
+            bounds = bounds_of(name)
             # UR95: a last word cut short is measured on every heard take.
             unmeasured = None
             if words:
@@ -582,10 +589,7 @@ def prepare(args, retake=(), reason=None):
                 the ceiling allows, keep the best and write its ledger."""
                 audio = Path(takes.source_file(args.language, name))
                 text = takes.text_of(name, args.language)
-                bounds = prosody.rules(
-                    script.get("prosody"),
-                    prosody.profile(takes.folder, takes.voice_of(name)["voice"]),
-                )
+                bounds = bounds_of(name)
 
                 def scored(file):
                     try:

@@ -87,6 +87,36 @@ urdido prepare video.toml --language en --approve intro
 From five approved sentences on, that voice is held to the ranges you approved instead of
 the typed bounds.
 
+`prosody` also takes `"max_pause"`, the longest silence inside a take in seconds, and
+`"max_inner"`, the longest one where the script writes no mark (a comma, a full stop, a
+dash). A take over either is listed with the word before the pause.
+
+### A voice cloned from a person
+
+When the voice is a clone, the recording it was made from says how that person speaks. Name
+it as the speaker's `reference`, or the script's own when one voice reads everything:
+
+```json
+"speakers": {
+  "host": { "voice": "ab12cd34", "reference": "voices/host.flac" }
+}
+```
+
+The path is relative to the declaration, and the recording must be inside the project.
+Write the words it says beside it, in a `.txt` of the same name (`voices/host.txt`), with
+three sentences or more and, if the voice asks questions, one question. urdido hears the
+recording once on your machine and holds each take of that voice to it:
+
+| Bound | From the recording |
+| --- | --- |
+| `min_range` | 65% of its narrowest sentence |
+| `max_rate` | its fastest full sentence, plus 15% |
+| `max_pause` | its longest pause at a mark, plus 25% |
+| `max_inner` | its longest pause without a mark, plus 25%, and never under 0.35 s |
+
+If a question in the recording does not rise at the end, a take's question may fall too.
+Approved takes replace the bounds they give, and the recording replaces the typed ones.
+
 Two endings are caught on every take, whether or not `prosody` is declared:
 
 - **A last word cut short.** A transcriber often writes a word back whole from context
@@ -135,7 +165,9 @@ A voice reads the same line differently each time. With `"best_of": 3` in the sc
 `prepare --execute` scores each take it buys: words the hearing refuses, a last word cut
 short, words heard differently, then prosody findings, in that order of weight. While a
 take is not clean it is bought again, up to three takes and never past `--max-cost`, and
-the take with the fewest faults is put in place. The others stay beside it as
+the take with the fewest faults is put in place. Between takes with the same faults, a
+voice with a [`reference`](#a-voice-cloned-from-a-person) keeps the one whose pitch range
+is nearest the recording's. The others stay beside it as
 `<line>.retake-<time>.mp3`.
 
 `<line>.takes.json` beside the take lists each take's seed and scores, which one was kept

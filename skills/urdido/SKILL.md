@@ -72,7 +72,11 @@ media, so it builds before the product is recorded.
    (`{ "min_range": 3.0, "max_rate": 7.0 }`) holds a flat, rushed or falling-question
    sentence for review; once the owner has heard a take and liked it,
    `urdido prepare video.toml --language <l> --approve <take>` records it, and from five
-   approved sentences on that voice is held to the ranges approved instead. Every
+   approved sentences on that voice is held to the ranges approved instead. A cloned
+   voice declares `"reference": "voices/host.flac"` (in its speaker, or the script), the
+   person's own recording with its words in `voices/host.txt`: range, rate and pauses are
+   held to it, so declare it before typing bounds. Never slow a take with `tempo` to fix
+   its rhythm; a pause listed as splitting a phrase is a line to reword. Every
    take's last word is measured where the voice stops: under 0.08 s a syllable it is
    `cut` and the take is not ready (a transcriber writes a cut word back whole, so the
    hearing alone misses it); a voice whose approved statements close falling has a
