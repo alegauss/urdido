@@ -272,6 +272,14 @@ def canon(texts: list[str], short: bool = True) -> list[tuple[str, int]]:
             if after_number and (nxt in UNITS or nxt in TENS):
                 i += 1
                 continue
+        after_number = number is not None or (out and out[-1][0].isdigit())
+        if word == "virgula" and after_number and i + 1 < len(texts):
+            # "quatro vírgula oito" is "4,8", its whole part and its decimals (UR155)
+            nxt = plain(texts[i + 1])
+            if nxt[:1].isdigit() or nxt in UNITS or nxt in TENS or nxt in HUNDREDS:
+                close()
+                i += 1
+                continue
         if word in ("mil", "thousand") and number is not None:
             number *= 1000
             i += 1
@@ -313,6 +321,11 @@ def canon(texts: list[str], short: bool = True) -> list[tuple[str, int]]:
             i += 1
             continue
         split = re.fullmatch(r"([a-z]+)(\d+)", word)
+        if split:
+            out += [(split.group(1), i), (split.group(2), i)]
+            i += 1
+            continue
+        split = re.fullmatch(r"(\d+)(d)", word)  # "3D", said "três dê" (UR155)
         if split:
             out += [(split.group(1), i), (split.group(2), i)]
             i += 1

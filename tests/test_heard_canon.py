@@ -111,3 +111,14 @@ def test_the_level_is_the_scripts_and_reductions_are_portuguese_ur153():
     assert level({}, "en") == "alike"
     assert level({"exactness": "exact"}, "pt") == "exact"
     assert compare("the house", timed("the hose"), level="alike")["missing"]
+
+
+@pytest.mark.parametrize("level", ["natural", "exact"])
+def test_decimals_and_3d_read_as_they_are_said_ur155(level):
+    line = "Um jogo três dê, nota quatro vírgula oito de cinco."
+    assert compare(line, timed("um jogo 3D, nota 4,8 de 5"), level=level) == NONE
+    assert tokens("vinte vírgula cinco") == tokens("20,5") == ["20", "5"]
+    wrong = compare(line, timed("um jogo 3D, nota 4,9 de 5"), level=level)
+    assert [r["word"] for r in wrong["missing"]] == ["oito"]
+    # a comma said outside a number stays a word
+    assert tokens("a vírgula certa") == ["a", "virgula", "certa"]

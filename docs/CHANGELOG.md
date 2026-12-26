@@ -157,6 +157,7 @@
 - ✅ **UR152** **A take asked for again is never heard or scored, so the old one is always kept** — The seed a retake stepped to is kept once it is read, so it is heard, scored and compared with the take it replaces.
 - ✅ **UR153** **A script cannot say how exact a reading must be, so estilingue said stilingue is a fault** — A script's exactness is natural, which passes Portuguese as commonly spoken, or exact, which wants the written letters.
 - ✅ **UR154** **The sound comparison drops the h of lh and nh, so filha heard as fila passes** — lh and nh are sounds of their own, so sonho and sono, filha and fila stay different words.
+- ✅ **UR155** **A score said quatro vírgula oito, or três dê, heard 4,8 and 3D has a good take read again** — A decimal said with its comma and a 3D said by its letter read as the digits the transcriber writes.
 
 ## Block E — The site (urdido's front door for a product manager)
 
