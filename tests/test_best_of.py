@@ -162,3 +162,89 @@ def test_the_next_seed_is_past_every_take_of_the_line_ur146(tmp_path):
     take("line.retake-2.mp3", 90, prompt="Another line")
     assert best.next_seed(audio, 42) == 46
     assert best.next_seed(tmp_path / "none.mp3", 42) == 43
+
+
+def set_aside(audio, name, heard, seed, **prov):
+    """A take beside `audio` with its word times, as a retake leaves it."""
+    file = audio.with_name(name)
+    file.write_bytes(name.encode())
+    kept = json.loads(Path(str(audio) + ".prov.json").read_text())
+    kept["artefact"] = {"sha256": file_hash(file)}
+    kept["details"] = {**kept["details"], "seed": seed}
+    Path(str(file) + ".prov.json").write_text(json.dumps({**kept, **prov}))
+    words = [
+        {"text": word, "start": n * 0.4, "end": n * 0.4 + 0.3}
+        for n, word in enumerate(heard.split())
+    ]
+    file.with_suffix(".words.json").write_text(
+        json.dumps({"sha256": file_hash(file), "words": words})
+    )
+    return file
+
+
+@pytest.fixture
+def refused(prepared, monkeypatch):  # noqa: F811
+    """A line whose name was heard another way in both of its takes on disk."""
+    video = prepared.cut
+    video.script["outro"]["en"] = "Play Mewseum"
+    video.script["pronounce"] = {"en": {"Mewseum": "Miuzeum"}}
+    video.write("script.json", video.script)
+    bought(prepared)
+    monkeypatch.setattr(best.prosody, "check", lambda *args, **kwargs: [])
+    set_aside(outro(prepared), "outro.retake-1.mp3", "Play Museum", 43)
+    set_aside(
+        outro(prepared), "outro.retake-2.mp3", "Play Mewseum", 44, prompt="Another"
+    )
+    prepared.calls.clear()
+    return prepared
+
+
+def test_a_take_on_disk_the_lexicon_now_passes_is_put_in_place_ur156(refused, capsys):
+    first = outro(refused).read_bytes()
+    report = bought(refused)
+    assert outro(refused).read_bytes() == first  # refused both, so nothing moves
+    refused.cut.script["lexicon"] = {"Mewseum": {"also": ["Museum"]}}
+    refused.cut.write("script.json", refused.cut.script)
+    report = bought(refused)
+    assert refused.calls == []  # no voice and no hearing
+    assert outro(refused).read_bytes() == b"outro.retake-1.mp3"
+    moved = [e for e in report["executed"] if e["stage"] == "take_from_disk"]
+    assert moved[0]["was"] == "outro.retake-1.mp3" and moved[0]["of"] == 2
+    assert moved[0]["refused_in_place"] == ["Mewseum"]
+    row = next(r for r in report["takes"] if r["take"] == "outro")
+    assert row["voice_current"] and not row["heard"]["refused"]
+    assert "outro now has a take already on disk" in capsys.readouterr().out
+    # the next run finds nothing to do, and the plan alone moves nothing
+    assert not bought(refused)["executed"]
+
+
+def test_a_plan_never_moves_a_take_ur156(refused):
+    refused.cut.script["lexicon"] = {"Mewseum": {"also": ["Museum"]}}
+    refused.cut.write("script.json", refused.cut.script)
+    first = outro(refused).read_bytes()
+    prepare.prepare(refused.options())
+    assert outro(refused).read_bytes() == first
+
+
+def test_the_ledger_says_what_a_change_let_pass_ur156(tmp_path):
+    audio = tmp_path / "line.mp3"
+    was = {**CLEAN, "refused": 2, "found": {"refused": ["Mewseum", "Steam"]}}
+    now = {**CLEAN, "refused": 1, "found": {"refused": ["Steam"]}}
+    file = tmp_path / "line.retake-1.mp3"
+    assert best.cleared(audio, file, now) == []
+    best.ledger(audio, "x", None, [(audio, was), (file, was)], audio)
+    assert best.cleared(audio, file, now) == ["Mewseum"]
+
+
+def test_a_take_read_with_another_instruction_never_competes_ur156(tmp_path):
+    def take(name, instruct):
+        file = tmp_path / name
+        prov = {"prompt": "Same", "details": {"voice": "v", "take": instruct}}
+        Path(str(file) + ".prov.json").write_text(json.dumps(prov))
+        file.write_bytes(b"x")
+        return file
+
+    audio = take("line.mp3", {"seed": 1, "instruct": "calm"})
+    same = take("line.retake-1.mp3", {"seed": 2, "instruct": "calm"})
+    take("line.retake-2.mp3", {"seed": 3, "instruct": "shout"})
+    assert best.candidates(audio) == [audio, same]

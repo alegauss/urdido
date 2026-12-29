@@ -52,6 +52,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | The log of takes bought again (`urdido takes`) | ✅ | [Narrate a video](./guides/narration.md#see-why-takes-were-bought-again) |
 | A voice review page (`urdido voice`) | ✅ | [Narrate a video](./guides/narration.md#5-review-the-voice-on-one-page) |
 | The best of several takes (`best_of`, `<line>.takes.json`) | ✅ | [Narrate a video](./guides/narration.md#the-best-of-several-takes) |
+| A refused take replaced by one already on disk after a `lexicon` change | ✅ | [Narrate a video](./guides/narration.md#the-best-of-several-takes) |
 | A free voice on this machine (`--service`, no `prices`), its credit line and `[narration] commercial` | ✅ | [Narrate a video](./guides/narration.md#a-voice-on-this-machine) |
 | A voice's seed and instruction (`seed`, `direct`, `question`, `seeds.json`) | ✅ | [Narrate a video](./guides/narration.md#seed-and-instruction) |
 | A script's own line names (`lines`), a voice-only declaration with no `[source]` | ✅ | [Narrate a video](./guides/narration.md#name-your-own-lines) |

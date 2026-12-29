@@ -177,7 +177,16 @@ takes in a row are faulty only in the same words heard differently, buying stops
 transcriber is misspelling those words, and another take would not change that.
 
 `<line>.takes.json` beside the take lists each take's seed and scores, which one was kept
-and why. A line whose text is unchanged is not bought again. Best of several costs little
+and why. A line whose text is unchanged is not bought again.
+
+When the hearing refuses a take, the fix is often in the script: a name the transcriber
+spells its own way needs an `also` form in the `lexicon`. After you add it, run
+`prepare --execute` on the line again. It judges the takes already on disk by the current
+script and, if one of them has fewer refusals than the take in place, puts it there. It
+prints which take it was, and nothing is bought or transcribed. Listen to it: the take was
+set aside for a reason. A changed `pronounce` is read aloud, so it always needs a new take.
+
+Best of several costs little
 on [a voice on this machine](#a-voice-on-this-machine), where a take costs time, not
 credits.
 

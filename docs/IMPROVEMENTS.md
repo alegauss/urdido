@@ -26,26 +26,6 @@ docs/specs/declaration.md names each key's default.
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-### §UR156 Takes on disk judged again when the rule changes
-
-Jogarei TV, 2026-12-28: the opening of the Mewseum analysis was refused because the
-transcriber wrote the name "Museum". The name's `lexicon` got `also: ["Museum",
-"E-Museum"]` and the line was prepared again: same take, same refusal. In `prepare.py`
-the best-of choice runs only for lines in `bought_now`, so a line with nothing bought is
-never scored again, and the takes set aside beside it are never looked at. With the new
-lexicon, 2 of the 14 word records on disk for that line had no refusal. The way out was
-to ask for a retake by hand, ten minutes of GPU.
-
-Wanted: when the take in place is refused, score every candidate already on disk
-(`best.candidates`) against the script as it is now, and put the best one in place when
-it is better, before anything is bought. It costs no voice and no hearing, since each
-take has its word record. The report says that a kept take came from disk and which rule
-change let it pass.
-
-Watch for: a take of another voice or another prompt is never a candidate, as today; a
-changed `pronounce` changes the prompt, so only `lexicon`, bounds and level changes can
-reuse a take.
-
 ### §UR157 What was heard where a refused name should be
 
 Jogarei TV, 2026-12-28: the prepare report said `"Mewseum" not heard at 1.62 s` and

@@ -15,6 +15,10 @@ differently, then prosody findings. Where the voice has a `reference` (UR141), a
 goes to the take whose sentences' median range is nearest the recording's; any other tie
 keeps the take already in place.
 
+A line not bought in a run whose take in place is refused is judged again against the
+takes on disk, by the script as it is now (UR156): a `lexicon` entry written since can
+let one of them pass, with nothing bought.
+
 `<key>.takes.json` beside the take is the ledger: the text, the direction, each take's
 seed (where its record has one) and scores, which was kept and why. A line whose text
 is unchanged is not bought again, so its ledger stands.
@@ -116,20 +120,42 @@ def record(file: Path) -> dict:
         return {}
 
 
-def _voice(file: Path):
-    return (record(file).get("details") or {}).get("voice")
+def _read_as(file: Path) -> tuple:
+    """What a take was read from: the text, the voice, the model and the delivery, never
+    the seed."""
+    kept = record(file)
+    details = kept.get("details") or {}
+    return (
+        kept.get("prompt"),
+        details.get("voice"),
+        (kept.get("engine") or {}).get("model"),
+        (details.get("take") or {}).get("instruct"),
+        details.get("delivery"),
+    )
 
 
 def candidates(audio: Path) -> list[Path]:
     """The take in place and those set aside beside it that read the same prompt in the
-    same voice: a take of another voice (the line's speaker changed since) never
-    competes, or a better-scored take of the old speaker comes back (UR140)."""
-    prompt, voice = record(audio).get("prompt"), _voice(audio)
+    same voice, model and delivery: a take of another voice (the line's speaker changed
+    since) never competes, or a better-scored take of the old speaker comes back
+    (UR140)."""
+    same = _read_as(audio)
     aside = sorted(audio.parent.glob(f"{audio.stem}.retake-*{audio.suffix}"))
-    return [
-        audio,
-        *(f for f in aside if record(f).get("prompt") == prompt and _voice(f) == voice),
-    ]
+    return [audio, *(f for f in aside if _read_as(f) == same)]
+
+
+def cleared(audio: Path, file: Path, scores: dict) -> list[str]:
+    """The words the line's ledger has a take refused for that it no longer is: what a
+    change of the script let pass (UR156)."""
+    try:
+        rows = json.loads(
+            audio.with_name(f"{audio.stem}.takes.json").read_text("utf-8")
+        )["takes"]
+        was = next(row["scores"] for row in rows if row["file"] == file.name)
+        before = was["found"]["refused"]
+    except (OSError, ValueError, KeyError, TypeError, StopIteration):
+        return []
+    return sorted(set(before) - set(scores["found"]["refused"]))
 
 
 def _moves(file: Path, to: Path) -> list[tuple[Path, Path]]:

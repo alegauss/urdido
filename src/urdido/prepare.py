@@ -540,6 +540,23 @@ def prepare(args, retake=(), reason=None):
     lock = providers.work_dir(root, "prepare", "EXECUTING.lock")
     acquired = False
     signals = contextlib.ExitStack()
+
+    def hold():
+        """UR136: the lock names its owner, a dead owner's lock is taken over, and a
+        stop by signal still unwinds to release it."""
+        nonlocal acquired
+        if acquired:
+            return
+        signals.enter_context(runlock.terminable())
+        taken_over = runlock.acquire(lock, "urdido prepare")
+        acquired = True
+        if taken_over:
+            report["stale_lock_taken_over"] = taken_over
+            print(
+                f"prepare: took over a stale lock from pid "
+                f"{taken_over.get('pid')} ({lock})"
+            )
+
     try:
         verify_inputs()
         if args.execute:
@@ -579,17 +596,7 @@ def prepare(args, retake=(), reason=None):
             if paid and price > ceiling + 1e-9:
                 raise RecordingRefused("authorized voice estimate exceeds --max-cost")
             if paid:
-                # UR136: the lock names its owner, a dead owner's lock is taken
-                # over, and a stop by signal still unwinds to release it.
-                signals.enter_context(runlock.terminable())
-                taken_over = runlock.acquire(lock, "urdido prepare")
-                acquired = True
-                if taken_over:
-                    report["stale_lock_taken_over"] = taken_over
-                    print(
-                        f"prepare: took over a stale lock from pid "
-                        f"{taken_over.get('pid')} ({lock})"
-                    )
+                hold()
             verify_inputs()
             bought_now: set = set()
 
@@ -600,10 +607,9 @@ def prepare(args, retake=(), reason=None):
                     if any(line["key"] == name for line in p["lines"])
                 )
 
-            def choose(name, best_of, hear):
-                """UR90: score the take in place, buy it again while it is not clean and
-                the ceiling allows, keep the best and write its ledger."""
-                audio = Path(takes.source_file(args.language, name))
+            def scorer(name):
+                """What scores a take of a line by the script as it is now; None for a
+                take with no word times of its own."""
                 text = takes.text_of(name, args.language)
                 bounds = bounds_of(name)
 
@@ -616,6 +622,63 @@ def prepare(args, retake=(), reason=None):
                         text, words, str(file), script, args.language, bounds
                     )
 
+                return scored
+
+            def settle(name, audio, found, kept):
+                """Put the kept take in place and write the line's ledger."""
+                aside = best.put_in_place(kept, audio)
+                renamed = {kept: audio, audio: aside} if aside else {}
+                best.ledger(
+                    audio,
+                    takes.text_of(name, args.language),
+                    (script.get("directions") or {}).get(line_of(name)),
+                    [(renamed.get(file, file), scores) for file, scores in found],
+                    audio,
+                )
+
+            def reuse(name):
+                """UR156: a take in place the script refuses is judged against those set
+                aside beside it, by the script as it is now, before anything is bought.
+                A lexicon entry written since can let one of them pass, at no cost: each
+                take keeps its word times. Only fewer refusals move a take."""
+                audio = Path(takes.source_file(args.language, name))
+                scored = scorer(name)
+                now = scored(audio)
+                if now is None or not now["refused"]:
+                    return
+                found = [(audio, now)] + [
+                    (file, scores)
+                    for file in best.candidates(audio)[1:]
+                    if (scores := scored(file)) is not None
+                ]
+                kept, scores = min(found, key=lambda row: best.rank(row[1]))
+                if scores["refused"] >= now["refused"]:
+                    return
+                hold()
+                cleared = best.cleared(audio, kept, scores)
+                settle(name, audio, found, kept)
+                takes.keep_seed(name, args.language, seed_read(audio))
+                report["executed"].append(
+                    {
+                        "stage": "take_from_disk",
+                        "take": name,
+                        "was": kept.name,
+                        "of": len(found),
+                        "refused_in_place": now["found"]["refused"],
+                        "no_longer_refused": cleared,
+                    }
+                )
+                print(
+                    f"prepare: {name} now has a take already on disk ({kept.name}, the "
+                    f"best of {len(found)}): the one in place is refused for "
+                    + ", ".join(f'"{word}"' for word in now["found"]["refused"])
+                )
+
+            def choose(name, best_of, hear):
+                """UR90: score the take in place, buy it again while it is not clean and
+                the ceiling allows, keep the best and write its ledger."""
+                audio = Path(takes.source_file(args.language, name))
+                scored = scorer(name)
                 tries, before = 1, None
                 read = [takelog.reading(audio)]
                 while tries < best_of:
@@ -680,15 +743,7 @@ def prepare(args, retake=(), reason=None):
                     scored=[(takelog.sha(file), scores) for file, scores in found],
                     kept=takelog.sha(kept),
                 )
-                aside = best.put_in_place(kept, audio)
-                renamed = {kept: audio, audio: aside} if aside else {}
-                best.ledger(
-                    audio,
-                    text,
-                    (script.get("directions") or {}).get(line_of(name)),
-                    [(renamed.get(file, file), scores) for file, scores in found],
-                    audio,
-                )
+                settle(name, audio, found, kept)
 
             if keys:
                 # UR80: one purchase per speaker, each in its own voice and delivery.
@@ -855,6 +910,9 @@ def prepare(args, retake=(), reason=None):
                 if name not in bought_now:
                     continue
                 choose(name, best_of, hear)
+            for name in heard_units:
+                if name not in bought_now and name not in remaining_voice:
+                    reuse(name)
             # UR113: the seed each take in place was read with, so it stays current.
             for name in sorted(bought_now):
                 takes.keep_seed(
