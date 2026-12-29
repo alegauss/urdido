@@ -161,6 +161,7 @@
 - ✅ **UR156** (from: jogarei) **A refused take stays refused after the lexicon changes, though a take already on disk would pass** — A refused line is judged again against its takes on disk by the script as it is now, and one with fewer refusals is put in place for free (design recorded in `src/urdido/best.py`).
 - ✅ **UR157** (from: jogarei) **A refused name says it was not heard, never what was heard in its place** — Prepare prints what was heard in a refused name's place over every take of the line, and whether pronounce or lexicon is what to change (design recorded in `src/urdido/best.py`).
 - ✅ **UR159** (from: jogarei) **A line refused for the same name take after take keeps buying new seeds** — Buying a line stops once its last three takes, over any runs, were refused for the same name and nothing else, and says what was heard in its place (design recorded in `src/urdido/best.py`).
+- ✅ **UR158** (from: jogarei) **Choosing how a voice should be told to say a name means a throwaway script or a guess** — urdido spell prices and reads spellings of a name in the script's own sentences, and says how many were heard right and what was heard instead (design recorded in `src/urdido/spell.py`).
 
 ## Block E — The site (urdido's front door for a product manager)
 

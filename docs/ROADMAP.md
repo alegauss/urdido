@@ -8,7 +8,6 @@
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-- 📋 **UR158** (deps: —) (from: jogarei) **Choosing how a voice should be told to say a name means a throwaway script or a guess** — A wrong guess in pronounce re-reads every line that says the name, and nothing shows which spelling the voice reads right. → §UR158
 - 📋 **UR160** (deps: —) (from: jogarei) **urdido prepare ends in a raw traceback when polyweave.toml is in a parent folder of the video's and --root is not given** — Whoever makes the video has to read Python frames to learn that one option was missing. → §UR160
 - 📋 **UR161** (deps: —) (from: jogarei) **A rendered video cannot have captions drawn in the picture, so a cut watched without sound needs its own renderer** — The caption grouping is copied into each renderer and can disagree with the SRT after a retake. → §UR161
 

@@ -26,22 +26,6 @@ docs/specs/declaration.md names each key's default.
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-### §UR158 Trying spellings of a name before declaring one
-
-Jogarei TV, 2026-12-28: to choose how a cloned voice should be told to say "Mewseum", a
-throwaway script read five spellings in two real sentences with three seeds each on
-VoiceStudio and transcribed the 30 clips (7 minutes). It refuted the spelling that
-looked better on paper: "Miuzíam", already declared, passed 5 of 6, and "Miuzíum" and
-"Miuzíom" 4 of 6. Without it the change would have re-read every line that says the
-name, for nothing.
-
-Wanted: a command that takes a name, some spellings, the declaration (voice, model,
-language, lexicon) and one or more sentences, or finds the script's own lines that say
-the name. It reads each spelling with a few seeds outside the takes folder, hears each
-with the same transcribers as `prepare`, and prints per spelling how many reads pass and
-what was heard in the others, with the clips' paths for a person to listen to. It prices
-the run first and touches neither the script nor the takes.
-
 ### §UR160 Find polyweave.toml above the video, or refuse by name
 
 Met with `urdido prepare video.toml --language pt-BR --service voicestudio` run in

@@ -183,6 +183,28 @@ The end of the line suggests what to change, and appears once two takes were ref
 It is a suggestion, so listen to a take before you change the script. The same answer is in
 the report's `needs_review` rows, as `instead`, `takes` and `change`.
 
+### Try spellings before you choose one
+
+A new spelling in `pronounce` reads again every line that says the name, so try it first:
+
+```sh
+urdido spell video.toml --language pt --name Mewseum --try Miuzíam --try Miuzíum
+```
+
+It prints how many clips it would read and what they cost. Add `--execute` to read them,
+with `--max-cost` when the service is priced:
+
+```text
+"Miuzíam" (declared): 5 of 6 passed; heard instead: "Museum" 1
+"Miuzíum": 4 of 6 passed; heard instead: "Miozião" 1, "Miusião" 1
+```
+
+Each spelling is read three times (`--seeds`) in the two shortest sentences of the script
+that say the name, or in yours with `--sentence`. The spelling in the script is always read
+too, so a new one has something to beat. `urdido spell` lists the path of every clip:
+listen before you choose, because a pass is only what the transcriber wrote. The clips stay
+in `.polyweave/urdido/spell`, apart from the takes, and the script is not changed.
+
 ## The best of several takes
 
 A voice reads the same line differently each time. With `"best_of": 3` in the script,

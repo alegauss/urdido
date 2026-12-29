@@ -52,6 +52,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | The log of takes bought again (`urdido takes`) | ✅ | [Narrate a video](./guides/narration.md#see-why-takes-were-bought-again) |
 | A voice review page (`urdido voice`) | ✅ | [Narrate a video](./guides/narration.md#5-review-the-voice-on-one-page) |
 | What was heard in a refused name's place, over every take | ✅ | [Narrate a video](./guides/narration.md#when-a-name-is-not-heard) |
+| Spellings of a name tried before one is declared (`urdido spell`) | ✅ | [Narrate a video](./guides/narration.md#try-spellings-before-you-choose-one) |
 | The best of several takes (`best_of`, `<line>.takes.json`) | ✅ | [Narrate a video](./guides/narration.md#the-best-of-several-takes) |
 | Buying stops when three takes in a row lose the same name | ✅ | [Narrate a video](./guides/narration.md#the-best-of-several-takes) |
 | A refused take replaced by one already on disk after a `lexicon` change | ✅ | [Narrate a video](./guides/narration.md#the-best-of-several-takes) |

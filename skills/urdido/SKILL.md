@@ -90,6 +90,9 @@ media, so it builds before the product is recorded.
    about the takes the first one faults; only the words both lost need a person's ear.
    For a refused name `prepare` prints what was heard instead over all its takes, and
    what that suggests: forms that vary, `pronounce`; one form, `lexicon`. Listen first.
+   Before changing `pronounce`, `urdido spell video.toml --language <l> --name <name>
+   --try <spelling>` prices, and with `--execute` reads, each spelling in the script's own
+   sentences and says how many reads were heard right; it touches neither script nor takes.
    Three takes in a row refused only for the same name stop the buying of that line.
    A name spelled its own way goes in `lexicon` under `also`, never a common word; run
    `prepare --execute` on the line after it, and a take on disk that now passes is put in
