@@ -88,6 +88,8 @@ media, so it builds before the product is recorded.
    recording made twice. Read it when a narration takes many takes.
    `"second_hearing": "large-v3-turbo"` in the script asks a better local transcriber
    about the takes the first one faults; only the words both lost need a person's ear.
+   For a refused name `prepare` prints what was heard instead over all its takes, and
+   what that suggests: forms that vary, `pronounce`; one form, `lexicon`. Listen first.
    A name spelled its own way goes in `lexicon` under `also`, never a common word; run
    `prepare --execute` on the line after it, and a take on disk that now passes is put in
    place with nothing bought. A changed `pronounce` needs a new take.

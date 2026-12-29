@@ -26,25 +26,6 @@ docs/specs/declaration.md names each key's default.
 
 ## Block D — Inherited from video-maker (marketing Block B)
 
-### §UR157 What was heard where a refused name should be
-
-Jogarei TV, 2026-12-28: the prepare report said `"Mewseum" not heard at 1.62 s` and
-nothing else. Two very different faults read the same there: the voice said the name
-wrong ("miozião", "miusião"), or it said it right and the transcriber spelled it another
-way ("Museum"). The first wants a new `pronounce`, the second a `lexicon` entry. The
-diagnosis was changed twice before the word records and the `<take>.takes.json` ledger
-were opened by hand with a script.
-
-Wanted: a refusal of a name carries what was heard in its place, and, where the line has
-several takes, the tally over all of them, in the report and on the printed line:
-`"Mewseum" not heard: "miozião" 3, "miusião" 2, "Museum" 1`. The ledger already keeps
-the added words with their seconds, so the word aligned with the missing name is known;
-`heard.compare` returns the refusal without it.
-
-With the tally the answer can name the door: forms that vary from take to take point at
-`pronounce`, and one stable form at `lexicon.also`, always for a person to confirm by
-ear.
-
 ### §UR158 Trying spellings of a name before declaring one
 
 Jogarei TV, 2026-12-28: to choose how a cloned voice should be told to say "Mewseum", a

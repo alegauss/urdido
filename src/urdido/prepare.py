@@ -482,6 +482,27 @@ def prepare(args, retake=(), reason=None):
                 if words
                 else None
             )
+            if said and said["refused"]:
+                # UR157: what was heard in a refused name's place, over every take.
+                tally: dict = {}
+                for unit_name in units:
+                    if line_of(unit_name) == name:
+                        best.instead(
+                            Path(takes.source_file(args.language, unit_name)),
+                            takes.text_of(unit_name, args.language),
+                            script,
+                            args.language,
+                            into=tally,
+                        )
+                for lost in said["refused"]:
+                    entry = tally.get(best.bare(lost["word"]))
+                    if entry:
+                        lost.update(
+                            takes=entry["takes"],
+                            instead=entry["heard"],
+                            change=best.door(lost["word"], entry, script),
+                            told=best.told(lost["word"], entry, script),
+                        )
             sounded = []
             # UR89: a flat, rushed or falling-question sentence never reaches the owner,
             # held to its voice's profile where the owner approved enough of its takes.
@@ -993,6 +1014,12 @@ def prepare(args, retake=(), reason=None):
             if free
             else f"voice estimate {report['voice_estimate']:g} {unit}"
         )
+        for take, said in dict.fromkeys(
+            (row["take"], row["told"])
+            for row in report["needs_review"]
+            if "told" in row
+        ):
+            print(f"prepare: {take}: {said}")
         print(f"prepare {report['status']}: {cost}; {work / 'report.json'}")
     return report
 

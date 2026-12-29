@@ -248,3 +248,36 @@ def test_a_take_read_with_another_instruction_never_competes_ur156(tmp_path):
     same = take("line.retake-1.mp3", {"seed": 2, "instruct": "calm"})
     take("line.retake-2.mp3", {"seed": 3, "instruct": "shout"})
     assert best.candidates(audio) == [audio, same]
+
+
+def test_a_refused_name_says_what_was_heard_over_every_take_ur157(refused, capsys):
+    set_aside(outro(refused), "outro.retake-3.mp3", "Play museum.", 45)
+    set_aside(outro(refused), "outro.retake-4.mp3", "Play Miuzeum", 46)
+    capsys.readouterr()
+    report = prepare.prepare(refused.options())
+    row = next(r for r in report["needs_review"] if r["status"] == "misheard")
+    # the take in place heard one word for the whole line, the last one said it right
+    assert row["instead"] == {"Museum": 2, "Uôrdpress": 1} and row["takes"] == 4
+    assert row["change"] == "pronounce"
+    assert (
+        'prepare: outro: "Mewseum" not heard: "Museum" 2, "Uôrdpress" 1, in 4 takes; '
+        "the voice says it wrong" in capsys.readouterr().out
+    )
+
+
+def test_what_was_heard_names_the_door_ur157():
+    def way(script=None, **forms):
+        entry = {"takes": 4, "heard": forms}
+        return best.door("Mewseum", entry, script or {})
+
+    assert way(Museum=3) == "lexicon"
+    assert way(Museum=1) is None  # one take says nothing about the next
+    assert way(miozião=2, Museum=1) == "pronounce"
+    assert way(nothing=3) == "pronounce"
+    # a form the lexicon refuses is the voice's fault, however stable
+    assert way({"lexicon": {"Mewseum": {"refused": ["museum"]}}}, Museum=3) == (
+        "pronounce"
+    )
+    assert best.told("Steam", {"takes": 1, "heard": {"nothing": 1}}, {}) == (
+        '"Steam" not heard: nothing 1, in 1 take'
+    )

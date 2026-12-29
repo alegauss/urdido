@@ -75,6 +75,93 @@ def score(text: str, words: list[dict], file: str, script: dict, language: str, 
     }
 
 
+def trimmed(word: str) -> str:
+    return word.strip(" .,!?;:\"'()…")
+
+
+def bare(word: str) -> str:
+    return trimmed(word).casefold()
+
+
+def instead(
+    audio: Path, text: str, script: dict, language: str, into: dict | None = None
+) -> dict:
+    """What was heard where the line's refused names should be, over every take of it on
+    disk (UR157): `{name: {"takes": 4, "heard": {"miozião": 3, "Museum": 1}}}`, a name
+    by its folded spelling and `takes` every take heard, the ones that pass too. `into`
+    adds to an earlier answer, for a line bought sentence by sentence."""
+    from urdido import keywords
+    from urdido.sources.model import RecordingRefused
+
+    told, lost = {} if into is None else into, []
+    for file in candidates(audio):
+        try:
+            words = keywords.word_record(file)
+        except (RecordingRefused, ValueError, KeyError, OSError):
+            continue
+        lost.append(
+            heard.compare(
+                text,
+                words,
+                (script.get("pronounce") or {}).get(language, {}),
+                script.get("lexicon"),
+                heard.level(script, language),
+            )["refused"]
+        )
+    for name in {bare(row["word"]) for rows in lost for row in rows}:
+        entry = told.setdefault(name, {"takes": 0, "heard": {}})
+        entry["takes"] += len(lost)
+        for rows in lost:
+            for row in rows:
+                if bare(row["word"]) != name:
+                    continue
+                form = trimmed(row["heard"])
+                known = next((f for f in entry["heard"] if bare(f) == bare(form)), form)
+                entry["heard"][known] = entry["heard"].get(known, 0) + 1
+    for entry in told.values():
+        entry["heard"] = dict(sorted(entry["heard"].items(), key=lambda kv: -kv[1]))
+    return told
+
+
+def door(name: str, entry: dict, script: dict) -> str | None:
+    """Which part of the script a refused name points at (UR157), for a person to
+    confirm by ear: one form in every take is how the transcriber spells it (`lexicon`),
+    forms that vary are the voice's (`pronounce`). None where one take says nothing."""
+    forms = entry["heard"]
+    if sum(forms.values()) < 2:
+        return None
+    wrong = {
+        bare(form)
+        for word, row in (script.get("lexicon") or {}).items()
+        if bare(word) == bare(name)
+        for form in row.get("refused") or []
+    }
+    if len(forms) > 1 or "nothing" in forms or wrong & {bare(f) for f in forms}:
+        return "pronounce"
+    return "lexicon"
+
+
+#: What each door asks of the person who listens.
+DOORS = {
+    "pronounce": "the voice says it wrong: listen, then respell it in pronounce",
+    "lexicon": "it is always written the same way: listen, and if the voice says it "
+    "right add that form to the name's `also` in lexicon",
+}
+
+
+def told(name: str, entry: dict, script: dict) -> str:
+    """One refused name as a printed line says it."""
+    forms = ", ".join(
+        f'"{form}" {n}' if form != "nothing" else f"nothing {n}"
+        for form, n in entry["heard"].items()
+    )
+    takes = f"{entry['takes']} take{'s' if entry['takes'] != 1 else ''}"
+    way = door(name, entry, script)
+    return f'"{trimmed(name)}" not heard: {forms}, in {takes}' + (
+        f"; {DOORS[way]}" if way else ""
+    )
+
+
 #: How long after a word the line lost its replacement may start, in seconds.
 INSTEAD = 1.5
 

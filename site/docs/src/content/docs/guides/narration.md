@@ -163,6 +163,26 @@ of every placed take, the page shows:
 If the cut is built, the page also shows the frame on screen at each word a shot pins
 a footage moment to.
 
+### When a name is not heard
+
+For each refused name, `prepare` prints what was heard in its place, counted over every take
+of the line on disk:
+
+```text
+prepare: chapter-2: "Mewseum" not heard: "Museum" 2, "Meusião" 2, "O Emiusia" 1, in 7 takes;
+the voice says it wrong: listen, then respell it in pronounce
+```
+
+The end of the line suggests what to change, and appears once two takes were refused:
+
+| What was heard | What it suggests |
+| --- | --- |
+| Forms that vary from take to take | The voice says the name wrong: respell it in `pronounce` |
+| The same form every time | The transcriber spells it its own way: add the form to the name's `also` in `lexicon` |
+
+It is a suggestion, so listen to a take before you change the script. The same answer is in
+the report's `needs_review` rows, as `instead`, `takes` and `change`.
+
 ## The best of several takes
 
 A voice reads the same line differently each time. With `"best_of": 3` in the script,

@@ -51,6 +51,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | How exact a reading must be (`exactness`) | ✅ | [Narrate a video](./guides/narration.md#how-exact-the-reading-must-be) |
 | The log of takes bought again (`urdido takes`) | ✅ | [Narrate a video](./guides/narration.md#see-why-takes-were-bought-again) |
 | A voice review page (`urdido voice`) | ✅ | [Narrate a video](./guides/narration.md#5-review-the-voice-on-one-page) |
+| What was heard in a refused name's place, over every take | ✅ | [Narrate a video](./guides/narration.md#when-a-name-is-not-heard) |
 | The best of several takes (`best_of`, `<line>.takes.json`) | ✅ | [Narrate a video](./guides/narration.md#the-best-of-several-takes) |
 | A refused take replaced by one already on disk after a `lexicon` change | ✅ | [Narrate a video](./guides/narration.md#the-best-of-several-takes) |
 | A free voice on this machine (`--service`, no `prices`), its credit line and `[narration] commercial` | ✅ | [Narrate a video](./guides/narration.md#a-voice-on-this-machine) |
