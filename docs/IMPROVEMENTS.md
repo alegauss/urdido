@@ -98,4 +98,33 @@ either for that word, or an explicit retake, opens the line again. UR146 already
 on a repeated missing word, but leaves refusals out (`best.repeated` answers no when
 `refused` is set).
 
+### §UR160 Find polyweave.toml above the video, or refuse by name
+
+Met with `urdido prepare video.toml --language pt-BR --service voicestudio` run in
+Jogarei's `outreach/video-apps`. The `[service.voicestudio]` table is in the
+`polyweave.toml` at the repository root, two folders up. The command ended in a raw
+Python traceback instead of a refusal.
+
+By hand: found the cause in the traceback and passed `--root <repository>`.
+
+Instead: look for `polyweave.toml` in the declaration's folder and then its parents, up
+to the repository root, and say which file was used. When none is found, refuse in one
+line that names the folders searched and the `--root` option.
+
+### §UR161 Burned captions for the rendered kind
+
+Met in Jogarei's `outreach/video-apps/video.toml`, a vertical 1080x1920 promo of the
+`rendered` kind for LinkedIn and YouTube, where most people watch with the sound off.
+The captions had to be in the picture, but the burned captions belong to the highlights
+pass of the explainer and scenes kinds; a rendered cut only gets the SRT and VTT files.
+
+By hand: the renderer (`stage.html` and `render.mjs` in that folder) reads each take's
+word times, groups them into cues of at most three words, and draws them with the spoken
+word highlighted. That is a second copy of the caption grouping urdido already owns, so
+the burned words and the SRT can disagree after a retake.
+
+Instead: let a rendered declaration ask for burned captions, with a style (font file,
+size, colours, height in the frame, words per cue, highlighted word) and a way to hide
+them in a span where the picture already shows the words, such as a closing address.
+
 ## Block E — The site (urdido's front door for a product manager)
