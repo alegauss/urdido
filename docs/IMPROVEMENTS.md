@@ -42,23 +42,6 @@ with the same transcribers as `prepare`, and prints per spelling how many reads 
 what was heard in the others, with the clips' paths for a person to listen to. It prices
 the run first and touches neither the script nor the takes.
 
-### §UR159 Stopping when every take loses the same name
-
-Jogarei TV, 2026-12-28: one sentence of the Mewseum analysis (chapter 6, "Pra fechar,
-Mewseum é...") has nine scored takes in its ledger, and eight were refused for the same
-single word, the game's name. Each run of `prepare` with `best_of: 3` bought more seeds
-of the same prompt, and the consumer asked again in later runs. Seeds change the melody
-and the pace; a name the map spells badly, or one the transcriber never writes as
-declared, mostly fails again.
-
-Wanted: when the last three takes of a line, counted over its ledger and not over one
-run, are refused for the same word and have no other fault that a seed could mend,
-`prepare` stops buying that line and says so: which word, how many takes, what was heard
-in each, and that the script's `pronounce` or `lexicon` is what to change. A change to
-either for that word, or an explicit retake, opens the line again. UR146 already stops
-on a repeated missing word, but leaves refusals out (`best.repeated` answers no when
-`refused` is set).
-
 ### §UR160 Find polyweave.toml above the video, or refuse by name
 
 Met with `urdido prepare video.toml --language pt-BR --service voicestudio` run in

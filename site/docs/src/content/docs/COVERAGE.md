@@ -53,6 +53,7 @@ Verdicts: ✅ documented at the anchor · 🧩 named, not yet explained (a task 
 | A voice review page (`urdido voice`) | ✅ | [Narrate a video](./guides/narration.md#5-review-the-voice-on-one-page) |
 | What was heard in a refused name's place, over every take | ✅ | [Narrate a video](./guides/narration.md#when-a-name-is-not-heard) |
 | The best of several takes (`best_of`, `<line>.takes.json`) | ✅ | [Narrate a video](./guides/narration.md#the-best-of-several-takes) |
+| Buying stops when three takes in a row lose the same name | ✅ | [Narrate a video](./guides/narration.md#the-best-of-several-takes) |
 | A refused take replaced by one already on disk after a `lexicon` change | ✅ | [Narrate a video](./guides/narration.md#the-best-of-several-takes) |
 | A free voice on this machine (`--service`, no `prices`), its credit line and `[narration] commercial` | ✅ | [Narrate a video](./guides/narration.md#a-voice-on-this-machine) |
 | A voice's seed and instruction (`seed`, `direct`, `question`, `seeds.json`) | ✅ | [Narrate a video](./guides/narration.md#seed-and-instruction) |

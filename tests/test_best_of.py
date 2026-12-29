@@ -281,3 +281,74 @@ def test_what_was_heard_names_the_door_ur157():
     assert best.told("Steam", {"takes": 1, "heard": {"nothing": 1}}, {}) == (
         '"Steam" not heard: nothing 1, in 1 take'
     )
+
+
+def misheard(name="Mewseum", as_="Museum", at=1.0, **faults):
+    found = {
+        "refused": [name],
+        "refused_at": [at],
+        "missing": [],
+        "added": [[as_, at]],
+        "prosody": [],
+    }
+    return {**CLEAN, "refused": 1, "differs": 1, **faults, "found": found}
+
+
+def test_only_the_same_name_lost_three_times_alone_stops_the_buying_ur159():
+    three = [misheard(), misheard(as_="miozião"), misheard(name="Mewseum,")]
+    assert best.lost_names(three) == ["Mewseum"]
+    assert best.lost_names(three[:2]) == []
+    # only the last three count, and all three must have lost it
+    assert best.lost_names([CLEAN | {"found": {"refused": []}}, *three]) == ["Mewseum"]
+    assert best.lost_names([*three[:2], misheard(name="Steam")]) == []
+    # a fault a seed can mend keeps the line open
+    assert best.lost_names([*three[:2], misheard(cut=1)]) == []
+    assert best.lost_names([*three[:2], misheard(prosody=1)]) == []
+    away = misheard()
+    away["found"]["added"].append(["ah", 7.0])
+    assert best.lost_names([*three[:2], away]) == []
+
+
+def test_a_name_lost_in_three_takes_over_runs_buys_no_more_ur159(
+    refused, monkeypatch, capsys
+):
+    refused.cut.script["best_of"] = 5
+    refused.cut.write("script.json", refused.cut.script)
+    set_aside(outro(refused), "outro.retake-3.mp3", "Play Museum", 45)
+    seconds = iter(range(100))
+
+    def read_now(root, lines_file, language, service, **kwargs):
+        answer = refused.voice(root, lines_file, language, service, **kwargs)
+        for row in answer["voiced"]:
+            n = next(seconds)
+            (root / row["out"]).write_bytes(f"read {n}".encode())
+            record = Path(str(root / row["out"]) + ".prov.json")
+            prov = json.loads(record.read_text())
+            prov["produced_at"] = f"2026-12-28T12:00:{n:02}Z"
+            prov["artefact"]["sha256"] = file_hash(root / row["out"])
+            record.write_text(json.dumps(prov))
+        return answer
+
+    def hears(audio, language, **kwargs):
+        words = [
+            {"text": "Play", "start": 0.0, "end": 0.3},
+            {"text": "miozião", "start": 0.4, "end": 0.9},
+        ]
+        audio.with_suffix(".words.json").write_text(
+            json.dumps({"sha256": file_hash(audio), "words": words})
+        )
+        return f"transcribed {audio.stem}: 2 words"
+
+    monkeypatch.setattr(prepare, "voice", read_now)
+    monkeypatch.setattr(prepare, "transcribe", hears)
+    # an explicit retake opens the line: it buys the take asked for, and no other
+    report = prepare.prepare(
+        refused.options(execute=True, authorize_take=["outro"], max_cost=1.0),
+        retake=["outro"],
+        reason="the name is wrong",
+    )
+    assert [c for c in refused.calls if c[0] == "voice"] == [("voice", "outro")]
+    stopped = [e for e in report["executed"] if e["stage"] == "stopped_buying"]
+    assert stopped[0]["names"] == ["Mewseum"] and stopped[0]["takes"] == 4
+    assert stopped[0]["instead"]["Mewseum"]["miozião"] == 1
+    assert "outro: no more takes bought, the last 3 were" in capsys.readouterr().out

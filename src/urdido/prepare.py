@@ -695,6 +695,37 @@ def prepare(args, retake=(), reason=None):
                     + ", ".join(f'"{word}"' for word in now["found"]["refused"])
                 )
 
+            def give_up(name, audio, scored):
+                """UR159: whether the line's last takes all lost the same names and
+                nothing else, which no new seed mends; said, with what was heard."""
+                history = [s for f in best.in_order(audio) if (s := scored(f))]
+                names = best.lost_names(history)
+                if not names:
+                    return False
+                tally = best.instead(
+                    audio, takes.text_of(name, args.language), script, args.language
+                )
+                report["executed"].append(
+                    {
+                        "stage": "stopped_buying",
+                        "take": name,
+                        "names": names,
+                        "takes": len(history),
+                        "instead": {
+                            word: tally[best.bare(word)]["heard"] for word in names
+                        },
+                        "change": "pronounce or lexicon",
+                    }
+                )
+                print(
+                    f"prepare: {name}: no more takes bought, the last {best.LOST} were "
+                    "refused only for "
+                    + ", ".join(f'"{word}"' for word in names)
+                    + "; change its pronounce or its lexicon entry, or ask for one "
+                    "more with --retake"
+                )
+                return True
+
             def choose(name, best_of, hear):
                 """UR90: score the take in place, buy it again while it is not clean and
                 the ceiling allows, keep the best and write its ledger."""
@@ -705,6 +736,8 @@ def prepare(args, retake=(), reason=None):
                 while tries < best_of:
                     now = scored(audio)
                     if now is None or best.clean(now) or best.repeated(now, before):
+                        break
+                    if now["refused"] and give_up(name, audio, scored):
                         break
                     before = now
                     again = pending[name]["price"] + media.seconds(str(audio)) * rate

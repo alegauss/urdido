@@ -196,6 +196,11 @@ is nearest the recording's. The others stay beside it as
 takes in a row are faulty only in the same words heard differently, buying stops: the
 transcriber is misspelling those words, and another take would not change that.
 
+Buying also stops when the line's last three takes were refused for the same name and
+nothing else was wrong with them. Takes from earlier runs count. `prepare` names the word
+and [what was heard in its place](#when-a-name-is-not-heard): change its `pronounce` or its
+`lexicon` entry. To buy one more take anyway, ask for it with `--retake`.
+
 `<line>.takes.json` beside the take lists each take's seed and scores, which one was kept
 and why. A line whose text is unchanged is not bought again.
 

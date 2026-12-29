@@ -7,7 +7,10 @@ again by hand. With `best_of`, `urdido prepare --execute` scores each take it bu
 the checks it already has, and while the take is not clean (and the ceiling allows)
 buys it again, up to `best_of` takes, each under a seed no take of the line was read
 with (UR146). It stops early where a take's only fault is words the take before it was
-heard wrong in too: that is the transcriber's spelling, which no other take changes.
+heard wrong in too: that is the transcriber's spelling, which no other take changes. It
+stops as well where the line's last three takes, this run's or an earlier one's, were
+refused for the same name and nothing else (UR159): the script's spelling of the name is
+what to change, and an explicit retake still buys one.
 The best scored is moved into place; the others
 stay beside it as `<key>.retake-<time>.mp3`, as a retake leaves them. A score is, in
 order of weight: words the hearing refuses, a last word cut short (UR95), words heard
@@ -68,6 +71,7 @@ def score(text: str, words: list[dict], file: str, script: dict, language: str, 
         **away,
         "found": {
             "refused": [r["word"] for r in said.get("refused") or []],
+            "refused_at": [r["at"] for r in said.get("refused") or []],
             "missing": [[r["word"], r["at"]] for r in said.get("missing") or []],
             "added": [[r["word"], r["at"]] for r in said.get("added") or []],
             "prosody": [row.get("why", "") for row in sounded],
@@ -179,6 +183,42 @@ def repeated(now: dict, before: dict | None) -> bool:
     return all(
         any(0 <= at - lost <= INSTEAD for _, lost in found["missing"])
         for _, at in found["added"]
+    )
+
+
+#: Takes in a row refused for the same names before buying stops (UR159).
+LOST = 3
+
+
+def lost_names(history: list[dict]) -> list[str]:
+    """The names every one of the last takes was refused for, where nothing else is
+    wrong with them (UR159): a name the script spells badly fails under every seed,
+    while a cut end or a flat close is another take's to mend. Empty where a seed may
+    still help."""
+    last = history[-LOST:]
+    if len(last) < LOST:
+        return []
+    names = [{bare(word) for word in take["found"]["refused"]} for take in last]
+    if not names[0] or any(other != names[0] for other in names):
+        return []
+    for take in last:
+        found = take["found"]
+        if take["cut"] or take["prosody"] or found["missing"]:
+            return []
+        # what was heard in the name's place is counted as added; any other word is not
+        if not all(
+            any(0 <= at - lost <= INSTEAD for lost in found.get("refused_at") or [])
+            for _, at in found["added"]
+        ):
+            return []
+    return [trimmed(word) for word in dict.fromkeys(last[-1]["found"]["refused"])]
+
+
+def in_order(audio: Path) -> list[Path]:
+    """The line's takes on disk as they were read, the oldest first."""
+    return sorted(
+        candidates(audio),
+        key=lambda f: (record(f).get("produced_at") or "", f.stat().st_mtime_ns),
     )
 
 
